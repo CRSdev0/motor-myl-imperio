@@ -1,0 +1,2054 @@
+{
+ "_nota": "F4 oleada 3 / D.DANO 1B-1 (2026-11-02): modificadores de la CANTIDAD de daño de combate. #033 Enoc (doble por copia, elegido en el Paso A), #077 Moloch (continua global: los Aliados bloqueados no hacen daño) y #223 Hem Hem Real (un Aliado no hace daño de combate este turno). Contrato: `Game.dano_de_combate`, `cards.EFECTO_DANO_COMBATE`, `continuas.modos_dano_combate`; dictamen EIM-001 adoptado en F4_adopciones. Los pendientes de cada carta son cláusulas de otras piezas.",
+ "cartas": {
+  "0077": {
+   "nombre": "Moloch",
+   "texto": "Indestructible. En tu Vigilia o Fase Final, puedes Barajar hasta tantas cartas de los Cementerios como Oros controle un jugador. Sólo se puede atacar con hasta tres Aliados y los Aliados bloqueados no hacen daño.",
+   "continuas": [
+    {
+     "clave": "cont:moloch_bloqueados_sin_dano",
+     "texto": "Los Aliados bloqueados no hacen daño.",
+     "ambito": "aliados_todos",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "dano_combate",
+       "modo": "anula",
+       "solo_bloqueados": true
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:moloch_tres_atacantes",
+     "texto": "Sólo se puede atacar con hasta tres Aliados.",
+     "prohibe": "limite_atacantes",
+     "objetivo": "jugador",
+     "alcance": "ambos",
+     "n": 3,
+     "condiciones": []
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.ELIGERIVAL/D.CANT): continua ?los Aliados bloqueados no hacen dano? (D.DANO 1B-1) y tope de tres atacantes por jugador; la activada ?En tu Vigilia o Fase Final, puedes Barajar hasta tantas cartas de los Cementerios como Oros controle un jugador? pregunta primero que jugador se cuenta (`elegir_entre`) y baraja hasta N de ambos Cementerios (`barajar` con conteo de Oros y `de: cualquiera`), con momento `fase_final_propia`.",
+   "activadas": [
+    {
+     "clave": "activada:moloch_barajar_tantas_como_oros",
+     "texto": "En tu Vigilia o Fase Final, puedes Barajar hasta tantas cartas de los Cementerios como Oros controle un jugador.",
+     "momentos": [
+      "vigilia_propia",
+      "fase_final_propia"
+     ],
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "op": "elegir_entre",
+       "clave": "moloch_quien_cuenta_sus_oros",
+       "texto": "elige de quien cuentas los Oros",
+       "opciones": [
+        {
+         "clave": "propio",
+         "pasos": [
+          {
+           "v": "barajar",
+           "params": {
+            "n": {
+             "tipo": "conteo",
+             "filtro": "oro",
+             "a": "propio"
+            },
+            "objetivo": "cementerio",
+            "de": "cualquiera",
+            "hasta": true
+           }
+          }
+         ]
+        },
+        {
+         "clave": "rival",
+         "pasos": [
+          {
+           "v": "barajar",
+           "params": {
+            "n": {
+             "tipo": "conteo",
+             "filtro": "oro",
+             "a": "rival"
+            },
+            "objetivo": "cementerio",
+            "de": "cualquiera",
+            "hasta": true
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "0223": {
+   "nombre": "Hem Hem Real",
+   "texto": "Una vez por turno, puedes hacer que un Aliado no haga daño de combate este turno.\nPuedes subir este Oro a tu mano para Robar dos cartas y hacer que un Aliado gane 2 de Fuerza por el turno.",
+   "activadas": [
+    {
+     "clave": "activada:hem_hem_real_un_aliado_sin_dano",
+     "texto": "Una vez por turno, puedes hacer que un Aliado no haga daño de combate este turno.",
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa",
+        "linea_ataque",
+        "linea_apoyo"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "modificar_dano_combate",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "modo": "anula",
+        "duracion": "turno"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Conectada la primera cláusula (D.DANO 1B-1): una vez por turno, un Aliado de cualquier jugador no hace daño de combate este turno (objetivo en el Paso A, `modificar_dano_combate`/`anula`). FALTA «Puedes subir este Oro a tu mano para Robar dos cartas y hacer que un Aliado gane 2 de Fuerza por el turno»: el coste de Subir la propia carta no está expresable todavía (D.COSTEDECL/D.COSTE)."
+  },
+  "0158": {
+   "nombre": "Cush",
+   "texto": "Cuando un Aliado entre en juego, puedes subir este Aliado de tu Cementerio a tu mano. Una vez en tu turno, un Aliado gana Imbloqueable o hace daño de combate al Destierro este turno.",
+   "programa": [
+    {
+     "evento": "entrada",
+     "clave": "entrada:cush_sube_desde_cementerio",
+     "opcional": true,
+     "desde_zonas": [
+      "cementerio"
+     ],
+     "frecuencia_entrada": "por_carta",
+     "tipos_entrada": [
+      "Aliado"
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "subir",
+       "params": {
+        "fuente_propia": true
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:cush_imbloqueable_o_destierro",
+     "texto": "Una vez en tu turno, un Aliado gana Imbloqueable o hace daño de combate al Destierro este turno.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "imbloqueable",
+       "texto": "Un Aliado gana Imbloqueable este turno.",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque",
+          "linea_apoyo"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "conceder_keyword",
+         "params": {
+          "carta": {
+           "ref": "aliado"
+          },
+          "keyword": "imbloqueable",
+          "duracion": "turno"
+         }
+        }
+       ]
+      },
+      {
+       "id": "destierro",
+       "texto": "Un Aliado hace daño de combate al Destierro este turno.",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque",
+          "linea_apoyo"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "modificar_destino_dano",
+         "params": {
+          "carta": {
+           "ref": "aliado"
+          },
+          "destino": "destierro",
+          "duracion": "turno"
+         }
+        }
+       ]
+      }
+     ],
+     "limite": "en_tu_turno"
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.TRIGMOV/D.KWTEMP/D.DANO): cuando un Aliado entra en juego, puedes subir este Aliado de tu Cementerio a tu mano (`evento: entrada` con `desde_zonas: [cementerio]`, `tipos_entrada: [Aliado]`, frecuencia por carta y `subir: fuente_propia`); y una vez en tu turno, un Aliado gana Imbloqueable o hace daño de combate al Destierro este turno (modo y objetivo en el Paso A). AMB-150."
+  },
+  "0205": {
+   "nombre": "Laboratorio siniestro",
+   "texto": "En tu Vigilia, una vez por turno, puedes buscar en tu Castillo un Aliado y un Oro y ponerlos en tu mano. En tu Vigilia, una vez por turno, un Aliado que controles gana Furia por el turno y su daño es enviado al Destierro este turno.",
+   "activadas": [
+    {
+     "clave": "activada:laboratorio_furia_y_destierro",
+     "texto": "En tu Vigilia, una vez por turno, un Aliado que controles gana Furia por el turno y su daño es enviado al Destierro este turno.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa",
+        "linea_ataque",
+        "linea_apoyo"
+       ],
+       "de": "propio",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "conceder_keyword",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "keyword": "furia",
+        "duracion": "turno"
+       }
+      },
+      {
+       "v": "modificar_destino_dano",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "destino": "destierro",
+        "duracion": "turno"
+       }
+      }
+     ]
+    },
+    {
+     "clave": "activada:laboratorio_buscar_aliado_y_oro",
+     "texto": "En tu Vigilia, una vez por turno, puedes buscar en tu Castillo un Aliado y un Oro y ponerlos en tu mano.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "mano",
+        "filtro": "aliado"
+       }
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "mano",
+        "filtro": "oro"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.FILTRO/D.DANO): en tu Vigilia, una vez por turno, busca un Aliado y un Oro del Castillo a la mano; y en tu Vigilia, una vez por turno, un Aliado que controles gana Furia y su dano es enviado al Destierro este turno."
+  },
+  "0248": {
+   "nombre": "Paladín David",
+   "texto": "Indestructible. Una vez por turno, puedes buscar un Aliado, Arma u Oro en tu Castillo y ponlo en tu mano. En cada Fase Final, puedes Barajar y/o Desterrar hasta dos cartas de los Cementerios. Tus Aliados ganan Imbloqueable y si portan Armas, hacen daño de combate al Destierro.",
+   "continuas": [
+    {
+     "clave": "cont:david_aliados_imbloqueables",
+     "texto": "Tus Aliados ganan Imbloqueable.",
+     "ambito": "aliados_propios",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "keyword",
+       "keyword": "imbloqueable"
+      }
+     ]
+    },
+    {
+     "clave": "cont:david_armados_dano_destierro",
+     "texto": "Tus Aliados ... si portan Armas, hacen daño de combate al Destierro.",
+     "ambito": "aliados_propios",
+     "filtro": {
+      "portando_arma": true
+     },
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "dano_combate",
+       "destino": "destierro"
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.FILTRO/D.TRIGMOV): Indestructible impresa; tus Aliados ganan Imbloqueable y los que portan Armas hacen dano de combate al Destierro; una vez por turno busca un Aliado, Arma u Oro a la mano; en CADA Fase Final reparte hasta dos cartas de los Cementerios.",
+   "activadas": [
+    {
+     "clave": "activada:david_buscar_aliado_arma_oro",
+     "texto": "Una vez por turno, puedes buscar un Aliado, Arma u Oro en tu Castillo y ponerlo en tu mano.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "aliado",
+       "programa": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "origen": "castillo_propio",
+          "destino": "mano",
+          "filtro": "aliado"
+         }
+        }
+       ]
+      },
+      {
+       "id": "arma",
+       "programa": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "origen": "castillo_propio",
+          "destino": "mano",
+          "filtro": "arma"
+         }
+        }
+       ]
+      },
+      {
+       "id": "oro",
+       "programa": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "origen": "castillo_propio",
+          "destino": "mano",
+          "filtro": "oro"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "programa": [
+    {
+     "evento": "fase_final",
+     "turno": "ambos",
+     "clave": "fase_final:david_reparte_dos",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "repartir",
+       "n": 2,
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "0267": {
+   "nombre": "Jinete de la Guerra",
+   "texto": "Exhumar. Furia. Una vez en tu turno, puedes Destruir hasta una carta de coste 1 o menos. Si controlas otro Jinete, además busca en tu Castillo o Cementerio un Jinete y ponlo en tu mano. Si controlas cuatro Aliados Jinete, ganan Furia y su daño es enviado al Destierro.",
+   "continuas": [
+    {
+     "clave": "cont:jinete_guerra_cuatro_jinetes",
+     "texto": "Si controlas cuatro Aliados Jinete, ganan Furia y su daño es enviado al Destierro.",
+     "ambito": "aliados_propios",
+     "filtro": {
+      "nombre": "jinete"
+     },
+     "condiciones": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "aliado",
+       "n": 4,
+       "filtro": {
+        "nombre": "jinete"
+       }
+      }
+     ],
+     "efectos": [
+      {
+       "tipo": "keyword",
+       "keyword": "furia"
+      },
+      {
+       "tipo": "dano_combate",
+       "destino": "destierro"
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.FILTRO/D.COMBATE): Exhumar y Furia impresas; una vez en tu turno, Destruye hasta una carta de coste 1 o menos y, si controlas otro Jinete, busca un Jinete del Castillo o Cementerio a la mano; con cuatro Aliados Jinete, ganan Furia y su dano va al Destierro.",
+   "activadas": [
+    {
+     "clave": "activada:jinete_guerra_destruir_uno_y_buscar_jinete",
+     "texto": "Una vez en tu turno, puedes Destruir hasta una carta de coste 1 o menos. Si controlas otro Jinete, ademas busca en tu Castillo o Cementerio un Jinete y ponlo en tu mano.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "destruir",
+       "params": {
+        "n": 1,
+        "hasta": true,
+        "filtro": "coste_1_o_menos",
+        "a": "todos"
+       }
+      },
+      {
+       "op": "si",
+       "condicion": {
+        "tipo": "controlas_al_menos",
+        "de": "aliado",
+        "filtro": {
+         "nombre": "jinete"
+        },
+        "n": 2
+       },
+       "entonces": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "origenes": [
+           "castillo_propio",
+           "cementerio_propio"
+          ],
+          "destino": "mano",
+          "filtro": {
+           "nombre": "jinete"
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "limite": "en_tu_turno"
+    }
+   ]
+  },
+  "0109": {
+   "nombre": "Cetro Demoniaco",
+   "texto": "Reduce su coste en un Oro si controlas o jugaste este turno Armas o a Lucifer.\nEl portador gana 3 de Fuerza e Indesterrable.\nUna vez por turno, genera un Oro y Destierra cuatro cartas del tope de un Castillo.\nNo puedes recibir daño y tu oponente no puede Desterrar cartas de tu Castillo.",
+   "continuas": [
+    {
+     "clave": "cont:cetro_portador_mas3_indesterrable",
+     "texto": "El portador gana 3 de Fuerza e Indesterrable.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 3
+      },
+      {
+       "tipo": "keyword",
+       "keyword": "indesterrable"
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:cetro_no_recibes_dano",
+     "texto": "No puedes recibir daño.",
+     "prohibe": "recibir_dano",
+     "objetivo": "jugador",
+     "alcance": "controlador",
+     "condiciones": []
+    }
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Conectadas la continua del portador (+3 Fuerza e Indesterrable) y «No puedes recibir daño» (D.DANO 1C, restricción de jugador `recibir_dano`). FALTAN: la reducción de coste (D.COSTE), la activada «genera un Oro y Destierra cuatro cartas del tope de un Castillo» (D.ORO/D.DESTINO) y la restricción «tu oponente no puede Desterrar cartas de tu Castillo» (necesita un punto de consulta propio)."
+  },
+  "0149": {
+   "nombre": "Guardián del Tiempo",
+   "texto": "Cuando entra en juego, no recibes daño de combate hasta tu próximo turno. Una vez por turno, tu oponente Descarta una carta de su mano. Si controlas Armas, tu oponente Descarta una carta adicional.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:guardian_tiempo_sin_dano_combate",
+     "v": "suprimir_dano",
+     "params": {
+      "via": "combate",
+      "alcance": "controlador",
+      "vigencia": "inicio_turno_propio"
+     }
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:guardian_tiempo_descarte_rival",
+     "texto": "Una vez por turno, tu oponente Descarta una carta de su mano. Si controlas Armas, tu oponente Descarta una carta adicional.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "descartar",
+       "params": {
+        "n": 1,
+        "a": "rival"
+       }
+      },
+      {
+       "op": "si",
+       "condicion": {
+        "tipo": "controlas_al_menos",
+        "de": "arma",
+        "n": 1
+       },
+       "entonces": [
+        {
+         "v": "descartar",
+         "params": {
+          "n": 1,
+          "a": "rival"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.DANO 1C): ETB «no recibes daño de combate hasta tu próximo turno» (supresión con duración, expira en el paso 1 de tu Agrupación) y activada de una vez por turno «tu oponente Descarta una carta; si controlas Armas, una adicional»."
+  },
+  "0218": {
+   "nombre": "Guitarra Morisca",
+   "texto": "Puedes Destruir este Oro para reducir a 0 todo el Daño que fueras a recibir este turno. Puedes Desterrar esta carta de tu Cementerio para Barajar hasta tres cartas de tu Cementerio.",
+   "activadas": [
+    {
+     "clave": "activada:guitarra_reduce_todo_el_dano",
+     "texto": "Puedes Destruir este Oro para reducir a 0 todo el Daño que fueras a recibir este turno.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "destruir",
+      "fuente": true
+     },
+     "programa": [
+      {
+       "v": "suprimir_dano",
+       "params": {
+        "via": "todo",
+        "alcance": "controlador",
+        "vigencia": "fin_turno"
+       }
+      }
+     ]
+    },
+    {
+     "clave": "activada:guitarra_desterrarla_baraja_tres",
+     "texto": "Puedes Desterrar esta carta de tu Cementerio para Barajar hasta tres cartas de tu Cementerio.",
+     "zona": [
+      "cementerio"
+     ],
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "programa": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 3,
+        "objetivo": "cementerio",
+        "hasta": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.DANO 1C): destruir este Oro para suprimir a 0 todo el Daño del turno (combate y directo, sin consumirse, expira en el paso c) y desterrarlo del Cementerio para Barajar hasta tres cartas propias de allí."
+  },
+  "0297": {
+   "nombre": "Cambiar de Tamaño",
+   "texto": "Durante este y el siguiente turno, los jugadores no reciben daño de combate. Tu oponente Destierra tantas cartas del tope de su Castillo como Fuerza tengan hasta dos Aliados que hayan atacado este turno y tú Barajas hasta dos Aliados de tu Destierro en tu Castillo.",
+   "resolucion_talisman": {
+    "programa": [
+     {
+      "v": "suprimir_dano",
+      "params": {
+       "via": "combate",
+       "turnos": 2,
+       "alcance": "cada_jugador",
+       "vigencia": "turno_ordinal"
+      }
+     },
+     {
+      "v": "barajar",
+      "params": {
+       "n": 2,
+       "objetivo": "destierro",
+       "filtro": "aliado",
+       "hasta": true
+      }
+     }
+    ],
+    "objetivos_declaracion": []
+   },
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Conectadas la supresión de daño de combate de dos turnos globales para ambos jugadores (D.DANO 1C) y «tú Barajas hasta dos Aliados de tu Destierro en tu Castillo». FALTA «Tu oponente Destierra tantas cartas del tope de su Castillo como Fuerza tengan hasta dos Aliados que hayan atacado este turno»: elegir hasta dos atacantes y sumar su Fuerza (D.CANT/D.ELIGERIVAL)."
+  },
+  "0108": {
+   "nombre": "Lanza del Juramento",
+   "texto": "El portador gana Furia y 4 de Fuerza. Cuando entra en juego, un Oro oponente no puede ser agrupado y una carta no puede utilizar sus habilidades, hasta tu próximo turno. Cuando el portador haga daño de combate, juega una carta de coste 2 o menos de tu mano o Cementerio sin pagar su coste.",
+   "continuas": [
+    {
+     "clave": "cont:lanza_portador_furia_mas4",
+     "texto": "El portador gana Furia y 4 de Fuerza.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 4
+      },
+      {
+       "tipo": "keyword",
+       "keyword": "furia"
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "programa": [
+    {
+     "evento": "dano_combate",
+     "clave": "dano:lanza_juramento_juega_carta_gratis",
+     "op": "secuencia",
+     "opcional": true,
+     "pasos": [
+      {
+       "v": "jugar",
+       "params": {
+        "origen": [
+         "mano",
+         "cementerio"
+        ],
+        "filtro": "aliado_coste_2_o_menos",
+        "sin_coste": true,
+        "opcional": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Conectadas la continua del portador (Furia y +4 de Fuerza) y «cuando el portador haga daño de combate, juega una carta de coste 2 o menos de tu mano o Cementerio sin pagar su coste» (D.COMBATE). FALTA el ETB: «un Oro oponente no puede ser agrupado y una carta no puede utilizar sus habilidades hasta tu próximo turno» (D.CONTROL/D.KWTEMP sobre otra carta)."
+  },
+  "0162": {
+   "nombre": "Antipas",
+   "texto": "No puede ser Anulado ni su ataque cancelado.\nGana 1 de Fuerza por cada tipo de carta en tu Destierro. Si tienes cinco tipos de cartas en tu Destierro, gana Furia y hace daño al Destierro.",
+   "restricciones": [
+    {
+     "clave": "restr:antipas_ataque_no_cancelable",
+     "texto": "No puede ser Anulado ni su ataque cancelado.",
+     "prohibe": "cancelar_ataque",
+     "objetivo": "propia",
+     "condiciones": []
+    }
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Conectada la protección «su ataque no puede ser cancelado» (restricción `cancelar_ataque`, D.COMBATE). FALTAN: «no puede ser Anulado» en la declaración, +1 de Fuerza por cada tipo de carta en tu Destierro y la condición de cinco tipos (Furia + daño al Destierro)."
+  },
+  "0274": {
+   "nombre": "Jugando con el Demonio",
+   "texto": "Por el turno, tus Aliados ganan Imbloqueable, 1 de Fuerza y no se puede cancelar el ataque.\nSi en tu turno anterior atacaste con dos o más Aliados, puedes pagar un Oro y Desterrarla de tu mano o Cementerio para que no seas afectado por efectos oponentes este turno.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "modificar_fuerza",
+      "params": {
+       "todas": true,
+       "de": "propio",
+       "n": 1,
+       "signo": "gana",
+       "duracion": "turno"
+      }
+     },
+     {
+      "v": "conceder_keyword",
+      "params": {
+       "todas": true,
+       "de": "propio",
+       "keyword": "imbloqueable",
+       "duracion": "turno",
+       "zona": "en_juego",
+       "filtro": "aliado"
+      }
+     },
+     {
+      "v": "conceder_estado",
+      "params": {
+       "todas": true,
+       "de": "propio",
+       "estado": "no_cancelar_ataque",
+       "duracion": "turno"
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Conectada la primera cláusula (D.COMBATE): por el turno, tus Aliados ganan Imbloqueable y 1 de Fuerza y su ataque no puede cancelarse. FALTA la vía alternativa «si en tu turno anterior atacaste con dos o más Aliados, pagar un Oro y Desterrarla de tu mano o Cementerio para no ser afectado por efectos oponentes este turno» (D.COSTEDECL/D.PREVENIR)."
+  },
+  "0241": {
+   "nombre": "Ardor Celestial",
+   "texto": "Exhumar. \nCuando lo juegues, elige hasta dos efectos:\n- Cancela el ataque de los Aliados oponentes.\n- Destierra una carta de coste 2 o menos.\n- Baraja y/o Destierra hasta cuatro cartas de los Cementerios y Roba una carta.",
+   "resolucion_talisman": {
+    "elige": {
+     "min": 1,
+     "max": 2
+    },
+    "modos_declaracion": [
+     {
+      "id": "cancelar_ataques",
+      "programa": [
+       {
+        "v": "cancelar_ataque",
+        "params": {
+         "todos": true,
+         "a": "rival"
+        }
+       }
+      ]
+     },
+     {
+      "id": "desterrar",
+      "objetivos_declaracion": [
+       {
+        "clave": "carta",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "coste_2_o_menos",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "desterrar",
+        "params": {
+         "carta": {
+          "ref": "carta"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "barajar_desterrar",
+      "objetivos_declaracion": [
+       {
+        "clave": "barajar",
+        "clase": "carta",
+        "zonas": [
+         "cementerio"
+        ],
+        "de": "cualquiera",
+        "n": 4,
+        "minimo": 0,
+        "presupuesto": {
+         "grupo": "reparto",
+         "max": 4
+        }
+       },
+       {
+        "clave": "desterrar",
+        "clase": "carta",
+        "zonas": [
+         "cementerio"
+        ],
+        "de": "cualquiera",
+        "n": 4,
+        "minimo": 0,
+        "presupuesto": {
+         "grupo": "reparto",
+         "max": 4
+        },
+        "distinta_de": [
+         "barajar"
+        ]
+       }
+      ],
+      "programa": [
+       {
+        "op": "repartir",
+        "n": 4,
+        "verbos": [
+         {
+          "v": "barajar",
+          "params": {
+           "carta": {
+            "ref": "barajar"
+           }
+          }
+         },
+         {
+          "v": "desterrar",
+          "params": {
+           "carta": {
+            "ref": "desterrar"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "v": "robar",
+        "params": {
+         "n": 1
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.COMBATE / D.CTORTAL): Exhumar (impresa) y «elige hasta dos efectos»: cancelar todos los ataques oponentes (`cancelar_ataque` todos), desterrar una carta de coste 2 o menos, o Barajar y/o Desterrar hasta cuatro cartas de los Cementerios y Robar una."
+  },
+  "0283": {
+   "nombre": "Quantum Megumi",
+   "texto": "Una vez por turno, Baraja una carta de tu mano para Barajar hasta tres cartas de tu Cementerio y Robar una carta. \nEn tu Fase Final, puedes Desterrar hasta dos cartas de los Cementerios.",
+   "activadas": [
+    {
+     "clave": "activada:megumi_baraja_tres_y_roba",
+     "texto": "Una vez por turno, Baraja una carta de tu mano para Barajar hasta tres cartas de tu Cementerio y Robar una carta.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "n": 1,
+      "zona": "mano"
+     },
+     "programa": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 3,
+        "objetivo": "cementerio",
+        "hasta": true
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "programa": [
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:megumi_destierra_hasta_dos",
+     "op": "hasta",
+     "n": 2,
+     "v": "desterrar",
+     "params": {
+      "a": "ambos",
+      "zonas": [
+       "cementerio"
+      ]
+     },
+     "opcional": true
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3): activada de una vez por turno (Barajar una carta de tu mano como coste, Barajar hasta tres del Cementerio y Robar una) y Fase Final propia opcional (Desterrar hasta dos cartas de los Cementerios)."
+  },
+  "0079": {
+   "nombre": "Gadriel",
+   "texto": "Cuando entra en juego, puedes buscar un Aliado en tu Castillo y jugarlo reduciendo su coste en un Oro, hasta un mínimo de 1.\nLos Aliados de Fuerza 0 no pueden atacar, bloquear ni activar sus habilidades.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:gadriel_busca_aliado_y_juega",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "jugar",
+        "filtro": "aliado",
+        "autorizar_jugar_desde_origen": true,
+        "reduccion_coste": {
+         "cantidad": 1,
+         "minimo": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:gadriel_fuerza0_no_ataca",
+     "texto": "Los Aliados de Fuerza 0 no pueden atacar.",
+     "prohibe": "atacar",
+     "objetivo": "aliado",
+     "filtro": {
+      "fuerza_max": 0
+     },
+     "condiciones": []
+    },
+    {
+     "clave": "restr:gadriel_fuerza0_no_bloquea",
+     "texto": "Los Aliados de Fuerza 0 no pueden bloquear.",
+     "prohibe": "bloquear",
+     "objetivo": "aliado",
+     "filtro": {
+      "fuerza_max": 0
+     },
+     "condiciones": []
+    },
+    {
+     "clave": "restr:gadriel_fuerza0_no_activa",
+     "texto": "Los Aliados de Fuerza 0 no pueden activar sus habilidades.",
+     "prohibe": "activar",
+     "objetivo": "aliado",
+     "filtro": {
+      "fuerza_max": 0
+     },
+     "condiciones": []
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.FILTRO): ETB opcional (buscar un Aliado en el Castillo y jugarlo con reducción de 1, mínimo 1) y tres restricciones con `filtro: {fuerza_max: 0}`: no atacar, no bloquear y no activar (Fuerza efectiva)."
+  },
+  "0029": {
+   "nombre": "Gran Dragón",
+   "texto": "Furia. Cuando entra en juego o ataca, Baraja hasta dos cartas cuyos costes sumen 3 o menos. Cuando entra en juego, mira la mano de tu oponente y puedes poner un Oro desde tu mano o Cementerio en tu Oro Pagado. Gana Fuerza igual a los Oros en tu Oro Pagado.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:gran_dragon_baraja_dos_suma_3",
+     "objetivos_declaracion": [
+      {
+       "clave": "cartas",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "n": 2,
+       "minimo": 0,
+       "suma_coste_max": 3
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": {
+         "ref": "cartas"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "evento": "ataque",
+     "clave": "ataque:gran_dragon_baraja_dos_suma_3",
+     "objetivos_declaracion": [
+      {
+       "clave": "cartas",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "n": 2,
+       "minimo": 0,
+       "suma_coste_max": 3
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": {
+         "ref": "cartas"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Conectada la cláusula «cuando entra en juego o ataca, Baraja hasta dos cartas cuyos costes sumen 3 o menos» (D.FILTRO: `suma_coste_max`). FALTAN: el ETB de mirar la Mano y poner un Oro en el Oro Pagado, y la Fuerza igual a los Oros en el Oro Pagado."
+  },
+  "0252": {
+   "nombre": "Torre de Babel",
+   "texto": "Exhumar.\nCuando entra en juego, elige cartas cuyos costes sumen 4 o menos para que pierdan su habilidad y sean Barajadas.\nUna vez por turno, puedes Barajar un carta de tu mano para Barajar y/o Desterrar hasta cinco cartas de los Cementerios y Robar dos cartas.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:babel_silencia_y_baraja_suma_4",
+     "objetivos_declaracion": [
+      {
+       "clave": "cartas",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "n": 6,
+       "minimo": 1,
+       "suma_coste_max": 4
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "perder_habilidad",
+       "params": {
+        "carta": {
+         "ref": "cartas"
+        }
+       }
+      },
+      {
+       "v": "barajar",
+       "params": {
+        "carta": {
+         "ref": "cartas"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.FILTRO): Exhumar impresa; al entrar, elige cartas cuyos costes sumen 4 o menos para que pierdan su habilidad y sean Barajadas; una vez por turno, Baraja una carta de tu mano para repartir hasta cinco de los Cementerios entre Barajar y Desterrar y Robar dos.",
+   "activadas": [
+    {
+     "clave": "activada:babel_barajar_mano_repartir5",
+     "texto": "Una vez por turno, puedes Barajar una carta de tu mano para Barajar y/o Desterrar hasta cinco cartas de los Cementerios y Robar dos cartas.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "n": 1,
+      "zona": "mano"
+     },
+     "programa": [
+      {
+       "op": "repartir",
+       "n": 5,
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0264": {
+   "nombre": "Lanza de Exorcista",
+   "texto": "Exhumar.\nEl portador gana 3 de Fuerza, Furia e Imbloqueable.\nUna vez por turno, puedes Desterrar cartas oponentes cuyos costes sumen hasta 3.\nEn la Fase Final, Baraja y/o Destierra hasta tres cartas de los Cementerios y Roba una carta.",
+   "continuas": [
+    {
+     "clave": "cont:lanza_exorcista_portador_mas3_furia_imbloqueable",
+     "texto": "El portador gana 3 de Fuerza, Furia e Imbloqueable.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 3
+      },
+      {
+       "tipo": "keyword",
+       "keyword": "furia"
+      },
+      {
+       "tipo": "keyword",
+       "keyword": "imbloqueable"
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:lanza_exorcista_destierra_suma_3",
+     "texto": "Una vez por turno, puedes Desterrar cartas oponentes cuyos costes sumen hasta 3.",
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "cartas",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "rival",
+       "n": 6,
+       "minimo": 0,
+       "suma_coste_max": 3
+      }
+     ],
+     "programa": [
+      {
+       "v": "desterrar",
+       "params": {
+        "carta": {
+         "ref": "cartas"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.FILTRO/D.TRIGMOV): Exhumar impresa; el portador gana 3 de Fuerza, Furia e Imbloqueable; una vez por turno destierra cartas oponentes cuyos costes sumen hasta 3; en la Fase Final, reparte hasta tres cartas de los Cementerios entre Barajar y Desterrar y Roba una.",
+   "programa": [
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:lanza_exorcista_reparte_y_roba",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "repartir",
+       "n": 3,
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0052": {
+   "nombre": "Beleth",
+   "texto": "Furia. Imbloqueable. Cuando haga daño, puedes Barajarlo en tu Castillo para buscar dos Aliados de coste 1 en tu Castillo que no sean Beleth. Juega uno sin pagar su coste y pon el otro en tu mano. Tus demás Guerreros ganan 1 de Fuerza.",
+   "programa": [
+    {
+     "evento": "dano_combate",
+     "clave": "dano:beleth_baraja_busca_dos_y_juega_uno",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": "fuente"
+       }
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "jugar",
+        "filtro": "aliado_coste_1_no_beleth",
+        "autorizar_jugar_desde_origen": true,
+        "sin_pagar_coste_impreso": true
+       }
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "mano",
+        "filtro": "aliado_coste_1_no_beleth"
+       }
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:beleth_demas_guerreros_mas1",
+     "texto": "Tus demás Guerreros ganan 1 de Fuerza.",
+     "ambito": "aliados_propios",
+     "excluye_fuente": true,
+     "filtro": {
+      "raza": "guerrero"
+     },
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.COMBATE / D.FILTRO): Furia e Imbloqueable impresas; disparador de dano (Barajarlo, buscar dos Aliados de coste 1 que no sean Beleth, jugar uno gratis y el otro a la mano) y continua «tus demás Guerreros ganan 1 de Fuerza»."
+  },
+  "0148": {
+   "nombre": "Demonios del Abismo",
+   "texto": "Furia.\nReduce su coste en un Oro por cada Aliado que controles, hasta un mínimo de 1.\nSi controlas siete o más Aliados, este Aliado gana Imbloqueable.\nCuando haga daño de combate, Destiérralo.",
+   "continuas": [
+    {
+     "clave": "cont:demonios_abismo_siete_imbloqueable",
+     "texto": "Si controlas siete o más Aliados, este Aliado gana Imbloqueable.",
+     "ambito": "solo_fuente",
+     "condiciones": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "aliado",
+       "n": 7
+      }
+     ],
+     "efectos": [
+      {
+       "tipo": "keyword",
+       "keyword": "imbloqueable"
+      }
+     ]
+    }
+   ],
+   "programa": [
+    {
+     "evento": "dano_combate",
+     "clave": "dano:demonios_abismo_se_destierra",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "desterrar",
+       "params": {
+        "carta": "fuente"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COSTE/D.COMBATE): Furia impresa; reduce su coste en un Oro por cada Aliado que controles (minimo 1); con siete o mas Aliados gana Imbloqueable; al hacer dano de combate se Destierra a si mismo.",
+   "coste_propio": [
+    {
+     "clave": "coste:demonios_por_aliado",
+     "texto": "Reduce su coste en un Oro por cada Aliado que controles, hasta un minimo de 1.",
+     "efecto": "reducir",
+     "n": 1,
+     "minimo": 1,
+     "por_cada": {
+      "contar": "aliados_controlados"
+     }
+    }
+   ]
+  },
+  "0177": {
+   "nombre": "Lahmu Inmortal",
+   "texto": "Furia.\nCuando un Aliado entre en juego desde tu Cementerio, puedes jugar este Aliado desde tu Cementerio sin pagar su coste.\nCuando haga daño de combate, Destrúyelo y Destierra hasta una carta de un Cementerio.",
+   "programa": [
+    {
+     "evento": "dano_combate",
+     "clave": "dano:lahmu_se_destruye_y_destierra",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "destruir",
+       "params": {
+        "carta": "fuente",
+        "a": "propio"
+       }
+      },
+      {
+       "op": "hasta",
+       "n": 1,
+       "v": "desterrar",
+       "params": {
+        "a": "ambos",
+        "zonas": [
+         "cementerio"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Conectado «cuando haga daño de combate, Destrúyelo y Destierra hasta una carta de un Cementerio» (D.COMBATE). FALTA la disparada de entrada desde tu Cementerio que permite jugarlo desde allí sin coste (D.ACTFUERA/D.CONTCEM)."
+  }
+ },
+ "extensiones": {
+  "0033": {
+   "activadas": [
+    {
+     "clave": "activada:enoc_robar_dos_o_doble_dano",
+     "texto": "Una vez por turno, Roba dos cartas o un Aliado hace doble daño de combate por el turno.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "robar_dos",
+       "texto": "Roba dos cartas.",
+       "programa": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
+      },
+      {
+       "id": "doble_dano",
+       "texto": "Un Aliado hace doble daño de combate por el turno.",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque",
+          "linea_apoyo"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "modificar_dano_combate",
+         "params": {
+          "carta": {
+           "ref": "aliado"
+          },
+          "modo": "doble",
+          "duracion": "turno"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.DANO + D.COSTE): reduce su coste en un Oro si no controlas más de un Aliado (condición `controlas_como_maximo`, mínimo 0); ETB que destruye todos los Aliados o todos los Tótem; activada de una vez por turno que roba dos cartas o da doble daño de combate a un Aliado elegido en el Paso A; y «Tus Héroes son Indestructibles» (continua).",
+   "coste_propio": [
+    {
+     "clave": "coste:enoc_no_mas_de_un_aliado",
+     "texto": "Si no controlas más de un Aliado, reduce su coste en un Oro.",
+     "efecto": "reducir",
+     "n": 1,
+     "minimo": 0,
+     "condicion": {
+      "tipo": "controlas_como_maximo",
+      "de": "aliado",
+      "n": 1
+     }
+    }
+   ]
+  },
+  "0186": {
+   "continuas": [
+    {
+     "clave": "cont:carro_portador_fuerza_furia_imbloqueable_destierro",
+     "texto": "El portador gana 1 de Fuerza, Furia, es Imbloqueable y su daño de combate es enviado al Destierro.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      },
+      {
+       "tipo": "keyword",
+       "keyword": "furia"
+      },
+      {
+       "tipo": "keyword",
+       "keyword": "imbloqueable"
+      },
+      {
+       "tipo": "dano_combate",
+       "destino": "destierro"
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: ETB (busca en tu Castillo una carta que no sea Talismán y ponla en tu mano, A1_buscar) y continua del portador (D.DANO 1B-2): +1 de Fuerza, Furia, Imbloqueable y su daño de combate al Destierro."
+  },
+  "0203": {
+   "continuas": [
+    {
+     "clave": "cont:arco_triunfo_aliados_controlados_mas1_y_destierro",
+     "texto": "Los Aliados que controlas ganan 1 de Fuerza y su daño de combate es enviado al Destierro.",
+     "ambito": "aliados_propios",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      },
+      {
+       "tipo": "dano_combate",
+       "destino": "destierro"
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.MOSTRAR/D.DANO): al entrar o salir del juego, muestra del tope de tu Castillo hasta un Aliado o Totem de coste 2, lo pone en juego o en tu mano (eleccion de destino tras la revelacion, AMB-102) y baraja el resto; tus Aliados ganan 1 de Fuerza y su dano de combate va al Destierro."
+  },
+  "0247": {
+   "continuas": [
+    {
+     "clave": "cont:nefandos_demas_dano_destierro",
+     "texto": "Tus demás Aliados ... hacen daño de combate al Destierro.",
+     "ambito": "aliados_propios",
+     "excluye_fuente": true,
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "dano_combate",
+       "destino": "destierro"
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Conectada la parte de destino (D.DANO 1B-2): tus demás Aliados hacen daño de combate al Destierro. FALTA «Tus demás Aliados no pueden ser Desterrados»: la restricción «ser_desterrado» no tiene forma de excluir a la fuente (soporte de restricciones con excluye_fuente) y no se conecta hasta añadirlo."
+  },
+  "0118": {
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:furfur_destierra_de_cementerio",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "hasta",
+       "n": 1,
+       "v": "desterrar",
+       "params": {
+        "a": "ambos",
+        "zonas": [
+         "cementerio"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "evento": "dano_combate",
+     "clave": "dano:furfur_barajar_robar_descartar",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": "fuente"
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      },
+      {
+       "v": "descartar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.COMBATE/D.ZONAS): Indestructible impresa; ETB «Destierra hasta una carta de un Cementerio»; y «si hace daño de combate, Barájalo, Roba una carta y Descarta una carta de tu mano» (`barajar` de la propia fuente, luego `robar` y `descartar`). AMB-146: el ETB usa `a: ambos` con n=1, equivalente a «un Cementerio» porque UNA carta no puede mezclar dos Cementerios; no se abre el modo de misma-zona de `barajar` porque no cambiaria ninguna resolucion observable."
+  },
+  "0217": {
+   "activadas": [
+    {
+     "clave": "activada:flor_lis_cancela_ataque",
+     "texto": "Puedes Descartar un Oro para cancelar el ataque de hasta dos Aliados de coste 2 o menos.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "descartar",
+      "n": 1,
+      "zona": "mano",
+      "filtro": "oro"
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "atacantes",
+       "clase": "carta",
+       "zonas": [
+        "linea_ataque"
+       ],
+       "de": "rival",
+       "filtro": "coste_2_o_menos",
+       "n": 2,
+       "minimo": 0
+      }
+     ],
+     "programa": [
+      {
+       "v": "cancelar_ataque",
+       "params": {
+        "carta": {
+         "ref": "atacantes"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.COMBATE): ETB «muestra cartas del tope de tu Castillo hasta mostrar un Oro, ponlo en tu mano y Baraja el resto» y activada «Descartar un Oro para cancelar el ataque de hasta dos Aliados oponentes de coste 2 o menos», elegidos en el Paso A."
+  },
+  "0256": {
+   "continuas": [
+    {
+     "clave": "cont:cannon_portador_mas2_furia",
+     "texto": "El portador gana 2 de Fuerza y Furia.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 2
+      },
+      {
+       "tipo": "keyword",
+       "keyword": "furia"
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba2",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    },
+    {
+     "evento": "ataque",
+     "clave": "ataque:cannon_elegir_bloqueador",
+     "op": "secuencia",
+     "opcional": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "bloqueador",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa"
+       ],
+       "de": "rival",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "pasos": [
+      {
+       "v": "elegir_bloqueador",
+       "params": {
+        "carta": {
+         "ref": "bloqueador"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote O, AMB-189/191): ETB que Roba dos; continua del portador con +2 de Fuerza y Furia (ambito `portador`); disparada `ataque` del portador que puede fijar un bloqueador oponente (`elegir_bloqueador`, opcional); y activada de respuesta que se Destierra a si misma (coste `desterrar` con `fuente`) para Anular un Talisman (`jugada_en_curso`) o prevenir que un Aliado sea afectado por un efecto oponente (`prevenir` con objeto `accion_prevenible`).",
+   "texto": "El portador gana 2 de Fuerza y Furia.\nCuando entra en juego, Roba dos cartas.\nCuando el portador ataca, puedes elegir un Aliado oponente para que lo bloquee.\nPuedes Desterrarlo para Anular un Talismán o prevenir que un Aliado sea afectado por un efecto oponente.",
+   "activadas": [
+    {
+     "clave": "activada:cannon_desterrar_anular_o_prevenir",
+     "texto": "Puedes Desterrarlo para Anular un Talismán o prevenir que un Aliado sea afectado por un efecto oponente.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "requiere_tipo": "arma",
+     "opciones": [
+      {
+       "id": "anular",
+       "respuesta": {
+        "categoria": "anular"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "talisman",
+         "clase": "jugada_en_curso",
+         "de": "cualquiera",
+         "filtro": "talisman"
+        }
+       ],
+       "programa": [
+        {
+         "v": "anular",
+         "params": {
+          "carta": {
+           "ref": "talisman"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "prevenir",
+       "respuesta": {
+        "categoria": "prevenir"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "objeto",
+         "clase": "accion_prevenible",
+         "de": "cualquiera",
+         "n": 1,
+         "filtro": "aliado"
+        }
+       ],
+       "programa": [
+        {
+         "v": "prevenir",
+         "params": {
+          "carta": {
+           "ref": "objeto"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "0294": {
+   "continuas": [
+    {
+     "clave": "cont:cannon_portador_mas2_furia",
+     "texto": "El portador gana 2 de Fuerza y Furia.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 2
+      },
+      {
+       "tipo": "keyword",
+       "keyword": "furia"
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba2",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    },
+    {
+     "evento": "ataque",
+     "clave": "ataque:cannon_elegir_bloqueador",
+     "op": "secuencia",
+     "opcional": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "bloqueador",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa"
+       ],
+       "de": "rival",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "pasos": [
+      {
+       "v": "elegir_bloqueador",
+       "params": {
+        "carta": {
+         "ref": "bloqueador"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote O; reimpresion de #256, AMB-189/191): mismas clausulas que #256 Cañon Helios (ETB Roba dos, aura de portador +2 de Fuerza y Furia, bloqueador forzado al atacar y activada de Desterrarse para Anular un Talisman o prevenir que un Aliado sea afectado).",
+   "texto": "El portador gana 2 de Fuerza y Furia.\nCuando entra en juego, Roba dos cartas.\nCuando el portador ataca, puedes elegir un Aliado oponente para que lo bloquee.\nPuedes Desterrarlo para Anular un Talismán o prevenir que un Aliado sea afectado por un efecto oponente.",
+   "activadas": [
+    {
+     "clave": "activada:cannon_desterrar_anular_o_prevenir",
+     "texto": "Puedes Desterrarlo para Anular un Talismán o prevenir que un Aliado sea afectado por un efecto oponente.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "requiere_tipo": "arma",
+     "opciones": [
+      {
+       "id": "anular",
+       "respuesta": {
+        "categoria": "anular"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "talisman",
+         "clase": "jugada_en_curso",
+         "de": "cualquiera",
+         "filtro": "talisman"
+        }
+       ],
+       "programa": [
+        {
+         "v": "anular",
+         "params": {
+          "carta": {
+           "ref": "talisman"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "prevenir",
+       "respuesta": {
+        "categoria": "prevenir"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "objeto",
+         "clase": "accion_prevenible",
+         "de": "cualquiera",
+         "n": 1,
+         "filtro": "aliado"
+        }
+       ],
+       "programa": [
+        {
+         "v": "prevenir",
+         "params": {
+          "carta": {
+           "ref": "objeto"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "0145": {
+   "programa": [
+    {
+     "evento": "entrada",
+     "clave": "entrada:llave_aliado_con_furia_bota",
+     "cuando": {
+      "jugador": "propio",
+      "filtro": "con_furia"
+     },
+     "una_vez_por_turno": false,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "n": 1,
+        "a": "rival"
+       }
+      }
+     ],
+     "frecuencia_entrada": "por_carta"
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.FILTRO): «Cuando un Aliado con Furia entra en juego bajo tu control, tu oponente Bota una carta» (observador de entrada con `cuando.filtro: con_furia`, sin límite por turno) y «Tus Aliados ganan 1 de Fuerza e Indestructible»."
+  },
+  "0032": {
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:cain_baraja_o_roba",
+     "modos_declaracion": [
+      {
+       "id": "barajar_una",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta_coste_2_o_menos",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "coste_2_o_menos",
+         "n": 1,
+         "minimo": 0
+        }
+       ],
+       "pasos": [
+        {
+         "v": "barajar",
+         "params": {
+          "carta": {
+           "ref": "carta_coste_2_o_menos"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "robar_dos",
+       "pasos": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "evento": "dano_combate",
+     "clave": "dano:cain_baraja_busca_dos_y_juega_uno",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": "fuente"
+       }
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "jugar",
+        "filtro": "aliado_coste_2_o_menos",
+        "autorizar_jugar_desde_origen": true,
+        "sin_pagar_coste_impreso": true
+       }
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "mano",
+        "filtro": "aliado_coste_2_o_menos"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.COMBATE): ETB «Baraja hasta una carta de coste 2 o menos o Roba dos cartas» y disparador «cuando haga dano de combate, puedes Barajarlo para buscar dos Aliados de coste 2 o menos en tu Castillo; juega uno sin pagar su coste y pon el otro en tu mano»."
+  }
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "-_nota": "prueba",
+ "cartas": {
+  "0084": {
+   "nombre": "Nimrod",
+   "texto": "Furia. Imbloqueable. Cuando haga daño, puedes Barajarlo en tu Castillo para poner en tu Línea de Defensa una carta de un Cementerio como un Aliado de Fuerza 3 con la habilidad \"A los jugadores les cuesta un Oro adicional jugar Talismanes\".",
+   "programa": [
+    {
+     "evento": "dano_combate",
+     "clave": "dano:nimrod_barajarse_por_aliado",
+     "opcional": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "fuente": true,
+      "n": 1
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "pagar_coste_disparador"
+      },
+      {
+       "v": "poner_en_juego",
+       "params": {
+        "n": 1,
+        "desde": "cementerio",
+        "alcance": "ambos",
+        "filtro": "aliado",
+        "conversion": {
+         "a": "aliado",
+         "fuerza": 3,
+         "habilidad": {
+          "texto": "A los jugadores les cuesta un Oro adicional jugar Talismanes.",
+          "modificadores_coste": [
+           {
+            "clave": "cont:nimrod_aliado_talismanes_cuestan_mas",
+            "texto": "A los jugadores les cuesta un Oro adicional jugar Talismanes.",
+            "aplica": "jugar",
+            "efecto": "aumentar",
+            "n": 1,
+            "objetivo": {
+             "quien": "todas",
+             "tipo": "talisman"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONVERTIR/D.COSTE): Furia e Imbloqueable impresas; al hacer dano de combate puedes barajarlo en tu Castillo como coste para poner en juego una carta de un Cementerio como Aliado de Fuerza 3 con la habilidad concedida ?a los jugadores les cuesta un Oro adicional jugar Talismanes? (AMB-096: solo Aliados, por el alcance de poner_en_juego)."
+  }
+ },
+ "_nota": "F4 oleada 3 / D.CONVERTIR: #084 Nimrod (dano de combate: barajarse como coste para poner un Aliado de un Cementerio como Aliado de Fuerza 3 con la habilidad concedida de recargo a Talismanes)."
+}

@@ -1,0 +1,47 @@
+{
+ "_nota": "F4 oleada 3 / D.FILTRO: #062 Quinto Sello.",
+ "cartas": {
+  "0062": {
+   "nombre": "Quinto Sello",
+   "texto": "Busca un Sello en tu Castillo y ponlo en tu mano. Baraja hasta cinco cartas de los Cementerios y juega hasta un Aliado de tu Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0 o un Sello pagando su coste. Si está en tu Cementerio, no se pueden poner en juego más de cinco Aliados por turno.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "buscar",
+      "params": {
+       "n": 1,
+       "origen": "castillo_propio",
+       "destino": "mano",
+       "filtro": "nombre_sello"
+      }
+     },
+     {
+      "v": "barajar",
+      "params": {
+       "n": 5,
+       "hasta": true,
+       "objetivo": "cementerio",
+       "de": "cualquiera"
+      }
+     },
+     {
+      "v": "jugar",
+      "params": {
+       "origen": "cementerio",
+       "filtro": "aliado",
+       "reduccion_coste": {
+        "cantidad": 1,
+        "minimo": 0
+       },
+       "opcional": true
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Parcial (dictamen 2026-11-07): «hasta un Aliado» admite CERO: la rama de jugar se ofrece como opcional (puedes no jugar nada aunque tengas Aliado o Sello). Sigue pendiente del dictamen anterior la rama «o un Sello pagando su coste» y el limite global de cinco Aliados por turno mientras Quinto Sello esta en el Cementerio."
+  }
+ }
+}

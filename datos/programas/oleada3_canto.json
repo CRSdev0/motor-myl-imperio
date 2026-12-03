@@ -1,0 +1,128 @@
+{
+ "_nota": "F4 oleada 3 / D.RESP: #166 Canto de los Serafin.",
+ "cartas": {
+  "0166": {
+   "nombre": "Canto de los Serafin",
+   "texto": "Anula una carta oponente. Si es un Aliado, puedes ponerlo en juego como un Aliado sin habilidad bajo tu control. Elige entre Robar dos cartas, Desterrar una carta oponente que no sea Oro o no recibir daño este turno.",
+   "resolucion_talisman": {
+    "modos_declaracion": [
+     {
+      "id": "anular_y_robar",
+      "respuesta": {
+       "categoria": "anular"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "jugada",
+        "clase": "jugada_en_curso",
+        "de": "rival"
+       }
+      ],
+      "programa": [
+       {
+        "v": "anular",
+        "params": {
+         "carta": {
+          "ref": "jugada"
+         },
+         "destino": {
+          "a": "juego",
+          "conversion": {
+           "a": "aliado",
+           "sin_habilidad": true
+          }
+         }
+        }
+       },
+       {
+        "v": "robar",
+        "params": {
+         "n": 2
+        }
+       }
+      ]
+     },
+     {
+      "id": "anular_y_desterrar",
+      "respuesta": {
+       "categoria": "anular"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "jugada",
+        "clase": "jugada_en_curso",
+        "de": "rival"
+       }
+      ],
+      "programa": [
+       {
+        "v": "anular",
+        "params": {
+         "carta": {
+          "ref": "jugada"
+         },
+         "destino": {
+          "a": "juego",
+          "conversion": {
+           "a": "aliado",
+           "sin_habilidad": true
+          }
+         }
+        }
+       },
+       {
+        "v": "desterrar",
+        "params": {
+         "n": 1,
+         "a": "rival",
+         "filtro": "no_oro"
+        }
+       }
+      ]
+     },
+     {
+      "id": "anular_y_sin_dano",
+      "respuesta": {
+       "categoria": "anular"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "jugada",
+        "clase": "jugada_en_curso",
+        "de": "rival"
+       }
+      ],
+      "programa": [
+       {
+        "v": "anular",
+        "params": {
+         "carta": {
+          "ref": "jugada"
+         },
+         "destino": {
+          "a": "juego",
+          "conversion": {
+           "a": "aliado",
+           "sin_habilidad": true
+          }
+         }
+        }
+       },
+       {
+        "v": "suprimir_dano",
+        "params": {
+         "via": "todo",
+         "vigencia": "fin_turno",
+         "alcance": "controlador"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.RESP/D.CONVERTIR): respuesta que Anula una carta oponente; si es un Aliado, entra en juego bajo tu control como Aliado sin habilidad (AMB-099) y elige entre Robar dos, Desterrar una carta oponente que no sea Oro o no recibir dano este turno."
+  }
+ }
+}

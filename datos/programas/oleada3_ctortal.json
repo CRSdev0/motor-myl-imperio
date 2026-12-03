@@ -1,0 +1,409 @@
+{
+ "_nota": "F4 oleada 3 / D.CTORTAL (constructores en la resolucion de un Talisman): #194, #242, #100 y #099 (cartas nuevas) y #232 (completada en F3_convertir.json). Ver Documentacion/jugabilidad/F4_oleada3_ctortal.md.",
+ "cartas": {
+  "0194": {
+   "nombre": "Fantasma del Puente",
+   "texto": "Baraja y/o Destierra hasta cuatro cartas de los Cementerios. Roba dos cartas.\nEn tu Vigilia, si está en tu Cementerio, puedes Barajar este Talismán en tu Castillo.\nSi Botas esta carta desde tu Castillo por daño, dejas de Botar cartas y Destierra este Talismán.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [
+     {
+      "clase": "carta",
+      "zonas": [
+       "cementerio"
+      ],
+      "de": "cualquiera",
+      "n": 4,
+      "minimo": 0,
+      "presupuesto": {
+       "grupo": "reparto",
+       "max": 4
+      },
+      "clave": "barajar"
+     },
+     {
+      "clase": "carta",
+      "zonas": [
+       "cementerio"
+      ],
+      "de": "cualquiera",
+      "n": 4,
+      "minimo": 0,
+      "presupuesto": {
+       "grupo": "reparto",
+       "max": 4
+      },
+      "clave": "desterrar",
+      "distinta_de": [
+       "barajar"
+      ]
+     }
+    ],
+    "programa": [
+     {
+      "op": "repartir",
+      "n": 4,
+      "verbos": [
+       {
+        "v": "barajar",
+        "params": {
+         "carta": {
+          "ref": "barajar"
+         }
+        }
+       },
+       {
+        "v": "desterrar",
+        "params": {
+         "carta": {
+          "ref": "desterrar"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "v": "robar",
+      "params": {
+       "n": 2
+      }
+     }
+    ]
+   },
+   "activadas": [
+    {
+     "clave": "activada:fantasma_vigilia_barajarlo",
+     "texto": "En tu Vigilia, si está en tu Cementerio, puedes Barajar este Talismán en tu Castillo.",
+     "zona": "cementerio",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "programa": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": "fuente"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.CTORTAL): Baraja y/o Destierra hasta cuatro cartas de los Cementerios (`repartir` con ranuras de presupuesto compartido elegidas en el Paso A, ECL-011 P1 / ECL-027 O1) y Roba dos; activada de Vigilia desde el Cementerio; y la tercera clausula es el Escudo de Dano del motor en linea (`state.es_escudo_dano`: «dejas de Botar cartas»)."
+  },
+  "0242": {
+   "nombre": "Hijo Mortal",
+   "texto": "Exhumar. \nCuando lo juegues, elige hasta dos efectos:\n- Una carta en juego pierde su habilidad hasta tu próximo turno.\n- Destruye una carta de coste 2 o menos.\n- Busca una carta en tu Castillo y ponla en tu mano.",
+   "resolucion_talisman": {
+    "elige": {
+     "min": 1,
+     "max": 2
+    },
+    "modos_declaracion": [
+     {
+      "id": "silenciar",
+      "objetivos_declaracion": [
+       {
+        "clave": "carta_en_juego",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "perder_habilidad",
+        "params": {
+         "carta": {
+          "ref": "carta_en_juego"
+         },
+         "duracion": "proximo_turno"
+        }
+       }
+      ]
+     },
+     {
+      "id": "destruir",
+      "objetivos_declaracion": [
+       {
+        "clave": "carta_coste_2",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "coste_2_o_menos",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "destruir",
+        "params": {
+         "carta": {
+          "ref": "carta_coste_2"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "buscar",
+      "programa": [
+       {
+        "v": "buscar",
+        "params": {
+         "n": 1,
+         "origen": "castillo_propio",
+         "destino": "mano"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.CTORTAL): Exhumar (palabra clave impresa) y tres modos de los que se eligen uno o dos en el Paso A (`elige: {min: 1, max: 2}`; «hasta dos efectos» con el umbral del 0 % de ECL-007 exige al menos uno), resueltos en el orden impreso."
+  },
+  "0100": {
+   "nombre": "Legión Celestial",
+   "texto": "Elige efectos según las Razas que controles: - Eterno: Genera un Oro para jugar Tótem. - Faerie: Hasta dos Aliados pierden 3 de Fuerza permanentemente. - Sacerdote: Baraja y/o Destierra hasta seis cartas de los Cementerios y Roba una carta.",
+   "resolucion_talisman": {
+    "elige": {
+     "min": 1,
+     "max": 3
+    },
+    "modos_declaracion": [
+     {
+      "id": "eterno",
+      "condicion": {
+       "t": "controlas_al_menos",
+       "de": "aliado",
+       "n": 1,
+       "raza": "eterno"
+      },
+      "programa": [
+       {
+        "v": "generar_oro",
+        "params": {
+         "n": 1,
+         "restriccion": {
+          "accion": "jugar_carta",
+          "tipo": "Tótems"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "faerie",
+      "condicion": {
+       "t": "controlas_al_menos",
+       "de": "aliado",
+       "n": 1,
+       "raza": "faerie"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "aliados_faerie",
+        "clase": "carta",
+        "zonas": [
+         "linea_defensa",
+         "linea_ataque"
+        ],
+        "de": "cualquiera",
+        "filtro": "aliado",
+        "n": 2,
+        "minimo": 0
+       }
+      ],
+      "programa": [
+       {
+        "v": "modificar_fuerza",
+        "params": {
+         "carta": {
+          "ref": "aliados_faerie"
+         },
+         "n": 3,
+         "signo": "pierde",
+         "duracion": "permanente"
+        }
+       }
+      ]
+     },
+     {
+      "id": "sacerdote",
+      "condicion": {
+       "t": "controlas_al_menos",
+       "de": "aliado",
+       "n": 1,
+       "raza": "sacerdote"
+      },
+      "objetivos_declaracion": [
+       {
+        "clase": "carta",
+        "zonas": [
+         "cementerio"
+        ],
+        "de": "cualquiera",
+        "n": 6,
+        "minimo": 0,
+        "presupuesto": {
+         "grupo": "reparto",
+         "max": 6
+        },
+        "clave": "barajar"
+       },
+       {
+        "clase": "carta",
+        "zonas": [
+         "cementerio"
+        ],
+        "de": "cualquiera",
+        "n": 6,
+        "minimo": 0,
+        "presupuesto": {
+         "grupo": "reparto",
+         "max": 6
+        },
+        "clave": "desterrar",
+        "distinta_de": [
+         "barajar"
+        ]
+       }
+      ],
+      "programa": [
+       {
+        "op": "repartir",
+        "n": 6,
+        "verbos": [
+         {
+          "v": "barajar",
+          "params": {
+           "carta": {
+            "ref": "barajar"
+           }
+          }
+         },
+         {
+          "v": "desterrar",
+          "params": {
+           "carta": {
+            "ref": "desterrar"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "v": "robar",
+        "params": {
+         "n": 1
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.CTORTAL, E.RAZAS de ECL-010): se eligen en el Paso A uno o mas efectos de las Razas que controlas (basta un Aliado propio con la Raza actual; `elige: {min: 1, max: 3}` y `condicion` por modo); Eterno genera un Oro para jugar Totems, Faerie hace perder 3 de Fuerza permanentemente a hasta dos Aliados, Sacerdote reparte hasta seis cartas entre Barajar y Desterrar de los Cementerios y roba una."
+  },
+  "0099": {
+   "nombre": "Legión Demoniaca",
+   "texto": "Elige efectos según las Razas que controles: - Bestia: Tus Aliados de coste 1 o menos ganan Furia e Indestructible por el turno. - Dragón: Genera un Oro para jugar Aliados de coste 3 o más. - Sombra: Busca tres cartas de distinto nombre en el Castillo oponente y Destiérralas.",
+   "resolucion_talisman": {
+    "elige": {
+     "min": 1,
+     "max": 3
+    },
+    "modos_declaracion": [
+     {
+      "id": "bestia",
+      "condicion": {
+       "t": "controlas_al_menos",
+       "de": "aliado",
+       "n": 1,
+       "raza": "bestia"
+      },
+      "programa": [
+       {
+        "v": "conceder_keyword",
+        "params": {
+         "keyword": "furia",
+         "todas": true,
+         "zona": "en_juego",
+         "de": "propio",
+         "filtro": "aliado_coste_1_o_menos",
+         "duracion": "turno"
+        }
+       },
+       {
+        "v": "conceder_keyword",
+        "params": {
+         "keyword": "indestructible",
+         "todas": true,
+         "zona": "en_juego",
+         "de": "propio",
+         "filtro": "aliado_coste_1_o_menos",
+         "duracion": "turno"
+        }
+       }
+      ]
+     },
+     {
+      "id": "dragon",
+      "condicion": {
+       "t": "controlas_al_menos",
+       "de": "aliado",
+       "n": 1,
+       "raza": "dragon"
+      },
+      "programa": [
+       {
+        "v": "generar_oro",
+        "params": {
+         "n": 1,
+         "restriccion": {
+          "accion": "jugar_carta",
+          "tipo": "Aliados",
+          "coste_impreso_min": 3
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "sombra",
+      "condicion": {
+       "t": "controlas_al_menos",
+       "de": "aliado",
+       "n": 1,
+       "raza": "sombra"
+      },
+      "programa": [
+       {
+        "v": "buscar",
+        "params": {
+         "n": 3,
+         "castillo": "rival",
+         "destino": "destierro",
+         "filtro": "distinto_nombre_entre_ellas"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.CTORTAL, E.RAZAS de ECL-010): se eligen en el Paso A uno o mas efectos de las Razas que controlas; Bestia da Furia e Indestructible por el turno a todos tus Aliados de coste 1 o menos (conjunto fijado al resolver, `todas`), Dragon genera un Oro para Aliados de coste 3 o mas y Sombra busca tres cartas de distinto nombre en el Castillo oponente y las Destierra."
+  }
+ }
+}

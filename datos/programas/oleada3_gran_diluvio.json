@@ -1,0 +1,155 @@
+{
+ "_nota": "F4 oleada 3 / D.COSTE + D.ELIGERIVAL: #021 Gran Diluvio y su reimpresion #040 (mismo diseno).",
+ "cartas": {
+  "0021": {
+   "nombre": "Gran Diluvio",
+   "texto": "Descarta hasta dos cartas para reducir su coste en esa misma cantidad de Oros. Elige un efecto: \n - Anula una carta que no sea Aliado, Destierra esa carta y tres cartas del tope de un Castillo.\n - Tu oponente Descarta dos cartas de su mano.\n - Cada jugador elige uno de sus Aliados y Baraja el resto.",
+   "reduccion_por_descarte": {
+    "n": 2,
+    "hasta": true
+   },
+   "resolucion_talisman": {
+    "elige": 1,
+    "modos_declaracion": [
+     {
+      "id": "anular_y_desterrar",
+      "objetivos_declaracion": [
+       {
+        "clave": "carta",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "no_aliado",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "desterrar",
+        "params": {
+         "carta": {
+          "ref": "carta"
+         }
+        }
+       },
+       {
+        "v": "desterrar",
+        "params": {
+         "n": 3,
+         "zonas": [
+          "tope_castillo"
+         ],
+         "a": "rival"
+        }
+       }
+      ]
+     },
+     {
+      "id": "oponente_descarta_dos",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "v": "descartar",
+        "params": {
+         "n": 2,
+         "a": "rival"
+        }
+       }
+      ]
+     },
+     {
+      "id": "cada_jugador_elige_un_aliado",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "op": "elegir_cada_jugador",
+        "por_coste": false
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Pendiente de decision del usuario: el modo ?Anula una carta que no sea Aliado? se implementa con AMB-118 como Destierro de una carta EN JUEGO (lectura conservadora), no como Anular una jugada en curso. Mezclar un modo de respuesta con los otros dos modos exige cambiar el contrato de Talismanes. AMB-118 no esta canonizado como CP. Pregunta en PREGUNTAS_USUARIO.md."
+  },
+  "0040": {
+   "nombre": "Gran Diluvio",
+   "texto": "Descarta hasta dos cartas para reducir su coste en esa misma cantidad de Oros. Elige un efecto: \n - Anula una carta que no sea Aliado, Destierra esa carta y tres cartas del tope de un Castillo.\n - Tu oponente Descarta dos cartas de su mano.\n - Cada jugador elige uno de sus Aliados y Baraja el resto.",
+   "reduccion_por_descarte": {
+    "n": 2,
+    "hasta": true
+   },
+   "resolucion_talisman": {
+    "elige": 1,
+    "modos_declaracion": [
+     {
+      "id": "anular_y_desterrar",
+      "objetivos_declaracion": [
+       {
+        "clave": "carta",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "no_aliado",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "desterrar",
+        "params": {
+         "carta": {
+          "ref": "carta"
+         }
+        }
+       },
+       {
+        "v": "desterrar",
+        "params": {
+         "n": 3,
+         "zonas": [
+          "tope_castillo"
+         ],
+         "a": "rival"
+        }
+       }
+      ]
+     },
+     {
+      "id": "oponente_descarta_dos",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "v": "descartar",
+        "params": {
+         "n": 2,
+         "a": "rival"
+        }
+       }
+      ]
+     },
+     {
+      "id": "cada_jugador_elige_un_aliado",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "op": "elegir_cada_jugador",
+        "por_coste": false
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Pendiente de decision del usuario: el modo ?Anula una carta que no sea Aliado? se implementa con AMB-118 como Destierro de una carta EN JUEGO (lectura conservadora), no como Anular una jugada en curso. Mezclar un modo de respuesta con los otros dos modos exige cambiar el contrato de Talismanes. AMB-118 no esta canonizado como CP. Pregunta en PREGUNTAS_USUARIO.md."
+  }
+ }
+}

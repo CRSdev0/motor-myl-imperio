@@ -1,0 +1,38 @@
+{
+  "_nota": "Registro de fallos aleatorios convertidos en pruebas permanentes. Cada entrada debe poder reproducirse con el comando indicado. No se borran: si deja de aplicar, se marca obsoleto con motivo.",
+  "regresiones": [
+    {
+      "id": "REG-001",
+      "fecha": "2026-11-02",
+      "sintoma": "KeyError: 'dano_combate' al resolver dos disparadas simultaneas de dano de combate",
+      "causa": "Game._continuar_disparadores_entrada mapea el verbo del evento a una etiqueta de orden; 'bloqueo' y 'dano_combate' no estaban en el mapa",
+      "semilla": 24,
+      "hashseed": 11,
+      "comando": "python tests/test_regresion.py --desde 24 --partidas 1",
+      "prueba": "tests/test_combate_eventos.py::EventosDeCombate::test_dos_disparadas_de_dano_combate_se_ordenan",
+      "estado": "corregido"
+    },
+    {
+      "id": "REG-002",
+      "fecha": "2026-11-02",
+      "sintoma": "partidas de test_regresion no reproducibles: el bot usaba el random global",
+      "causa": "jugar_una seleccionaba bot_aleatorio, que llama random.choice sin semilla local",
+      "semilla": "cualquier semilla no divisible por 3",
+      "hashseed": "cualquiera",
+      "comando": "python tests/test_regresion.py --desde 24 --partidas 1",
+      "prueba": "tests/test_regresion.py (RNG local) y test_determinismo_hashseed",
+      "estado": "corregido"
+    },
+    {
+      "id": "REG-003",
+      "fecha": "2026-11-02",
+      "sintoma": "la partida no termina: el bot repite una activada que el motor ofrece pero rechaza con 'la habilidad declarada no resolveria mas de un 0 % del efecto'",
+      "causa": "el cierre de una ranura de objetivos se validaba de forma optimista: supon?a que a?n pod?a completarse con otras candidatas, aunque el objetivo elegido no fuera afectable y agotara el presupuesto de suma. Al declarar, el umbral del 0 % lo rechazaba y el bot repet?a la acci?n",
+      "semilla": 1690,
+      "hashseed": "cualquiera",
+      "comando": "python tests/test_regresion.py --desde 1690 --partidas 1",
+      "prueba": "tests/test_filtro_declarativo.py::SumaDeCostes::test_c264_objetivo_indesterrable_no_cierra_la_seleccion",
+      "estado": "corregido"
+    }
+  ]
+}

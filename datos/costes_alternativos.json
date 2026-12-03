@@ -1,0 +1,79 @@
+{
+ "_nota": "Costes ALTERNATIVOS: cartas cuyo texto ofrece una segunda forma de pagar, distinta de su coste impreso. Aqui hay TRES entradas: #133 Azazel (Botar dos cartas) y #276/#291 Colapso Global (Desterrar una carta de tu mano, solo como respuesta; ECL-010 E.COLAPSO, ECL-024). Las otras cartas con 'puedes Botar' NO son esto: #014/#047 Belfegor y #147 Marchosias cobran el botar como coste de JUGAR DESDE EL CEMENTERIO pagando ademas su coste, y #237 Belial lo cobra como coste de un efecto. Lo que si aparece mucho mas es 'sin pagar su coste' como EFECTO de otra carta (~17 cartas), que no es un coste alternativo: es una jugada gratis concedida por un efecto, y no se modela aqui.",
+ "_reglas": "Paquetes CERRADOS e indivisibles (dictamen, punto 5). No existe pago hibrido ni fraccionado: o el 100% del coste impreso, o el 100% del alternativo. El modo por defecto es SIEMPRE el impreso.",
+ "_legalidad": "Un coste alternativo solo se puede elegir si la jugada es LEGAL. Con Mar de Azufre #174 en juego esta prohibido jugar sin pagar su coste, con lo cual la opcion alternativa no se puede ni declarar: no es 'se cobra lo que falte'.",
+ "cartas": {
+  "0133": {
+   "nombre": "Azazel",
+   "texto": "Puedes Botar dos cartas para jugarlo sin pagar su coste.",
+   "alternativo": {
+    "accion": "botar",
+    "n": 2,
+    "texto": "Botar dos cartas"
+   },
+   "limite_una_vez_por_turno": "No aplica al COSTE: el texto de Azazel no lo dice. La restriccion de una vez por turno la pone Tablas del Juramento #116 y afecta a cualquier jugada gratis, viniera de donde viniera. Se declara aqui para que conste que esdecision de la otra carta, no de esta.",
+   "nota_adicional": "Azazel se juega normalmente desde la mano pagando 1 Oro. El botar de su coste alternativo son cartas de SU PROPIO Castillo, del tope y a ciegas, y si son las ultimas pierde la partida en el Paso B sin que Azazel llegue a tocarla (dictamen de la regla de arrastre/botar).",
+   "completo": true
+  },
+  "0276": {
+   "nombre": "Colapso Global",
+   "texto": "En respuesta a que tu oponente fuera a mirar tu mano o buscar cartas en un Castillo, puedes Desterrar una carta de tu mano para jugarlo sin pagar su coste.",
+   "alternativo": {
+    "accion": "desterrar",
+    "n": 1,
+    "zona": "Mano",
+    "texto": "Desterrar una carta de tu mano"
+   },
+   "condicion_ventana": [
+    "mirar_mano",
+    "buscar_castillo"
+   ],
+   "nota_ventana": "ECL-010 E.COLAPSO: la via gratuita solo existe si el efecto respondido va a mirar tu Mano o a buscar en un Castillo, con la zona conocida en el Paso D; contra una busqueda en otra zona solo se juega pagando su coste (1 Oro). La propia carta (que se esta jugando) no puede ser la desterrada.",
+   "completo": true
+  },
+  "0291": {
+   "nombre": "Colapso Global",
+   "texto": "En respuesta a que tu oponente fuera a mirar tu mano o buscar cartas en un Castillo, puedes Desterrar una carta de tu mano para jugarlo sin pagar su coste.",
+   "alternativo": {
+    "accion": "desterrar",
+    "n": 1,
+    "zona": "Mano",
+    "texto": "Desterrar una carta de tu mano"
+   },
+   "condicion_ventana": [
+    "mirar_mano",
+    "buscar_castillo"
+   ],
+   "nota_ventana": "ECL-010 E.COLAPSO: la via gratuita solo existe si el efecto respondido va a mirar tu Mano o a buscar en un Castillo, con la zona conocida en el Paso D; contra una busqueda en otra zona solo se juega pagando su coste (1 Oro). La propia carta (que se esta jugando) no puede ser la desterrada.",
+   "completo": true
+  },
+  "0023": {
+   "nombre": "Fuego Purificador",
+   "texto": "En respuesta a que un Oro que controles fuera a ser afectado por un efecto oponente, puedes jugar este Talismán sin pagar su coste y Destiérralo. Prevén que una carta que controles sea afectada por un efecto oponente.",
+   "alternativo": {
+    "oro": 0,
+    "texto": "Sin pagar su coste (sin componentes)"
+   },
+   "condicion_ventana": [
+    "oro_propio_afectado"
+   ],
+   "destino_via_gratuita": "destierro",
+   "nota_ventana": "ECL-009 D7.6 / F3 etapa 8C-1 (CP-066, CP-082): la via gratuita solo existe si el efecto OPONENTE respondido va a afectar a un Oro que controlas; es una jugada sin pagar su coste (cuenta para #116/#208/#211 y la veta #174) y solo por ella la carta va al Destierro. Pagando su coste (1 Oro) se juega en cualquier Paso D donde su prevencion sea aplicable y va al Cementerio.",
+   "completo": true
+  },
+  "0059": {
+   "nombre": "Fuego Purificador",
+   "texto": "En respuesta a que un Oro que controles fuera a ser afectado por un efecto oponente, puedes jugar este Talismán sin pagar su coste y Destiérralo. Prevén que una carta que controles sea afectada por un efecto oponente.",
+   "alternativo": {
+    "oro": 0,
+    "texto": "Sin pagar su coste (sin componentes)"
+   },
+   "condicion_ventana": [
+    "oro_propio_afectado"
+   ],
+   "destino_via_gratuita": "destierro",
+   "nota_ventana": "ECL-009 D7.6 / F3 etapa 8C-1 (CP-066, CP-082): la via gratuita solo existe si el efecto OPONENTE respondido va a afectar a un Oro que controlas; es una jugada sin pagar su coste (cuenta para #116/#208/#211 y la veta #174) y solo por ella la carta va al Destierro. Pagando su coste (1 Oro) se juega en cualquier Paso D donde su prevencion sea aplicable y va al Cementerio.",
+   "completo": true
+  }
+ }
+}

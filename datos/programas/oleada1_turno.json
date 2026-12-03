@@ -1,0 +1,203 @@
+{
+ "cartas": {
+  "0072": {
+   "nombre": "Remiel",
+   "texto": "Furia. Imbloqueable. Cuando ataca, tu oponente Descarta una carta de su mano. Una vez por turno, cuando una carta sea Descartada, busca en tu Castillo o Cementerio un Aliado y un Arma y ponlas en tu mano.",
+   "programa": [
+    {
+     "evento": "ataque",
+     "clave": "ataque:remiel_oponente_descarta",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "descartar",
+       "params": {
+        "n": 1,
+        "a": "rival"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "descarte",
+     "clave": "descarte:remiel_busca_aliado_y_arma",
+     "una_vez_por_turno": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 2,
+        "destino": "mano",
+        "filtro": "aliado_y_arma_distintos",
+        "origenes": [
+         "castillo_propio",
+         "cementerio_propio"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: Furia e Imbloqueable (texto_flags), ataque y descarte una vez por turno. ECL-012 Q6: «busca en tu Castillo o Cementerio un Aliado y un Arma» es UNA sola busqueda (n=2, un Aliado y un Arma) en UNA zona elegida; el Castillo se baraja una vez."
+  },
+  "0257": {
+   "nombre": "Carcosa",
+   "texto": "Cuando entra en juego y al comienzo del turno oponente, Destierra una carta que no sea Oro o mira la mano de tu oponente y Destierra un Talismán de ahí. Roba una carta.\nAl comienzo de tu turno y cuando salga del juego, tu oponente Bota cuatro cartas.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:carcosa_destierra_o_mira_mano",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "elegir_entre",
+       "clave": "modo_carcosa",
+       "opciones": [
+        {
+         "clave": "desterrar_no_oro",
+         "pasos": [
+          {
+           "v": "desterrar",
+           "params": {
+            "n": 1,
+            "a": "ambos",
+            "filtro": "no_oro"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "mirar_mano_y_desterrar_talisman",
+         "pasos": [
+          {
+           "v": "mirar",
+           "params": {
+            "zona": "mano",
+            "de": "rival",
+            "todas": true
+           }
+          },
+          {
+           "v": "desterrar",
+           "params": {
+            "n": 1,
+            "a": "rival",
+            "zonas": [
+             "mano"
+            ],
+            "filtro": "talisman",
+            "quien_elige": "controlador"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    },
+    {
+     "evento": "comienzo_turno",
+     "turno": "oponente",
+     "clave": "comienzo_turno_oponente:carcosa_destierra_o_mira_mano",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "elegir_entre",
+       "clave": "modo_carcosa",
+       "opciones": [
+        {
+         "clave": "desterrar_no_oro",
+         "pasos": [
+          {
+           "v": "desterrar",
+           "params": {
+            "n": 1,
+            "a": "ambos",
+            "filtro": "no_oro"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "mirar_mano_y_desterrar_talisman",
+         "pasos": [
+          {
+           "v": "mirar",
+           "params": {
+            "zona": "mano",
+            "de": "rival",
+            "todas": true
+           }
+          },
+          {
+           "v": "desterrar",
+           "params": {
+            "n": 1,
+            "a": "rival",
+            "zonas": [
+             "mano"
+            ],
+            "filtro": "talisman",
+            "quien_elige": "controlador"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    },
+    {
+     "evento": "comienzo_turno",
+     "turno": "propio",
+     "clave": "comienzo_turno:carcosa_oponente_bota_cuatro",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "n": 4,
+        "a": "rival"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "salida",
+     "clave": "salida:carcosa_oponente_bota_cuatro",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "n": 4,
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: entrada y comienzo del turno oponente, comienzo del propio turno y salida."
+  }
+ },
+ "reemplaza": [
+  "0257"
+ ]
+}

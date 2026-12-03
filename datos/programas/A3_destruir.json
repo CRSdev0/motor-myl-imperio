@@ -1,0 +1,359 @@
+{
+ "cartas": {
+  "0237": {
+   "nombre": "Belial",
+   "texto": "Puedes Botar dos cartas para subirlo de tu Cementerio a tu mano. Sólo puedes utilizar esta habilidad de Belial una vez por turno.\nCuando entra en juego, Destierra hasta una carta de coste 2 o menos y Roba una carta.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:belial_destierra_y_roba",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "hasta",
+       "n": 1,
+       "v": "desterrar",
+       "params": {
+        "a": "ambos",
+        "filtro": "coste_2_o_menos"
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:belial_botar_dos_subir",
+     "texto": "Puedes Botar dos cartas para subirlo de tu Cementerio a tu mano. Sólo puedes utilizar esta habilidad de Belial una vez por turno.",
+     "zona": "cementerio",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "botar",
+      "n": 2
+     },
+     "programa": [
+      {
+       "v": "subir",
+       "params": {
+        "fuente_propia": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 lote C): ETB «Destierra hasta una carta de coste 2 o menos y Roba una carta» (sin zona = en juego de ambos, ECL-012 Q1) y activada desde el Cementerio, una vez por turno, que Bota dos cartas para subir la propia carta a la Mano (`subir` con `fuente_propia`, como #199). El coste Botar exige dos cartas en el Castillo propio; sin ellas la habilidad no se ofrece."
+  },
+  "0131": {
+   "nombre": "Lamec",
+   "texto": "Puedes pagar un Oro y Desterrarlo de tu mano o Cementerio para prevenir que un Oro sea puesto en juego por un efecto oponente.\n Cuando entra en juego, puedes hacer que cada jugador Destierre dos cartas de su mano.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:lamec_cada_jugador_destierra_dos",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 2,
+        "zonas": [
+         "mano"
+        ],
+        "cada_jugador": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la clausula ETB «puedes hacer que cada jugador Destierre dos cartas de su mano». Falta la activada de pagar un Oro y Desterrarlo de la mano o Cementerio para prevenir que un Oro sea puesto en juego (prevenir, F3)."
+  },
+  "0011": {
+   "nombre": "Leviathan",
+   "texto": "No puede ser Barajado.\nCuando entra en juego, Destierra hasta dos cartas que no sean Oro y Roba dos cartas.\nUna vez por turno, puedes Destruir un Oro que controles para ganar el control de un Oro oponente y en tu Fase Final, Barájalo.\nNo puedes recibir daño de combate.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:leviathan_destierra_y_roba",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "hasta",
+       "n": 2,
+       "v": "desterrar",
+       "params": {
+        "a": "ambos",
+        "filtro": "no_oro"
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:leviathan_roba_oro",
+     "texto": "Una vez por turno, puedes Destruir un Oro que controles para ganar el control de un Oro oponente y en tu Fase Final, Barájalo.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "destruir",
+      "n": 1,
+      "filtro": "oro"
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "oro_rival",
+       "clase": "carta",
+       "zonas": [
+        "reserva_oro",
+        "oro_pagado"
+       ],
+       "de": "rival",
+       "filtro": "oro",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "ganar_control",
+       "params": {
+        "carta": {
+         "ref": "oro_rival"
+        }
+       }
+      },
+      {
+       "v": "retardar",
+       "params": {
+        "evento": "fase_final",
+        "cuando": "este_turno",
+        "clave": "leviathan_baraja_oro",
+        "carta": {
+         "ref": "oro_rival"
+        },
+        "programa": [
+         {
+          "v": "barajar",
+          "params": {
+           "carta": "fuente"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:leviathan_no_barajable",
+     "texto": "No puede ser Barajado",
+     "objetivo": "propia",
+     "prohibe": "ser_barajado",
+     "condiciones": []
+    },
+    {
+     "clave": "restr:leviathan_sin_dano_combate",
+     "texto": "No puedes recibir daño de combate",
+     "objetivo": "jugador",
+     "prohibe": "recibir_dano_combate",
+     "alcance": "controlador",
+     "condiciones": []
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTROL/D.FASE): ETB de destierro y robo; «No puede ser Barajado»; activada que destruye un Oro propio, gana el control de un Oro oponente y lo baraja en tu Fase Final (`retardar`); «No puedes recibir daño de combate» (restricción `recibir_dano_combate`). #049 es su reimpresión."
+  },
+  "0004": {
+   "nombre": "Uriel",
+   "texto": "Puedes jugarlo de tu Destierro pagando su coste. Sólo puedes poner en juego un Uriel por turno. Una vez por turno, Baraja y/o Destierra hasta tres cartas de los Cementerios, Roba una carta y Destierra una carta de tu mano. Cuando sea Desterrado por un Aliado, Baraja un Aliado de coste 2 o más de tu Destierro.",
+   "activadas": [
+    {
+     "clave": "activada:uriel_repartir_roba_destierra",
+     "texto": "Una vez por turno, Baraja y/o Destierra hasta tres cartas de los Cementerios, Roba una carta y Destierra una carta de tu mano.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "op": "repartir",
+       "n": 3,
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      },
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 1,
+        "zonas": [
+         "mano"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la activada «Una vez por turno, Baraja y/o Destierra hasta tres cartas de los Cementerios, Roba una carta y Destierra una carta de tu mano». Faltan: jugarlo de tu Destierro pagando su coste, limite de un Uriel por turno y «Cuando sea Desterrado por un Aliado, Baraja un Aliado de coste 2 o mas de tu Destierro». #054 es su reimpresion (generada)."
+  },
+  "0118": {
+   "nombre": "Furfur",
+   "texto": "Indestructible. Cuando entra en juego, Destierra hasta una carta de un Cementerio. Si hace daño de combate, Barájalo, Roba una carta y Descarta una carta de tu mano.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:furfur_destierra_de_cementerio",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "hasta",
+       "n": 1,
+       "v": "desterrar",
+       "params": {
+        "a": "ambos",
+        "zonas": [
+         "cementerio"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la clausula ETB «Destierra hasta una carta de un Cementerio». Faltan: «Si hace daño de combate, Barajalo, Roba una carta y Descarta una carta» (disparador de daño de combate sin soporte). Indestructible es impresa."
+  },
+  "0133": {
+   "nombre": "Azazel",
+   "texto": "Puedes Botar dos cartas para jugarlo sin pagar su coste. Sólo puedes jugar un Azazel por turno. Cuando entra en juego, Destierra una carta del fondo del Castillo oponente.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:azazel_destierra_fondo_rival",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 1,
+        "a": "rival",
+        "zonas": [
+         "fondo_castillo"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la clausula ETB «Destierra una carta del fondo del Castillo oponente». Faltan: Botar dos cartas para jugarlo sin pagar su coste y el limite de un Azazel por turno."
+  },
+  "0033": {
+   "nombre": "Enoc",
+   "texto": "Si no controlas más de un Aliado, reduce su coste en un Oro. Cuando entra en juego, Destruye todos los Aliados o todos los Tótem en juego. Una vez por turno, Roba dos cartas o un Aliado hace doble daño de combate por el turno. Tus Héroes Héroe son Indestructibles.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:enoc_destruye_todos",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "elegir_entre",
+       "clave": "modo_enoc",
+       "opciones": [
+        {
+         "clave": "todos_los_aliados",
+         "pasos": [
+          {
+           "op": "destruir_en",
+           "params": {
+            "a": "todos",
+            "filtro": "aliado"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "todos_los_totem",
+         "pasos": [
+          {
+           "op": "destruir_en",
+           "params": {
+            "a": "todos",
+            "filtro": "totem"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:enoc_heroes_indestructibles",
+     "texto": "Tus Héroes son Indestructibles.",
+     "ambito": "aliados_propios",
+     "filtro": {
+      "raza": "heroe"
+     },
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "keyword",
+       "keyword": "indestructible"
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la clausula ETB «Destruye todos los Aliados o todos los Totem en juego» y la continua «Tus Heroes son Indestructibles» (Enoc es Heroe y sobrevive a su propio barrido). Faltan: reducir su coste si no controlas mas de un Aliado y «Una vez por turno, Roba dos cartas o un Aliado hace doble daño de combate»."
+  }
+ }
+}

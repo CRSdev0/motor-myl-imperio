@@ -1,0 +1,75 @@
+{
+ "_nota": "F4 oleada 3 / D.CANT: #163 Nephilim Titanico (destierro masivo del fondo del Castillo rival y aura de Indesterrable/coste a los Titanes).",
+ "cartas": {
+  "0163": {
+   "nombre": "Nephilim Titánico",
+   "texto": "Exhumar.\nUna vez en tu turno, Destierra tantas cartas del fondo del castillo oponente como Aliados Titán controles y Roba dos cartas.\nTus demás Aliados Titán ganan Indesterrable y aumentan su coste en un Oro en juego.",
+   "activadas": [
+    {
+     "clave": "activada:nephilim_destierra_fondo_y_roba",
+     "texto": "Una vez en tu turno, Destierra tantas cartas del fondo del castillo oponente como Aliados Titan controles y Roba dos cartas.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "desterrar",
+       "params": {
+        "n": {
+         "tipo": "conteo",
+         "filtro": "nombre_titan",
+         "a": "propio"
+        },
+        "zonas": [
+         "fondo_castillo"
+        ],
+        "a": "rival"
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ],
+     "limite": "en_tu_turno"
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:nephilim_otros_titanes",
+     "texto": "Tus demas Aliados Titan ganan Indesterrable y aumentan su coste en un Oro en juego.",
+     "ambito": "aliados_propios",
+     "excluye_fuente": true,
+     "filtro": {
+      "nombre": "titan"
+     },
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "keyword",
+       "keyword": "indesterrable"
+      }
+     ]
+    }
+   ],
+   "modificadores_coste": [
+    {
+     "clave": "cont:nephilim_otros_titanes_coste",
+     "texto": "Tus demas Aliados Titan aumentan su coste en un Oro en juego.",
+     "aplica": "en_juego",
+     "efecto": "aumentar",
+     "n": 1,
+     "objetivo": {
+      "quien": "propias",
+      "tipo": "aliado",
+      "filtro": "nombre_titan",
+      "excluir_fuente": true
+     }
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CANT/D.KWTEMP): Exhumar (impresa); activada una vez por turno que Destierra del FONDO del Castillo rival tantas cartas como Aliados Titan controles (`desterrar` con `n` dinamico `conteo` y `zonas: fondo_castillo`) y luego Roba dos; y continua que da Indesterrable a tus DEMAS Aliados Titan (`keyword` con filtro `nombre_titan` y `excluye_fuente`) y les aumenta el coste en un Oro en juego (`modificadores_coste` con `aplica: en_juego`)."
+  }
+ }
+}

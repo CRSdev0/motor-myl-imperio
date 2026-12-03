@@ -1,0 +1,5 @@
+OK filas=93 ids_unicos=93 columnas=12
+OK clases=1:20, 2:3, 3:1, 4:6, 5:28, 6:2, 7:2, 8:25, 9:6 suma=93
+OK escenarios_TR=33/33 IDs=TR-01..TR-33 sin faltantes/duplicados/inesperados
+OK enlaces_locales=59/59 destinos_y_anclas_verificados=59 rotos=0
+OK resumenes vigentes concordantes en matriz, README, registro de avisos y arquitectura

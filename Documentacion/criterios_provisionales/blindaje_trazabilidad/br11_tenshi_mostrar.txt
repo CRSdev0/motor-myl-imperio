@@ -1,0 +1,30 @@
+
+M1  Reveal secuencial, condicion satisfecha y privacidad
+
+M2  Agotar Castillo sin encontrar tambien revela y baraja
+
+M3  #234 exige costes distintos; #281 usa dos condiciones
+
+M4  #053, #217, #221 y #284 ejecutan sus ETB impresos
+
+M5  #279 asigna destinos diferentes por requisito
+
+M6  Mostrar mano (Semyazza) es publico y no baraja
+
+M7  Buscar: filtro muestra; sin filtro no revela; ambos barajan
+
+M8  Reciclar Cementerio revela antes de mover y barajar
+
+M9  Coste de mano: mostrar la carta usada y no otras
+
+M10  #167 solo reduce por Aliados Titan mostrados
+
+M11  Mulligan gratuito muestra la mano antes de devolverla
+
+M12  #277/#293 eligen cantidad 0..2 antes de revelar
+
+M13  Efectos parciales desde mano: mostrar para probar escasez
+
+======================================================================
+74 aserciones, 0 fallos
+OK: Mostrar, Buscar, Barajar, costes y mulligan

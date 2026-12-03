@@ -1,0 +1,58 @@
+{
+ "_nota": "F4 oleada 3 / D.RESP: #207 Huitzilin.",
+ "cartas": {
+  "0207": {
+   "nombre": "Huitzilin",
+   "texto": "Sólo puedes controlar una copia de esta carta.\nSi está en tu Reserva, puedes Barajarlo para cancelar una habilidad. Esa habilidad no puede volver a utilizarse este turno.",
+   "limites": [
+    {
+     "tipo": "controlar_copias",
+     "n": 1
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:huitzilin_cancelar_habilidad",
+     "texto": "Si esta en tu Reserva, puedes Barajarlo para cancelar una habilidad. Esa habilidad no puede volver a utilizarse este turno.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "fuente": true
+     },
+     "respuesta": {
+      "categoria": "cancelar"
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "habilidad",
+       "clase": "habilidad_en_curso",
+       "de": "cualquiera"
+      }
+     ],
+     "programa": [
+      {
+       "v": "cancelar",
+       "params": {
+        "carta": {
+         "ref": "habilidad"
+        },
+        "no_reutilizable": true
+       }
+      }
+     ],
+     "condiciones": [
+      {
+       "tipo": "fuente_en_zona",
+       "zonas": [
+        "reserva_oro"
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.RESP/D.LIMITE): solo puedes controlar una copia; si esta en tu Reserva puedes Barajarlo como respuesta para cancelar una habilidad en curso y esa habilidad no puede volver a utilizarse este turno (`cancelar: no_reutilizable`, AMB-105)."
+  }
+ }
+}

@@ -1,0 +1,501 @@
+{
+ "cartas": {
+  "0224": {
+   "nombre": "Abu Simbel",
+   "texto": "Tus Aliados ganan 1 de Fuerza y no pueden perder su habilidad.\nCuando entra en juego, cada jugador gana el control de todas las cartas de las que sea dueño.\nLos jugadores no pueden ganar el control de cartas de las que no sean dueño.",
+   "continuas": [
+    {
+     "clave": "cont:abu_simbel_aliados_mas1",
+     "texto": "Tus Aliados ganan 1 de Fuerza.",
+     "ambito": "aliados_propios",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:abu_simbel_devuelve_control",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "ganar_control",
+       "params": {
+        "todas": true,
+        "de": "cualquiera",
+        "a": "dueno"
+       }
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:abu_simbel_sin_perder_habilidad",
+     "texto": "Tus Aliados no pueden perder su habilidad",
+     "objetivo": "aliado",
+     "prohibe": "perder_habilidad",
+     "alcance": "controlador",
+     "condiciones": []
+    },
+    {
+     "clave": "restr:abu_simbel_sin_ganar_control_ajeno",
+     "texto": "Los jugadores no pueden ganar el control de cartas de las que no sean dueños",
+     "objetivo": "jugador",
+     "prohibe": "ganar_control",
+     "alcance": "ambos",
+     "condiciones": []
+    }
+   ],
+   "pendiente": "Completa (F4 D.CONTROL): continua +1 Fuerza, ETB que devuelve cada carta en juego a su dueño (`ganar_control` todas/a=dueno) y restricciones de no perder habilidad y no ganar el control de cartas ajenas.",
+   "completo": true,
+   "completo_carta": true
+  },
+  "0145": {
+   "nombre": "Llave del Abismo",
+   "texto": "Cuando un Aliado con Furia entra en juego bajo tu control, tu oponente Bota una carta. Puedes utilizar esta habilidad más de una vez por turno.\nTus Aliados ganan 1 de Fuerza e Indestructible.",
+   "continuas": [
+    {
+     "clave": "cont:llave_abismo_aliados_fuerza_indestructible",
+     "texto": "Tus Aliados ganan 1 de Fuerza e Indestructible.",
+     "ambito": "aliados_propios",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      },
+      {
+       "tipo": "keyword",
+       "keyword": "indestructible"
+      }
+     ]
+    }
+   ],
+   "pendiente": "Carta parcial: continua de Fuerza e Indestructible. Faltan: la disparada de Furia (Bota una carta cuando un Aliado con Furia entra bajo tu control; ventana de entrada sin controlador en el motor).",
+   "completo": false,
+   "completo_carta": false
+  },
+  "0111": {
+   "nombre": "Monte Meguido",
+   "texto": "Cuando entra en juego, busca un Tótem en tu Castillo y ponlo en tu mano. Si es un Monte, puedes Robar una carta. Una vez por turno, puedes Descartar una carta para jugar un Aliado de coste 3 o más de tu Cementerio reduciendo su coste en un Oro. Tus Aliados ganan 1 de Fuerza e Indestructible.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:monte_meguido_busca_totem",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "registro_pasos",
+       "accion": "abrir",
+       "clave": "buscado"
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "mano",
+        "filtro": "totem"
+       }
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "cerrar",
+       "clave": "buscado"
+      },
+      {
+       "op": "si",
+       "condicion": {
+        "tipo": "carta_cumple",
+        "carta": {
+         "paso": "buscado",
+         "a_zona": "MANO"
+        },
+        "filtro": "totem_monte"
+       },
+       "entonces": [
+        {
+         "op": "elegir_entre",
+         "clave": "monte_meguido_roba",
+         "texto": "si la carta buscada es un Monte, puedes Robar una carta",
+         "opciones": [
+          {
+           "clave": "robar",
+           "pasos": [
+            {
+             "v": "robar",
+             "params": {
+              "n": 1
+             }
+            }
+           ]
+          },
+          {
+           "clave": "no_robar",
+           "pasos": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:monte_meguido_descarta_juega_cementerio",
+     "texto": "Una vez por turno, puedes Descartar una carta para jugar un Aliado de coste 3 o más de tu Cementerio reduciendo su coste en un Oro.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "descartar",
+      "n": 1,
+      "zona": "mano"
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "cementerio"
+       ],
+       "de": "propio",
+       "filtro": "aliado_coste_3_o_mas",
+       "n": 1,
+       "minimo": 1,
+       "jugable": {
+        "sin_coste": false,
+        "reduccion_coste": {
+         "cantidad": 1,
+         "minimo": 1
+        }
+       }
+      }
+     ],
+     "programa": [
+      {
+       "v": "jugar",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "reduccion_coste": {
+         "cantidad": 1,
+         "minimo": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:monte_meguido_aliados_fuerza_indestructible",
+     "texto": "Tus Aliados ganan 1 de Fuerza e Indestructible.",
+     "ambito": "aliados_propios",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      },
+      {
+       "tipo": "keyword",
+       "keyword": "indestructible"
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 lote I, AMB-165): al entrar, busca un Tótem en tu Castillo a la Mano y, si la carta buscada es un Monte (`carta_cumple` sobre el registro del paso), puedes Robar una (mismo contrato que #110 Monte Hermón, AMB-079); la activada 1/turno cuesta Descartar una carta de la Mano y juega un Aliado de coste IMPRESO 3 o más del Cementerio propio con -1 Oro y mínimo 1 (la ranura declara `jugable.reduccion_coste`, como #250, AMB-089); y tus Aliados ganan 1 de Fuerza e Indestructible."
+  },
+  "0201": {
+   "nombre": "Karakórum",
+   "texto": "Una vez por turno, puedes mirar tantas cartas del tope de tu Castillo como Aliados controles, pon dos cartas de ahí en tu mano y Baraja el resto.\nTus Aliados ganan 1 de Fuerza.",
+   "continuas": [
+    {
+     "clave": "cont:karakorum_aliados_mas1",
+     "texto": "Tus Aliados ganan 1 de Fuerza.",
+     "ambito": "aliados_propios",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "pendiente": "Carta parcial: continua de Fuerza. Falta la activada de mirar tantas cartas como Aliados controles, poner dos en mano y barajar el resto.",
+   "completo": false,
+   "completo_carta": false
+  },
+  "0203": {
+   "nombre": "Arco del Triunfo",
+   "texto": "Cuando entra o sale del juego, muestra cartas de la parte superior de tu Castillo hasta mostrar un Aliado o Tótem de coste 2. Ponlo en juego o en tu mano y Baraja el resto.\nLos Aliados que controlas ganan 1 de Fuerza y su daño de combate es enviado al Destierro.",
+   "continuas": [
+    {
+     "clave": "cont:arco_triunfo_aliados_controlados_mas1",
+     "texto": "Los Aliados que controlas ganan 1 de Fuerza.",
+     "ambito": "aliados_propios",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "pendiente": "Conectado el disparador de entrada y salida; la continua y la completitud las declara la extension de oleada3_dano.json.",
+   "completo": false,
+   "completo_carta": false,
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:arco_mostrar_aliado_o_totem",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "mostrar",
+       "params": {
+        "n": 1,
+        "objetivo": "castillo",
+        "filtro": "aliado_o_totem_coste_2",
+        "destino": [
+         "mano",
+         "juego"
+        ],
+        "barajar_resto": true,
+        "todas": false,
+        "motivo": "arco_triunfo"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "salida",
+     "clave": "salida:arco_mostrar_aliado_o_totem",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "mostrar",
+       "params": {
+        "n": 1,
+        "objetivo": "castillo",
+        "filtro": "aliado_o_totem_coste_2",
+        "destino": [
+         "mano",
+         "juego"
+        ],
+        "barajar_resto": true,
+        "todas": false,
+        "motivo": "arco_triunfo"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0271": {
+   "nombre": "Eva",
+   "texto": "Cuando entra en juego, busca a Adán en tu Castillo y ponlo en tu mano. Si no controlas más Aliados, juégalo sin pagar su coste.\nEn tu Vigilia, una vez por turno, puedes pagar un Oro para buscar un Aliado y un Talismán en tu Castillo y ponerlos en tu mano.\nTus Aliados ganan 1 de Fuerza.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:eva_busca_adan_y_lo_juega",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "registro_pasos",
+       "accion": "abrir",
+       "clave": "buscada"
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "mano",
+        "filtro": "nombre_adan"
+       }
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "cerrar",
+       "clave": "buscada"
+      },
+      {
+       "op": "si",
+       "condicion": {
+        "tipo": "controlas_como_maximo",
+        "de": "aliado",
+        "n": 1
+       },
+       "entonces": [
+        {
+         "op": "si",
+         "condicion": {
+          "tipo": "carta_cumple",
+          "carta": {
+           "paso": "buscada",
+           "a_zona": "mano"
+          },
+          "filtro": "nombre_adan"
+         },
+         "entonces": [
+          {
+           "v": "jugar",
+           "params": {
+            "origen": "mano",
+            "filtro": "nombre_adan",
+            "sin_coste": true
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:eva_aliados_mas1",
+     "texto": "Tus Aliados ganan 1 de Fuerza.",
+     "ambito": "aliados_propios",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:eva_vigilia_oro_busca_aliado_talisman",
+     "texto": "En tu Vigilia, una vez por turno, puedes pagar un Oro para buscar un Aliado y un Talismán en tu Castillo y ponerlos en tu mano.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "oro",
+      "n": 1
+     },
+     "condiciones": [
+      {
+       "tipo": "carta_en_zona",
+       "de": "aliado",
+       "zona": "castillo",
+       "jugador": "propio",
+       "n": 1
+      },
+      {
+       "tipo": "carta_en_zona",
+       "de": "talisman",
+       "zona": "castillo",
+       "jugador": "propio",
+       "n": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "mano",
+        "filtro": "aliado"
+       }
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "mano",
+        "filtro": "talisman"
+       }
+      }
+     ]
+    }
+   ],
+   "pendiente": "Completa (F4 lote C): ETB que busca a Adan en tu Castillo y lo pone en tu Mano; si no controlas mas Aliados que Eva, lo juega sin pagar su coste (mismo contrato que #270). Activada de Vigilia, una vez por turno, pagando un Oro para buscar un Aliado y un Talisman en tu Castillo y ponerlos en tu Mano (solo se ofrece si hay ambos). Continua de Fuerza para tus Aliados, incluida Eva.",
+   "completo": true,
+   "completo_carta": true
+  },
+  "0216": {
+   "nombre": "Legión de Honor",
+   "texto": "En tu Vigilia, una vez por turno, puedes pagarlo para mover un Oro oponente a su Oro Pagado.\nSi está en tu Reserva, los Aliados que controlas ganan 1 de Fuerza.",
+   "continuas": [
+    {
+     "clave": "cont:legion_honor_reserva_aliados_mas1",
+     "texto": "Si está en tu Reserva, los Aliados que controlas ganan 1 de Fuerza.",
+     "ambito": "aliados_propios",
+     "condiciones": [
+      {
+       "tipo": "en_zona",
+       "zonas": [
+        "Reserva de Oro"
+       ]
+      }
+     ],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "pendiente": "Completa (F4 D.COSTE/D.ORO): en tu Vigilia, una vez por turno, puedes pagarlo (autocoste `pagar` con la fuente) para mover un Oro oponente de su Reserva a su Oro Pagado; si esta en tu Reserva, tus Aliados ganan 1 de Fuerza.",
+   "completo": true,
+   "completo_carta": true,
+   "activadas": [
+    {
+     "clave": "activada:legion_pagar_mover_oro",
+     "texto": "En tu Vigilia, una vez por turno, puedes pagarlo para mover un Oro oponente a su Oro Pagado.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "pagar",
+      "fuente": true
+     },
+     "programa": [
+      {
+       "v": "poner_en_oro_pagado",
+       "params": {
+        "n": 1,
+        "desde": "reserva_oro_rival",
+        "destinatario": "rival",
+        "filtro": "oro"
+       }
+      }
+     ],
+     "condiciones": [
+      {
+       "tipo": "carta_en_zona",
+       "de": "oro",
+       "zona": "reserva_oro",
+       "jugador": "rival",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

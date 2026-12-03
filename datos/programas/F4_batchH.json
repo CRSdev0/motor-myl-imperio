@@ -1,0 +1,356 @@
+{
+ "_nota": "F4 lote H (#206, #223, #244, #246): extensiones de entradas ya definidas en F3_agrupar_exhumar.json, oleada3_dano.json, A10_robar.json y oleada1_costes.json. Cada extensión repite la entrada completa con las cláusulas que faltaban conectadas. Ver AMB-159 a AMB-162.",
+ "cartas": {},
+ "extensiones": {
+  "0206": {
+   "nombre": "Tumba de la Esperanza",
+   "texto": "Una vez por turno, puedes Destruir o Anular una carta de coste 0.\nUna vez por turno, puedes Descartar una carta para Robar dos cartas.\nEn tu Fase Final, puedes Desterrar una carta de tu mano para agrupar un Oro.",
+   "programa": [
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:tumba_desterrar_para_agrupar",
+     "opcional": true,
+     "condiciones": [
+      {
+       "tipo": "oro_agrupable"
+      }
+     ],
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "n": 1
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "pagar_coste_disparador"
+      },
+      {
+       "v": "agrupar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:tumba_descartar_para_robar_dos",
+     "texto": "Una vez por turno, puedes Descartar una carta para Robar dos cartas.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "descartar",
+      "n": 1
+     },
+     "programa": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    },
+    {
+     "clave": "activada:tumba_destruir_o_anular_coste_0",
+     "texto": "Una vez por turno, puedes Destruir o Anular una carta de coste 0.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "destruir",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "coste_0",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "destruir",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "anular",
+       "respuesta": {
+        "categoria": "anular"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "jugada_en_curso",
+         "de": "cualquiera",
+         "filtro": "coste_0",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "anular",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa. Primera cláusula: una activada 1/turno con dos modos (ECL-004 Q3, aplicado por modo): «Destruir» una carta de coste 0 EN JUEGO de cualquier jugador (modo libre) y «Anular» una carta de coste 0 que se esté jugando (modo con `respuesta: anular`, solo se ofrece en el Paso D de una jugada aplicable). El coste 0 se mide con el coste de referencia (E.COSTE0: un Oro no tiene coste). Segunda cláusula: Descartar una carta para Robar dos, 1/turno. Tercera: en tu Fase Final, Desterrar una carta de tu mano para agrupar un Oro."
+  },
+  "0223": {
+   "nombre": "Hem Hem Real",
+   "texto": "Una vez por turno, puedes hacer que un Aliado no haga daño de combate este turno.\nPuedes subir este Oro a tu mano para Robar dos cartas y hacer que un Aliado gane 2 de Fuerza por el turno.",
+   "activadas": [
+    {
+     "clave": "activada:hem_hem_real_un_aliado_sin_dano",
+     "texto": "Una vez por turno, puedes hacer que un Aliado no haga daño de combate este turno.",
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa",
+        "linea_ataque",
+        "linea_apoyo"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "modificar_dano_combate",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "modo": "anula",
+        "duracion": "turno"
+       }
+      }
+     ]
+    },
+    {
+     "clave": "activada:hem_hem_real_subir_para_robar_y_fuerza",
+     "texto": "Puedes subir este Oro a tu mano para Robar dos cartas y hacer que un Aliado gane 2 de Fuerza por el turno.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "subir",
+      "fuente": true
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa",
+        "linea_ataque",
+        "linea_apoyo"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      },
+      {
+       "v": "modificar_fuerza",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "n": 2,
+        "duracion": "turno"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa. Una vez por turno, un Aliado de cualquier jugador no hace daño de combate este turno (objetivo en el Paso A, `modificar_dano_combate`/`anula`, D.DANO 1B-1). Y «Puedes subir este Oro a tu mano para Robar dos cartas y hacer que un Aliado gane 2 de Fuerza por el turno»: autocoste `subir` de la propia fuente (D.AUTOCOSTE; ya no se cobra Oro), luego `robar 2` y `modificar_fuerza +2` con duración «por el turno» sobre el Aliado declarado en el Paso A, que puede ser de cualquier controlador."
+  },
+  "0244": {
+   "nombre": "Altar de Moloch",
+   "texto": "Cuando entra en juego, Roba una carta y tus Aliados no pueden salir del juego en Batalla Mitológica hasta tu próximo turno.\nUna vez por turno, puedes pagar el coste de una carta oponente de la que seas dueño para subirla a tu mano y jugarla sin pagar su coste.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba1",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      },
+      {
+       "v": "conceder_estado",
+       "params": {
+        "estado": "no_sale_batalla",
+        "duracion": "proximo_turno",
+        "todas": true,
+        "de": "propio"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa. Al entrar: Roba una carta y tus Aliados no pueden salir del juego en la Batalla Mitológica hasta tu próximo turno (estado temporal `no_sale_batalla`, que solo se consulta durante la fase de Batalla, con caducidad al comenzar tu próximo turno). Una vez por turno: pagar el coste EN JUEGO (impreso + modificadores continuos, dictamen E.ALTAR) de una carta propia que controla el rival para subirla a tu mano y jugarla sin pagar su coste; el objetivo se declara en el Paso A con `de: rival` + `propietario: propio` y la activada solo se ofrece si hay al menos una candidata pagable (`puede_pagar_coste_de`).",
+   "activadas": [
+    {
+     "clave": "activada:altar_moloch_pagar_coste_carta_y_jugar",
+     "texto": "Una vez por turno, puedes pagar el coste de una carta oponente de la que seas dueño para subirla a tu mano y jugarla sin pagar su coste.",
+     "una_vez_por_turno": true,
+     "condiciones": [
+      {
+       "tipo": "puede_pagar_coste_de",
+       "de": "rival",
+       "propietario": "propio",
+       "n": 1
+      }
+     ],
+     "objetivos_declaracion": [
+      {
+       "clave": "carta",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "rival",
+       "propietario": "propio",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "pagar_coste_y_jugar",
+       "params": {
+        "carta": {
+         "ref": "carta"
+        },
+        "sin_coste": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0246": {
+   "nombre": "Arcanistas",
+   "texto": "Indestructible. Indesterrable. \nCuando entra en juego, puedes buscar un Talismán o Tótem de coste 2 o menos en tu Castillo y jugarlo sin pagar su coste. \nUna vez por turno, puedes Descartar una carta para Barajar una carta que no sea Oro o buscar una carta en tu Castillo y ponerla en tu mano.",
+   "activadas": [
+    {
+     "clave": "activada:arcanistas_descartar_modal",
+     "texto": "Una vez por turno, puedes Descartar una carta para Barajar una carta que no sea Oro o buscar una carta en tu Castillo y ponerla en tu mano.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "descartar",
+      "n": 1
+     },
+     "opciones": [
+      {
+       "id": "barajar_no_oro",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta_no_oro",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "no_oro",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "barajar",
+         "params": {
+          "carta": {
+           "ref": "carta_no_oro"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "buscar_a_mano",
+       "programa": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "destino": "mano"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa. Indestructible e Indesterrable son palabras clave impresas. Al entrar, opcional: busca en tu Castillo un Talismán o Tótem de coste 2 o menos y lo juega sin pagar su coste impreso (reusando `buscar` con `destino: jugar` + `sin_pagar_coste_impreso`, que ya usan #095/#105; paga los recargos B2 vigentes) y una vez por turno Descartar una carta para, según el modo elegido en el Paso A, Barajar una carta que no sea Oro o buscar una carta en el Castillo y ponerla en la mano. El filtro de tipo y coste es genérico (`talisman_o_totem_coste_2_o_menos`).",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:arcanistas_buscar_jugar",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "jugar",
+        "filtro": "talisman_o_totem_coste_2_o_menos",
+        "autorizar_jugar_desde_origen": true,
+        "sin_pagar_coste_impreso": true
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

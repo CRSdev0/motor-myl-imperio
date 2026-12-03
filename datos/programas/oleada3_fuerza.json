@@ -1,0 +1,775 @@
+{
+ "cartas": {
+  "0043": {
+   "nombre": "Espada del Juicio",
+   "texto": "El portador gana 2 de Fuerza e Imbloqueable. Cuando entra en juego y en tu Agrupación, Destierra tres cartas del tope de un Castillo y Roba una carta. Puedes Desterrarla de tu Cementerio para que un Aliado gane o pierda 2 de Fuerza permanentemente.",
+   "continuas": [
+    {
+     "clave": "cont:espada_juicio_portador_mas2",
+     "texto": "El portador gana 2 de Fuerza.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 2
+      }
+     ],
+     "requiere_tipo": "arma"
+    },
+    {
+     "clave": "cont:espada_juicio_portador_imbloqueable",
+     "texto": "El portador gana Imbloqueable.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "keyword",
+       "keyword": "imbloqueable"
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:espada_juicio_destierra_y_roba",
+     "modos_declaracion": [
+      {
+       "id": "castillo_propio",
+       "pasos": [
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 3,
+          "zonas": [
+           "tope_castillo"
+          ],
+          "a": "controlador"
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 1
+         }
+        }
+       ]
+      },
+      {
+       "id": "castillo_oponente",
+       "pasos": [
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 3,
+          "zonas": [
+           "tope_castillo"
+          ],
+          "a": "rival"
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 1
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "evento": "comienzo_turno",
+     "turno": "propio",
+     "clave": "comienzo_turno:espada_juicio_destierra_y_roba",
+     "modos_declaracion": [
+      {
+       "id": "castillo_propio",
+       "pasos": [
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 3,
+          "zonas": [
+           "tope_castillo"
+          ],
+          "a": "controlador"
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 1
+         }
+        }
+       ]
+      },
+      {
+       "id": "castillo_oponente",
+       "pasos": [
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 3,
+          "zonas": [
+           "tope_castillo"
+          ],
+          "a": "rival"
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 1
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:espada_juicio_desterrarla_gana_o_pierde",
+     "zona": "cementerio",
+     "texto": "Puedes Desterrarla de tu Cementerio para que un Aliado gane o pierda 2 de Fuerza permanentemente.",
+     "opciones": [
+      {
+       "id": "gana",
+       "coste": {
+        "tipo": "accion",
+        "accion": "desterrar",
+        "fuente": true
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "modificar_fuerza",
+         "params": {
+          "carta": {
+           "ref": "aliado"
+          },
+          "n": 2,
+          "signo": "gana",
+          "duracion": "permanente"
+         }
+        }
+       ]
+      },
+      {
+       "id": "pierde",
+       "coste": {
+        "tipo": "accion",
+        "accion": "desterrar",
+        "fuente": true
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "modificar_fuerza",
+         "params": {
+          "carta": {
+           "ref": "aliado"
+          },
+          "n": 2,
+          "signo": "pierde",
+          "duracion": "permanente"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: continuas del portador (+2 de Fuerza e Imbloqueable), ETB y comienzo del turno propio (En tu Agrupacion, DUDA 3 de F4_oleada3_fuerza) que Destierran tres cartas del tope de un Castillo elegido en el Paso A (`modos_declaracion`, ECL-027 P11) y Roban una, y activada desde el Cementerio con modo gana/pierde 2 de Fuerza permanentemente (D.FUERZA)."
+  },
+  "0057": {
+   "nombre": "Marca de los Justos",
+   "texto": "Este turno, cada vez que un Aliado fuera a ganar Fuerza en vez de eso gana el doble, hasta un máximo de 4 de Fuerza por vez. No puede modificar su Fuerza de otra forma este turno.\nPuedes Desterrarlo de tu Cementerio para que un Aliado gane 1 de Fuerza por el turno.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "marca_justos"
+     }
+    ]
+   },
+   "activadas": [
+    {
+     "clave": "activada:marca_justos_desterrarlo_gana_1",
+     "texto": "Puedes Desterrarlo de tu Cementerio para que un Aliado gane 1 de Fuerza por el turno.",
+     "zona": "cementerio",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa",
+        "linea_ataque"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "modificar_fuerza",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "n": 1,
+        "signo": "gana",
+        "duracion": "turno"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: Talisman que fija la Marca de los Justos del turno (E.MARCAJUSTOS / ECL-010: ganancias de Fuerza por efecto = min(2X, 4), cualquier otra modificacion por efecto bloqueada, continuas intactas; CP-089) y activada desde el Cementerio: un Aliado gana 1 de Fuerza por el turno."
+  },
+  "0087": {
+   "nombre": "Abel",
+   "texto": "Indestructible. En tu Vigilia, una vez por turno, un Aliado gana Fuerza igual a la cantidad de Héroes que controles o Aliados que controle tu oponente. Convertir o Barajar Aliados Héroe que controles cuesta un Oro adicional.",
+   "activadas": [
+    {
+     "clave": "activada:abel_fuerza_por_conteo",
+     "texto": "En tu Vigilia, una vez por turno, un Aliado gana Fuerza igual a la cantidad de Héroes que controles o Aliados que controle tu oponente.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "heroes_propios",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "modificar_fuerza",
+         "params": {
+          "carta": {
+           "ref": "aliado"
+          },
+          "n": {
+           "tipo": "conteo",
+           "filtro": "hero",
+           "a": "propio"
+          },
+          "signo": "gana",
+          "duracion": "turno"
+         }
+        }
+       ]
+      },
+      {
+       "id": "aliados_oponente",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "modificar_fuerza",
+         "params": {
+          "carta": {
+           "ref": "aliado"
+          },
+          "n": {
+           "tipo": "conteo",
+           "filtro": "aliado",
+           "a": "rival"
+          },
+          "signo": "gana",
+          "duracion": "turno"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:abel_recargo_convertir_barajar_heroe",
+     "texto": "Convertir o Barajar Aliados Héroe que controles cuesta un Oro adicional.",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "recargo_accion",
+       "n": 1,
+       "verbos": [
+        "convertir",
+        "barajar"
+       ],
+       "tipos": [
+        "aliado"
+       ],
+       "filtro": {
+        "raza": "heroe"
+       },
+       "minimo": 1
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 lote C): Indestructible impreso; activada de Vigilia una vez por turno con dos modos (cantidad = Heroes que controlas o Aliados que controla el oponente; DUDA 4 de F4_oleada3_fuerza), que da esa Fuerza por el turno (DAR 7.5); y continua que recarga con un Oro Convertir o Barajar Aliados Heroe que controles (`recargo_accion` con `filtro` de raza, AMB-141)."
+  },
+  "0173": {
+   "nombre": "Altar del Juramento",
+   "texto": "Cuando entra en juego, hasta dos Aliados ganan o pierden 2 a la Fuerza permanentemente.\nPuedes Desterrarlo para subir del Cementerio a tu mano hasta dos cartas al azar.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:altar_juramento_gana_o_pierde",
+     "modos_declaracion": [
+      {
+       "id": "ganan",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliados",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 2,
+         "minimo": 0
+        }
+       ],
+       "pasos": [
+        {
+         "v": "modificar_fuerza",
+         "params": {
+          "carta": {
+           "ref": "aliados"
+          },
+          "n": 2,
+          "signo": "gana",
+          "duracion": "permanente"
+         }
+        }
+       ]
+      },
+      {
+       "id": "pierden",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliados",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 2,
+         "minimo": 0
+        }
+       ],
+       "pasos": [
+        {
+         "v": "modificar_fuerza",
+         "params": {
+          "carta": {
+           "ref": "aliados"
+          },
+          "n": 2,
+          "signo": "pierde",
+          "duracion": "permanente"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:altar_juramento_subir_azar",
+     "texto": "Puedes Desterrarlo para subir del Cementerio a tu mano hasta dos cartas al azar.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "programa": [
+      {
+       "op": "hasta",
+       "n": 2,
+       "v": "subir",
+       "params": {
+        "origen": "cementerio",
+        "a": "propio",
+        "al_azar": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: ETB con modo ganan/pierden (hasta dos Aliados, 2 de Fuerza permanentemente; un solo signo para todos, DUDA 5 de F4_oleada3_fuerza) y activada que se Destierra para Subir del Cementerio hasta dos cartas al azar (Subir con al_azar; 0 a 2 elegido con op hasta)."
+  },
+  "0222": {
+   "nombre": "Udjat",
+   "texto": "Una vez por turno, dos Aliados ganan y/o pierden 1 de Fuerza por el turno o Baraja una carta de tu mano para Robar una carta.\nEn tu Fase Final, puedes Desterrar una carta de tu Cementerio para Desterrar hasta dos cartas del Cementerio oponente.",
+   "activadas": [
+    {
+     "clave": "activada:udjat_fuerza_o_barajar_robar",
+     "texto": "Una vez por turno, dos Aliados ganan y/o pierden 1 de Fuerza por el turno o Baraja una carta de tu mano para Robar una carta.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "ganan",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliados",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 2,
+         "minimo": 2
+        }
+       ],
+       "programa": [
+        {
+         "v": "modificar_fuerza",
+         "params": {
+          "carta": {
+           "ref": "aliados"
+          },
+          "n": 1,
+          "signo": "gana",
+          "duracion": "turno"
+         }
+        }
+       ]
+      },
+      {
+       "id": "pierden",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliados",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 2,
+         "minimo": 2
+        }
+       ],
+       "programa": [
+        {
+         "v": "modificar_fuerza",
+         "params": {
+          "carta": {
+           "ref": "aliados"
+          },
+          "n": 1,
+          "signo": "pierde",
+          "duracion": "turno"
+         }
+        }
+       ]
+      },
+      {
+       "id": "gana_y_pierde",
+       "objetivos_declaracion": [
+        {
+         "clave": "gana",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1
+        },
+        {
+         "clave": "pierde",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1,
+         "distinta_de": [
+          "gana"
+         ]
+        }
+       ],
+       "programa": [
+        {
+         "v": "modificar_fuerza",
+         "params": {
+          "carta": {
+           "ref": "gana"
+          },
+          "n": 1,
+          "signo": "gana",
+          "duracion": "turno"
+         }
+        },
+        {
+         "v": "modificar_fuerza",
+         "params": {
+          "carta": {
+           "ref": "pierde"
+          },
+          "n": 1,
+          "signo": "pierde",
+          "duracion": "turno"
+         }
+        }
+       ]
+      },
+      {
+       "id": "barajar_y_robar",
+       "coste": {
+        "tipo": "accion",
+        "accion": "barajar",
+        "n": 1
+       },
+       "programa": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 1
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "programa": [
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:udjat_desterrar_para_desterrar",
+     "opcional": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "n": 1,
+      "zona": "cementerio"
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "pagar_coste_disparador"
+      },
+      {
+       "op": "hasta",
+       "n": 2,
+       "v": "desterrar",
+       "params": {
+        "a": "rival",
+        "zonas": [
+         "cementerio"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: activada una vez por turno con cuatro modos (dos Aliados ganan, pierden, o uno gana y otro pierde 1 de Fuerza por el turno, segun y/o, DUDA 6 de F4_oleada3_fuerza; o Barajar una carta de la mano para Robar) y, en tu Fase Final, Desterrar una carta de tu Cementerio para Desterrar hasta dos del Cementerio oponente."
+  }
+ },
+ "extensiones": {
+  "0236": {
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:dulce_canasta_buscar_oro",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "mano",
+        "filtro": "oro",
+        "origenes": [
+         "castillo_propio",
+         "cementerio_propio"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:dulce_canasta_gana_o_pierde",
+     "texto": "Una vez por turno, un Aliado gana o pierde 2 de Fuerza permanentemente.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "gana",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "modificar_fuerza",
+         "params": {
+          "carta": {
+           "ref": "aliado"
+          },
+          "n": 2,
+          "signo": "gana",
+          "duracion": "permanente"
+         }
+        }
+       ]
+      },
+      {
+       "id": "pierde",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "modificar_fuerza",
+         "params": {
+          "carta": {
+           "ref": "aliado"
+          },
+          "n": 2,
+          "signo": "pierde",
+          "duracion": "permanente"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:dulce_canasta_aliados_coste_1_no_desterrables",
+     "texto": "Si está en tu Reserva, los Aliados de coste 1 o menos no pueden ser Desterrados.",
+     "prohibe": "ser_desterrado",
+     "objetivo": "aliado",
+     "filtro": {
+      "coste_max": 1
+     },
+     "condiciones": [
+      {
+       "tipo": "en_zona",
+       "zonas": [
+        "Reserva de Oro"
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (extiende A1_buscar): ETB que busca un Oro en el Castillo o el Cementerio (A1), activada una vez por turno con modo gana/pierde 2 de Fuerza permanentemente (D.FUERZA) y restriccion ser_desterrado de los Aliados de coste 1 o menos mientras esta en tu Reserva."
+  }
+ }
+}

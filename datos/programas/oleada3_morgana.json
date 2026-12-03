@@ -1,0 +1,66 @@
+{
+ "_nota": "F4 oleada 3 / D.COND: #185 Morgana (Exhumar, ETB y activada de Vigilia condicionados a controlar solo Sombras).",
+ "cartas": {
+  "0185": {
+   "nombre": "Morgana",
+   "texto": "Exhumar.\nCuando entra en juego, si sólo controlas Sombras, Roba dos cartas y Descarta una carta de tu mano.\nEn tu Vigilia, si sólo controlas Sombras, puedes hacer que tu oponente Destierre las dos primeras cartas de su Castillo.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:morgana_roba_dos_y_descarta",
+     "op": "secuencia",
+     "condiciones": [
+      {
+       "tipo": "solo_controlas_aliados",
+       "raza": "sombra"
+      }
+     ],
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      },
+      {
+       "v": "descartar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:morgana_destierra_dos_del_castillo",
+     "texto": "En tu Vigilia, si solo controlas Sombras, puedes hacer que tu oponente Destierre las dos primeras cartas de su Castillo.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "condiciones": [
+      {
+       "tipo": "solo_controlas_aliados",
+       "raza": "sombra"
+      }
+     ],
+     "programa": [
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 2,
+        "zonas": [
+         "tope_castillo"
+        ],
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COND/D.CANT): Exhumar (impresa); al entrar, si SOLO controlas Sombras, Roba dos cartas y Descarta una (`condiciones: solo_controlas_aliados`); y en tu Vigilia, con la misma condicion, puedes hacer que el oponente Destierre las dos primeras cartas de su Castillo (`desterrar` con `zonas: tope_castillo`)."
+  }
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "_nota": "F4 oleada 3 / D.REST: #263 Serafurgia (conversion condicionada por el coste y silencio desde el Cementerio).",
+ "cartas": {
+  "0263": {
+   "nombre": "Serafurgia",
+   "texto": "Destierra un Oro que controles. Si lo haces, convierte una carta oponente de coste 3 o menos en un Oro sin habilidad y muévelo a tu Oro Pagado.\nPuedes Desterrarlo de tu Cementerio para que una carta pierda su habilidad por el turno.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [
+     {
+      "clave": "carta",
+      "clase": "carta",
+      "zonas": [
+       "en_juego"
+      ],
+      "de": "rival",
+      "filtro": "coste_3_o_menos",
+      "n": 1,
+      "minimo": 1
+     }
+    ],
+    "programa": [
+     {
+      "v": "desterrar",
+      "params": {
+       "n": 1,
+       "filtro": "oro",
+       "a": "controlador"
+      }
+     },
+     {
+      "op": "si",
+      "condicion": {
+       "tipo": "hecho_previo",
+       "verbo": "desterrar",
+       "n": 1
+      },
+      "entonces": [
+       {
+        "v": "convertir",
+        "params": {
+         "carta": {
+          "ref": "carta"
+         },
+         "a": "oro",
+         "sin_habilidad": true,
+         "zona": "oro_pagado"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "activadas": [
+    {
+     "clave": "activada:serafurgia_desterrar_para_silenciar",
+     "texto": "Puedes Desterrarlo de tu Cementerio para que una carta pierda su habilidad por el turno.",
+     "zona": "cementerio",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "carta",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "todo",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "perder_habilidad",
+       "params": {
+        "carta": {
+         "ref": "carta"
+        },
+        "duracion": "fin_de_turno"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.REST/D.CONTCEM): Destierra un Oro que controles y, si lo haces (`hecho_previo` sobre el destierro), convierte una carta oponente de coste <=3 en un Oro sin habilidad y la mueve a tu Oro Pagado (`convertir` con `a: oro`, `sin_habilidad` y `zona: oro_pagado`). Y desde el Cementerio, Desterrarlo como coste para que una carta pierda su habilidad por el turno (`perder_habilidad` con duracion `turno`)."
+  }
+ }
+}

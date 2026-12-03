@@ -1,0 +1,623 @@
+{
+ "_nota": "F4 lote K: completar los Talismanes #019/#038 El Gran Descenso, #042 Septimo Sello, #101 Juicio de Metatron y #135 Despertar de Behemot, que solo tenian la inmunidad a Anular. Se conectan como EXTENSIONES de A8_anular.json (no se edita el fragmento original). Ver AMB-171 a AMB-174.",
+ "cartas": {},
+ "extensiones": {
+  "0019": {
+   "nombre": "El Gran Descenso",
+   "texto": "No puede ser Anulado. Destierra una carta que no sea Oro. Si la carta Desterrada es de coste 2 o más, puedes jugar una carta de coste 1 de tu mano o Cementerio sin pagar su coste. De lo contrario, puedes jugar una carta de coste 2 en vez de coste 1.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [
+     {
+      "clave": "carta_no_oro",
+      "clase": "carta",
+      "zonas": [
+       "en_juego"
+      ],
+      "de": "cualquiera",
+      "filtro": "no_oro",
+      "n": 1,
+      "minimo": 1
+     },
+     {
+      "clave": "jugable",
+      "clase": "carta",
+      "zonas": [
+       "cementerio"
+      ],
+      "de": "propio",
+      "filtro": "coste_1_o_2",
+      "n": 1,
+      "minimo": 0,
+      "jugable": {
+       "sin_coste": true
+      }
+     }
+    ],
+    "programa": [
+     {
+      "op": "registro_pasos",
+      "accion": "abrir",
+      "clave": "desterrada"
+     },
+     {
+      "v": "desterrar",
+      "params": {
+       "carta": {
+        "ref": "carta_no_oro"
+       }
+      }
+     },
+     {
+      "op": "registro_pasos",
+      "accion": "cerrar",
+      "clave": "desterrada"
+     },
+     {
+      "op": "si",
+      "condicion": {
+       "tipo": "resultado_paso",
+       "clave": "desterrada",
+       "medida": "cartas",
+       "cmp": ">=",
+       "n": 1
+      },
+      "entonces": [
+       {
+        "op": "si",
+        "condicion": {
+         "tipo": "resultado_paso",
+         "clave": "desterrada",
+         "medida": "coste",
+         "cmp": ">=",
+         "n": 2
+        },
+        "entonces": [
+         {
+          "op": "si",
+          "condicion": {
+           "tipo": "carta_cumple",
+           "carta": {
+            "ref": "jugable"
+           },
+           "filtro": "coste_1"
+          },
+          "entonces": [
+           {
+            "v": "jugar",
+            "params": {
+             "carta": {
+              "ref": "jugable"
+             },
+             "sin_coste": true
+            }
+           }
+          ],
+          "si_no": [
+           {
+            "v": "jugar",
+            "params": {
+             "origen": "mano",
+             "filtro": "coste_1",
+             "sin_coste": true,
+             "opcional": true
+            }
+           }
+          ]
+         }
+        ],
+        "si_no": [
+         {
+          "op": "si",
+          "condicion": {
+           "tipo": "carta_cumple",
+           "carta": {
+            "ref": "jugable"
+           },
+           "filtro": "coste_2"
+          },
+          "entonces": [
+           {
+            "v": "jugar",
+            "params": {
+             "carta": {
+              "ref": "jugable"
+             },
+             "sin_coste": true
+            }
+           }
+          ],
+          "si_no": [
+           {
+            "v": "jugar",
+            "params": {
+             "origen": "mano",
+             "filtro": "coste_2",
+             "sin_coste": true,
+             "opcional": true
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote K, AMB-171): al resolver Destierra una carta que no sea Oro EN JUEGO de cualquier jugador (objetivo del Paso A, `no_oro`) y, si la Desterrada es de coste 2 o mas, ofrece jugar sin pagar una carta de coste 1 de la Mano o del Cementerio; si es de coste 0 o 1, ofrece una de coste 2 (E.JUGAR2: 'en vez de coste 1' sustituye la CARTA permitida, no el coste). La rama del Cementerio es una ranura `jugable` opcional de coste 1 o 2 y la de la Mano se resuelve en el Paso E (zona privada, sin objetivo)."
+  },
+  "0042": {
+   "nombre": "Septimo Sello",
+   "texto": "No puede ser Anulado. Convierte un Oro y otra carta oponente en cartas del mismo tipo, de Fuerza 0 y sin habilidad. Una carta que controles gana Indestructible e Indesterrable. Roba dos cartas o tu oponente Bota dos cartas por cada otro Sello que hayas jugado este turno.",
+   "resolucion_talisman": {
+    "elige": 1,
+    "modos_declaracion": [
+     {
+      "id": "robar",
+      "objetivos_declaracion": [
+       {
+        "clave": "oro_oponente_robar",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "oro",
+        "n": 1,
+        "minimo": 1
+       },
+       {
+        "clave": "otra_oponente_robar",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "rival",
+        "filtro": "no_oro",
+        "n": 1,
+        "minimo": 1
+       },
+       {
+        "clave": "carta_propia_robar",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "propio",
+        "filtro": "todo",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "convertir",
+        "params": {
+         "carta": {
+          "ref": "oro_oponente_robar"
+         },
+         "a": "mismo_tipo",
+         "sin_habilidad": true
+        }
+       },
+       {
+        "v": "convertir",
+        "params": {
+         "carta": {
+          "ref": "otra_oponente_robar"
+         },
+         "a": "mismo_tipo",
+         "sin_habilidad": true,
+         "fuerza": 0
+        }
+       },
+       {
+        "v": "conceder_keyword",
+        "params": {
+         "carta": {
+          "ref": "carta_propia_robar"
+         },
+         "keyword": "indestructible",
+         "duracion": "permanente"
+        }
+       },
+       {
+        "v": "conceder_keyword",
+        "params": {
+         "carta": {
+          "ref": "carta_propia_robar"
+         },
+         "keyword": "indesterrable",
+         "duracion": "permanente"
+        }
+       },
+       {
+        "op": "por_cada",
+        "de": {
+         "cantidad": {
+          "tipo": "historial",
+          "turno": "este",
+          "evento": "jugada",
+          "tipo_carta": "talisman",
+          "filtro": "nombre_sello",
+          "restar": 1
+         }
+        },
+        "entonces": [
+         {
+          "v": "robar",
+          "params": {
+           "n": 2
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "botar",
+      "objetivos_declaracion": [
+       {
+        "clave": "oro_oponente_botar",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "oro",
+        "n": 1,
+        "minimo": 1
+       },
+       {
+        "clave": "otra_oponente_botar",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "rival",
+        "filtro": "no_oro",
+        "n": 1,
+        "minimo": 1
+       },
+       {
+        "clave": "carta_propia_botar",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "propio",
+        "filtro": "todo",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "convertir",
+        "params": {
+         "carta": {
+          "ref": "oro_oponente_botar"
+         },
+         "a": "mismo_tipo",
+         "sin_habilidad": true
+        }
+       },
+       {
+        "v": "convertir",
+        "params": {
+         "carta": {
+          "ref": "otra_oponente_botar"
+         },
+         "a": "mismo_tipo",
+         "sin_habilidad": true,
+         "fuerza": 0
+        }
+       },
+       {
+        "v": "conceder_keyword",
+        "params": {
+         "carta": {
+          "ref": "carta_propia_botar"
+         },
+         "keyword": "indestructible",
+         "duracion": "permanente"
+        }
+       },
+       {
+        "v": "conceder_keyword",
+        "params": {
+         "carta": {
+          "ref": "carta_propia_botar"
+         },
+         "keyword": "indesterrable",
+         "duracion": "permanente"
+        }
+       },
+       {
+        "op": "por_cada",
+        "de": {
+         "cantidad": {
+          "tipo": "historial",
+          "turno": "este",
+          "evento": "jugada",
+          "tipo_carta": "talisman",
+          "filtro": "nombre_sello",
+          "restar": 1
+         }
+        },
+        "entonces": [
+         {
+          "v": "botar",
+          "params": {
+           "n": 2,
+           "a": "rival"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote K, AMB-172): convierte un Oro (de cualquier jugador, texto sin calificador) y OTRA carta oponente que no sea Oro en cartas del MISMO tipo, sin habilidad y de Fuerza 0 (un Oro no tiene Fuerza); una carta propia gana Indestructible e Indesterrable de forma indefinida (CP-098); y por cada OTRO Sello jugado este turno (historial `nombre_sello` con `restar: 1`) Roba dos o el oponente Bota dos, con la eleccion declarada en el Paso A (`elige: 1`, CP-081). Sin otros Sellos, la ultima clausula no hace nada."
+  },
+  "0101": {
+   "nombre": "Juicio de Metatrón",
+   "texto": "No puede ser Anulado.\nBaraja o Destierra una carta que no sea Oro. Tu oponente Destierra tantas cartas del tope de su Castillo como coste o Fuerza tenga esa carta y tú Robas tantas cartas como su coste. \nPuedes Desterrarlo del Cementerio para que los Aliados pierdan 1 de Fuerza por el turno.",
+   "resolucion_talisman": {
+    "elige": 1,
+    "modos_declaracion": [
+     {
+      "id": "barajar",
+      "objetivos_declaracion": [
+       {
+        "clave": "carta_barajada",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "no_oro",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "op": "registro_pasos",
+        "accion": "abrir",
+        "clave": "movida"
+       },
+       {
+        "v": "barajar",
+        "params": {
+         "carta": {
+          "ref": "carta_barajada"
+         }
+        }
+       },
+       {
+        "op": "registro_pasos",
+        "accion": "cerrar",
+        "clave": "movida"
+       },
+       {
+        "op": "si",
+        "condicion": {
+         "tipo": "resultado_paso",
+         "clave": "movida",
+         "medida": "cartas",
+         "cmp": ">=",
+         "n": 1
+        },
+        "entonces": [
+         {
+          "v": "desterrar",
+          "params": {
+           "n": {
+            "tipo": "coste_o_fuerza_carta",
+            "carta": {
+             "paso": "movida"
+            }
+           },
+           "zonas": [
+            "castillo"
+           ],
+           "a": "rival"
+          }
+         },
+         {
+          "v": "robar",
+          "params": {
+           "n": {
+            "tipo": "coste_carta",
+            "carta": {
+             "paso": "movida"
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "desterrar",
+      "objetivos_declaracion": [
+       {
+        "clave": "carta_desterrada",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "no_oro",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "op": "registro_pasos",
+        "accion": "abrir",
+        "clave": "movida"
+       },
+       {
+        "v": "desterrar",
+        "params": {
+         "carta": {
+          "ref": "carta_desterrada"
+         }
+        }
+       },
+       {
+        "op": "registro_pasos",
+        "accion": "cerrar",
+        "clave": "movida"
+       },
+       {
+        "op": "si",
+        "condicion": {
+         "tipo": "resultado_paso",
+         "clave": "movida",
+         "medida": "cartas",
+         "cmp": ">=",
+         "n": 1
+        },
+        "entonces": [
+         {
+          "v": "desterrar",
+          "params": {
+           "n": {
+            "tipo": "coste_o_fuerza_carta",
+            "carta": {
+             "paso": "movida"
+            }
+           },
+           "zonas": [
+            "castillo"
+           ],
+           "a": "rival"
+          }
+         },
+         {
+          "v": "robar",
+          "params": {
+           "n": {
+            "tipo": "coste_carta",
+            "carta": {
+             "paso": "movida"
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "activadas": [
+    {
+     "clave": "activada:juicio_metatron_aliados_pierden_1",
+     "texto": "Puedes Desterrarlo del Cementerio para que los Aliados pierdan 1 de Fuerza por el turno.",
+     "zona": "cementerio",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "programa": [
+      {
+       "v": "modificar_fuerza",
+       "params": {
+        "todas": true,
+        "de": "cualquiera",
+        "n": 1,
+        "signo": "pierde",
+        "duracion": "turno"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote K, AMB-173): Baraja o Destierra una carta no Oro EN JUEGO de cualquier jugador (dos modos del Paso A, CP-081); despues el oponente Destierra del tope de su Castillo tantas cartas como la Fuerza impresa de un Aliado o el coste impreso de cualquier otra carta no Oro (`coste_o_fuerza_carta`, CP-090) y el controlador Roba tantas como su coste impreso. La activada desde el Cementerio (D.ACTFUERA + D.AUTOCOSTE: Desterrarlo) da -1 de Fuerza por el turno a TODOS los Aliados en juego, propios y rivales (texto sin sujeto, AMB-008)."
+  },
+  "0135": {
+   "nombre": "Despertar de Behemot",
+   "texto": "Exhumar.\nNo puede ser Anulada.\nBaraja una carta oponente de coste 3 o más o busca en tu Castillo una carta de coste 3 o más y ponla en tu mano. No puedes jugar cartas ni utilizar habilidades por el resto del turno.",
+   "resolucion_talisman": {
+    "elige": 1,
+    "modos_declaracion": [
+     {
+      "id": "barajar",
+      "objetivos_declaracion": [
+       {
+        "clave": "carta_oponente",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "rival",
+        "filtro": "coste_3_o_mas",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "barajar",
+        "params": {
+         "carta": {
+          "ref": "carta_oponente"
+         }
+        }
+       },
+       {
+        "v": "regla_global_batalla",
+        "params": {
+         "prohibe_jugar": true,
+         "prohibe_activar": true,
+         "alcance": "controlador",
+         "duracion": "fin_turno"
+        }
+       }
+      ]
+     },
+     {
+      "id": "buscar",
+      "programa": [
+       {
+        "v": "buscar",
+        "params": {
+         "n": 1,
+         "origen": "castillo_propio",
+         "destino": "mano",
+         "filtro": "coste_3_o_mas"
+        }
+       },
+       {
+        "v": "regla_global_batalla",
+        "params": {
+         "prohibe_jugar": true,
+         "prohibe_activar": true,
+         "alcance": "controlador",
+         "duracion": "fin_turno"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote K, AMB-174): Exhumar es palabra clave impresa (`texto_flags`) y la inmunidad a Anular ya estaba declarada. Al resolver, elige en el Paso A entre Barajar una carta oponente de coste 3 o mas EN JUEGO o Buscar en el Castillo propio una de coste 3 o mas a la Mano; despues, por el resto del turno, el controlador no puede jugar cartas ni ACTIVAR habilidades (regla global temporal `regla_global_batalla` con `duracion: fin_turno` y `alcance: controlador`; AMB-129: 'utilizar' es activar, no las disparadas). Caduca en el paso c de la Fase Final."
+  }
+ }
+}

@@ -1,0 +1,125 @@
+{
+ "_nota": "F4 oleada 3 / D.CONVERTIR + D.MOSTRAR: #277 Acabar la esperanza y su reimpresion #293 (mismo texto; el tipo de la carta convertida alimenta el Mostrar).",
+ "cartas": {
+  "0277": {
+   "nombre": "Acabar la esperanza",
+   "texto": "Exhumar. \nSi es Anulado, genera un Oro y Roba una carta. \nConvierte un Oro o carta de coste 3 o menos en una carta del mismo tipo, sin habilidad. Muestra cartas del tope de tu Castillo hasta mostrar hasta dos cartas de ese tipo, ponlas en tu mano y Baraja el resto. ",
+   "al_ser_anulado": [
+    {
+     "v": "generar_oro",
+     "params": {
+      "n": 1
+     }
+    },
+    {
+     "v": "robar",
+     "params": {
+      "n": 1
+     }
+    }
+   ],
+   "resolucion_talisman": {
+    "objetivos_declaracion": [
+     {
+      "clave": "oro_o_coste_3",
+      "clase": "carta",
+      "zonas": [
+       "en_juego"
+      ],
+      "de": "cualquiera",
+      "filtro": "oro_o_coste_3_o_menos",
+      "n": 1,
+      "minimo": 1
+     }
+    ],
+    "programa": [
+     {
+      "v": "convertir",
+      "params": {
+       "carta": {
+        "ref": "oro_o_coste_3"
+       },
+       "a": "mismo_tipo",
+       "sin_habilidad": true
+      }
+     },
+     {
+      "v": "mostrar",
+      "params": {
+       "n": 2,
+       "objetivo": "castillo",
+       "filtro": "tipo_actual",
+       "tipo_actual": "@convertir.tipo",
+       "destino": "mano",
+       "barajar_resto": true,
+       "motivo": "acabar_la_esperanza"
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 oleada 3 / D.CONVERTIR + D.MOSTRAR): Exhumar impreso; «Si es Anulado», genera un Oro y Roba una carta; al resolver, convierte un Oro o carta de coste 3 o menos en una carta del mismo tipo sin habilidad y muestra del tope de tu Castillo hasta dos cartas del tipo EFECTIVO de la convertida, las pone en tu Mano y Baraja el resto (n=2, barajar_resto). #293 es su reimpresion."
+  },
+  "0293": {
+   "nombre": "Acabar la esperanza",
+   "texto": "Exhumar. \nSi es Anulado, genera un Oro y Roba una carta. \nConvierte un Oro o carta de coste 3 o menos en una carta del mismo tipo, sin habilidad. Muestra cartas del tope de tu Castillo hasta mostrar hasta dos cartas de ese tipo, ponlas en tu mano y Baraja el resto. ",
+   "al_ser_anulado": [
+    {
+     "v": "generar_oro",
+     "params": {
+      "n": 1
+     }
+    },
+    {
+     "v": "robar",
+     "params": {
+      "n": 1
+     }
+    }
+   ],
+   "resolucion_talisman": {
+    "objetivos_declaracion": [
+     {
+      "clave": "oro_o_coste_3",
+      "clase": "carta",
+      "zonas": [
+       "en_juego"
+      ],
+      "de": "cualquiera",
+      "filtro": "oro_o_coste_3_o_menos",
+      "n": 1,
+      "minimo": 1
+     }
+    ],
+    "programa": [
+     {
+      "v": "convertir",
+      "params": {
+       "carta": {
+        "ref": "oro_o_coste_3"
+       },
+       "a": "mismo_tipo",
+       "sin_habilidad": true
+      }
+     },
+     {
+      "v": "mostrar",
+      "params": {
+       "n": 2,
+       "objetivo": "castillo",
+       "filtro": "tipo_actual",
+       "tipo_actual": "@convertir.tipo",
+       "destino": "mano",
+       "barajar_resto": true,
+       "motivo": "acabar_la_esperanza"
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 oleada 3 / D.CONVERTIR + D.MOSTRAR): Exhumar impreso; «Si es Anulado», genera un Oro y Roba una carta; al resolver, convierte un Oro o carta de coste 3 o menos en una carta del mismo tipo sin habilidad y muestra del tope de tu Castillo hasta dos cartas del tipo EFECTIVO de la convertida, las pone en tu Mano y Baraja el resto (n=2, barajar_resto). Reimpresion de #277."
+  }
+ }
+}

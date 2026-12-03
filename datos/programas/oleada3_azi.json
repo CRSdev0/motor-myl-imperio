@@ -1,0 +1,75 @@
+{
+ "_nota": "F4 D.DANO/D.CONVERTIR: #152 Azi del Abismo (aura a los demas Aliados, conversion en Oro hasta el proximo turno y reduccion del dano al Castillo por Oro Azi).",
+ "cartas": {
+  "0152": {
+   "nombre": "Azi del Abismo",
+   "texto": "Una vez por turno, Descarta una carta de tu mano para convertir este Aliado hasta tu próximo turno en un Oro con la habilidad “Reduce el daño recibido por tu Castillo en 1 por cada Oro Azi que controles.” Tus demás Aliados ganan 1 de Fuerza.",
+   "activadas": [
+    {
+     "clave": "activada:azi_descartar_convertir_en_oro",
+     "texto": "Una vez por turno, Descarta una carta de tu mano para convertir este Aliado hasta tu proximo turno en un Oro con la habilidad \"Reduce el dano recibido por tu Castillo en 1 por cada Oro Azi que controles\".",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "descartar",
+      "n": 1
+     },
+     "programa": [
+      {
+       "v": "convertir",
+       "params": {
+        "carta": "fuente",
+        "a": "oro",
+        "duracion": "proximo_turno",
+        "habilidad": "azi_reduccion"
+       }
+      }
+     ]
+    }
+   ],
+   "concedidas": {
+    "azi_reduccion": {
+     "texto": "Reduce el dano recibido por tu Castillo en 1 por cada Oro Azi que controles.",
+     "continuas": [
+      {
+       "clave": "cont:azi_oro_reduce_dano_castillo",
+       "texto": "Reduce el dano recibido por tu Castillo en 1 por cada Oro Azi que controles.",
+       "ambito": "solo_fuente",
+       "efectos": [
+        {
+         "tipo": "reducir_dano_castillo",
+         "valor": 1,
+         "contar": {
+          "tipo": "oro_azi",
+          "raiz": "Azi",
+          "zonas": [
+           "reserva_oro",
+           "oro_pagado"
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "continuas": [
+    {
+     "clave": "cont:azi_demas_aliados_mas1",
+     "texto": "Tus demas Aliados ganan 1 de Fuerza.",
+     "ambito": "aliados_propios",
+     "excluye_fuente": true,
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.DANO/D.CONVERTIR): una vez por turno Descarta una carta para convertirse hasta tu proximo turno en un Oro con la habilidad concedida de reducir el dano al Castillo 1 por Oro Azi; sus demas Aliados ganan 1 de Fuerza."
+  }
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "_nota": "F4 oleada 3 / D.COSTE/D.CONVERTIR: #074 Caos (descuento por diferencia de Oros con minimo 1, y habilidad concedida a un Oro: al pagarlo se vuelve Aliado de Fuerza 3 y al hacer dano vuelve a Oro en tu Oro Pagado).",
+ "cartas": {
+  "0074": {
+   "nombre": "Caos",
+   "texto": "Reduce su coste en un Oro por cada Oro que controles más que tu oponente, hasta un mínimo de 1. Una vez en tu turno, un Oro gana la habilidad \"Cuando lo pagues, conviértelo en un Aliado de Fuerza 3. Cuando haga daño, convierte este Aliado en un Oro y ponlo a tu Oro Pagado.\"",
+   "coste_propio": [
+    {
+     "clave": "coste:caos_diferencia_de_oro",
+     "texto": "Reduce su coste en un Oro por cada Oro que controles más que tu oponente, hasta un mínimo de 1.",
+     "efecto": "reducir",
+     "n": 1,
+     "por_cada": {
+      "contar": "oros_mas_que_rival"
+     },
+     "minimo": 1
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:caos_oro_gana_habilidad",
+     "texto": "Una vez en tu turno, un Oro gana la habilidad \"Cuando lo pagues, conviértelo en un Aliado de Fuerza 3. Cuando haga daño, convierte este Aliado en un Oro y ponlo a tu Oro Pagado.\"",
+     "una_vez_por_turno": true,
+     "limite": "en_tu_turno",
+     "objetivos_declaracion": [
+      {
+       "clave": "oro",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "propio",
+       "filtro": "oro",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "convertir",
+       "params": {
+        "carta": {
+         "ref": "oro"
+        },
+        "a": "oro",
+        "duracion": "permanente",
+        "habilidad": "caos_oro_pagado"
+       }
+      }
+     ]
+    }
+   ],
+   "concedidas": {
+    "caos_oro_pagado": {
+     "texto": "Cuando lo pagues, conviértelo en un Aliado de Fuerza 3. Cuando haga daño, convierte este Aliado en un Oro y ponlo a tu Oro Pagado.",
+     "programa": [
+      {
+       "evento": "pago_oro",
+       "clave": "pago_oro:caos_oro_se_vuelve_aliado",
+       "v": "convertir",
+       "params": {
+        "carta": "fuente",
+        "a": "aliado",
+        "fuerza": 3
+       }
+      },
+      {
+       "evento": "dano_combate",
+       "clave": "dano_combate:caos_aliado_se_vuelve_oro",
+       "v": "convertir",
+       "params": {
+        "carta": "fuente",
+        "a": "oro",
+        "zona": "oro_pagado"
+       }
+      }
+     ]
+    }
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COSTE/D.CONVERTIR): reduce su coste en un Oro por cada Oro que controles más que tu oponente, hasta un mínimo de 1 (`coste_propio` con el contador `oros_mas_que_rival` y `minimo: 1`); una vez por turno, un Oro propio gana la habilidad concedida `caos_oro_pagado`, que lo convierte en Aliado de Fuerza 3 al pagarlo (evento `pago_oro`) y lo devuelve a Oro en tu Oro Pagado cuando hace daño de combate (evento `dano_combate`). AMB-113."
+  }
+ }
+}

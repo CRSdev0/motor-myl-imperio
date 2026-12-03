@@ -1,0 +1,66 @@
+{
+ "cartas": {},
+ "extensiones": {
+  "0081": {
+   "activadas": [
+    {
+     "clave": "activada:ezequiel_buscar_jugar_y_descarte",
+     "texto": "Una vez por turno, puedes buscar un Aliado en tu Castillo, jugarlo pagando su coste y tu oponente Descarta una carta de su mano.",
+     "una_vez_por_turno": true,
+     "condiciones": [
+      {
+       "tipo": "carta_en_zona",
+       "de": "aliado",
+       "zona": "castillo",
+       "jugador": "propio",
+       "n": 1
+      }
+     ],
+     "programa": [
+      {
+       "op": "registro_pasos",
+       "accion": "abrir",
+       "clave": "jugado"
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "jugar",
+        "filtro": "aliado",
+        "autorizar_jugar_desde_origen": true
+       }
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "cerrar",
+       "clave": "jugado"
+      },
+      {
+       "op": "si",
+       "condicion": {
+        "tipo": "carta_cumple",
+        "carta": {
+         "paso": "jugado",
+         "de_zona": "castillo",
+         "filtro": "aliado"
+        },
+        "filtro": "aliado"
+       },
+       "entonces": [
+        {
+         "v": "descartar",
+         "params": {
+          "n": 1,
+          "a": "rival"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

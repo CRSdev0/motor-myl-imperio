@@ -1,0 +1,100 @@
+{
+ "_nota": "F4 D.COMPUESTA / D.RESP / D.FASE: #088 Matusalen. ETB con dos modos (barajar ya los Aliados oponentes de coste 1 o menos, o programarlo al comienzo del siguiente turno con `retardar`) y activada de respuesta desde la Mano cuyo coste es la propia carta MAS otra de la Mano (`coste.otra`, generico), para prevenir el dano de combate de hasta dos Aliados. Ver AMB-119 y AMB-123.",
+ "cartas": {
+  "0088": {
+   "nombre": "Matusalen",
+   "texto": "Cuando entra en juego, elige Barajar todos los Aliados oponentes de coste 1 o menos o Barajarlos al comienzo del siguiente turno. Puedes Desterrar esta y otra carta de tu mano para prevenir el daño de hasta dos Aliados.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:matusalen_barajar_ahora_o_al_comienzo_del_siguiente_turno",
+     "modos_declaracion": [
+      {
+       "id": "ahora",
+       "pasos": [
+        {
+         "v": "barajar",
+         "params": {
+          "objetivo": "en_juego",
+          "controlador": "oponente",
+          "filtro": "aliado_coste_1_o_menos",
+          "todas": true
+         }
+        }
+       ]
+      },
+      {
+       "id": "al_comienzo_del_siguiente_turno",
+       "pasos": [
+        {
+         "v": "retardar",
+         "params": {
+          "evento": "comienzo_turno",
+          "cuando": "siguiente_turno",
+          "clave": "matusalen_barajar_aliados_coste_1_o_menos",
+          "fijar": {
+           "controlador": "oponente",
+           "filtro": "aliado_coste_1_o_menos"
+          },
+          "programa": [
+           {
+            "v": "barajar",
+            "params": {
+             "carta": "fuente"
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:matusalen_desterrar_esta_y_otra_para_prevenir",
+     "texto": "Puedes Desterrar esta y otra carta de tu mano para prevenir el daño de hasta dos Aliados.",
+     "zona": "mano",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true,
+      "otra": {
+       "n": 1,
+       "zona": "mano"
+      }
+     },
+     "respuesta": {
+      "categoria": "prevenir",
+      "evento": "dano_combate"
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "aliados",
+       "clase": "accion_prevenible",
+       "evento": "dano_combate",
+       "de": "cualquiera",
+       "n": 2,
+       "minimo": 1,
+       "filtro": "aliado"
+      }
+     ],
+     "programa": [
+      {
+       "v": "prevenir",
+       "params": {
+        "carta": {
+         "ref": "aliados"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (E.MATUSALEN, adoptado): el ETB elige Barajar ahora los Aliados oponentes de coste 1 o menos o fijar ese CONJUNTO para el comienzo del siguiente turno; cada carta capturada se revalida al aplicar el efecto (si salio del juego o dejo de cumplir el filtro, no se baraja). La activada de respuesta destierra esta y otra carta de la mano para prevenir el dano de hasta dos Aliados."
+  }
+ }
+}

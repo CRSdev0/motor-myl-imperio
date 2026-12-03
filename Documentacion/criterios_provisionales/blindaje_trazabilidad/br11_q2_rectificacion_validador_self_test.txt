@@ -1,0 +1,7 @@
+OK prueba negativa escenario faltante: matriz TR inv�lida: faltantes=['TR-33'], duplicados=[], inesperados=[]; se requiere TR-01..TR-33 exactamente una vez
+OK prueba negativa escenario duplicado: matriz TR inv�lida: faltantes=[], duplicados=['TR-33'], inesperados=[]; se requiere TR-01..TR-33 exactamente una vez
+OK prueba negativa escenario inesperado: matriz TR inv�lida: faltantes=['TR-33'], duplicados=[], inesperados=['TR-34']; se requiere TR-01..TR-33 exactamente una vez
+OK prueba negativa enlace roto: enlaces/anclas locales inv�lidos: ['CP-037_mostrar_destinos_mixtos_etb_diferido/caso.md__destino_inexistente__']
+OK prueba negativa ancla rota: enlaces/anclas locales inv�lidos: ['antecedentes_especialista_A/consultas_historicas.md#__ancla_inexistente__']
+OK prueba negativa resumen de clasificaciones incorrecto: resumen vigente no coincide exactamente con las filas en Documentacion\criterios_provisionales\README.md
+OK autoprueba documental: escenarios, enlace y resumen; sin escribir archivos

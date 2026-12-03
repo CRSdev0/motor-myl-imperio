@@ -1,0 +1,38 @@
+# Python and tooling caches
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.cache_vigilantes/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local environments and private configuration
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# SQLite runtime files (the database itself is versioned)
+*-wal
+*-shm
+*-journal
+
+# Editor and operating-system temporary files
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.tmp
+*.swp
+
+# Logs and simulation outputs
+*.log
+Documentacion/jugabilidad/SIMULACION_LIBERTADORES*_RESULTADO.json
+
+# Local card images (kept outside git) and agent worktrees
+imagenes_vigilantes/
+.claude/worktrees/

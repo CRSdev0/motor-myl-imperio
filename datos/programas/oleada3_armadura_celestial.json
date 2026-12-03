@@ -1,0 +1,125 @@
+{
+ "_nota": "F4 lote 6 / D.TRIGMOV, D.COSTE y D.RESP: #141 Armadura Celestial (Arma de coste 1).",
+ "cartas": {
+  "0141": {
+   "nombre": "Armadura Celestial",
+   "texto": "El portador gana 1 de Fuerza e Indesterrable.\nCuando esta Arma salga del juego, puedes Descartar una carta para ponerla en tu mano.\nPuedes Destruir el portador para Anular un Talismán de coste 2 o menos o cancelar la habilidad de una carta que afecte a un Aliado.",
+   "continuas": [
+    {
+     "clave": "cont:armadura_celestial_portador_mas1_indesterrable",
+     "texto": "El portador gana 1 de Fuerza e Indesterrable.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      },
+      {
+       "tipo": "keyword",
+       "keyword": "indesterrable"
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "programa": [
+    {
+     "evento": "salida",
+     "clave": "salida:armadura_celestial_descarta_para_subir",
+     "cuando": {
+      "a": [
+       "Cementerio",
+       "Destierro",
+       "Castillo"
+      ]
+     },
+     "opcional": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "descartar",
+      "n": 1
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "pagar_coste_disparador"
+      },
+      {
+       "v": "subir",
+       "params": {
+        "fuente_propia": true
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:armadura_celestial_destruir_portador",
+     "texto": "Puedes Destruir el portador para Anular un Talismán de coste 2 o menos o cancelar la habilidad de una carta que afecte a un Aliado.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "destruir",
+      "portador": true
+     },
+     "opciones": [
+      {
+       "id": "anular",
+       "respuesta": {
+        "categoria": "anular",
+        "filtro": "talisman_coste_2_o_menos"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "talisman",
+         "clase": "jugada_en_curso",
+         "de": "cualquiera",
+         "filtro": "talisman_coste_2_o_menos"
+        }
+       ],
+       "programa": [
+        {
+         "v": "anular",
+         "params": {
+          "carta": {
+           "ref": "talisman"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "cancelar",
+       "respuesta": {
+        "categoria": "cancelar",
+        "afecta": "aliado"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "habilidad",
+         "clase": "habilidad_en_curso",
+         "de": "cualquiera",
+         "zonas_fuente": "cualquiera"
+        }
+       ],
+       "programa": [
+        {
+         "v": "cancelar",
+         "params": {
+          "carta": {
+           "ref": "habilidad"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 lote 6; AMB-120): el portador gana 1 de Fuerza e Indesterrable (continua de portador); cuando la Arma sale del juego (Cementerio, Destierro o Castillo; no Mano, donde ya está) puedes Descartar una carta para subirla (`salida` con coste `descartar` y `subir` `fuente_propia`); como respuesta puedes Destruir su portador (coste genérico `{accion: destruir, portador: true}`) para Anular un Talismán de coste <=2 (`jugada_en_curso` + filtro `talisman_coste_2_o_menos`) o cancelar la habilidad en curso de una carta que afecte a un Aliado (`habilidad_en_curso` + `respuesta.afecta: aliado`)."
+  }
+ }
+}

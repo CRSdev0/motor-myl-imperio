@@ -1,0 +1,88 @@
+{
+ "_nota": "F4 oleada 3 / D.COSTE: #82 Gog (ETB de Fuerza permanente y disparada de dano con autocoste Barajar).",
+ "cartas": {
+  "0082": {
+   "nombre": "Gog",
+   "texto": "Furia. Cuando entra en juego, hasta dos Aliados ganan 2 de Fuerza permanentemente. Cuando haga daño, puedes Barajarlo para que un Oro no pueda ser agrupado el próximo turno y buscar un Aliado y un Arma en tu Castillo y ponerlas en tu mano.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:gog_dos_aliados_mas2",
+     "opcional": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "aliados",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado",
+       "n": 2,
+       "minimo": 0
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "modificar_fuerza",
+       "params": {
+        "carta": {
+         "ref": "aliados"
+        },
+        "n": 2,
+        "signo": "gana",
+        "duracion": "permanente"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "dano_combate",
+     "clave": "dano:gog_barajarse_oro_no_agrupable",
+     "opcional": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "n": 1,
+      "fuente": true
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "pagar_coste_disparador"
+      },
+      {
+       "v": "no_agrupable",
+       "params": {
+        "n": 1,
+        "ventana": "proximo_turno"
+       }
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "mano",
+        "filtro": "aliado"
+       }
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "mano",
+        "filtro": "arma"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.FUERZA/D.COSTE): Furia (impresa); al entrar, hasta dos Aliados ganan 2 de Fuerza permanentemente (ranura 0..2); y cuando haga dano de combate, puede Barajarse a si mismo como coste (`fuente_propia`) para que un Oro no pueda ser agrupado el proximo turno (`no_agrupable`, ventana proximo_turno)."
+  }
+ }
+}

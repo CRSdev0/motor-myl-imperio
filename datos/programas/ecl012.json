@@ -1,0 +1,63 @@
+{
+ "cartas": {
+  "0215": {
+   "nombre": "Yelmo Jepresh",
+   "texto": "Una vez por turno, puedes Descartar una carta para mostrar cartas de la parte superior de tu Castillo hasta mostrar una carta del mismo tipo. Ponla en tu mano y Baraja el resto.\nPuedes Desterrarlo para Barajar dos cartas de tu Cementerio y Robar dos cartas.",
+   "activadas": [
+    {
+     "clave": "activada:yelmo_descartar_mostrar_mismo_tipo",
+     "texto": "Una vez por turno, puedes Descartar una carta para mostrar cartas de la parte superior de tu Castillo hasta mostrar una carta del mismo tipo. Ponla en tu mano y Baraja el resto.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "descartar",
+      "n": 1,
+      "deja_referencia": true
+     },
+     "programa": [
+      {
+       "v": "mostrar",
+       "params": {
+        "n": 1,
+        "objetivo": "castillo",
+        "filtro": "tipo_actual",
+        "tipo_actual": "@referencia_coste.tipo",
+        "destino": "mano",
+        "barajar_resto": true,
+        "motivo": "yelmo_mismo_tipo"
+       }
+      }
+     ]
+    },
+    {
+     "clave": "activada:yelmo_desterrarlo_barajar_dos_robar_dos",
+     "texto": "Puedes Desterrarlo para Barajar dos cartas de tu Cementerio y Robar dos cartas.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "programa": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 2,
+        "objetivo": "cementerio"
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: Descartar para mostrar hasta el mismo tipo que la carta descartada (ECL-012 Q9c, referencia del coste) y Desterrarlo para Barajar dos y Robar dos."
+  }
+ }
+}

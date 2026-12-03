@@ -1,0 +1,2268 @@
+{
+ "_nota": "ARCHIVO GENERADO por tools/generar_reimpresiones.py a partir de datos/reimpresiones.json. No editar a mano.",
+ "cartas": {
+  "0012": {
+   "nombre": "Mammon",
+   "texto": "Furia. \nCuando entra en juego, Destruye todos los Aliados oponentes de coste 2 o menos.\nUna vez en tu turno, puedes jugar un Aliado Bestia de tu mano o Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:destruye_aliados_baratos",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "destruir_en",
+       "params": {
+        "a": "rival",
+        "filtro": "aliado_coste_2_o_menos"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.REST/D.COSTE): Furia (impresa) y ETB de destrucción en masa (constructor `destruir_en`, respeta Indestructible). La activada «una vez en tu turno» se declara con dos opciones: `jugar` un Aliado Bestia de la Mano (elegido en privado al resolver) o del Cementerio (objetivo del Paso A), en ambos casos con `reduccion_coste` de 1 Oro y suelo 0. Jugar del Cementerio por esta vía no es Exhumar (CP-067).",
+   "activadas": [
+    {
+     "clave": "activada:mammon_juega_bestia_reducida",
+     "texto": "Una vez en tu turno, puedes jugar un Aliado Bestia de tu mano o Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "mano",
+       "condiciones": [
+        {
+         "tipo": "carta_en_zona",
+         "zona": "mano",
+         "de": "aliado",
+         "n": 1,
+         "jugador": "propio",
+         "filtro": {
+          "tipo": "aliado_bestia"
+         }
+        }
+       ],
+       "programa": [
+        {
+         "v": "jugar",
+         "params": {
+          "origen": "mano",
+          "filtro": "aliado_bestia",
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "cementerio",
+       "condiciones": [
+        {
+         "tipo": "carta_en_zona",
+         "zona": "cementerio",
+         "de": "aliado",
+         "n": 1,
+         "jugador": "propio",
+         "filtro": {
+          "tipo": "aliado_bestia"
+         }
+        }
+       ],
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "propio",
+         "filtro": "aliado_bestia",
+         "n": 1,
+         "minimo": 0,
+         "jugable": {
+          "sin_coste": false,
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 0
+          }
+         }
+        }
+       ],
+       "programa": [
+        {
+         "v": "jugar",
+         "params": {
+          "carta": {
+           "ref": "aliado"
+          },
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 0
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "limite": "en_tu_turno"
+    }
+   ]
+  },
+  "0015": {
+   "nombre": "Miguel",
+   "texto": "Furia. Imbloqueable.\nCuando entra en juego, tu oponente Descarta dos cartas y tú Robas hasta dos cartas. Esta habilidad no puede ser cancelada.\nUna vez en tu turno, juega una carta de tu mano o de un Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:miguel_descarta_y_roba",
+     "inmunidades": [
+      "cancelar"
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "descartar",
+       "params": {
+        "n": 2,
+        "a": "rival"
+       }
+      },
+      {
+       "op": "hasta",
+       "n": 2,
+       "v": "robar",
+       "params": {}
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:miguel_juega_carta_reduciendo_coste",
+     "texto": "Una vez en tu turno, juega una carta de tu mano o de un Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0.",
+     "limite": "en_tu_turno",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "mano",
+       "programa": [
+        {
+         "v": "jugar",
+         "params": {
+          "origen": "mano",
+          "filtro": "no_oro",
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "cementerio",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "cualquiera",
+         "filtro": "no_oro",
+         "n": 1,
+         "jugable": {
+          "sin_coste": false,
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 0
+          }
+         }
+        }
+       ],
+       "programa": [
+        {
+         "v": "jugar",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          },
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 0
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (ECL-026 P3, CP-088): ETB (el oponente Descarta dos cartas y tu Robas hasta dos; la habilidad no puede ser Cancelada) y la activada «Una vez en tu turno» que juega una carta de la Mano (se elige en el Paso E) o de un Cementerio (objetivo del Paso A, CP-068/069) con reduccion_coste de un Oro y minimo 0: B1, sin subir ni bajar de 0, sin ser «sin pagar su coste». Furia e Imbloqueable son palabras clave."
+  },
+  "0028": {
+   "nombre": "Miguel",
+   "texto": "Furia. Imbloqueable.\nCuando entra en juego, tu oponente Descarta dos cartas y tú Robas hasta dos cartas. Esta habilidad no puede ser cancelada.\nUna vez en tu turno, juega una carta de tu mano o de un Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:miguel_descarta_y_roba",
+     "inmunidades": [
+      "cancelar"
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "descartar",
+       "params": {
+        "n": 2,
+        "a": "rival"
+       }
+      },
+      {
+       "op": "hasta",
+       "n": 2,
+       "v": "robar",
+       "params": {}
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:miguel_juega_carta_reduciendo_coste",
+     "texto": "Una vez en tu turno, juega una carta de tu mano o de un Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0.",
+     "limite": "en_tu_turno",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "mano",
+       "programa": [
+        {
+         "v": "jugar",
+         "params": {
+          "origen": "mano",
+          "filtro": "no_oro",
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "cementerio",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "cualquiera",
+         "filtro": "no_oro",
+         "n": 1,
+         "jugable": {
+          "sin_coste": false,
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 0
+          }
+         }
+        }
+       ],
+       "programa": [
+        {
+         "v": "jugar",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          },
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 0
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (ECL-026 P3, CP-088): ETB (el oponente Descarta dos cartas y tu Robas hasta dos; la habilidad no puede ser Cancelada) y la activada «Una vez en tu turno» que juega una carta de la Mano (se elige en el Paso E) o de un Cementerio (objetivo del Paso A, CP-068/069) con reduccion_coste de un Oro y minimo 0: B1, sin subir ni bajar de 0, sin ser «sin pagar su coste». Furia e Imbloqueable son palabras clave."
+  },
+  "0030": {
+   "nombre": "Ángel Gabriel",
+   "texto": "Una vez por turno, puedes ganar el control de una carta en juego que no sea Oro. Al comienzo de tu próximo turno, esa carta pierde su habilidad y es Barajada.\nUna vez por turno, puedes Barajar una carta que no sea Oro o Robar hasta dos cartas o puedes pagar un Oro para Anular una carta.",
+   "activadas": [
+    {
+     "clave": "activada:gabriel_gana_control",
+     "texto": "Una vez por turno, puedes ganar el control de una carta en juego que no sea Oro. Al comienzo de tu próximo turno, esa carta pierde su habilidad y es Barajada.",
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "carta",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "no_oro",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "ganar_control",
+       "params": {
+        "carta": {
+         "ref": "carta"
+        }
+       }
+      },
+      {
+       "v": "retardar",
+       "params": {
+        "evento": "comienzo_turno",
+        "cuando": "proximo_propio",
+        "clave": "gabriel_baraja_carta",
+        "carta": {
+         "ref": "carta"
+        },
+        "programa": [
+         {
+          "v": "perder_habilidad",
+          "params": {
+           "carta": "fuente",
+           "duracion": "fin_de_turno"
+          }
+         },
+         {
+          "v": "barajar",
+          "params": {
+           "carta": "fuente"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "clave": "activada:gabriel_barajar_o_robar",
+     "texto": "Una vez por turno, puedes Barajar una carta que no sea Oro o Robar hasta dos cartas.",
+     "una_vez_por_turno": true,
+     "grupo_limite": "gabriel_segunda",
+     "opciones": [
+      {
+       "id": "barajar",
+       "texto": "Barajar una carta que no sea Oro",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "no_oro",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "barajar",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "robar",
+       "texto": "Robar hasta dos cartas",
+       "programa": [
+        {
+         "op": "hasta",
+         "n": 2,
+         "v": "robar",
+         "params": {}
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "clave": "activada:gabriel_anular",
+     "texto": "Una vez por turno, puedes pagar un Oro para Anular una carta.",
+     "una_vez_por_turno": true,
+     "grupo_limite": "gabriel_segunda",
+     "coste": {
+      "tipo": "oro",
+      "n": 1
+     },
+     "respuesta": {
+      "categoria": "anular"
+     },
+     "programa": [
+      {
+       "v": "anular"
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTROL/D.FASE): dos activadas. Primera: ganar el control de una carta en juego que no sea Oro y, al comienzo de tu proximo turno, esa copia pierde su habilidad y es Barajada. Segunda (una vez por turno compartido, `grupo_limite`): Barajar una carta que no sea Oro, Robar hasta dos cartas, o pagar un Oro para Anular una carta (respuesta). #030 es su reimpresion."
+  },
+  "0034": {
+   "nombre": "Rafael",
+   "texto": "No puedes poner en juego más de un Rafael por turno. Si controlas Sacerdotes, puedes jugarlo de tu Destierro reduciendo su coste en un Oro. Cuando entra en juego, Baraja hasta una carta de coste 3 o menos o Roba dos cartas. Puedes Barajarlo para cancelar una habilidad o hacer que tu oponente Bote cuatro cartas.",
+   "limites": [
+    {
+     "tipo": "poner_en_juego_por_turno",
+     "n": 1
+    }
+   ],
+   "jugable_desde": [
+    {
+     "zona": "destierro",
+     "condicion": {
+      "tipo": "controlas_al_menos",
+      "de": "aliado",
+      "raza": "sacerdote",
+      "n": 1
+     }
+    }
+   ],
+   "coste_propio": [
+    {
+     "clave": "coste:rafael_sacerdotes",
+     "texto": "Si controlas Sacerdotes, puedes jugarlo de tu Destierro reduciendo su coste en un Oro.",
+     "efecto": "reducir",
+     "n": 1,
+     "minimo": 0,
+     "condicion": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "aliado",
+       "raza": "sacerdote",
+       "n": 1
+      },
+      {
+       "tipo": "fuente_en_zona",
+       "zonas": [
+        "destierro"
+       ]
+      }
+     ]
+    }
+   ],
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:rafael_baraja_o_roba",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "elegir_entre",
+       "clave": "rafael_modal",
+       "opciones": [
+        {
+         "clave": "barajar",
+         "pasos": [
+          {
+           "v": "barajar",
+           "params": {
+            "n": 1,
+            "objetivo": "en_juego",
+            "hasta": true,
+            "filtro": "coste_3_o_menos",
+            "controlador": "cualquiera"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "robar",
+         "pasos": [
+          {
+           "v": "robar",
+           "params": {
+            "n": 2
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:rafael_barajarlo",
+     "texto": "Puedes Barajarlo para cancelar una habilidad o hacer que tu oponente Bote cuatro cartas.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "fuente": true
+     },
+     "opciones": [
+      {
+       "id": "cancelar",
+       "respuesta": {
+        "categoria": "cancelar"
+       },
+       "programa": [
+        {
+         "v": "cancelar",
+         "params": {}
+        }
+       ]
+      },
+      {
+       "id": "botar",
+       "programa": [
+        {
+         "v": "botar",
+         "params": {
+          "n": 4,
+          "a": "rival"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.LIMITE/D.COSTE): no puedes poner en juego mas de un Rafael por turno (`limites.poner_en_juego_por_turno`); si controlas Sacerdotes puedes jugarlo de tu Destierro con -1 Oro (`jugable_desde` con `condicion` de raza y `coste_propio` con `fuente_en_zona`); al entrar, elige entre Barajar hasta una carta de coste <=3 en juego o Robar dos; y puedes Barajarlo como coste para cancelar una habilidad (respuesta) o hacer que el oponente Bote cuatro."
+  },
+  "0035": {
+   "nombre": "Lucifer",
+   "texto": "Exhumar. Una vez por turno, puedes Descartar una carta para prevenir que otra carta sea afectada por un efecto oponente o generar un Oro para Aliados. Una vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta.",
+   "activadas": [
+    {
+     "clave": "activada:lucifer_descartar_para_prevenir_o_oro",
+     "texto": "Una vez por turno, puedes Descartar una carta para prevenir que otra carta sea afectada por un efecto oponente o generar un Oro para Aliados.",
+     "opciones": [
+      {
+       "id": "prevenir",
+       "coste": {
+        "tipo": "accion",
+        "accion": "descartar",
+        "n": 1
+       },
+       "respuesta": {
+        "categoria": "prevenir"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "objeto",
+         "clase": "accion_prevenible",
+         "de": "cualquiera",
+         "n": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "prevenir",
+         "params": {
+          "carta": {
+           "ref": "objeto"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "generar_oro",
+       "coste": {
+        "tipo": "accion",
+        "accion": "descartar",
+        "n": 1
+       },
+       "programa": [
+        {
+         "v": "generar_oro",
+         "params": {
+          "n": 1,
+          "restriccion": {
+           "accion": "jugar_carta",
+           "tipo": "Aliados"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "clave": "activada:lucifer_juega_aliado_destierro_rival",
+     "texto": "Una vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta.",
+     "limite": "en_tu_turno",
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "destierro"
+       ],
+       "de": "rival",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 0,
+       "jugable": {
+        "sin_coste": false
+       }
+      }
+     ],
+     "programa": [
+      {
+       "v": "jugar",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        }
+       }
+      },
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 2,
+        "a": "rival",
+        "zonas": [
+         "fondo_castillo"
+        ]
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: Exhumar es palabra clave de texto_flags; la activada de Descartar con dos modos (prevenir en el Paso D, o generar un Oro para jugar Aliados) y la activada «Una vez en tu turno» que juega hasta un Aliado del Destierro oponente (objetivo del Paso A, ECL-021), Destierra dos cartas del fondo del Castillo oponente y Roba una carta."
+  },
+  "0038": {
+   "nombre": "El Gran Descenso",
+   "texto": "No puede ser Anulado. Destierra una carta que no sea Oro. Si la carta Desterrada es de coste 2 o más, puedes jugar una carta de coste 1 de tu mano o Cementerio sin pagar su coste. De lo contrario, puedes jugar una carta de coste 2 en vez de coste 1.",
+   "inmunidades": [
+    "anular"
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote K, AMB-171): al resolver Destierra una carta que no sea Oro EN JUEGO de cualquier jugador (objetivo del Paso A, `no_oro`) y, si la Desterrada es de coste 2 o mas, ofrece jugar sin pagar una carta de coste 1 de la Mano o del Cementerio; si es de coste 0 o 1, ofrece una de coste 2 (E.JUGAR2: 'en vez de coste 1' sustituye la CARTA permitida, no el coste). La rama del Cementerio es una ranura `jugable` opcional de coste 1 o 2 y la de la Mano se resuelve en el Paso E (zona privada, sin objetivo).",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [
+     {
+      "clave": "carta_no_oro",
+      "clase": "carta",
+      "zonas": [
+       "en_juego"
+      ],
+      "de": "cualquiera",
+      "filtro": "no_oro",
+      "n": 1,
+      "minimo": 1
+     },
+     {
+      "clave": "jugable",
+      "clase": "carta",
+      "zonas": [
+       "cementerio"
+      ],
+      "de": "propio",
+      "filtro": "coste_1_o_2",
+      "n": 1,
+      "minimo": 0,
+      "jugable": {
+       "sin_coste": true
+      }
+     }
+    ],
+    "programa": [
+     {
+      "op": "registro_pasos",
+      "accion": "abrir",
+      "clave": "desterrada"
+     },
+     {
+      "v": "desterrar",
+      "params": {
+       "carta": {
+        "ref": "carta_no_oro"
+       }
+      }
+     },
+     {
+      "op": "registro_pasos",
+      "accion": "cerrar",
+      "clave": "desterrada"
+     },
+     {
+      "op": "si",
+      "condicion": {
+       "tipo": "resultado_paso",
+       "clave": "desterrada",
+       "medida": "cartas",
+       "cmp": ">=",
+       "n": 1
+      },
+      "entonces": [
+       {
+        "op": "si",
+        "condicion": {
+         "tipo": "resultado_paso",
+         "clave": "desterrada",
+         "medida": "coste",
+         "cmp": ">=",
+         "n": 2
+        },
+        "entonces": [
+         {
+          "op": "si",
+          "condicion": {
+           "tipo": "carta_cumple",
+           "carta": {
+            "ref": "jugable"
+           },
+           "filtro": "coste_1"
+          },
+          "entonces": [
+           {
+            "v": "jugar",
+            "params": {
+             "carta": {
+              "ref": "jugable"
+             },
+             "sin_coste": true
+            }
+           }
+          ],
+          "si_no": [
+           {
+            "v": "jugar",
+            "params": {
+             "origen": "mano",
+             "filtro": "coste_1",
+             "sin_coste": true,
+             "opcional": true
+            }
+           }
+          ]
+         }
+        ],
+        "si_no": [
+         {
+          "op": "si",
+          "condicion": {
+           "tipo": "carta_cumple",
+           "carta": {
+            "ref": "jugable"
+           },
+           "filtro": "coste_2"
+          },
+          "entonces": [
+           {
+            "v": "jugar",
+            "params": {
+             "carta": {
+              "ref": "jugable"
+             },
+             "sin_coste": true
+            }
+           }
+          ],
+          "si_no": [
+           {
+            "v": "jugar",
+            "params": {
+             "origen": "mano",
+             "filtro": "coste_2",
+             "sin_coste": true,
+             "opcional": true
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "0044": {
+   "nombre": "El Arca",
+   "texto": "Cuando entra en juego, puedes Robar dos cartas o pagar un Oro para buscar un Oro en tu Castillo y ponerlo en tu Oro Pagado. Puedes Barajarlo para prevenir que una carta sea afectada por un efecto oponente. En tu Fase Final, Baraja hasta dos cartas de los Cementerios por cada Tótem que controles.",
+   "activadas": [
+    {
+     "clave": "activada:arca_baraja_para_prevenir",
+     "texto": "Puedes Barajarlo para prevenir que una carta sea afectada por un efecto oponente.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "fuente": true
+     },
+     "respuesta": {
+      "categoria": "prevenir"
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "objeto",
+       "clase": "accion_prevenible",
+       "de": "cualquiera",
+       "n": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "prevenir",
+       "params": {
+        "carta": {
+         "ref": "objeto"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COMPUESTA/D.CANT): al entrar, elige Robar dos o pagar un Oro para buscar un Oro del Castillo y ponerlo en tu Oro Pagado (modos con coste); puedes Barajarlo para prevenir que una carta sea afectada; en tu Fase Final, Baraja hasta dos cartas de los Cementerios por cada Totem que controles.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:arca_robar_o_pagar_oro",
+     "modos_declaracion": [
+      {
+       "id": "robar_dos",
+       "pasos": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
+      },
+      {
+       "id": "pagar_oro_y_buscar",
+       "coste": {
+        "tipo": "oro",
+        "n": 1
+       },
+       "pasos": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "origen": "castillo_propio",
+          "destino": "oro_pagado",
+          "filtro": "oro"
+         }
+        }
+       ]
+      }
+     ],
+     "opcional": true
+    },
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:arca_baraja_por_totem",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": {
+         "tipo": "conteo",
+         "zona": "en_juego",
+         "a": "propio",
+         "filtro": "totem",
+         "multiplicador": 2
+        },
+        "hasta": true,
+        "objetivo": "cementerio",
+        "de": "cualquiera"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0047": {
+   "nombre": "Belfegor",
+   "texto": "En tu Vigilia, puedes Botar tres cartas para jugarlo desde tu Cementerio pagando su coste. En tu Vigilia, una vez por turno, busca una carta en tu Castillo, ponla en tu Cementerio y un Aliado gana Furia por el turno. Tus demás Aliados ganan 1 de Fuerza.",
+   "activadas": [
+    {
+     "clave": "activada:belfegor_busca_cementerio_y_furia",
+     "texto": "En tu Vigilia, una vez por turno, busca una carta en tu Castillo, ponla en tu Cementerio y un Aliado gana Furia por el turno.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa",
+        "linea_ataque"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "cementerio",
+        "castillo": "propio"
+       }
+      },
+      {
+       "v": "conceder_keyword",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "keyword": "furia",
+        "duracion": "turno"
+       }
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:belfegor_demas_aliados_mas1",
+     "texto": "Tus demás Aliados ganan 1 de Fuerza.",
+     "ambito": "aliados_propios",
+     "excluye_fuente": true,
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 ECL-030 C2 / CP-101, ECL-009 D2): activada de Vigilia (busca una carta en tu Castillo, ponla en tu Cementerio y un Aliado, de cualquier controlador, gana Furia por el turno), continua (+1 de Fuerza a tus demás Aliados) y `exhumar_con_coste` («En tu Vigilia, puedes Botar tres cartas para jugarlo desde tu Cementerio pagando su coste»): es Exhumar (08:249-251) con un coste adicional de Botar tres, pagado en el Paso B junto con el Oro y validado entero antes de cobrar (AGENTS 2.1-2.2); no es una activada (no abre Paso D propio, no se puede cancelar), cuenta como carta con Exhumar (CP-054) y ese Botar no es daño. #047 es su reimpresión (generada).",
+   "exhumar_con_coste": {
+    "accion": "botar",
+    "n": 3,
+    "texto": "Botar tres cartas para jugarlo desde tu Cementerio"
+   }
+  },
+  "0048": {
+   "nombre": "Zadquiel",
+   "texto": "Furia. Imbloqueable. Cuando haga daño de combate, mira la mano de tu oponente y nombra una carta. Esa carta no puede ser jugada hasta tu próximo turno. Una vez por turno, puedes jugar un Arma sobre este Aliado o uno oponente, reduciendo su coste en un Oro, hasta un mínimo de 1.",
+   "programa": [
+    {
+     "evento": "dano_combate",
+     "clave": "dano:zadquiel_nombra_y_prohibe",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "nombrar",
+       "params": {
+        "efecto": "elegido",
+        "de_mano": "rival",
+        "prohibe_jugar": true,
+        "duracion": "proximo_turno_propio"
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:zadquiel_juega_arma_reducido",
+     "texto": "Una vez por turno, puedes jugar un Arma sobre este Aliado o uno oponente, reduciendo su coste en un Oro, hasta un minimo de 1.",
+     "una_vez_por_turno": true,
+     "condiciones": [
+      {
+       "tipo": "carta_en_zona",
+       "zona": "mano",
+       "de": "arma",
+       "n": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "jugar",
+       "params": {
+        "origen": [
+         "mano"
+        ],
+        "filtro": "arma",
+        "portadores": "fuente_y_oponentes",
+        "reduccion_coste": {
+         "cantidad": 1,
+         "minimo": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.NOMBRAR/D.ARMA): Furia e Imbloqueable impresas; al hacer dano de combate, mira la mano rival y nombra una carta, que no puede jugarse hasta tu proximo turno (`nombrar` con `prohibe_jugar` y `duracion: proximo_turno_propio`); y una vez por turno puedes jugar un Arma desde tu Mano sobre ZADQUIEL o un Aliado oponente con -1 de Oro hasta un minimo de 1 (`jugar` con `portadores: fuente_y_oponentes` y `reduccion_coste`). AMB-143: el Arma conserva a su controlador y el portador oponente se elige al resolver; la reduccion es B1 y solo se ofrece si hay un Arma pagable en la Mano."
+  },
+  "0049": {
+   "nombre": "Leviathan",
+   "texto": "No puede ser Barajado.\nCuando entra en juego, Destierra hasta dos cartas que no sean Oro y Roba dos cartas.\nUna vez por turno, puedes Destruir un Oro que controles para ganar el control de un Oro oponente y en tu Fase Final, Barájalo.\nNo puedes recibir daño de combate.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:leviathan_destierra_y_roba",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "hasta",
+       "n": 2,
+       "v": "desterrar",
+       "params": {
+        "a": "ambos",
+        "filtro": "no_oro"
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:leviathan_roba_oro",
+     "texto": "Una vez por turno, puedes Destruir un Oro que controles para ganar el control de un Oro oponente y en tu Fase Final, Barájalo.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "destruir",
+      "n": 1,
+      "filtro": "oro"
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "oro_rival",
+       "clase": "carta",
+       "zonas": [
+        "reserva_oro",
+        "oro_pagado"
+       ],
+       "de": "rival",
+       "filtro": "oro",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "ganar_control",
+       "params": {
+        "carta": {
+         "ref": "oro_rival"
+        }
+       }
+      },
+      {
+       "v": "retardar",
+       "params": {
+        "evento": "fase_final",
+        "cuando": "este_turno",
+        "clave": "leviathan_baraja_oro",
+        "carta": {
+         "ref": "oro_rival"
+        },
+        "programa": [
+         {
+          "v": "barajar",
+          "params": {
+           "carta": "fuente"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:leviathan_no_barajable",
+     "texto": "No puede ser Barajado",
+     "objetivo": "propia",
+     "prohibe": "ser_barajado",
+     "condiciones": []
+    },
+    {
+     "clave": "restr:leviathan_sin_dano_combate",
+     "texto": "No puedes recibir daño de combate",
+     "objetivo": "jugador",
+     "prohibe": "recibir_dano_combate",
+     "alcance": "controlador",
+     "condiciones": []
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTROL/D.FASE): ETB de destierro y robo; «No puede ser Barajado»; activada que destruye un Oro propio, gana el control de un Oro oponente y lo baraja en tu Fase Final (`retardar`); «No puedes recibir daño de combate» (restricción `recibir_dano_combate`). #049 es su reimpresión."
+  },
+  "0050": {
+   "nombre": "Ángel Jofiel",
+   "texto": "Indesterrable. Una vez por turno, puedes mostrar cartas del tope de tu Castillo hasta mostrar un Aliado o Tótem, ponlo en tu mano y tu oponente Bota cartas igual a su coste. Una vez por turno, cuando juegues un Tótem de coste 2 o más, tu oponente Descarta una carta.",
+   "activadas": [
+    {
+     "clave": "activada:jofiel_muestra_y_bota",
+     "texto": "Una vez por turno, puedes mostrar cartas del tope de tu Castillo hasta mostrar un Aliado o Tótem, ponlo en tu mano y tu oponente Bota cartas igual a su coste.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "op": "registro_pasos",
+       "accion": "abrir",
+       "clave": "mostrada"
+      },
+      {
+       "v": "mostrar",
+       "params": {
+        "n": 1,
+        "objetivo": "castillo",
+        "filtro": "aliado_o_totem",
+        "destino": "mano",
+        "motivo": "jofiel_aliado_o_totem"
+       }
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "cerrar",
+       "clave": "mostrada"
+      },
+      {
+       "v": "botar",
+       "params": {
+        "n": {
+         "tipo": "resultado_paso",
+         "clave": "mostrada",
+         "a_zona": "mano",
+         "medida": "coste"
+        },
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "programa": [
+    {
+     "evento": "jugada",
+     "clave": "jugada:jofiel_totem_oponente_descarta",
+     "una_vez_por_turno": true,
+     "cuando": {
+      "jugador": "propio",
+      "tipos": [
+       "totem"
+      ],
+      "coste_min": 2
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "descartar",
+       "params": {
+        "n": 1,
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.TRIGMOV): Indesterrable (palabra clave), activada que muestra hasta un Aliado o Tótem, lo pone en la mano y el oponente Bota tantas como su coste (D.CANT), y disparada jugada (Tótem de coste B1 2+, una vez por turno): el oponente Descarta una carta. #050 es su reimpresión (generada)."
+  },
+  "0054": {
+   "nombre": "Uriel",
+   "texto": "Puedes jugarlo de tu Destierro pagando su coste. Sólo puedes poner en juego un Uriel por turno. Una vez por turno, Baraja y/o Destierra hasta tres cartas de los Cementerios, Roba una carta y Destierra una carta de tu mano. Cuando sea Desterrado por un Aliado, Baraja un Aliado de coste 2 o más de tu Destierro.",
+   "activadas": [
+    {
+     "clave": "activada:uriel_repartir_roba_destierra",
+     "texto": "Una vez por turno, Baraja y/o Destierra hasta tres cartas de los Cementerios, Roba una carta y Destierra una carta de tu mano.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "op": "repartir",
+       "n": 3,
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      },
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 1,
+        "zonas": [
+         "mano"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.TRIGMOV + ECL-029 P1): jugarlo de tu Destierro pagando su coste es un PERMISO de jugar desde el Destierro, como Exhumar (jugable_desde; accion Action.jugar(via_destierro=True), 08:240-251), no una activada: no se cancela, no abre Paso D propio, no consume limite por turno y no se ofrece si no se puede pagar; limite de un Uriel por turno (poner_en_juego_por_turno), activada de repartir/robar/desterrar y disparada salida «Cuando sea Desterrado por un Aliado» (causa desterrada y fuente de tipo Aliado, tambien como coste): Baraja un Aliado de coste 2 o mas de tu Destierro. #054 es su reimpresion (generada).",
+   "programa": [
+    {
+     "evento": "salida",
+     "clave": "salida:uriel_desterrado_por_aliado_baraja",
+     "cuando": {
+      "causa": "desterrada",
+      "fuente_tipo": [
+       "aliado"
+      ]
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 1,
+        "objetivo": "destierro",
+        "filtro": "aliado_coste_2_o_mas"
+       }
+      }
+     ]
+    }
+   ],
+   "limites": [
+    {
+     "tipo": "poner_en_juego_por_turno"
+    }
+   ],
+   "jugable_desde": [
+    "destierro"
+   ]
+  },
+  "0055": {
+   "nombre": "Belcebú",
+   "texto": "Exhumar.\nUna vez por turno, Destierra tres cartas del fondo de un Castillo y gana el control de hasta una carta de coste 3 o menos. En la Fase Final, ponla en el fondo del Castillo y Roba una carta.\nTus Aliados en juego aumentan su coste en un Oro.",
+   "activadas": [
+    {
+     "clave": "activada:belcebu_control_y_fase_final",
+     "texto": "Una vez por turno, Destierra tres cartas del fondo de un Castillo y gana el control de hasta una carta de coste 3 o menos. En la Fase Final, ponla en el fondo del Castillo y Roba una carta.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar_castillo",
+      "n": 3,
+      "de": "cualquiera"
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "carta",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "coste_3_o_menos",
+       "n": 1,
+       "minimo": 0
+      }
+     ],
+     "programa": [
+      {
+       "v": "ganar_control",
+       "params": {
+        "carta": {
+         "ref": "carta"
+        }
+       }
+      },
+      {
+       "v": "retardar",
+       "params": {
+        "evento": "fase_final",
+        "cuando": "este_turno",
+        "clave": "belcebu_fondo_castillo",
+        "carta": {
+         "ref": "carta"
+        },
+        "programa": [
+         {
+          "v": "poner_en_castillo",
+          "params": {
+           "carta": "fuente",
+           "posicion": "fondo"
+          }
+         },
+         {
+          "v": "robar",
+          "params": {
+           "n": 1
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "modificadores_coste": [
+    {
+     "clave": "cont:belcebu_aliados_cuestan_mas",
+     "texto": "Tus Aliados en juego aumentan su coste en un Oro.",
+     "aplica": "en_juego",
+     "efecto": "aumentar",
+     "n": 1,
+     "objetivo": {
+      "quien": "propias",
+      "tipo": "aliado"
+     }
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTROL/D.COSTE/D.FASE): Exhumar; activada que destierra las tres cartas del fondo de un Castillo (coste `desterrar_castillo`), gana el control de hasta una carta de coste 3 o menos y en la Fase Final la pone en el fondo del Castillo de su dueño y Roba; continua que aumenta en un Oro el coste en juego de tus Aliados. #055 es su reimpresión."
+  },
+  "0059": {
+   "nombre": "Fuego Purificador",
+   "texto": "En respuesta a que un Oro que controles fuera a ser afectado por un efecto oponente, puedes jugar este Talismán sin pagar su coste y Destiérralo. Prevén que una carta que controles sea afectada por un efecto oponente.",
+   "resolucion_talisman": {
+    "respuesta": {
+     "categoria": "prevenir"
+    },
+    "objetivos_declaracion": [
+     {
+      "clave": "objeto",
+      "clase": "accion_prevenible",
+      "de": "propio",
+      "n": 1
+     }
+    ],
+    "programa": [
+     {
+      "v": "prevenir",
+      "params": {
+       "carta": {
+        "ref": "objeto"
+       }
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (ECL-009 D7.6, CP-066/CP-082): «Prevén que una carta que controles sea afectada por un efecto oponente» (pagando su coste, 1 Oro, en cualquier D donde sea aplicable); la vía gratuita («En respuesta a que un Oro que controles fuera a ser afectado por un efecto oponente, puedes jugar este Talismán sin pagar su coste y Destiérralo») es un coste alternativo sin componentes en datos/costes_alternativos.json (condicion_ventana oro_propio_afectado, destino_via_gratuita destierro): jugada sin pagar su coste (cuenta para #116/#208/#211, vetada por #174) y solo por ella va al Destierro."
+  },
+  "0060": {
+   "nombre": "Estirpe Maldita",
+   "texto": "Por cada Aliado de distinto coste que controles, pon una carta del tope de un Castillo en juego como un Aliado de Fuerza 2 sin habilidad. Roba dos cartas y tus Aliados ganan 1 de Fuerza permanentemente. Puedes Desterrarlo de tu Cementerio para que un Aliado de coste 2 o menos gane Furia.",
+   "resolucion_talisman": {
+    "elige": 1,
+    "modos_declaracion": [
+     {
+      "id": "castillo_propio",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "op": "por_cada",
+        "de": {
+         "cantidad": {
+          "tipo": "conteo_distintos",
+          "por": "coste",
+          "zona": "en_juego",
+          "a": "propio",
+          "filtro": "aliado"
+         }
+        },
+        "entonces": [
+         {
+          "v": "poner_en_juego",
+          "params": {
+           "n": 1,
+           "desde": "tope_castillo",
+           "alcance": "propio",
+           "conversion": {
+            "a": "aliado",
+            "fuerza": 2,
+            "sin_habilidad": true,
+            "entrada_como": "convertido"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "v": "robar",
+        "params": {
+         "n": 2
+        }
+       },
+       {
+        "v": "modificar_fuerza",
+        "params": {
+         "todas": true,
+         "de": "propio",
+         "n": 1,
+         "duracion": "permanente"
+        }
+       }
+      ]
+     },
+     {
+      "id": "castillo_rival",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "op": "por_cada",
+        "de": {
+         "cantidad": {
+          "tipo": "conteo_distintos",
+          "por": "coste",
+          "zona": "en_juego",
+          "a": "propio",
+          "filtro": "aliado"
+         }
+        },
+        "entonces": [
+         {
+          "v": "poner_en_juego",
+          "params": {
+           "n": 1,
+           "desde": "tope_castillo",
+           "alcance": "rival",
+           "conversion": {
+            "a": "aliado",
+            "fuerza": 2,
+            "sin_habilidad": true,
+            "entrada_como": "convertido"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "v": "robar",
+        "params": {
+         "n": 2
+        }
+       },
+       {
+        "v": "modificar_fuerza",
+        "params": {
+         "todas": true,
+         "de": "propio",
+         "n": 1,
+         "duracion": "permanente"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (A10 + D.KWTEMP + D.CTORTAL): la resolucion del Talisman esta en A10_robar.json (por cada Aliado de distinto coste pone la carta del tope del Castillo elegido en el Paso A como Aliado de Fuerza 2 sin habilidad; Roba dos; +1 de Fuerza permanente a tus Aliados) y esta extension aporta la activada desde el Cementerio: Desterrarlo para que un Aliado de coste 2 o menos gane Furia, sin duracion expresa y por tanto indefinida (DAR 7.5). AMB-196. La reimpresion #060 la genera tools/generar_reimpresiones.py.",
+   "activadas": [
+    {
+     "clave": "activada:estirpe_desterrarlo_aliado_gana_furia",
+     "texto": "Puedes Desterrarlo de tu Cementerio para que un Aliado de coste 2 o menos gane Furia.",
+     "zona": "cementerio",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa",
+        "linea_ataque"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado_coste_2_o_menos",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "conceder_keyword",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "keyword": "furia",
+        "duracion": "permanente"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0065": {
+   "nombre": "Trono del Cielo",
+   "texto": "Única.\nCuando entra en juego, mira tres cartas del tope de tu Castillo, pon una de ahí en tu mano, otra en el fondo de tu Castillo y ordena el resto.\nSi en su turno anterior tu oponente generó o puso en juego más de un Oro, cuenta como dos Oros para pagar el coste de una carta.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:mirar3_mano_fondo_tope",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "mirar",
+       "params": {
+        "n": 3,
+        "de": "propio",
+        "destinos": [
+         "mano",
+         "fondo"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COSTE/D.HIST): ETB de Mirar repartido y clausula continua de Oro como dos. La condicion cuenta los hechos del turno anterior del rival (Oros puestos en juego y Oros generados) y la unidad doble se aplica en el calculo y cobro de costes, no al ETB. AMB-135.",
+   "continuas": [
+    {
+     "clave": "cont:trono_cielo_oro_doble",
+     "texto": "Si en su turno anterior tu oponente genero o puso en juego mas de un Oro, cuenta como dos Oros para pagar el coste de una carta.",
+     "ambito": "solo_fuente",
+     "condiciones": [
+      {
+       "tipo": "historial",
+       "turno": "anterior_propio",
+       "evento": [
+        "entrada",
+        "genero"
+       ],
+       "tipo_carta": "oro",
+       "jugador": "rival",
+       "min": 2
+      }
+     ],
+     "efectos": [
+      {
+       "tipo": "oro_como_dos",
+       "valor": 1
+      }
+     ]
+    }
+   ]
+  },
+  "0066": {
+   "nombre": "Trono del Dragón",
+   "texto": "Cuando entra en juego, Baraja dos cartas de tu mano y Roba tres cartas.\nSi controlas tres o más Aliados de la misma Raza, tus Aliados ganan 1 de Fuerza y no pueden ser afectados por habilidades de cartas fuera del juego mientras atacan.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:baraja2_roba3",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 2,
+        "objetivo": "mano"
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 3
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote M): ETB de Baraja dos cartas de la Mano y Roba tres, y continua de 3+ Aliados de la misma Raza con +1 de Fuerza y proteccion frente a habilidades de cartas fuera del juego mientras atacan. La proteccion ya se APLICA de forma efectiva en Game.puede_ser_afectado (D7.4): una habilidad cuya fuente esta en Mano, Castillo, Cementerio, Destierro o Reserva no alcanza al Aliado atacante protegido. El alcance «mientras atacan» es el default conservador de D7.2 (NO DETERMINADO POR EL DAR). AMB-181.",
+   "continuas": [
+    {
+     "clave": "cont:trono_3_raza",
+     "texto": "Si controlas tres o mas Aliados de la misma Raza, tus Aliados ganan 1 de Fuerza y no pueden ser afectados por habilidades de cartas fuera del juego mientras atacan.",
+     "ambito": "aliados_propios",
+     "condiciones": [
+      {
+       "tipo": "raza_minima",
+       "n": 3
+      }
+     ],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      },
+      {
+       "tipo": "inmune_fuera_juego",
+       "solo_atacando": true
+      }
+     ]
+    }
+   ]
+  },
+  "0078": {
+   "nombre": "Chamuel",
+   "texto": "En tu Vigilia, una vez por turno, puedes Barajar hasta dos cartas de coste 2 o menos, o Robar dos cartas y generar un Oro para jugar Tótem.\nUna vez por turno, tu oponente Bota tantas cartas como coste tenga una carta en juego.\nEn tu Fase Final, puedes Barajar y/o Desterrar hasta cuatro cartas de los Cementerios.",
+   "activadas": [
+    {
+     "clave": "activada:chamuel_vigilia_barajar_o_roba_y_oro",
+     "texto": "En tu Vigilia, una vez por turno, puedes Barajar hasta dos cartas de coste 2 o menos, o Robar dos cartas y generar un Oro para jugar Tótem.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "barajar_hasta_dos",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta_coste_2_o_menos",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "coste_2_o_menos",
+         "n": 2,
+         "minimo": 0
+        }
+       ],
+       "programa": [
+        {
+         "v": "barajar",
+         "params": {
+          "carta": {
+           "ref": "carta_coste_2_o_menos"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "robar_dos_y_oro_para_totem",
+       "programa": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        },
+        {
+         "v": "generar_oro",
+         "params": {
+          "n": 1,
+          "filtro": "Tótems"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "clave": "activada:chamuel_oponente_bota_coste_de_una_carta",
+     "texto": "Una vez por turno, tu oponente Bota tantas cartas como coste tenga una carta en juego.",
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "carta_en_juego",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "coste_1_o_mas",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "botar",
+       "params": {
+        "n": {
+         "tipo": "coste_carta",
+         "carta": {
+          "ref": "carta_en_juego"
+         }
+        },
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "programa": [
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:chamuel_reparte_cuatro",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "repartir",
+       "n": 4,
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: activada de Vigilia (Barajar hasta dos cartas de coste 2 o menos, o Robar dos y generar un Oro para Tótems; modo y objetivos en el Paso A, ECL-012 Q7), activada «el oponente Bota tantas cartas como coste tenga una carta en juego» (D.CANT `coste_carta` con `ref` del Paso A, coste en juego) y Fase Final propia opcional (Baraja y/o Destierra hasta cuatro cartas de los Cementerios). #078 es su reimpresión (generada)."
+  },
+  "0093": {
+   "nombre": "Asmodeus",
+   "texto": "Cuando entra en juego, tu oponente pone sus cartas de coste 2 o menos en el fondo del Castillo y tú generas un Oro por el turno. Una vez en tu turno, Destierra hasta dos cartas del fondo de un Castillo. Tus cartas en juego aumentan su coste en un Oro.",
+   "modificadores_coste": [
+    {
+     "clave": "continua:asmodeus_aumenta_coste_en_juego",
+     "texto": "Tus cartas en juego aumentan su coste en un Oro.",
+     "aplica": "en_juego",
+     "efecto": "aumentar",
+     "n": 1,
+     "objetivo": {
+      "quien": "propias"
+     }
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CANT/D.COSTE): al entrar, el oponente pone TODAS sus cartas en juego de coste 2 o menos en el fondo de su Castillo (`poner_en_castillo` con `todas` y `ordena: dueno`: es el propio oponente quien ordena el bloque) y tú generas un Oro virtual por el turno. Activada 1/turno con dos modos (tu Castillo o el rival) y, dentro de cada uno, elección de 0, 1 o 2 cartas del fondo (`elegir_entre` + `desterrar` con `n` fijo, porque el fondo es oculto y no se abre elección de identidades). Continua ya existente: tus cartas en juego aumentan su coste en un Oro (`modificadores_coste`, `aplica: en_juego`).",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:asmodeus_fondo_y_oro",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "poner_en_castillo",
+       "params": {
+        "posicion": "fondo",
+        "origen": "en_juego",
+        "a": "rival",
+        "filtro": {
+         "coste_max": 2
+        },
+        "todas": true,
+        "ordena": "dueno"
+       }
+      },
+      {
+       "v": "generar_oro",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:asmodeus_destierra_fondo",
+     "texto": "Una vez en tu turno, Destierra hasta dos cartas del fondo de un Castillo.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "propio",
+       "programa": [
+        {
+         "op": "elegir_entre",
+         "clave": "asmodeus_cantidad_propio",
+         "texto": "Destierra hasta dos cartas del fondo de tu Castillo.",
+         "prompt": "elige cuántas cartas del fondo de tu Castillo destierras",
+         "opciones": [
+          {
+           "clave": "2",
+           "pasos": [
+            {
+             "v": "desterrar",
+             "params": {
+              "n": 2,
+              "a": "controlador",
+              "zonas": [
+               "fondo_castillo"
+              ]
+             }
+            }
+           ]
+          },
+          {
+           "clave": "1",
+           "pasos": [
+            {
+             "v": "desterrar",
+             "params": {
+              "n": 1,
+              "a": "controlador",
+              "zonas": [
+               "fondo_castillo"
+              ]
+             }
+            }
+           ]
+          },
+          {
+           "clave": "0",
+           "pasos": [
+            {
+             "v": "desterrar",
+             "params": {
+              "n": 0,
+              "a": "controlador",
+              "zonas": [
+               "fondo_castillo"
+              ]
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "rival",
+       "programa": [
+        {
+         "op": "elegir_entre",
+         "clave": "asmodeus_cantidad_rival",
+         "texto": "Destierra hasta dos cartas del fondo del Castillo oponente.",
+         "prompt": "elige cuántas cartas del fondo del Castillo oponente destierras",
+         "opciones": [
+          {
+           "clave": "2",
+           "pasos": [
+            {
+             "v": "desterrar",
+             "params": {
+              "n": 2,
+              "a": "rival",
+              "zonas": [
+               "fondo_castillo"
+              ]
+             }
+            }
+           ]
+          },
+          {
+           "clave": "1",
+           "pasos": [
+            {
+             "v": "desterrar",
+             "params": {
+              "n": 1,
+              "a": "rival",
+              "zonas": [
+               "fondo_castillo"
+              ]
+             }
+            }
+           ]
+          },
+          {
+           "clave": "0",
+           "pasos": [
+            {
+             "v": "desterrar",
+             "params": {
+              "n": 0,
+              "a": "rival",
+              "zonas": [
+               "fondo_castillo"
+              ]
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "limite": "en_tu_turno"
+    }
+   ]
+  },
+  "0290": {
+   "nombre": "Sacrificio Solar",
+   "texto": "Única.\nAnula o cancela la habilidad de una carta de coste 0 o jugada sin pagar su coste este turno.\nPuedes pagar un Oro y Barajar esta carta desde tu mano para Desterrar o Barajar una carta de coste 2 o menos y Robar una carta.",
+   "resolucion_talisman": {
+    "modos_declaracion": [
+     {
+      "id": "anular",
+      "respuesta": {
+       "categoria": "anular"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "jugada",
+        "clase": "jugada_en_curso",
+        "de": "cualquiera",
+        "filtro": "coste_0_o_sin_pagar"
+       }
+      ],
+      "programa": [
+       {
+        "v": "anular",
+        "params": {
+         "carta": {
+          "ref": "jugada"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "cancelar",
+      "respuesta": {
+       "categoria": "cancelar"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "habilidad",
+        "clase": "habilidad_en_curso",
+        "de": "cualquiera",
+        "filtro": "coste_0_o_sin_pagar",
+        "zonas_fuente": "cualquiera"
+       }
+      ],
+      "programa": [
+       {
+        "v": "cancelar",
+        "params": {
+         "carta": {
+          "ref": "habilidad"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "activadas": [
+    {
+     "clave": "activada:sacrificio_solar_desterrar_o_barajar",
+     "texto": "Puedes pagar un Oro y Barajar esta carta desde tu mano para Desterrar o Barajar una carta de coste 2 o menos y Robar una carta.",
+     "zona": "mano",
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "fuente": true,
+      "oro": 1
+     },
+     "opciones": [
+      {
+       "id": "desterrar",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "coste_2_o_menos",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "desterrar",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          }
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 1
+         }
+        }
+       ]
+      },
+      {
+       "id": "barajar",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "coste_2_o_menos",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "barajar",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          }
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 1
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.RESP/D.COSTE): Talisman de coste 0 y Unica (texto_flags). Como respuesta, elige entre Anular la jugada en curso o Cancelar la habilidad en curso de una carta de coste 0 o jugada sin pagar su coste este turno (`jugada_en_curso`/`habilidad_en_curso` con el filtro `coste_0_o_sin_pagar`). Desde la mano, por 1 Oro y barajarse a si mismo, elige Desterrar o Barajar una carta de coste <=2 en juego y Roba una."
+  },
+  "0291": {
+   "nombre": "Colapso Global",
+   "texto": "En respuesta a que tu oponente fuera a mirar tu mano o buscar cartas en un Castillo, puedes Desterrar una carta de tu mano para jugarlo sin pagar su coste. \nPrevén que tu oponente mire tu mano o busque cartas y tú Robas una carta.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "respuesta": {
+     "categoria": "prevenir",
+     "evento": "mirar_mano_o_buscar"
+    },
+    "programa": [
+     {
+      "v": "prevenir",
+      "params": {
+       "evento": "mirar_mano_o_buscar"
+      }
+     },
+     {
+      "v": "robar",
+      "params": {
+       "n": 1
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (ECL-024, ECL-010 E.COLAPSO). Segunda frase: previene TODAS las miradas de la Mano y TODAS las busquedas del oponente en ese marco, en cualquier zona (evento mirar_mano_o_buscar, CP-080), y Roba una carta aunque la prevencion no tenga efecto. Primera frase: la via gratuita es un coste alternativo en datos/costes_alternativos.json (Desterrar una carta de tu mano), solo si el efecto mira tu Mano o busca en un Castillo con la zona conocida en el Paso D."
+  },
+  "0292": {
+   "nombre": "Fisión Nuclear",
+   "texto": "Cuando lo juegues, Destiérralo.\nHasta tu próximo turno, no puedes ser afectado por efectos oponentes y para afectar tus cartas en juego tu oponente debe Desterrar una carta de su mano.\nEn la próxima Fase Final oponente, Baraja una carta de coste 2 o menos o Roba dos cartas.",
+   "destino_final": "destierro",
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Pendiente de decision del usuario: la clausula ?para afectar tus cartas en juego tu oponente debe Desterrar una carta de su mano? no se implementa. Hoy `proteger_cartas` concede inmunidad plena (AMB-175, sin canonizar como CP); falta el coste alternativo en el punto de cobro de objetivos elegidos al resolver. La opcion diferida ?Baraja una carta de coste 2 o menos? usa `hasta: true` (permite 0) y el texto no dice ?hasta?. Pregunta en PREGUNTAS_USUARIO.md.",
+   "resolucion_talisman": {
+    "destino_final": "destierro",
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "proteger_jugador",
+      "params": {
+       "duracion": "proximo_turno"
+      }
+     },
+     {
+      "v": "proteger_cartas",
+      "params": {
+       "de": "propio",
+       "duracion": "proximo_turno"
+      }
+     },
+     {
+      "v": "retardar",
+      "params": {
+       "evento": "fase_final",
+       "cuando": "proximo_oponente",
+       "clave": "fision_nuclear_fase_final",
+       "programa": [
+        {
+         "op": "elegir_entre",
+         "clave": "fision_nuclear_barajar_o_robar",
+         "texto": "Baraja una carta de coste 2 o menos o Roba dos cartas",
+         "opciones": [
+          {
+           "clave": "barajar",
+           "pasos": [
+            {
+             "v": "barajar",
+             "params": {
+              "n": 1,
+              "objetivo": "en_juego",
+              "hasta": true,
+              "filtro": "coste_2_o_menos",
+              "controlador": "cualquiera"
+             }
+            }
+           ]
+          },
+          {
+           "clave": "robar",
+           "pasos": [
+            {
+             "v": "robar",
+             "params": {
+              "n": 2
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "0295": {
+   "nombre": "Duelo Espacial",
+   "texto": "Busca una carta en un Castillo o Cementerio y ponlo en tu Oro Pagado como un Oro sin habilidad. Este efecto no puede ser prevenido. En tu Cementerio, no puede ser Desterrado y gana la habilidad “En tu Vigilia, puedes Robar una carta. Sólo puedes utilizar esta habilidad de Duelo Espacial una vez por turno”.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "buscar",
+      "params": {
+       "n": 1,
+       "destino": "oro_pagado",
+       "origenes": [
+        "castillo_propio",
+        "castillo_rival",
+        "cementerio_propio",
+        "cementerio_rival"
+       ],
+       "convertir": {
+        "a": "oro",
+        "sin_habilidad": true
+       }
+      }
+     }
+    ],
+    "inmunidades": [
+     "prevenir"
+    ]
+   },
+   "no_desterrable_en": [
+    "cementerio"
+   ],
+   "activadas": [
+    {
+     "clave": "activada:duelo_espacial_robar_desde_cementerio",
+     "texto": "En tu Vigilia, puedes Robar una carta. Sólo puedes utilizar esta habilidad de Duelo Espacial una vez por turno.",
+     "zona": "cementerio",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "limite_por_nombre": true,
+     "programa": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F3 etapa 8C-2): busca una carta en un Castillo o Cementerio y la pone en tu Oro Pagado como un Oro sin habilidad (entra ya convertida, CP-087); ese efecto no puede ser prevenido (inmunidad del marco fijada en el Paso A, ECL-009 D10); en tu Cementerio no puede ser Desterrada y tiene la activada de Robar en tu Vigilia (una vez por turno)."
+  }
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "cartas": {
+  "0115": {
+   "nombre": "Libro de las Obras",
+   "texto": "No puedes controlar más copias de esta carta. Cuando entra en juego, Baraja hasta cuatro cartas de los Cementerios y Roba una carta. En tu turno, si tu oponente controla dos o más Oros que tú, puedes convertirlo en un Oro sin habilidad para subir un Oro oponente desde el Oro Pagado a la mano de su dueño.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:libro_obras_baraja_cuatro_roba",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 4,
+        "objetivo": "cementerio",
+        "de": "cualquiera",
+        "hasta": true
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "limites": [
+    {
+     "tipo": "controlar_copias"
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:libro_obras_convierte_y_sube",
+     "texto": "En tu turno, si tu oponente controla dos o mas Oros que tu, puedes convertirlo en un Oro sin habilidad para subir un Oro oponente desde el Oro Pagado a la mano de su dueno.",
+     "limite": "en_tu_turno",
+     "condiciones": [
+      {
+       "tipo": "oros_mas_que",
+       "jugador": "rival",
+       "n": 2
+      },
+      {
+       "tipo": "carta_en_zona",
+       "zona": "oro_pagado",
+       "de": "oro",
+       "jugador": "rival",
+       "n": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "convertir",
+       "params": {
+        "carta": "fuente",
+        "a": "oro",
+        "sin_habilidad": true
+       }
+      },
+      {
+       "v": "subir",
+       "params": {
+        "n": 1,
+        "origen": [
+         "oro_pagado"
+        ],
+        "a": "rival",
+        "filtro": "oro"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (ECL-011 P1 y F4 D.COSTE): limite de una copia en juego (`limites: controlar_copias`); ETB que Baraja hasta cuatro cartas de los Cementerios y Roba una; y activada de tu turno que, si el rival controla dos o mas Oros que tu, convierte el propio Libro en un Oro sin habilidad (`convertir fuente`) y sube un Oro oponente del Oro Pagado a la mano de su dueno (`subir` desde `oro_pagado`). AMB-145."
+  },
+  "0226": {
+   "nombre": "Hidromiel",
+   "texto": "Cuando entra en juego, Baraja hasta tres cartas de un Cementerio y Roba dos cartas.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:hidromiel_baraja_tres_roba_dos",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 3,
+        "objetivo": "cementerio",
+        "de": "elegir",
+        "hasta": true
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: su unica clausula (ETB «un Cementerio», ECL-011 P1) esta implementada y probada."
+  }
+ }
+}

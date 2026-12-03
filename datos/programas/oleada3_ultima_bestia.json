@@ -1,0 +1,122 @@
+{
+ "_nota": "F4 oleada 3 / D.REST: #250 La Ultima Bestia (Oro condicionado al origen de la jugada y activada modal de pago).",
+ "cartas": {
+  "0250": {
+   "nombre": "La Última Bestia",
+   "texto": "Exhumar.\nCuando entra en juego, si no lo jugaste desde tu mano, genera un Oro para jugar Aliados.\nUna vez por turno, puedes pagar un Oro para Anular una carta o jugar un Aliado de tu Cementerio reduciendo su coste en un Oro hasta un mínimo de 1.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:ultima_bestia_oro_si_no_vino_de_la_mano",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "si",
+       "condicion": {
+        "tipo": "fuente_entro_desde",
+        "zonas": [
+         "mano"
+        ],
+        "negar": true
+       },
+       "entonces": [
+        {
+         "v": "generar_oro",
+         "params": {
+          "n": 1,
+          "restriccion": {
+           "accion": "jugar_carta",
+           "tipo": "Aliados"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:ultima_bestia_paga_oro",
+     "texto": "Una vez por turno, puedes pagar un Oro para Anular una carta o jugar un Aliado de tu Cementerio reduciendo su coste en un Oro hasta un minimo de 1.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "anular",
+       "coste": {
+        "tipo": "oro",
+        "n": 1
+       },
+       "respuesta": {
+        "categoria": "anular"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "jugada_en_curso",
+         "de": "cualquiera",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "anular",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "jugar_cementerio",
+       "coste": {
+        "tipo": "oro",
+        "n": 1
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "propio",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 0,
+         "jugable": {
+          "sin_coste": false,
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 1
+          }
+         }
+        }
+       ],
+       "programa": [
+        {
+         "v": "jugar",
+         "params": {
+          "carta": {
+           "ref": "aliado"
+          },
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 1
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.REST/D.COSTE): Exhumar (impresa); al entrar, si no se jugo desde la Mano (`fuente_entro_desde` con `negar`), genera un Oro restringido a jugar Aliados; y activada 1/turno por 1 Oro con dos modos: Anular una carta (respuesta) o jugar un Aliado del Cementerio con -1 Oro hasta un minimo de 1 (`jugar` con `reduccion_coste`)."
+  }
+ }
+}

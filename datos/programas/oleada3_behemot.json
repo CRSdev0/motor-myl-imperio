@@ -1,0 +1,112 @@
+{
+ "_nota": "F4 oleada 3 / D.CONVERTIR: #067 Behemot Colosal.",
+ "cartas": {
+  "0067": {
+   "nombre": "Behemot Colosal",
+   "texto": "Cuando entra en juego, puedes Descartar o Destruir una de tus cartas para Robar dos cartas o Destruir una carta de coste 2 o menos.\n Una vez por turno, puedes poner en juego un Aliado de cualquier Cementerio como un Aliado Bestia sin habilidad.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:behemot_coste_y_efecto",
+     "opcional": true,
+     "modos_declaracion": [
+      {
+       "id": "descartar_y_robar",
+       "coste": {
+        "tipo": "accion",
+        "accion": "descartar",
+        "n": 1
+       },
+       "pasos": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
+      },
+      {
+       "id": "descartar_y_destruir",
+       "coste": {
+        "tipo": "accion",
+        "accion": "descartar",
+        "n": 1
+       },
+       "pasos": [
+        {
+         "v": "destruir",
+         "params": {
+          "n": 1,
+          "filtro": "coste_2_o_menos",
+          "a": "todos"
+         }
+        }
+       ]
+      },
+      {
+       "id": "destruir_y_robar",
+       "coste": {
+        "tipo": "accion",
+        "accion": "destruir",
+        "n": 1
+       },
+       "pasos": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
+      },
+      {
+       "id": "destruir_y_destruir",
+       "coste": {
+        "tipo": "accion",
+        "accion": "destruir",
+        "n": 1
+       },
+       "pasos": [
+        {
+         "v": "destruir",
+         "params": {
+          "n": 1,
+          "filtro": "coste_2_o_menos",
+          "a": "todos"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:behemot_poner_bestia",
+     "texto": "Una vez por turno, puedes poner en juego un Aliado de cualquier Cementerio como un Aliado Bestia sin habilidad.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "poner_en_juego",
+       "params": {
+        "n": 1,
+        "desde": "cementerio",
+        "alcance": "ambos",
+        "filtro": "aliado",
+        "conversion": {
+         "a": "aliado",
+         "raza": "bestia",
+         "sin_habilidad": true
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONVERTIR/D.COSTE): al entrar, elige coste (Descartar o Destruir una de tus cartas) y efecto (Robar dos o Destruir una de coste <=2) mediante modos con coste propio; una vez por turno, pone en juego un Aliado de cualquier Cementerio como Aliado Bestia sin habilidad."
+  }
+ }
+}

@@ -1,0 +1,272 @@
+{
+ "cartas": {
+  "0278": {
+   "nombre": "Duelo Espacial",
+   "texto": "Busca una carta en un Castillo o Cementerio y ponlo en tu Oro Pagado como un Oro sin habilidad. Este efecto no puede ser prevenido. En tu Cementerio, no puede ser Desterrado y gana la habilidad “En tu Vigilia, puedes Robar una carta. Sólo puedes utilizar esta habilidad de Duelo Espacial una vez por turno”.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "buscar",
+      "params": {
+       "n": 1,
+       "destino": "oro_pagado",
+       "origenes": [
+        "castillo_propio",
+        "castillo_rival",
+        "cementerio_propio",
+        "cementerio_rival"
+       ],
+       "convertir": {
+        "a": "oro",
+        "sin_habilidad": true
+       }
+      }
+     }
+    ],
+    "inmunidades": [
+     "prevenir"
+    ]
+   },
+   "no_desterrable_en": [
+    "cementerio"
+   ],
+   "activadas": [
+    {
+     "clave": "activada:duelo_espacial_robar_desde_cementerio",
+     "texto": "En tu Vigilia, puedes Robar una carta. Sólo puedes utilizar esta habilidad de Duelo Espacial una vez por turno.",
+     "zona": "cementerio",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "limite_por_nombre": true,
+     "programa": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F3 etapa 8C-2): busca una carta en un Castillo o Cementerio y la pone en tu Oro Pagado como un Oro sin habilidad (entra ya convertida, CP-087); ese efecto no puede ser prevenido (inmunidad del marco fijada en el Paso A, ECL-009 D10); en tu Cementerio no puede ser Desterrada y tiene la activada de Robar en tu Vigilia (una vez por turno)."
+  },
+  "0136": {
+   "nombre": "Fin de Travesía",
+   "texto": "Si atacaste en tu anterior turno, este Talismán no puede ser Anulado ni prevenido. Baraja todas las cartas que no sean Oros que estén convertidas en su mismo u otro tipo en el Castillo de su dueño.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "barajar_todas",
+      "params": {
+       "filtro": "convertida_no_oro"
+      }
+     }
+    ],
+    "inmunidades_condicionales": [
+     {
+      "condicion": {
+       "tipo": "ataco_turno_anterior"
+      },
+      "inmunidades": [
+       "anular",
+       "prevenir"
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F3 etapa 8C-2): inmunidad a Anular y prevenir si atacaste en tu anterior turno (condicion fijada en el Paso A, ECL-009 D10.2, CP-086) y Baraja todas las cartas en juego que no sean Oros y esten convertidas, cada una en el Castillo de su dueno."
+  },
+  "0228": {
+   "nombre": "Serafín",
+   "texto": "Cuando entra en juego, nombra una carta. Utilizar habilidades de la carta nombrada cuesta un Oro adicional hasta tu próximo turno.\nPuedes Desterrarlo para prevenir que un Aliado o Tótem sea Anulado o su habilidad cancelada.",
+   "activadas": [
+    {
+     "clave": "activada:serafin_desterrar_para_prevenir_anular_o_cancelar",
+     "texto": "Puedes Desterrarlo para prevenir que un Aliado o Tótem sea Anulado o su habilidad cancelada.",
+     "opciones": [
+      {
+       "id": "anular",
+       "coste": {
+        "tipo": "accion",
+        "accion": "desterrar",
+        "fuente": true
+       },
+       "respuesta": {
+        "categoria": "prevenir",
+        "evento": "anular"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "objeto",
+         "clase": "accion_prevenible",
+         "evento": "anular",
+         "de": "cualquiera",
+         "origen": "cualquiera",
+         "filtro": "aliado_o_totem",
+         "n": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "prevenir",
+         "params": {
+          "carta": {
+           "ref": "objeto"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "cancelar",
+       "coste": {
+        "tipo": "accion",
+        "accion": "desterrar",
+        "fuente": true
+       },
+       "respuesta": {
+        "categoria": "prevenir",
+        "evento": "cancelar"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "objeto",
+         "clase": "accion_prevenible",
+         "evento": "cancelar",
+         "de": "cualquiera",
+         "origen": "cualquiera",
+         "filtro": "aliado_o_totem",
+         "n": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "prevenir",
+         "params": {
+          "carta": {
+           "ref": "objeto"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.NOMBRAR N3): al entrar, nombra una carta y usar sus habilidades cuesta un Oro adicional hasta tu proximo turno (`coste_extra` de ambito `habilidades`, leido por `Game.coste_extra_por_nombre` en la evaluacion y el cobro de la activada). Y la respuesta que lo Destierra para prevenir que un Aliado o Totem sea Anulado o su habilidad cancelada.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:serafin_nombra_y_recarga",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "nombrar",
+       "params": {
+        "efecto": "elegido",
+        "coste_extra": 1,
+        "coste_extra_ambito": "habilidades",
+        "duracion": "proximo_turno_propio"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "extensiones": {
+  "0192": {
+   "resolucion_talisman": {
+    "elige": 2,
+    "modos_declaracion": [
+     {
+      "id": "dano",
+      "programa": [
+       {
+        "v": "prevenir_proximo_dano",
+        "params": {}
+       }
+      ]
+     },
+     {
+      "id": "buscar_mano",
+      "grupo": "buscar",
+      "programa": [
+       {
+        "v": "buscar",
+        "params": {
+         "n": 1,
+         "destino": "mano",
+         "filtro": "aliado_o_totem",
+         "origenes": [
+          "castillo_propio",
+          "castillo_rival"
+         ],
+         "mano_de_su_dueno": true
+        }
+       }
+      ]
+     },
+     {
+      "id": "buscar_destierro",
+      "grupo": "buscar",
+      "programa": [
+       {
+        "v": "buscar",
+        "params": {
+         "n": 1,
+         "destino": "destierro",
+         "filtro": "aliado_o_totem",
+         "origenes": [
+          "castillo_propio",
+          "castillo_rival"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "barajar",
+      "objetivos_declaracion": [
+       {
+        "clave": "carta",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "coste_2_o_menos",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "barajar",
+        "params": {
+         "carta": {
+          "ref": "carta"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "destino_si_anulado": "destierro",
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F3 etapa 8C-2): «Cuando lo juegues, Destiérralo» (destino_final de A4, también si es Anulado) y «Elige dos» (modos distintos elegidos en el Paso A): prevenir el próximo daño que fueras a recibir (escudo diferido que no es una respuesta, CP-085), buscar un Aliado o Tótem en un Castillo y ponerlo en la mano o en el Destierro de su dueño (el destino se elige en el Paso A junto con el modo) y barajar una carta en juego de coste 2 o menos."
+  }
+ }
+}

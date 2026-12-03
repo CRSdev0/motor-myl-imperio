@@ -1,0 +1,65 @@
+{
+ "_nota": "F4 D.COSTE / D.MOSTRAR: #286 Angelus (Oro sin coste impreso). ETB que muestra las cinco primeras cartas del Castillo propio y pone una carta cualquiera o dos Armas y/o Totems en la Mano; continua que recarga con un Oro las acciones Anular o Desterrar las Armas/Totems del controlador cuando este controla dos o mas. Ver AMB-116.",
+ "cartas": {
+  "0286": {
+   "nombre": "Angelus",
+   "texto": "Cuando entra en juego, muestra las primeras cinco cartas de tu Castillo, pon una carta o dos Armas y/o Tótem de ahí en tu mano.\nSi controlas dos o más Armas y/o Tótem, Anular o Desterrar tus Armas y Tótem cuesta un Oro adicional.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:angelus_mostrar_cinco_una_o_dos",
+     "v": "mostrar_y_elegir",
+     "params": {
+      "n": 5,
+      "zona": "castillo_propio",
+      "de": "propio",
+      "destino": "mano",
+      "modos": [
+       {
+        "id": "una",
+        "n": 1,
+        "texto": "elige una carta de las mostradas para tu Mano"
+       },
+       {
+        "id": "dos",
+        "n": 2,
+        "filtro": {
+         "tipo": [
+          "Arma",
+          "Tótem"
+         ]
+        },
+        "texto": "elige dos Armas y/o Tótems de los mostrados para tu Mano"
+       }
+      ],
+      "motivo": "angelus_etb_mostrar_cinco"
+     }
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:angelus_recargo_anular_desterrar",
+     "texto": "Si controlas dos o más Armas y/o Tótem, Anular o Desterrar tus Armas y Tótem cuesta un Oro adicional.",
+     "efectos": [
+      {
+       "tipo": "recargo_accion",
+       "n": 1,
+       "verbos": [
+        "anular",
+        "desterrar"
+       ],
+       "tipos": [
+        "arma",
+        "totem"
+       ],
+       "minimo": 2
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Pendiente de decision del usuario: el ETB elige el modo DESPUES de mostrar las cinco (AMB-116) y el recargo de Anular/Desterrar se resuelve como `recargo_accion` sobre las Armas/Totems del controlador (AMB-117); ninguna esta canonizada como CP. El texto no fija el momento de eleccion del modo ni si el recargo alcanza acciones del propio controlador. Pregunta en PREGUNTAS_USUARIO.md."
+  }
+ }
+}

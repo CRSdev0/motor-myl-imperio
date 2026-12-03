@@ -1,0 +1,76 @@
+{
+ "cartas": {
+  "0150": {
+   "nombre": "Paladín del Fuego Blanco",
+   "texto": "Cuando entra en juego, puedes Descartar una carta para generar un Oro para Armas o buscar en tu Castillo o Cementerio un Arma de coste 1 y ponerla en tu mano.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:paladin_descartar_oro_o_arma",
+     "opcional": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "descartar",
+      "n": 1
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "elegir_entre",
+       "clave": "modo_paladin",
+       "opciones": [
+        {
+         "clave": "generar_oro_armas",
+         "pasos": [
+          {
+           "op": "pagar_coste_disparador"
+          },
+          {
+           "v": "generar_oro",
+           "params": {
+            "n": 1,
+            "filtro": "Armas"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "buscar_arma_coste_1",
+         "pasos": [
+          {
+           "op": "pagar_coste_disparador"
+          },
+          {
+           "v": "buscar",
+           "params": {
+            "n": 1,
+            "destino": "mano",
+            "filtro": "arma_coste_1",
+            "origenes": [
+             "castillo_propio",
+             "cementerio_propio"
+            ]
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: su unica clausula (ETB opcional con coste Descartar y eleccion de modo) esta implementada y probada."
+  },
+  "0227": {
+   "nombre": "Vigilantes",
+   "texto": "",
+   "programa": [],
+   "sin_habilidades": true,
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Oro sin texto de habilidad: no tiene clausulas que implementar (sirve de Oro Inicial por DAR 4.2)."
+  }
+ }
+}

@@ -1,0 +1,20 @@
+
+E1  'elegir_entre': el motor NO puede decidir, el jugador si
+
+E2  'hasta N': se puede elegir CERO, y el motor lo respeta
+
+E3  una eleccion DENTRO de una secuencia, con pasos DESPUES
+
+E4  dos elecciones anidadas: la segunda espera a la primera
+
+E5  el turno esta PARADO: no se puede hacer nada mas
+
+E6  buscar con eleccion a MEDIAS: 'hasta' sobre una busqueda
+
+E7  la eleccion es reproducible: mismas acciones, mismo estado final
+
+E8  un programa REAL pide eleccion: Dagon #073
+
+======================================================================
+53 aserciones, 0 fallos
+OK: el sistema de elecciones suspende, pregunta y reanuda

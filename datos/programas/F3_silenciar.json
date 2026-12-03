@@ -1,0 +1,345 @@
+{
+ "reemplaza": [
+  "0134"
+ ],
+ "cartas": {
+  "0191": {
+   "nombre": "Malleus Maleficarum",
+   "texto": "Cuando entra en juego, nombra una carta que no sea Malleus Maleficarum. Si está en tu Reserva, las cartas nombradas con este Oro pierden su habilidad. Al comienzo de tu Fase Final, si está en tu Cementerio, puedes Desterrar otra carta de tu Cementerio para subirlo a tu mano.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:malleus_nombra_carta",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "nombrar",
+       "params": {
+        "efecto": "elegido",
+        "excluir_fuente": true
+       }
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:malleus_silencia_nombrada",
+     "texto": "Si está en tu Reserva, las cartas nombradas con este Oro pierden su habilidad.",
+     "ambito": "nombrada",
+     "condiciones": [
+      {
+       "tipo": "en_zona",
+       "zonas": [
+        "Reserva"
+       ]
+      }
+     ],
+     "efectos": [
+      {
+       "tipo": "silencia"
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB (nombrar) y continua (silencio por nombre mientras esta en la Reserva) implementados y probados. FALTA la disparada de la Fase Final desde el Cementerio (Desterrar otra carta de tu Cementerio para subirlo a tu mano)."
+  },
+  "0134": {
+   "nombre": "Azrael",
+   "texto": "Cuando entra en juego, un Aliado oponente pierde su habilidad y no puede salir del juego hasta tu próximo turno. Busca un Aliado en cada Castillo y ponlo en el Cementerio. Las cartas oponentes en juego reducen su coste en un Oro y pierden Imbloqueable.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:azrael_silencia_y_busca",
+     "op": "secuencia",
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado_oponente",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "rival",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "pasos": [
+      {
+       "v": "perder_habilidad",
+       "params": {
+        "carta": {
+         "ref": "aliado_oponente"
+        },
+        "duracion": "proximo_turno",
+        "y_no_sale_del_juego": true
+       }
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "cementerio",
+        "filtro": "aliado",
+        "castillo": "propio"
+       }
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "cementerio",
+        "filtro": "aliado",
+        "castillo": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:azrael_oponentes_pierden_imbloqueable",
+     "texto": "Las cartas oponentes en juego pierden Imbloqueable.",
+     "ambito": "aliados_oponentes",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "quita_keyword",
+       "keyword": "imbloqueable"
+      }
+     ]
+    }
+   ],
+   "modificadores_coste": [
+    {
+     "clave": "continua:azrael_oponentes_reducen_coste",
+     "texto": "Las cartas oponentes en juego reducen su coste en un Oro.",
+     "aplica": "en_juego",
+     "efecto": "reducir",
+     "n": 1,
+     "objetivo": {
+      "quien": "oponentes"
+     }
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: ETB (silencio y búsqueda en cada Castillo) y continuas (Imbloqueable y reducción de coste) conectados y probados. U1 (ECL-013 Q1): el Aliado oponente se elige en el Paso A del ETB (objetivos_declaracion), es visible en el Paso D y se revalida al resolver."
+  },
+  "0193": {
+   "nombre": "Expulsar del Edén",
+   "texto": "Baraja una carta oponente de coste 2 o menos. El próximo Aliado o Tótem que entre en juego bajo el control de tu oponente, entra en juego sin habilidad hasta el comienzo de su próximo turno.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [
+     {
+      "clave": "o1",
+      "clase": "carta",
+      "zonas": [
+       "en_juego"
+      ],
+      "de": "rival",
+      "filtro": "coste_2_o_menos",
+      "n": 1,
+      "minimo": 1
+     }
+    ],
+    "programa": [
+     {
+      "v": "barajar",
+      "params": {
+       "carta": {
+        "ref": "o1"
+       }
+      }
+     },
+     {
+      "v": "entrada_sin_habilidad",
+      "params": {
+       "tipos": [
+        "aliado",
+        "totem"
+       ],
+       "quien": "oponente"
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: Paso A elige una carta oponente de coste 2 o menos, la Baraja, y el próximo Aliado o Tótem que entre en juego bajo el control del oponente entra sin habilidad hasta el comienzo de su próximo turno (F3 etapa 2, ECL-008 §E)."
+  },
+  "0063": {
+   "nombre": "Trompeta del Apocalipsis",
+   "texto": "Exhumar. El portador pierde su Fuerza y su habilidad. En su Fase Final, tu oponente pone en juego hasta una carta de un Cementerio como un Aliado sin habilidad de Fuerza 2 y tú Botas tantas cartas como Aliados sin habilidad controle tu oponente.",
+   "continuas": [
+    {
+     "clave": "cont:trompeta_portador_pierde_habilidad",
+     "texto": "El portador pierde su Fuerza y su habilidad.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "silencia"
+      },
+      {
+       "tipo": "fuerza_fijar",
+       "valor": 0
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "programa": [
+    {
+     "evento": "fase_final",
+     "turno": "oponente",
+     "clave": "fase_final:trompeta_oponente_pone_y_botas",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "poner_en_juego",
+       "params": {
+        "n": 1,
+        "desde": "cementerio",
+        "alcance": "ambos",
+        "hasta": true,
+        "destinatario": "rival",
+        "quien_elige": "rival",
+        "conversion": {
+         "a": "aliado",
+         "sin_habilidad": true,
+         "fuerza": 2
+        }
+       }
+      },
+      {
+       "v": "botar",
+       "params": {
+        "n": {
+         "tipo": "conteo",
+         "filtro": "aliado_sin_habilidad",
+         "a": "rival"
+        },
+        "a": "propio"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.FUERZA/D.CONVERTIR): Exhumar impresa; mientras el Arma esta en juego el portador pierde su habilidad y su Fuerza (continua de portador con `silencia` y `fuerza_fijar: 0`, que caduca al salir el Arma). En la Fase Final del OPONENTE, ese jugador pone en juego hasta una carta de un Cementerio bajo su control como Aliado sin habilidad de Fuerza 2 (`poner_en_juego` con `destinatario`/`quien_elige: rival` y `conversion`) y despues tu Botas tantas cartas como Aliados sin habilidad controle (`conteo` con el filtro `aliado_sin_habilidad`). AMB-144."
+  }
+ },
+ "extensiones": {
+  "0212": {
+   "activadas": [
+    {
+     "clave": "activada:tetramorfo_silencia",
+     "texto": "Una vez en tu turno, puedes Desterrar una carta de tu Cementerio para que una carta que no sea Oro y todas sus copias pierdan su habilidad hasta la Fase Final.",
+     "una_vez_por_turno": true,
+     "limite": "en_tu_turno",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "n": 1,
+      "zona": "cementerio"
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "carta_no_oro",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "no_oro",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "perder_habilidad",
+       "params": {
+        "carta": {
+         "ref": "carta_no_oro"
+        },
+        "copias": true,
+        "duracion": "fin_de_turno"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: ETB (Roba una carta) y activada (Desterrar una carta de tu Cementerio para que una carta que no sea Oro y todas sus copias en juego pierdan su habilidad hasta la Fase Final) conectados y probados. U1 (ECL-013 Q1): la carta se elige en el Paso A (antes de pagar el coste), es visible en el Paso D y se revalida al resolver."
+  },
+  "0202": {
+   "continuas": [
+    {
+     "clave": "cont:xanadu_aliados_fuerza0_pierden_habilidad",
+     "texto": "Los Aliados de Fuerza 0 pierden su habilidad.",
+     "ambito": "aliados_todos",
+     "filtro": {
+      "fuerza_igual": 0
+     },
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "silencia"
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: activada de robo (si controlas dos o más Tótem) y continua que silencia a los Aliados de Fuerza 0 (F3 etapa 2, ECL-008)."
+  },
+  "0234": {
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:mostrar_aliados_costes_distintos",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "mostrar",
+       "params": {
+        "requisitos": [
+         {
+          "filtro": "aliado",
+          "n": 2,
+          "distinto": "coste",
+          "destino": "mano"
+         }
+        ],
+        "motivo": "alicia_mostrar_aliados"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "etb",
+     "clave": "etb:alicia_nombra_silencio",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "nombrar",
+       "params": {
+        "efecto": "silencio"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: Mostrar de dos Aliados de distinto coste y nombrar una carta para que pierda su habilidad en todas las Zonas mientras Alicia esté en juego (F3 etapa 2, ECL-008 §B: efecto de ETB con duración)."
+  }
+ }
+}

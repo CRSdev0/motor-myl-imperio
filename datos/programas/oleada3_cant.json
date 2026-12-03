@@ -1,0 +1,473 @@
+{
+ "cartas": {
+  "0189": {
+   "nombre": "Spada da Lato",
+   "texto": "El portador gana 1 de Fuerza.\nCuando esta Arma entra en juego, puedes Robar tantas cartas como Fuerza tenga el portador.",
+   "continuas": [
+    {
+     "clave": "cont:spada_portador_mas1",
+     "texto": "El portador gana 1 de Fuerza.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:spada_roba_fuerza_del_portador",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": {
+         "tipo": "fuerza_carta",
+         "carta": "portador"
+        }
+       }
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: el portador gana 1 de Fuerza (continua de portador) y ETB opcional que Roba tantas cartas como Fuerza efectiva tenga el portador (D.CANT `fuerza_carta`, ya incluye el +1 de esta Arma)."
+  },
+  "0119": {
+   "nombre": "Paladín de la Esperanza",
+   "texto": "Cuando entra en juego, puedes buscar hasta dos Aliados y/o Armas en tu Castillo y ponerlas en tu Cementerio. Si lo haces, por cada Aliado puesto en tu Cementerio de esta forma puedes Robar una carta.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:paladin_esperanza_busca_y_roba",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "registro_pasos",
+       "accion": "abrir",
+       "clave": "puestas"
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 2,
+        "hasta": true,
+        "destino": "cementerio",
+        "filtro": "aliado_o_arma"
+       }
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "cerrar",
+       "clave": "puestas"
+      },
+      {
+       "op": "hasta",
+       "n": {
+        "tipo": "resultado_paso",
+        "clave": "puestas",
+        "a_zona": "cementerio",
+        "filtro": "aliado"
+       },
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: ETB opcional que busca hasta dos Aliados y/o Armas en el Castillo y las pone en el Cementerio; «si lo haces», puedes Robar hasta una carta por cada Aliado puesto de esta forma (`registro_pasos` + `resultado_paso`; «puedes» por unidad = `hasta`, DUDA 1 de F4_oleada3_cant)."
+  },
+  "0184": {
+   "nombre": "Saltigue",
+   "texto": "Cuando entra en juego, si sólo controlas Sacerdotes, puedes Barajar y/o Desterrar hasta dos cartas de los Cementerios y Robar esa misma cantidad de cartas.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:saltigue_reparte_y_roba",
+     "opcional": true,
+     "condiciones": [
+      {
+       "tipo": "solo_controlas_aliados",
+       "raza": "sacerdote"
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "registro_pasos",
+       "accion": "abrir",
+       "clave": "movidas"
+      },
+      {
+       "op": "repartir",
+       "n": 2,
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "cerrar",
+       "clave": "movidas"
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": {
+         "tipo": "resultado_paso",
+         "clave": "movidas",
+         "de_zona": "cementerio"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: ETB opcional con condición «sólo controlas Sacerdotes»; Baraja y/o Destierra hasta dos cartas de los Cementerios (repartir, ECL-011 P1) y Roba esa misma cantidad (D.CANT `resultado_paso`: las cartas realmente movidas)."
+  },
+  "0153": {
+   "nombre": "Sandalfón",
+   "texto": "Reduce su coste en dos Oros por cada carta de coste 3 o más que controles, hasta un mínimo de 1. Una vez por turno, muestra cartas del tope de tu Castillo hasta mostrar una carta de coste 4 o más. Ponla en tu mano, Baraja el resto y tu oponente Bota cartas igual a su coste.",
+   "coste_propio": [
+    {
+     "clave": "coste:sandalfon_coste_3_o_mas",
+     "texto": "Reduce su coste en dos Oros por cada carta de coste 3 o más que controles, hasta un mínimo de 1.",
+     "efecto": "reducir",
+     "n": 2,
+     "por_cada": {
+      "contar": "controladas_filtro",
+      "filtro": "coste_3_o_mas"
+     },
+     "minimo": 1
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:sandalfon_muestra_y_bota",
+     "texto": "Una vez por turno, muestra cartas del tope de tu Castillo hasta mostrar una carta de coste 4 o más. Ponla en tu mano, Baraja el resto y tu oponente Bota cartas igual a su coste.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "op": "registro_pasos",
+       "accion": "abrir",
+       "clave": "mostrada"
+      },
+      {
+       "v": "mostrar",
+       "params": {
+        "n": 1,
+        "objetivo": "castillo",
+        "filtro": "coste_4_o_mas",
+        "destino": "mano",
+        "barajar_resto": true,
+        "motivo": "sandalfon_coste_4_o_mas"
+       }
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "cerrar",
+       "clave": "mostrada"
+      },
+      {
+       "v": "botar",
+       "params": {
+        "n": {
+         "tipo": "resultado_paso",
+         "clave": "mostrada",
+         "a_zona": "mano",
+         "medida": "coste"
+        },
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: reducción de coste por cada carta de coste 3+ que controles (mín. 1) y activada que muestra hasta una carta de coste 4+, la pone en la mano, baraja el resto y el oponente Bota igual a su coste (D.CANT `resultado_paso`, medida coste)."
+  },
+  "0005": {
+   "nombre": "Chamuel",
+   "texto": "En tu Vigilia, una vez por turno, puedes Barajar hasta dos cartas de coste 2 o menos, o Robar dos cartas y generar un Oro para jugar Tótem.\nUna vez por turno, tu oponente Bota tantas cartas como coste tenga una carta en juego.\nEn tu Fase Final, puedes Barajar y/o Desterrar hasta cuatro cartas de los Cementerios.",
+   "activadas": [
+    {
+     "clave": "activada:chamuel_vigilia_barajar_o_roba_y_oro",
+     "texto": "En tu Vigilia, una vez por turno, puedes Barajar hasta dos cartas de coste 2 o menos, o Robar dos cartas y generar un Oro para jugar Tótem.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "barajar_hasta_dos",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta_coste_2_o_menos",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "coste_2_o_menos",
+         "n": 2,
+         "minimo": 0
+        }
+       ],
+       "programa": [
+        {
+         "v": "barajar",
+         "params": {
+          "carta": {
+           "ref": "carta_coste_2_o_menos"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "robar_dos_y_oro_para_totem",
+       "programa": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        },
+        {
+         "v": "generar_oro",
+         "params": {
+          "n": 1,
+          "filtro": "Tótems"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "clave": "activada:chamuel_oponente_bota_coste_de_una_carta",
+     "texto": "Una vez por turno, tu oponente Bota tantas cartas como coste tenga una carta en juego.",
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "carta_en_juego",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "coste_1_o_mas",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "botar",
+       "params": {
+        "n": {
+         "tipo": "coste_carta",
+         "carta": {
+          "ref": "carta_en_juego"
+         }
+        },
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "programa": [
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:chamuel_reparte_cuatro",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "repartir",
+       "n": 4,
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: activada de Vigilia (Barajar hasta dos cartas de coste 2 o menos, o Robar dos y generar un Oro para Tótems; modo y objetivos en el Paso A, ECL-012 Q7), activada «el oponente Bota tantas cartas como coste tenga una carta en juego» (D.CANT `coste_carta` con `ref` del Paso A, coste en juego) y Fase Final propia opcional (Baraja y/o Destierra hasta cuatro cartas de los Cementerios). #078 es su reimpresión (generada)."
+  }
+ },
+ "extensiones": {
+  "0201": {
+   "activadas": [
+    {
+     "clave": "activada:karakorum_mirar_tantas_como_aliados",
+     "texto": "Una vez por turno, puedes mirar tantas cartas del tope de tu Castillo como Aliados controles, pon dos cartas de ahí en tu mano y Baraja el resto.",
+     "una_vez_por_turno": true,
+     "condiciones": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "aliado",
+       "n": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "mirar",
+       "params": {
+        "n": {
+         "tipo": "conteo",
+         "filtro": "aliado",
+         "a": "propio"
+        },
+        "zona": "castillo",
+        "de": "propio",
+        "destinos": [
+         "mano",
+         "mano"
+        ],
+        "barajar_resto": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: continua (+1 de Fuerza a tus Aliados) y activada de una vez por turno que mira tantas cartas del tope como Aliados controles (D.CANT `conteo`), pone dos en la mano y baraja el resto."
+  },
+  "0142": {
+   "continuas": [
+    {
+     "clave": "cont:cadenas_portador_mas1",
+     "texto": "El portador gana 1 de Fuerza.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "programa": [
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:cadenas_reparte_por_fuerza_del_portador",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "repartir",
+       "n": {
+        "tipo": "fuerza_carta",
+        "carta": "portador"
+       },
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: el portador gana 1 de Fuerza, activada de Vigilia (buscar un Arma) y Fase Final propia opcional que Baraja y/o Destierra hasta tantas cartas de los Cementerios como Fuerza efectiva tenga el portador (D.CANT `fuerza_carta`)."
+  },
+  "0076": {
+   "coste_propio": [
+    {
+     "clave": "coste:metatron_otras_en_mano",
+     "texto": "Reduce su coste en un Oro por cada otra carta que tengas en tu mano, hasta un mínimo de 1.",
+     "efecto": "reducir",
+     "n": 1,
+     "por_cada": {
+      "contar": "mano_otras"
+     },
+     "minimo": 1
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: Indestructible (impresa), reducción de coste por cada otra carta en la mano (mín. 1) y activada de Vigilia (buscar Aliado o Tótem de coste 3+ o generar Oro para cartas de coste 3+)."
+  }
+ }
+}

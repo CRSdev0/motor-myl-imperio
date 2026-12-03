@@ -1,0 +1,72 @@
+{
+ "cartas": {
+  "0279": {
+   "nombre": "Activar Tenshi Z",
+   "texto": "Muestra cartas del tope de tu Castillo hasta mostrar un Oro y un Arma o Tótem. Pon el Oro en tu Oro Pagado, la otra carta en tu mano y Baraja el resto. \nPuedes Desterrarlo de tu Cementerio para que una carta pierda su habilidad por el turno. ",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "mostrar",
+      "params": {
+       "requisitos": [
+        {
+         "filtro": "oro",
+         "destino": "oro_pagado"
+        },
+        {
+         "filtro": {
+          "tipo": [
+           "Arma",
+           "Tótem"
+          ]
+         },
+         "destino": "mano"
+        }
+       ],
+       "motivo": "activar_tenshi_z"
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.MOSTRAR/D.KWTEMP): muestra del tope hasta un Oro y un Arma o Totem (Oro a Oro Pagado, la otra a la mano, Castillo barajado); desde el Cementerio puede desterrarse para que una carta pierda su habilidad por el turno.",
+   "activadas": [
+    {
+     "clave": "activada:tenshi_desterrarlo_pierde_habilidad",
+     "texto": "Puedes Desterrarlo de tu Cementerio para que una carta pierda su habilidad por el turno.",
+     "zona": "cementerio",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "carta",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "perder_habilidad",
+       "params": {
+        "carta": {
+         "ref": "carta"
+        },
+        "duracion": "turno"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

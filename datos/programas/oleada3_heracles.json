@@ -1,0 +1,84 @@
+{
+ "_nota": "F4 D.COSTE/D.FUERZA/D.DANO: #183 Heracles (limite de copia, ETB de hasta dos Heroes +2 hasta la Fase Final, recargo a los efectos oponentes que hagan objetivo a Heroes y doble dano de combate de los Heroes).",
+ "cartas": {
+  "0183": {
+   "nombre": "Herácles",
+   "texto": "Sólo puedes controlar una copia de esta carta.\nCuando entra en juego, hasta dos Héroes ganan 2 de Fuerza hasta la Fase Final.\nLos Talismanes y habilidades oponentes que hagan objetivo a un Héroe que controles cuestan un Oro adicional y los Héroes que controles hacen doble daño de combate.",
+   "limites": [
+    {
+     "tipo": "controlar_copias"
+    }
+   ],
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:heracles_hasta_dos_heroes_mas2",
+     "op": "secuencia",
+     "objetivos_declaracion": [
+      {
+       "clave": "heroes",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa",
+        "linea_ataque"
+       ],
+       "de": "cualquiera",
+       "filtro": "hero",
+       "n": 2,
+       "minimo": 0
+      }
+     ],
+     "pasos": [
+      {
+       "v": "modificar_fuerza",
+       "params": {
+        "carta": {
+         "ref": "heroes"
+        },
+        "n": 2,
+        "signo": "gana",
+        "duracion": "fin_de_turno"
+       }
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:heracles_recargo_heroes",
+     "texto": "Los Talismanes y habilidades oponentes que hagan objetivo a un Heroe que controles cuestan un Oro adicional.",
+     "ambito": "aliados_propios",
+     "filtro": {
+      "raza": "heroe"
+     },
+     "efectos": [
+      {
+       "tipo": "recargo_afectar",
+       "n": 1,
+       "filtro": {
+        "raza": "heroe"
+       }
+      }
+     ]
+    },
+    {
+     "clave": "cont:heracles_heroes_doble_dano",
+     "texto": "Los Heroes que controles hacen doble dano de combate.",
+     "ambito": "aliados_propios",
+     "filtro": {
+      "raza": "heroe"
+     },
+     "efectos": [
+      {
+       "tipo": "dano_combate",
+       "modo": "doble"
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COSTE/D.FUERZA/D.DANO): limite de una copia, ETB de hasta dos Heroes con +2 de Fuerza hasta la Fase Final, recargo de un Oro a los Talismanes y habilidades oponentes que hagan objetivo a un Heroe que controles y doble dano de combate de tus Heroes."
+  }
+ }
+}

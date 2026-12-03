@@ -1,0 +1,378 @@
+{
+ "_nota": "Lote O (F4): extensiones de #256/#294 Cañon Helios, #262 Terminal P-12, #268 Jinete del Hambre, #274 Jugando con el Demonio, #282 Guerrillero Rodriguez y #297 Cambiar de Tamano. Las entradas originales viven en base.json / F3_prevenir.json / oleada3_dano.json.",
+ "cartas": {},
+ "extensiones": {
+  "0262": {
+   "nombre": "Terminal P-12",
+   "texto": "Oro Inicial.\nSi está en tu Reserva, las cartas que controles no pueden perder su habilidad por habilidades y efectos oponentes y él no puede mirar tu mano ni tu Castillo.\nEn cada turno, los jugadores sólo pueden buscar hasta dos cartas por efectos y utilizar hasta dos habilidades de cartas fuera del juego.",
+   "programa": [],
+   "restricciones": [
+    {
+     "clave": "restr:terminal_no_pierde_habilidad",
+     "texto": "Si está en tu Reserva, las cartas que controles no pueden perder su habilidad por habilidades y efectos oponentes.",
+     "objetivo": "carta",
+     "prohibe": "perder_habilidad",
+     "alcance": "controlador",
+     "fuentes_bloqueadas": "oponente",
+     "condiciones": [
+      {
+       "tipo": "en_zona",
+       "zonas": [
+        "Reserva de Oro"
+       ]
+      }
+     ]
+    },
+    {
+     "clave": "restr:terminal_no_mirar",
+     "texto": "Si está en tu Reserva, él no puede mirar tu mano ni tu Castillo.",
+     "objetivo": "mano_castillo_del_controlador",
+     "prohibe": "mirar",
+     "alcance": "oponente",
+     "condiciones": [
+      {
+       "tipo": "en_zona",
+       "zonas": [
+        "Reserva de Oro"
+       ]
+      }
+     ]
+    },
+    {
+     "clave": "restr:terminal_limite_buscar",
+     "texto": "En cada turno, los jugadores sólo pueden buscar hasta dos cartas por efectos.",
+     "objetivo": "jugador",
+     "prohibe": "limite_busquedas",
+     "alcance": "ambos",
+     "n": 2,
+     "condiciones": [
+      {
+       "tipo": "en_zona",
+       "zonas": [
+        "Reserva de Oro"
+       ]
+      }
+     ]
+    },
+    {
+     "clave": "restr:terminal_limite_habilidades_fuera",
+     "texto": "En cada turno, los jugadores sólo pueden utilizar hasta dos habilidades de cartas fuera del juego.",
+     "objetivo": "jugador",
+     "prohibe": "limite_habilidades_fuera_del_juego",
+     "alcance": "ambos",
+     "n": 2,
+     "condiciones": [
+      {
+       "tipo": "en_zona",
+       "zonas": [
+        "Reserva de Oro"
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": false,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote O, AMB-190): Oro Inicial por palabra clave impresa; mientras esta en la Reserva de su controlador, (1) las cartas que controla no pueden perder su habilidad por habilidades y efectos OPONENTES (restriccion `perder_habilidad` con `fuentes_bloqueadas: oponente`), (2) el oponente no puede mirar su Mano ni su Castillo (restriccion `mirar`), (3) cada jugador puede buscar como maximo dos cartas por efectos por turno (`limite_busquedas`) y (4) cada jugador puede utilizar como maximo dos habilidades de cartas FUERA del juego por turno (`limite_habilidades_fuera_del_juego`)."
+  },
+  "0268": {
+   "nombre": "Jinete del Hambre",
+   "texto": "Exhumar. Indestructible.\nUna vez por turno, puedes Desterrar una carta de tu mano para prevenir que un Jinete salga del juego o Robar una carta. Si controlas otro Jinete, además tu oponente Descarta una carta.\nSi controlas cuatro Aliados Jinete, tu oponente puede utilizar hasta tres habilidades por turno.",
+   "activadas": [
+    {
+     "clave": "activada:hambre_desterrar_para_prevenir_jinete",
+     "texto": "Una vez por turno, puedes Desterrar una carta de tu mano para prevenir que un Jinete salga del juego o Robar una carta. Si controlas otro Jinete, además tu oponente Descarta una carta.",
+     "opciones": [
+      {
+       "id": "prevenir",
+       "coste": {
+        "tipo": "accion",
+        "accion": "desterrar",
+        "n": 1,
+        "zona": "Mano"
+       },
+       "respuesta": {
+        "categoria": "prevenir",
+        "evento": "salir_del_juego"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "objeto",
+         "clase": "accion_prevenible",
+         "evento": "salir_del_juego",
+         "de": "cualquiera",
+         "origen": "cualquiera",
+         "filtro": "jinete",
+         "n": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "prevenir",
+         "params": {
+          "carta": {
+           "ref": "objeto"
+          }
+         }
+        },
+        {
+         "op": "si",
+         "condicion": {
+          "t": "controlas_otro",
+          "de": "aliado",
+          "n": 1,
+          "filtro": {
+           "tipo": "jinete"
+          }
+         },
+         "entonces": [
+          {
+           "v": "descartar",
+           "params": {
+            "n": 1,
+            "a": "rival"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "robar",
+       "coste": {
+        "tipo": "accion",
+        "accion": "desterrar",
+        "n": 1,
+        "zona": "Mano"
+       },
+       "programa": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 1
+         }
+        },
+        {
+         "op": "si",
+         "condicion": {
+          "t": "controlas_otro",
+          "de": "aliado",
+          "n": 1,
+          "filtro": {
+           "tipo": "jinete"
+          }
+         },
+         "entonces": [
+          {
+           "v": "descartar",
+           "params": {
+            "n": 1,
+            "a": "rival"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote O, AMB-193): Exhumar e Indestructible son palabras clave impresas; activada una vez por turno que Destierra una carta de la Mano (coste) para prevenir que un Jinete salga del juego o Robar una carta, con el Descarte oponente adicional si controlas otro Jinete (AMB-135/ECL-024); y continua que, si controlas cuatro Aliados Jinete, limita al OPONENTE a tres habilidades por turno (`limite_habilidades` con `alcance: oponente`).",
+   "restricciones": [
+    {
+     "clave": "restr:hambre_limite_habilidades_rival",
+     "texto": "Si controlas cuatro Aliados Jinete, tu oponente puede utilizar hasta tres habilidades por turno.",
+     "objetivo": "jugador",
+     "prohibe": "limite_habilidades",
+     "alcance": "oponente",
+     "n": 3,
+     "condiciones": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "aliado",
+       "n": 4,
+       "filtro": {
+        "tipo": "jinete"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0274": {
+   "nombre": "Jugando con el Demonio",
+   "texto": "Por el turno, tus Aliados ganan Imbloqueable, 1 de Fuerza y no se puede cancelar el ataque.\nSi en tu turno anterior atacaste con dos o más Aliados, puedes pagar un Oro y Desterrarla de tu mano o Cementerio para que no seas afectado por efectos oponentes este turno.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "modificar_fuerza",
+      "params": {
+       "todas": true,
+       "de": "propio",
+       "n": 1,
+       "signo": "gana",
+       "duracion": "turno"
+      }
+     },
+     {
+      "v": "conceder_keyword",
+      "params": {
+       "todas": true,
+       "de": "propio",
+       "keyword": "imbloqueable",
+       "duracion": "turno",
+       "zona": "en_juego",
+       "filtro": "aliado"
+      }
+     },
+     {
+      "v": "conceder_estado",
+      "params": {
+       "todas": true,
+       "de": "propio",
+       "estado": "no_cancelar_ataque",
+       "duracion": "turno"
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote O, AMB-192): la primera clausula da a tus Aliados Imbloqueable, +1 de Fuerza y `no_cancelar_ataque` por el turno; la segunda es una activada desde la Mano o el Cementerio, condicionada a haber atacado en TU turno anterior con dos o mas Aliados (`historial` `ataque` `anterior_propio`), que paga un Oro y se Destierra a si misma para proteger al JUGADOR frente a efectos oponentes hasta el final del turno (`proteger_jugador`).",
+   "activadas": [
+    {
+     "clave": "activada:demonio_oro_y_desterrarla_no_afectado",
+     "texto": "Si en tu turno anterior atacaste con dos o más Aliados, puedes pagar un Oro y Desterrarla de tu mano o Cementerio para que no seas afectado por efectos oponentes este turno.",
+     "zona": [
+      "mano",
+      "cementerio"
+     ],
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true,
+      "oro": 1
+     },
+     "condiciones": [
+      {
+       "tipo": "historial",
+       "turno": "anterior_propio",
+       "evento": "ataque",
+       "tipo_carta": "aliado",
+       "min": 2
+      }
+     ],
+     "programa": [
+      {
+       "v": "proteger_jugador",
+       "params": {
+        "duracion": "turno"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0282": {
+   "nombre": "Guerrillero Rodriguez",
+   "texto": "Indestructible.\nPuedes jugarlo al comienzo de la Vigilia. \nCuando entra en juego, Roba una carta.\nLas cartas sólo pueden ser puestas en juego desde la mano de su dueño.\nNo puede ser afectado por Oros oponentes.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba1",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "momentos_jugar": [
+    "vigilia_inicio"
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:guerrillero_solo_mano_dueno",
+     "texto": "Las cartas sólo pueden ser puestas en juego desde la mano de su dueño.",
+     "objetivo": "jugador",
+     "prohibe": "jugar_desde_zona",
+     "alcance": "ambos"
+    },
+    {
+     "clave": "restr:guerrillero_sin_oros_oponentes",
+     "texto": "No puede ser afectado por Oros oponentes.",
+     "objetivo": "propia",
+     "prohibe": "ser_afectado",
+     "fuentes_bloqueadas": "oro_oponente"
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote O, AMB-194): Indestructible impreso y ventana `vigilia_inicio` (D.MOMENTOS M2); ETB que Roba una; mientras esta en juego, TODAS las cartas solo pueden ponerse en juego desde la Mano de su dueno (restriccion `jugar_desde_zona` sin zonas, mas la comprobacion de propiedad en `puede_jugar_carta`) y el propio Guerrillero no puede ser afectado por Oros OPONENTES (`fuentes_bloqueadas: oro_oponente`)."
+  },
+  "0297": {
+   "nombre": "Cambiar de Tamaño",
+   "texto": "Durante este y el siguiente turno, los jugadores no reciben daño de combate. Tu oponente Destierra tantas cartas del tope de su Castillo como Fuerza tengan hasta dos Aliados que hayan atacado este turno y tú Barajas hasta dos Aliados de tu Destierro en tu Castillo.",
+   "resolucion_talisman": {
+    "programa": [
+     {
+      "v": "suprimir_dano",
+      "params": {
+       "via": "combate",
+       "turnos": 2,
+       "alcance": "cada_jugador",
+       "vigencia": "turno_ordinal"
+      }
+     },
+     {
+      "v": "desterrar",
+      "params": {
+       "n": {
+        "tipo": "fuerza_total",
+        "cartas": {
+         "ref": "atacantes"
+        }
+       },
+       "zonas": [
+        "tope_castillo"
+       ],
+       "a": "rival"
+      }
+     },
+     {
+      "v": "barajar",
+      "params": {
+       "n": 2,
+       "objetivo": "destierro",
+       "filtro": "aliado",
+       "hasta": true
+      }
+     }
+    ],
+    "objetivos_declaracion": [
+     {
+      "clave": "atacantes",
+      "clase": "carta",
+      "zonas": [
+       "en_juego"
+      ],
+      "de": "cualquiera",
+      "filtro": "ataco_este_turno",
+      "n": 2,
+      "minimo": 0
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote O, AMB-195): suprime el dano de combate de dos turnos globales para ambos jugadores (D.DANO 1C); el oponente Destierra del tope de su Castillo tantas cartas como la Fuerza EFECTIVA de hasta dos Aliados que hayan atacado este turno (`objetivos_declaracion` con filtro `ataco_este_turno` y cantidad dinamica `fuerza_total`), y tu Barajas hasta dos Aliados de tu Destierro en tu Castillo."
+  }
+ }
+}

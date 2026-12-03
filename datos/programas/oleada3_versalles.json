@@ -1,0 +1,57 @@
+{
+ "_nota": "F4 oleada 3 / D.REST: #197 Marcha sobre Versalles (Talisman de Fase Final oponente con rama condicionada por los Oros puestos).",
+ "cartas": {
+  "0197": {
+   "nombre": "Marcha sobre Versalles",
+   "texto": "Puedes jugarlo al comienzo de la Fase Final oponente.\nSi tu oponente puso más de un Oro en juego este turno, Destierra un Oro oponente. Si no, Destierra una carta oponente de coste 2 o menos y Roba una carta.",
+   "resolucion_talisman": {
+    "momentos": [
+     "fase_final_oponente"
+    ],
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "op": "si",
+      "condicion": {
+       "tipo": "historial",
+       "turno": "este",
+       "evento": "entrada",
+       "tipo_carta": "oro",
+       "jugador": "rival",
+       "min": 2
+      },
+      "entonces": [
+       {
+        "v": "desterrar",
+        "params": {
+         "n": 1,
+         "a": "rival",
+         "filtro": "oro"
+        }
+       }
+      ],
+      "si_no": [
+       {
+        "v": "desterrar",
+        "params": {
+         "n": 1,
+         "a": "rival",
+         "filtro": "coste_2_o_menos"
+        }
+       },
+       {
+        "v": "robar",
+        "params": {
+         "n": 1
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.REST/D.COSTE): jugable al comienzo de la Fase Final OPONENTE (`momentos: fase_final_oponente`); si el oponente puso 2 o mas Oros en juego este turno (`historial` de `entrada` de Oros del rival), Destierra un Oro oponente; si no, Destierra una carta oponente de coste 2 o menos y Roba una."
+  }
+ }
+}

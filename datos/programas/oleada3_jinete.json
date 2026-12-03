@@ -1,0 +1,72 @@
+{
+ "_nota": "F4 oleada 3 / D.REST: #266 Jinete de la Peste (busqueda de dos nombres al Destierro y veto de robo por efectos con cuatro Jinetes).",
+ "cartas": {
+  "0266": {
+   "nombre": "Jinete de la Peste",
+   "texto": "Exhumar. Imbloqueable.\nUna vez por turno, busca en un Castillo dos cartas de distinto nombre y Destiérralas. Si controlas otro Jinete, además Roba una carta.\nSi controlas cuatro Aliados Jinete, tu oponente no puede poner cartas en su mano por efectos.",
+   "activadas": [
+    {
+     "clave": "activada:jinete_peste_dos_nombres_al_destierro",
+     "texto": "Una vez por turno, busca en un Castillo dos cartas de distinto nombre y Destierralas. Si controlas otro Jinete, ademas Roba una carta.",
+     "momentos": [
+      "vigilia_propia",
+      "guerra"
+     ],
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 2,
+        "destino": "destierro",
+        "origenes": [
+         "castillo_propio",
+         "castillo_rival"
+        ],
+        "filtro": "distinto_nombre_entre_ellas"
+       }
+      },
+      {
+       "op": "si",
+       "condicion": {
+        "tipo": "controlas_otro",
+        "de": "aliado",
+        "filtro": {
+         "nombre": "jinete"
+        },
+        "n": 1
+       },
+       "entonces": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 1
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:jinete_peste_veto_mano",
+     "texto": "Si controlas cuatro Aliados Jinete, tu oponente no puede poner cartas en su mano por efectos.",
+     "prohibe": "poner_en_mano",
+     "alcance": "oponente",
+     "condiciones": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "aliado",
+       "n": 4,
+       "filtro": "jinete"
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CANT/D.REST): Exhumar e Imbloqueable (impresas); activada una vez por turno que busca en UN Castillo (propio o rival) dos cartas de distinto nombre y las Destierra; si controlas otro Jinete, ademas Roba una. Y el veto: con cuatro Aliados Jinete, el oponente no puede poner cartas en su Mano por efectos (`restricciones` con `prohibe: poner_en_mano` y condicion `controlas_al_menos` filtro `jinete`)."
+  }
+ }
+}

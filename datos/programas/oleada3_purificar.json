@@ -1,0 +1,177 @@
+{
+ "_nota": "F4 oleada 3 / D.FILTRO: #168 Purificar Alma elige un tipo de carta y Baraja y/o Destierra TODAS las de ese tipo en los Cementerios de los dos jugadores. La eleccion es del controlador y ocurre en el Paso A (CP-081), asi que se declara con `modos_declaracion` (10 modos: 5 tipos x 2 operaciones; AMB-053).",
+ "cartas": {
+  "0168": {
+   "nombre": "Purificar Alma",
+   "texto": "Elige un tipo de carta.\nBaraja y/o Destierra todas las cartas del tipo elegido de los Cementerios de los jugadores.",
+   "resolucion_talisman": {
+    "elige": 1,
+    "modos_declaracion": [
+     {
+      "id": "aliado_barajar",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "v": "barajar",
+        "params": {
+         "todas": true,
+         "objetivo": "cementerio",
+         "de": "cualquiera",
+         "filtro": "aliado"
+        }
+       }
+      ]
+     },
+     {
+      "id": "aliado_desterrar",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "v": "desterrar",
+        "params": {
+         "todas": true,
+         "zonas": [
+          "cementerio"
+         ],
+         "a": "ambos",
+         "filtro": "aliado"
+        }
+       }
+      ]
+     },
+     {
+      "id": "arma_barajar",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "v": "barajar",
+        "params": {
+         "todas": true,
+         "objetivo": "cementerio",
+         "de": "cualquiera",
+         "filtro": "arma"
+        }
+       }
+      ]
+     },
+     {
+      "id": "arma_desterrar",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "v": "desterrar",
+        "params": {
+         "todas": true,
+         "zonas": [
+          "cementerio"
+         ],
+         "a": "ambos",
+         "filtro": "arma"
+        }
+       }
+      ]
+     },
+     {
+      "id": "totem_barajar",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "v": "barajar",
+        "params": {
+         "todas": true,
+         "objetivo": "cementerio",
+         "de": "cualquiera",
+         "filtro": "totem"
+        }
+       }
+      ]
+     },
+     {
+      "id": "totem_desterrar",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "v": "desterrar",
+        "params": {
+         "todas": true,
+         "zonas": [
+          "cementerio"
+         ],
+         "a": "ambos",
+         "filtro": "totem"
+        }
+       }
+      ]
+     },
+     {
+      "id": "talisman_barajar",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "v": "barajar",
+        "params": {
+         "todas": true,
+         "objetivo": "cementerio",
+         "de": "cualquiera",
+         "filtro": "talisman"
+        }
+       }
+      ]
+     },
+     {
+      "id": "talisman_desterrar",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "v": "desterrar",
+        "params": {
+         "todas": true,
+         "zonas": [
+          "cementerio"
+         ],
+         "a": "ambos",
+         "filtro": "talisman"
+        }
+       }
+      ]
+     },
+     {
+      "id": "oro_barajar",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "v": "barajar",
+        "params": {
+         "todas": true,
+         "objetivo": "cementerio",
+         "de": "cualquiera",
+         "filtro": "oro"
+        }
+       }
+      ]
+     },
+     {
+      "id": "oro_desterrar",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "v": "desterrar",
+        "params": {
+         "todas": true,
+         "zonas": [
+          "cementerio"
+         ],
+         "a": "ambos",
+         "filtro": "oro"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.FILTRO): elige un tipo de carta y despues Baraja o Destierra todas las cartas de ese tipo que esten en los Cementerios de los dos jugadores. Se declara con `modos_declaracion` (5 tipos x 2 operaciones; AMB-053) y los verbos `barajar`/`desterrar` con `todas`."
+  }
+ }
+}

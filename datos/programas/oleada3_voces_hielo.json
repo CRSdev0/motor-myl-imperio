@@ -1,0 +1,84 @@
+{
+ "_nota": "F4 oleada 3 / D.RESP: #199 Voces de Hielo.",
+ "cartas": {
+  "0199": {
+   "nombre": "Voces de Hielo",
+   "texto": "Puedes pagar un Oro para subirlo de tu Cementerio a tu mano.\nDestruye una carta de coste 2 o menos o Anula un Tótem de coste 2 o menos. Baraja hasta tres cartas de tu Cementerio en tu Castillo.",
+   "resolucion_talisman": {
+    "modos_declaracion": [
+     {
+      "id": "destruir",
+      "objetivos_declaracion": [
+       {
+        "clave": "carta",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "coste_2_o_menos",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "destruir",
+        "params": {
+         "carta": {
+          "ref": "carta"
+         }
+        }
+       },
+       {
+        "v": "barajar",
+        "params": {
+         "n": 3,
+         "hasta": true,
+         "objetivo": "cementerio",
+         "de": "propio"
+        }
+       }
+      ]
+     },
+     {
+      "id": "totem",
+      "programa": [
+       {
+        "v": "anular"
+       }
+      ],
+      "respuesta": {
+       "categoria": "anular",
+       "evento": "jugar_carta",
+       "filtro": "totem_coste_2_o_menos"
+      }
+     }
+    ],
+    "elige": 1
+   },
+   "activadas": [
+    {
+     "clave": "activada:voces_hielo_subir",
+     "texto": "Puedes pagar un Oro para subirlo de tu Cementerio a tu mano.",
+     "zona": "cementerio",
+     "coste": {
+      "tipo": "oro",
+      "n": 1
+     },
+     "programa": [
+      {
+       "v": "subir",
+       "params": {
+        "fuente_propia": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (ECL-004/ECL-005 Q13): ?Anula un Totem de coste 2 o menos? es un modo de RESPUESTA (categoria anular) contra la jugada de un Totem de coste B1 <=2, con su propio Paso D; solo se ofrece el modo legal en cada contexto. El otro modo (?Destruye una carta de coste 2 o menos?) es ordinario. La activada sube la carta del Cementerio a la Mano pagando un Oro."
+  }
+ }
+}

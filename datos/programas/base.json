@@ -1,0 +1,1307 @@
+{
+ "cartas": {
+  "0121": {
+   "nombre": "Tanin",
+   "texto": "Exhumar. No puedes controlar más copias de esta carta. Reduce su coste en un Oro por cada carta que Botes al jugarlo, hasta un mínimo de 1. Cuando entra en juego, Baraja y/o Destierra hasta tantas cartas de los Cementerios como Oros controles más que tu oponente.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:repartir_diferencia_de_oro",
+     "op": "repartir",
+     "n": {
+      "tipo": "diferencia_de_oro"
+     },
+     "zonas": [
+      "cementerio"
+     ],
+     "verbos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 1,
+        "objetivo": "cementerio"
+       }
+      },
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 1,
+        "zonas": [
+         "cementerio"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "El ETB de Baraja y/o Destierra está implementado y probado con su diferencia de Oros. Siguen pendientes Exhumar, no controlar copias y la reducción de coste por cartas Boteadas."
+  },
+  "0212": {
+   "nombre": "Tetramorfo",
+   "texto": "Cuando entra en juego, Roba una carta. Una vez en tu turno, puedes Desterrar una carta de tu Cementerio para que una carta que no sea Oro y todas sus copias pierdan su habilidad hasta la Fase Final.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba1",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB completo. La carta NO lo esta: la activada 'Una vez en tu turno, Desterrar una carta de tu Cementerio para que una carta que no sea Oro y todas sus copias pierdan su habilidad hasta la Fase Final' NO esta implementada. Requiere habilidades activadas, Destierro como efecto persistente y la keyword de 'perder su habilidad' (que no existe todavia en el motor)."
+  },
+  "0045": {
+   "nombre": "Libro de Enoc",
+   "texto": "Cuando entra en juego, Roba una carta. Si está en tu Reserva, los jugadores no pueden jugar cartas o utilizar habilidades de cartas que estén en su Cementerio o Destierro, a menos que Barajen una carta de su mano. Si está en tu Oro Pagado, tus Aliados ganan 1 de Fuerza e Indestructible.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba1",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Continua del ORO PAGADO IMPLEMENTADA (D9.1, D9.2): +1 de Fuerza e Indestructible a tus Aliados, consultadas al instante. PENDIENTE la clausula de la RESERVA: es una RESTRICCION al oponente con un COSTE opcional (D8.1: no es una habilidad activada, es un coste que se evita si se paga; se valida en Paso A y se paga en Paso B), y no cabe en un aura de Fuerza: necesita interceptar las acciones de jugar y activar cuando el origen esta en Cementerio o Destierro.",
+   "continuas": [
+    {
+     "clave": "cont:eno_oro_pagado",
+     "texto": "Si esta en tu Oro pagado, tus Aliados ganan 1 de Fuerza e Indestructible.",
+     "ambito": "aliados_propios",
+     "condiciones": [
+      {
+       "tipo": "en_zona",
+       "zonas": [
+        "Oro pagado"
+       ]
+      }
+     ],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      },
+      {
+       "tipo": "keyword",
+       "keyword": "indestructible"
+      }
+     ]
+    }
+   ]
+  },
+  "0046": {
+   "nombre": "Libro de Revelaciones",
+   "texto": "Solo puedes controlar una copia de esta carta. Cuando entra en juego, mira las primeras tres cartas de tu Castillo, pon una carta de ahí en tu mano y Baraja el resto. Si está en tu Reserva, no puede perder su habilidad y los demás Oros no pueden ser convertidos.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:mirar3_mano_barajar_resto",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "mirar",
+       "params": {
+        "n": 3,
+        "zona": "castillo",
+        "de": "propio",
+        "destinos": [
+         "mano"
+        ],
+        "barajar_resto": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB de Mirar y Barajar implementado. Falta la continua de la Reserva que protege su habilidad y evita convertir otros Oros."
+  },
+  "0025": {
+   "nombre": "Trono del Cielo",
+   "texto": "Única.\nCuando entra en juego, mira tres cartas del tope de tu Castillo, pon una de ahí en tu mano, otra en el fondo de tu Castillo y ordena el resto.\nSi en su turno anterior tu oponente generó o puso en juego más de un Oro, cuenta como dos Oros para pagar el coste de una carta.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:mirar3_mano_fondo_tope",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "mirar",
+       "params": {
+        "n": 3,
+        "de": "propio",
+        "destinos": [
+         "mano",
+         "fondo"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB completo y probado. FALTA la otra cláusula: durante el pago de una carta, contar este Oro como dos si en el turno anterior el oponente generó o puso en juego más de un Oro. Requiere integrar la regla en el cálculo/cobro del coste; no afecta al ETB."
+  },
+  "0026": {
+   "nombre": "Trono del Dragón",
+   "texto": "Cuando entra en juego, Baraja dos cartas de tu mano y Roba tres cartas.\nSi controlas tres o más Aliados de la misma Raza, tus Aliados ganan 1 de Fuerza y no pueden ser afectados por habilidades de cartas fuera del juego mientras atacan.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:baraja2_roba3",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 2,
+        "objetivo": "mano"
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 3
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Continua IMPLEMENTADA (D7.1, D9.2, D10.1, D16.1): +1 de Fuerza a todos tus Aliados si controlas 3+ Aliados de una misma raza (grupo mas grande >=3, contando razas ADQUIRIDAS). La proteccion de habilidades de cartas fuera del juego queda SOLO mientras atacan, que es el default conservador de D7.2, marcado NO DETERMINADO POR EL DAR. Pendiente: aplicar la proteccion de forma efectiva (hoy se consulta es_inmune_fuera_del_juego pero ningun efecto la comprueba todavia) y el disparador de ATAQUE de la carta cuando se implemente el ataque como evento.",
+   "continuas": [
+    {
+     "clave": "cont:trono_3_raza",
+     "texto": "Si controlas tres o mas Aliados de la misma Raza, tus Aliados ganan 1 de Fuerza y no pueden ser afectados por habilidades de cartas fuera del juego mientras atacan.",
+     "ambito": "aliados_propios",
+     "condiciones": [
+      {
+       "tipo": "raza_minima",
+       "n": 3
+      }
+     ],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      },
+      {
+       "tipo": "inmune_fuera_juego",
+       "solo_atacando": true
+      }
+     ]
+    }
+   ]
+  },
+  "0262": {
+   "nombre": "Terminal P-12",
+   "texto": "Si está en tu Reserva, las cartas que controles no pueden perder su habilidad por habilidades y efectos oponentes y él no puede mirar tu mano ni tu Castillo. En cada turno, los jugadores sólo pueden buscar hasta dos cartas por efectos y utilizar hasta dos habilidades de cartas fuera del juego.",
+   "programa": [],
+   "restricciones": [
+    {
+     "clave": "restr:terminal_no_mirar",
+     "texto": "Si está en tu Reserva, él no puede mirar tu mano ni tu Castillo.",
+     "objetivo": "mano_castillo_del_controlador",
+     "prohibe": "mirar",
+     "alcance": "oponente",
+     "condiciones": [
+      {
+       "tipo": "en_zona",
+       "zonas": [
+        "Reserva de Oro"
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Está implementada la prohibición de Mirar Mano/Castillo. Siguen pendientes la protección contra perder habilidades y los límites de Buscar y de habilidades fuera del juego."
+  },
+  "0073": {
+   "nombre": "Dagon",
+   "texto": "Furia. Cuando entra en juego, busca una carta de nombre Azi en tu Castillo y ponla en tu mano. Gana 2 de Fuerza por cada Oro Azi de distinto nombre que controles.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:busca_de_nombre_azi",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "mano",
+        "filtro": "nombre_azi",
+        "castillo": "propio"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "NO es inerte (corregido). El dictamen 03 (D21.1) revoco D10.2 del dictamen 02: la clausula 'Se considera X en todas las Zonas' NO existe en ninguna de las 302 cartas y era una invencion de la API de la que se copio la base. Dagon es de Raza DRAGON, no Azi. Su ETB busca 'una carta DE NOMBRE Azi', que es concordancia de nombre (DAR Furia Extendido 4.9) y NO un filtro de raza: se resuelve con el filtro 'nombre_azi', que es el arquetipo por lista explicita de myl/engine/arquetipos.py y no una regex, porque la regla lexical no reproduce la clasificacion real (Nephilim TITANICO y Los Siete Sellos son miembros aunque no tengan el token exacto; Angel RAZIEL y Aniquilar TITANES no lo son aunque lo tengan). El ETB y la continua estan AMBOS completos. La eleccion de carta que pedia la busqueda ya existe (myl/engine/elecciones.py): con mas de una candidata valida el turno se para y el jugador elige.",
+   "continuas": [
+    {
+     "clave": "cont:dagon_oro_azi",
+     "texto": "Gana 2 de Fuerza por cada Oro Azi de DISTINTO NOMBRE que controles.",
+     "ambito": "solo_fuente",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza_por",
+       "valor": 2,
+       "contar": {
+        "tipo": "oro_azi",
+        "raiz": "azi",
+        "zonas": [
+         "Reserva de Oro",
+         "Oro pagado"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0127": {
+   "nombre": "El Bandido Egipcio",
+   "texto": "Furia. Cuando entra en juego o ataque, busca dos Oros en el Castillo oponente y ponlos en su Cementerio. Los jugadores no pueden activar habilidades de Oros que controlan.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:busca2_oro_rival",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 2,
+        "destino": "cementerio",
+        "filtro": "oro",
+        "castillo": "rival"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "ataque",
+     "clave": "ataque:busca2_oro_rival",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 2,
+        "destino": "cementerio",
+        "filtro": "oro",
+        "castillo": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB y ATAQUE completos: buscan 2 Oros en el Castillo oponente y los ponen en su Cementerio. El ataque se dispara en cada declaracion, sin limite, y tambien si el Aliado es bloqueado (atacar no es hacer dano). La RESTRICCION esta declarada pero NO se puede implementar todavia: prohibe ACTIVAR habilidades de Oros, y el motor aun no tiene sistema de habilidades activadas, asi que no hay ninguna activacion a la que pueda impedir. Ademas requiere un dato que no existe todavia: la habilidad ACTIVADA de un Oro (cual es su clave, y si es de una vez por turno), porque la restriccion tiene que poder decir 'esta activacion concreta no se permite'. PENDIENTE: sistema de habilidades activadas. El texto de esta carta se CORRIGIO: la base de datos tenia 'Los Oros no disparan sus habilidades al entrar en juego', que es otra regla distinta y lleva a silenciar los ETB en vez de las activadas.",
+   "restricciones": [
+    {
+     "clave": "restr:bandido_no_activar_oros",
+     "texto": "Los jugadores no pueden activar habilidades de Oros que controlan.",
+     "objetivo": "oro",
+     "prohibe": "activar",
+     "condiciones": []
+    }
+   ]
+  },
+  "0064": {
+   "nombre": "El Abismo",
+   "texto": "Una vez por turno, tu oponente Destierra una carta del tope de su Castillo por cada Tótem que controles y tú Robas dos cartas.\nUna vez en tu turno, puedes mirar la mano de tu oponente y Barajar una carta de coste 2 o menos de ahí que no sea Aliado.\nTus Tótem no pueden perder su habilidad.",
+   "activadas": [
+    {
+     "clave": "activada:mirar_mano_y_barajar",
+     "texto": "Una vez en tu turno, puedes mirar la mano de tu oponente y Barajar una carta de coste 2 o menos de ahí que no sea Aliado.",
+     "limite": "en_tu_turno",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "mirar",
+       "params": {
+        "zona": "mano",
+        "de": "rival",
+        "todas": true
+       }
+      },
+      {
+       "v": "barajar",
+       "params": {
+        "n": 1,
+        "objetivo": "mano_rival",
+        "filtro": "no_aliado_coste_2_o_menos",
+        "revelar_seleccion_filtrada": false
+       }
+      }
+     ]
+    },
+    {
+     "clave": "activada:abismo_desterrar_por_totem",
+     "texto": "Una vez por turno, tu oponente Destierra una carta del tope de su Castillo por cada Totem que controles y tu Robas dos cartas.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "desterrar",
+       "params": {
+        "n": {
+         "tipo": "conteo",
+         "zona": "en_juego",
+         "a": "propio",
+         "filtro": "totem"
+        },
+        "zonas": [
+         "castillo"
+        ],
+        "a": "rival"
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CANT/D.REST): una vez por turno, el oponente Destierra del tope de su Castillo una carta por cada Totem que controles y Robas dos; una vez en tu turno puedes mirar su mano y Barajar una carta de coste <=2 que no sea Aliado; y tus Totems no pueden perder su habilidad.",
+   "restricciones": [
+    {
+     "clave": "restr:abismo_totems_no_pierden_habilidad",
+     "texto": "Tus Totems no pueden perder su habilidad.",
+     "objetivo": "totem",
+     "prohibe": "perder_habilidad",
+     "alcance": "controlador"
+    }
+   ]
+  },
+  "0069": {
+   "nombre": "Mammon",
+   "texto": "Furia. \nCuando entra en juego, Destruye todos los Aliados oponentes de coste 2 o menos.\nUna vez en tu turno, puedes jugar un Aliado Bestia de tu mano o Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:destruye_aliados_baratos",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "destruir_en",
+       "params": {
+        "a": "rival",
+        "filtro": "aliado_coste_2_o_menos",
+        "zona": "Linea de Defensa"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "El constructor 'destruir_en' ya existe y respeta Indestructible, asi que el ETB es completo. La activada ('jugar un Aliado Bestia reduciendo su coste hasta un minimo de 0') necesita el sistema de costes alternativos y el de Raza adquirida."
+  },
+  "0174": {
+   "nombre": "Mar de Azufre",
+   "texto": "Puedes jugarlo al comienzo de cualquier Fase. No puede ser afectado por Oros ni cartas oponentes de coste 1 o menos. No se puede generar Oros, reducir el coste de cartas ni jugar cartas sin pagar su coste.",
+   "programa": [],
+   "continuas": [],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Las tres prohibiciones ESTAN implementadas y se consultan al DECLARAR cada jugada. FALTA: (1) la prohibicion de REDUCIR COSTES no tiene punto de consulta: hay que conectarla a coste_efectivo, y segun dictamen anula tambien las reducciones IMPRESAS de las 14 cartas con 'Reduce su coste'; (2) la prohibicion de GENERAR OROS no tiene punto de consulta: hay que conectarla a generar_oro_virtual, y solo al Oro VIRTUAL, porque poner un Oro fisico de la mano sigue permitido; (3) 'No puede ser afectado por Oros ni cartas oponentes de coste 1 o menos' es una proteccion paraguas (incluye destruir, desterrar, barajar, anular, cancelar y cambiar de zona) y solo se ha conectado a los tres primeros; anular, cancelar y modificar habilidades necesitan la ventana de respuesta; (4) 'Puedes jugarlo al comienzo de cualquier Fase' es una ventana de juego nueva, porque los Totems solo se juegan en Vigilia.",
+   "restricciones": [
+    {
+     "clave": "restr:azufre_sin_generar_oro",
+     "texto": "No se puede generar Oros",
+     "prohibe": "generar_oro",
+     "alcance": "ambos",
+     "condiciones": []
+    },
+    {
+     "clave": "restr:azufre_sin_reducir",
+     "texto": "No se puede reducir el coste de cartas",
+     "prohibe": "reducir_costes",
+     "alcance": "ambos",
+     "condiciones": []
+    },
+    {
+     "clave": "restr:azufre_sin_jugar_gratis",
+     "texto": "No se puede jugar cartas sin pagar su coste",
+     "prohibe": "jugar_sin_coste",
+     "alcance": "ambos",
+     "condiciones": []
+    },
+    {
+     "clave": "restr:azufre_no_afectable",
+     "texto": "No puede ser afectado por Oros ni cartas oponentes de coste 1 o menos",
+     "prohibe": "ser_afectado",
+     "alcance": "controlador",
+     "solo_en_juego": true,
+     "fuentes_bloqueadas": "oro|oponente_coste_1_o_menos",
+     "condiciones": []
+    }
+   ],
+   "nota_alcance": "ALCANCE RESUELTO POR DICTAMEN: 'ambos'. Las tres prohibiciones alcanzan a CADA JUGADOR por separado (08_glosario.md:230-232: 'efectos que no indican a quien afectan... se entiende que afectan a cada jugador por separado'). La prueba esta en el contraste de redaccion DENTRO de la misma carta: la linea 2 dice 'O ni cartas OPONENTES de coste 1 o menos', donde el redactor si especifico el sujeto; la linea 3 usa la pasiva impersonal 'No se puede...' y no lo hace. O sea que la diferencia no es casual: es exactamente la que el redactor quiso. Habia puesto 'oponente' por SUPUESTA, y el supuesto era malo: un Totem de bloqueo de recursos que no se limitase a si mismo no seria una carta util. Ese argumento es de utilidad y no es una cita, y ya se ha apresentado en este proyecto como error mas de una vez.",
+   "nota_inmunidad": "INMUNIDAD PARAGUAS. 'Ser afectado' es el termino mas ancho del juego: incluye destruir, desterrar, barajar, anular, cancelar, cambiar de zona y modificar habilidades (dictamen). Tres cosas que no son evidentes y que estan codificadas: (1) SOLO mientras la carta esta EN JUEGO. Una carta fuera de juego (Castillo, Cementerio, Destierro) NO tiene la Pradesh activa: 08_glosario.md:14-15 dice que si un efecto no especifica zonas, su alcance es solo cartas en juego. Por eso Belfegor #014 puede buscar Mar de Azufre en el Castillo y mandarlo al Cementerio. (2) 'O ni cartas de coste 1 o menos' esta EMPAREJADA a proposito: los Oros no tienen coste impreso numerico, asi que sin la mencion explicita un Oro con habilidad se colaria por no tener coste <= 1. Y un Oro SI bloquea, venga de quien venga. (3) Solo bloquea a las cartas del RIVAL: las propias de coste 1 SI pueden afectarlo, y hay cartas que lo aprovechan (#199 Voces de Hielo, #287 Espada Divina, #154 Abadon), asi que Mar de Azufre es tambien una salida de bloqueo que uno puede abrir cuando le conviene. (4) NO es una restriccion sobre pagar con Oro: pagar un coste moviendo Oros es regla de recursos, no un efecto de un Oro."
+  },
+  "0116": {
+   "nombre": "Tablas del Juramento",
+   "texto": "Cuando tu oponente juegue una carta sin pagar su coste impreso por segunda vez en el turno, puedes poner este Oro desde tu mano o Cementerio en tu Oro Pagado. No se puede reducir costes ni jugar cartas sin pagar su coste más de una vez por turno.",
+   "programa": [
+    {
+     "evento": "jugada_sin_coste",
+     "clave": "sg:segunda_jugada_gratis",
+     "minimo": 2,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "poner_en_oro_pagado",
+       "params": {
+        "carta": "fuente",
+        "n": 1,
+        "desde": "mano_o_cementerio"
+       }
+      }
+     ],
+     "desde_zonas": [
+      "Mano",
+      "Cementerio"
+     ]
+    }
+   ],
+   "continuas": [],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "HECHO: el verbo poner_en_oro_pagado (entra agotado al Oro Pagado y YA EN JUEGO, sin consumir la accion de poner un Oro), el disparador en el Paso C, la salida desde mano/Cementerio, las dos copias independientes y la restriccion continua consultada de la carta viva. FALTA SOLO la CONFIRMACION opcional: el texto es 'puedes', y si el jugador no quiere usarla la carta NO se descarta y se queda donde estaba. Hoy el motor la pone sin preguntar, que es la lectura mas fuerte del texto y por eso la carta sigue marcada como incompleta.",
+   "restricciones": [
+    {
+     "clave": "restr:juramento_sin_reducir",
+     "texto": "No se puede reducir costes",
+     "prohibe": "reducir_costes",
+     "alcance": "ambos",
+     "limite": 1,
+     "condiciones": []
+    },
+    {
+     "clave": "restr:juramento_max_una_gratis",
+     "texto": "No se puede jugar cartas sin pagar su coste más de una vez por turno",
+     "prohibe": "jugar_sin_coste_mas_de_una",
+     "alcance": "ambos",
+     "limite": 1,
+     "condiciones": []
+    }
+   ],
+   "nota_alcance": "DICTAMEN: 'ambos'. La restriccion continua 'No se puede reducir costes ni jugar cartas sin pagar su coste mas de una vez por turno' no restringe sujeto, y afecta a cada jugador por separado (08_glosario.md:230-232). El disparador de la primera clausula si dice 'tu oponente', y eso lo lee el evento: son alcances distintos en el mismo texto, y por eso el contador es por jugador.",
+   "nota_disparador": "EL DISPARADOR. Sale en el Paso C, que va despues de pagar (B) y ANTES de que la carta resuelva y entre en juego (E) (DAR 6 Paso C, Anexo 2 Secuencias). Por eso Tablas ya esta en juego y su restriccion ya frena CUANDO la segunda carta gratis entra: si su ETB intentara jugar una tercera gratis, Tablas la para en seco. Y sale desde la MANO o el CEMENTERIO, que es una zona FUERA de juego: por eso el disparador se declara con 'desde_zonas' y no con el registro (que solo se puebla al entrar en juego). Con DOS copias se abren DOS disparadores y el motor NO se salta el segundo: son dos cartas fisicas independientes (7.4) y poner un Oro en el Oro Pagado no es 'jugar una carta' (3.5), asi que la primera no bloquea a la segunda. Las dos restricciones identicas coexisten sin acumularse (FALSE AND FALSE = FALSE); lo que se rompe es la cuenta, no el juego. Y Tablas NO restringe generar Oros ni pagar costes de habilidad: su texto solo habla de reducir costes y jugar gratis."
+  },
+  "0053": {
+   "nombre": "Noé",
+   "texto": "Cuando entra en juego o bloquee, muestra cartas del tope de tu Castillo hasta mostrar dos Aliados y ponlos en tu mano. Si tenían costes distintos, puedes jugar uno reduciendo su coste en un Oro, hasta un mínimo de 1. Una vez por turno, un Aliado gana Furia.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:mostrar_dos_aliados",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "mostrar",
+       "params": {
+        "n": 2,
+        "filtro": "aliado",
+        "destino": "mano",
+        "motivo": "noe_mostrar_aliados"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Solo está implementado el Mostrar parcial al entrar en juego. Falta el mismo efecto al bloquear, la decisión de jugar uno de coste distinto con reducción y la activada que da Furia."
+  },
+  "0217": {
+   "nombre": "Flor de Lis",
+   "texto": "Cuando entra en juego, muestra cartas del tope de tu Castillo hasta mostrar un Oro. Pon esa carta en tu mano y Baraja el resto. Puedes Descartar un Oro para cancelar el ataque de hasta dos Aliados de coste 2 o menos.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:mostrar_oro",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "mostrar",
+       "params": {
+        "n": 1,
+        "filtro": "oro",
+        "destino": "mano",
+        "barajar_resto": true,
+        "motivo": "flor_de_lis_mostrar_oro"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB completo. Falta la activada opcional que descarta un Oro para cancelar hasta dos ataques."
+  },
+  "0221": {
+   "nombre": "Was",
+   "texto": "Cuando entra en juego, muestra cartas del tope de tu Castillo hasta mostrar dos cartas que no sean Talismán y ponlas en tu mano. En tu Fase Final, si controlas tres o más Aliados, puedes Desterrar dos cartas de los Cementerios. Esta habilidad no se puede cancelar.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:mostrar_dos_no_talismanes",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "mostrar",
+       "params": {
+        "requisitos": [
+         {
+          "filtro": {
+           "no": {
+            "tipo": "Talismán"
+           }
+          },
+          "n": 2,
+          "destino": "mano"
+         }
+        ],
+        "barajar_resto": true,
+        "motivo": "was_mostrar_no_talismanes"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (dictamen 2026-11-06): el ETB muestra del tope hasta dos cartas que no sean Talisman y, tras ponerlas en la Mano, BARAJAR EL RESTO (FAQ de septiembre de 2023 sobre Was). «Esta habilidad no se puede cancelar» se acota a la habilidad inmediatamente anterior, la de la Fase Final (Desterrar dos cartas si controlas tres o mas Aliados), no al ETB.",
+   "activadas": [
+    {
+     "clave": "activada:was_fase_final_desterrar_dos",
+     "texto": "En tu Fase Final, si controlas tres o mas Aliados, puedes Desterrar dos cartas de los Cementerios. Esta habilidad no se puede cancelar.",
+     "momentos": [
+      "fase_final_propia"
+     ],
+     "condiciones": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "aliado",
+       "n": 3
+      }
+     ],
+     "programa": [
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 2,
+        "a": "ambos",
+        "zonas": [
+         "cementerio"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:was_habilidad_no_cancelable",
+     "texto": "En tu Fase Final, si controlas tres o mas Aliados, puedes Desterrar dos cartas de los Cementerios. Esta habilidad no se puede cancelar.",
+     "objetivo": "habilidades_de_si_misma",
+     "prohibe": "ser_cancelado",
+     "habilidad": "activada:was_fase_final_desterrar_dos"
+    }
+   ]
+  },
+  "0234": {
+   "nombre": "Alicia en Wonderland",
+   "texto": "Cuando entra en juego, muestra cartas del tope de tu Castillo hasta mostrar dos Aliados de distinto coste y ponlos en tu mano. Cuando entra en juego, nombra una carta para que pierdan su habilidad en todas las Zonas mientras este Aliado esté en juego.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:mostrar_aliados_costes_distintos",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "mostrar",
+       "params": {
+        "requisitos": [
+         {
+          "filtro": "aliado",
+          "n": 2,
+          "distinto": "coste",
+          "destino": "mano"
+         }
+        ],
+        "motivo": "alicia_mostrar_aliados"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Solo está implementado el Mostrar de Aliados de distinto coste. Falta la segunda habilidad de entrada en juego: nombrar una carta y hacer que pierda su habilidad en todas las Zonas."
+  },
+  "0281": {
+   "nombre": "Diadema Celestial",
+   "texto": "Cuando entra en juego, muestra cartas del tope de tu Castillo hasta mostrar un Aliado y un Talismán y ponlos en tu mano. Tus Aliados bloqueadores ganan 1 de Fuerza y los Aliados oponentes pierden Imbloqueable. Si Botas esta carta por daño, dejas de Botar cartas y Destierras este Oro.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:mostrar_aliado_talisman",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "mostrar",
+       "params": {
+        "requisitos": [
+         {
+          "filtro": "aliado",
+          "n": 1,
+          "destino": "mano"
+         },
+         {
+          "filtro": "talisman",
+          "n": 1,
+          "destino": "mano"
+         }
+        ],
+        "motivo": "diadema_mostrar"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB completo. Escudo de daño certificado en motor (state.py). Faltan: continuas de Fuerza a bloqueadores e Imbloqueable."
+  },
+  "0284": {
+   "nombre": "Estrella de Kirin",
+   "texto": "Cuando entra en juego, muestra cartas del tope de tu Castillo hasta mostrar un Oro y un Arma o Tótem y ponlos en tu mano. Puedes pagarlo y convertirlo en un Oro sin habilidad para convertir un Oro o carta de coste 2 o menos en una carta del mismo tipo sin habilidad.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:mostrar_oro_arma_toten",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "mostrar",
+       "params": {
+        "requisitos": [
+         {
+          "filtro": "oro",
+          "n": 1,
+          "destino": "mano"
+         },
+         {
+          "filtro": {
+           "tipo": [
+            "Arma",
+            "Tótem"
+           ]
+          },
+          "n": 1,
+          "destino": "mano"
+         }
+        ],
+        "motivo": "kirin_mostrar"
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:kirin_pagar_convertir",
+     "texto": "Puedes pagarlo y convertirlo en un Oro sin habilidad para convertir un Oro o carta de coste 2 o menos en una carta del mismo tipo sin habilidad.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "pagar",
+      "fuente": true
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "oro_o_coste_2",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "oro_o_coste_2_o_menos",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "convertir",
+       "params": {
+        "carta": {
+         "ref": "oro_o_coste_2"
+        },
+        "a": "mismo_tipo",
+        "sin_habilidad": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: el ETB muestra del tope del Castillo hasta un Oro y un Arma o Tótem y los pone en la mano; la activada paga la propia carta (autocoste `pagar`, pasa al Oro Pagado como Oro sin habilidad) y convierte un Oro o carta de coste 2 o menos en una carta del mismo tipo sin habilidad (la fuente queda excluida del objetivo, AMB-133)."
+  },
+  "0285": {
+   "nombre": "Infernum vox",
+   "texto": "En tu Vigilia, si no pusiste Oros en juego este turno, ponlo de tu mano en tu Reserva. Cuando entra en juego, Roba una carta. Una vez por turno, puedes mirar seis cartas del tope de un Castillo y devolverlas en cualquier orden en el tope y/o fondo del Castillo. Los Aliados oponentes pierden 1 de Fuerza.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba1",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:mirar6_repartir_tope_fondo",
+     "texto": "Una vez por turno, puedes mirar seis cartas del tope de un Castillo y devolverlas en cualquier orden en el tope y/o fondo del Castillo.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "mirar",
+       "params": {
+        "n": 6,
+        "zona": "castillo",
+        "de": "elegir",
+        "reparto_tope_fondo": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "El ETB que roba una carta y la activada de Mirar seis cartas y repartirlas libremente entre tope y fondo están implementados. Siguen pendientes la entrada opcional desde la mano y la continua que reduce Fuerza a los Aliados oponentes."
+  },
+  "0091": {
+   "nombre": "Lilith",
+   "texto": "Cuando entra en juego, Roba una carta.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba1",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB implementado. Pendiente: Exhumar, disparador de intercepción al buscar cartas y aumento de costes continuo."
+  },
+  "0112": {
+   "nombre": "Diadema Angelical",
+   "texto": "Cuando entra en juego, Roba una carta. Puedes Barajarlo de tu mano y pagar un Oro para jugar un Aliado o Tótem reduciendo su coste en un Oro hasta un mínimo de 1 y no puede ser Anulado. Cuando sea puesto en tu Cementerio o Destierro, un Aliado pierde 3 de Fuerza por el turno.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba1",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB implementado. Pendiente: habilidad activada de barajar y pagar un Oro para reducir coste y evitar Anulación, y disparador al ser botada por daño."
+  },
+  "0156": {
+   "nombre": "Yomiel",
+   "texto": "Cuando entra en juego, Roba dos cartas. Cuando sea Barajado desde tu mano por un Aliado, puedes buscar un Talismán de coste 1 o más en tu Castillo, jugarlo pagando su coste y Barajar una carta de tu mano.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba2",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB implementado. Pendiente: disparador al ser barajado desde la mano."
+  },
+  "0171": {
+   "nombre": "Alas de Angel",
+   "texto": "El Portador gana Imbloqueable y, si es un Ángel, gana Indestructible e Indesterrable.\nCuando entra en juego, Roba dos cartas.\nSi controlas Aliados Ángel, tu oponente sólo puede declarar ataque con un Aliado por turno.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba2",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB implementado. Pendiente: auras al Portador (Imbloqueable, Indestructible e Indesterrable) y restricción continua al ataque oponente."
+  },
+  "0253": {
+   "nombre": "Arpa de David",
+   "texto": "Puedes ponerlo en juego desde tu Cementerio como si estuviera en tu mano. \nCuando entra en juego, Roba una carta.\nEn tu Vigilia, una vez por turno, puedes Barajar una carta que controles para Barajar una carta oponente de coste 1 o menos.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba1",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:arpa_david_barajar",
+     "texto": "En tu Vigilia, una vez por turno, puedes Barajar una carta que controles para Barajar una carta oponente de coste 1 o menos.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "n": 1,
+      "solo_en_juego": true
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "carta_rival",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "rival",
+       "filtro": "coste_1_o_menos",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": {
+         "ref": "carta_rival"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "jugable_desde": [
+    "cementerio"
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: «Puedes ponerlo en juego desde tu Cementerio como si estuviera en tu mano» es un permiso de origen (`jugable_desde: cementerio`) que consume la puesta de Oro del turno (AMB-132); al entrar Roba una carta; en tu Vigilia, una vez por turno, Baraja una carta que controles como coste (`solo_en_juego`, AMB-134) para Barajar una carta oponente de coste 1 o menos (filtro impreso, AMB-133)."
+  },
+  "0256": {
+   "nombre": "Cañón Helios",
+   "texto": "Cuando entra en juego, Roba dos cartas.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba2",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB implementado. Pendiente: aura de Fuerza y Furia, disparador al atacar y habilidad activada de Desterrar para Anular o prevenir."
+  },
+  "0282": {
+   "nombre": "Guerrillero Rodriguez",
+   "texto": "Cuando entra en juego, Roba una carta.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba1",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "momentos_jugar": [
+    "vigilia_inicio"
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB implementado y ventana «al comienzo de la Vigilia» conectada (D.MOMENTOS M2). Pendiente: restricción de origen de cartas e inmunidad a Oros oponentes."
+  },
+  "0294": {
+   "nombre": "Cañón Helios",
+   "texto": "Cuando entra en juego, Roba dos cartas.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba2",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB implementado. Pendiente: mismas habilidades que Cañón Helios #256: aura de Fuerza y Furia, disparador al atacar y habilidad activada de Desterrar para Anular o prevenir."
+  },
+  "0202": {
+   "nombre": "Xanadú",
+   "texto": "Los Aliados de Fuerza 0 pierden su habilidad.\nUna vez por turno, si controlas dos o más Tótem, puedes Robar una carta.",
+   "activadas": [
+    {
+     "clave": "activada:xanadu_robar",
+     "texto": "Una vez por turno, si controlas dos o más Tótem, puedes Robar una carta.",
+     "una_vez_por_turno": true,
+     "condiciones": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "totem",
+       "n": 2
+      }
+     ],
+     "programa": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Habilidad activada de robo implementada. Pendiente: habilidad continua que hace que los Aliados de Fuerza 0 pierdan su habilidad."
+  },
+  "0265": {
+   "nombre": "Incensario Seráfico",
+   "texto": "Cuando tu oponente ponga Oros en juego, si ha puesto más de un Oro en juego este turno, puedes ponerlo desde tu mano o Cementerio en tu Oro Pagado.\nUna vez por turno, puedes pagar un Oro para Robar dos cartas.",
+   "activadas": [
+    {
+     "clave": "activada:incensario_pagar_oro_robar2",
+     "texto": "Una vez por turno, puedes pagar un Oro para Robar dos cartas.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "oro",
+      "n": 1
+     },
+     "programa": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Habilidad activada de robo por Oro implementada. Pendiente: disparador reactivo al entrar Oros oponentes."
+  },
+  "0172": {
+   "nombre": "Garras de Demonio",
+   "texto": "Cuando entra en juego, puedes mostrar un Arma de tu mano para Robar tantas cartas como su coste. En tu Fase Final, puedes Barajar hasta dos cartas de los Cementerios. Cuando salga del juego, tu oponente Bota dos cartas de su Castillo.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:garras_mostrar_arma_y_robar",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "mostrar",
+       "params": {
+        "n": 1,
+        "objetivo": "mano",
+        "filtro": "arma",
+        "destino": "mano",
+        "todas": false,
+        "elegir_de_mano": true,
+        "deja_referencia": true
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": {
+         "tipo": "coste_mostrada"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:garras_baraja_dos",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 2,
+        "hasta": true,
+        "objetivo": "cementerio",
+        "de": "cualquiera"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "salida",
+     "clave": "salida:garras_demonio_oponente_bota_dos",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "n": 2,
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.MOSTRAR/D.CANT): al entrar, puedes mostrar un Arma de tu Mano para Robar tantas cartas como su coste; en tu Fase Final, Baraja hasta dos cartas de los Cementerios; al salir del juego, tu oponente Bota dos cartas."
+  },
+  "0257": {
+   "nombre": "Carcosa",
+   "texto": "Cuando salga del juego, tu oponente Bota cuatro cartas.",
+   "programa": [
+    {
+     "evento": "salida",
+     "clave": "salida:carcosa_oponente_bota_cuatro",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "n": 4,
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Cláusula de salida completa. Faltan: ETB de destierro / mirar mano, robo y disparador al comienzo de tu turno."
+  },
+  "0170": {
+   "nombre": "Daga del Bandido",
+   "texto": "Cuando entra en juego, cada jugador Bota tres cartas.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:daga_bandido_cada_jugador_bota_tres",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "n": 3,
+        "a": "cada_jugador"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB de daño a ambos Castillos (cada jugador Bota 3) completo. Faltan: bonificación de portador, coste adicional para el rival y recuperación condicional de Oro botado."
+  },
+  "0009": {
+   "nombre": "Satanás",
+   "texto": "Cuando sea Descartado por un Aliado, cada jugador Bota tres cartas.",
+   "programa": [
+    {
+     "evento": "descarte",
+     "clave": "descarte:satanas_cada_jugador_bota_tres",
+     "requiere_descartada": true,
+     "requiere_fuente_tipo": "Aliado",
+     "desde_zonas": [
+      "Mano"
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "n": 3,
+        "a": "cada_jugador"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Disparador de descarte completo. Faltan: Exhumar y habilidad activada de Vigilia (subir Aliado/daño dinámico/robo o generar Oro)."
+  },
+  "0027": {
+   "nombre": "Satanás",
+   "texto": "Cuando sea Descartado por un Aliado, cada jugador Bota tres cartas.",
+   "programa": [
+    {
+     "evento": "descarte",
+     "clave": "descarte:satanas_cada_jugador_bota_tres",
+     "requiere_descartada": true,
+     "requiere_fuente_tipo": "Aliado",
+     "desde_zonas": [
+      "Mano"
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "n": 3,
+        "a": "cada_jugador"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Disparador de descarte completo. Faltan: Exhumar y habilidad activada de Vigilia (subir Aliado/daño dinámico/robo o generar Oro)."
+  },
+  "0182": {
+   "nombre": "Príncipe Ur Nammu",
+   "texto": "En tu Vigilia, una vez por turno, tu oponente Bota tantas cartas como Aliados controles.",
+   "activadas": [
+    {
+     "clave": "activada:ur_nammu_botar_aliados",
+     "texto": "En tu Vigilia, una vez por turno, tu oponente Bota tantas cartas como Aliados controles.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "tp": "VIGILIA_LIBRE",
+     "programa": [
+      {
+       "v": "botar",
+       "params": {
+        "n": {
+         "tipo": "conteo",
+         "filtro": "aliado",
+         "a": "propio"
+        },
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Habilidad activada de daño dinámico por aliados en Vigilia completa. Faltan: habilidad de mostrar las cinco primeras cartas del Castillo y jugar Aliado con descuento."
+  }
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "_nota": "F4 oleada 3 / D.KWTEMP: #238 Brujas de Belial.",
+ "cartas": {
+  "0238": {
+   "nombre": "Brujas de Belial",
+   "texto": "Un Aliado de coste 2 o menos gana Indestructible, debe atacar este turno y no puede ser convertido ni cambiar de controlador, hasta tu próximo turno. \nPuedes Desterrarlo de tu Cementerio y pagar un Oro para Anular un Talismán de coste 1.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [
+     {
+      "clave": "aliado",
+      "clase": "carta",
+      "zonas": [
+       "en_juego"
+      ],
+      "de": "cualquiera",
+      "filtro": "aliado_coste_2_o_menos",
+      "n": 1,
+      "minimo": 1
+     }
+    ],
+    "programa": [
+     {
+      "v": "convertir",
+      "params": {
+       "carta": {
+        "ref": "aliado"
+       },
+       "a": "mismo_tipo",
+       "duracion": "proximo_turno",
+       "habilidad": {
+        "texto": "No puede ser convertido ni cambiar de controlador hasta tu proximo turno.",
+        "restricciones": [
+         {
+          "clave": "restr:belial_no_convertir",
+          "texto": "No puede ser convertido.",
+          "objetivo": "propia",
+          "prohibe": "ser_convertido"
+         },
+         {
+          "clave": "restr:belial_no_cambiar_control",
+          "texto": "No puede cambiar de controlador.",
+          "objetivo": "propia",
+          "prohibe": "cambiar_control"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "v": "conceder_estado",
+      "params": {
+       "carta": {
+        "ref": "aliado"
+       },
+       "estado": "indestructible",
+       "duracion": "proximo_turno",
+       "gana_habilidad": true
+      }
+     },
+     {
+      "v": "conceder_estado",
+      "params": {
+       "carta": {
+        "ref": "aliado"
+       },
+       "estado": "debe_atacar",
+       "duracion": "proximo_turno"
+      }
+     }
+    ]
+   },
+   "activadas": [
+    {
+     "clave": "activada:belial_desterrarlo_anular_talisman_1",
+     "texto": "Puedes Desterrarlo de tu Cementerio y pagar un Oro para Anular un Talisman de coste 1.",
+     "zona": "cementerio",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true,
+      "oro": 1
+     },
+     "respuesta": {
+      "categoria": "anular"
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "talisman",
+       "clase": "jugada_en_curso",
+       "de": "cualquiera",
+       "filtro": "talisman_coste_1"
+      }
+     ],
+     "programa": [
+      {
+       "v": "anular",
+       "params": {
+        "carta": {
+         "ref": "talisman"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.KWTEMP/D.RESP; C.5A): un Aliado de coste <=2 gana Indestructible (ganancia de habilidad: `conceder_estado` con `gana_habilidad=true`, bloqueada por `ganar_habilidad` y sin efecto latente, C2-D1) y debe atacar este turno, y no puede ser convertido ni cambiar de controlador hasta tu proximo turno (restricciones concedidas por `convertir`, AMB-104); desde el Cementerio puede desterrarse pagando un Oro para Anular un Talisman de coste 1."
+  }
+ }
+}

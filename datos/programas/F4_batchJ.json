@@ -1,0 +1,268 @@
+{
+  "_nota": "F4 lote J (#162 Antipas, #170 Daga del Bandido, #177 Lahmu Inmortal, #182 Príncipe Ur Nammu): extensiones de entradas ya definidas en oleada3_dano.json y base.json. Cada extensión repite la entrada completa con las cláusulas que faltaban conectadas. Ver AMB-167 a AMB-170.",
+  "cartas": {},
+  "extensiones": {
+    "0162": {
+      "nombre": "Antipas",
+      "texto": "No puede ser Anulado ni su ataque cancelado.\nGana 1 de Fuerza por cada tipo de carta en tu Destierro. Si tienes cinco tipos de cartas en tu Destierro, gana Furia y hace daño al Destierro.",
+      "inmunidades": [
+        "anular"
+      ],
+      "restricciones": [
+        {
+          "clave": "restr:antipas_ataque_no_cancelable",
+          "texto": "No puede ser Anulado ni su ataque cancelado.",
+          "prohibe": "cancelar_ataque",
+          "objetivo": "propia",
+          "condiciones": []
+        }
+      ],
+      "continuas": [
+        {
+          "clave": "cont:antipas_fuerza_por_tipos_destierro",
+          "texto": "Gana 1 de Fuerza por cada tipo de carta en tu Destierro.",
+          "ambito": "solo_fuente",
+          "condiciones": [],
+          "efectos": [
+            {
+              "tipo": "fuerza_por",
+              "valor": 1,
+              "contar": {
+                "tipo": "tipos_distintos_en_zona",
+                "zonas": [
+                  "Destierro"
+                ],
+                "de": "propio"
+              }
+            }
+          ]
+        },
+        {
+          "clave": "cont:antipas_cinco_tipos_furia_dano_destierro",
+          "texto": "Si tienes cinco tipos de cartas en tu Destierro, gana Furia y hace daño al Destierro.",
+          "ambito": "solo_fuente",
+          "condiciones": [
+            {
+              "tipo": "tipos_distintos_en_zona",
+              "zonas": [
+                "destierro"
+              ],
+              "de": "propio",
+              "n": 5
+            }
+          ],
+          "efectos": [
+            {
+              "tipo": "keyword",
+              "keyword": "Furia"
+            },
+            {
+              "tipo": "dano_combate",
+              "destino": "destierro"
+            }
+          ]
+        }
+      ],
+      "completo": false,
+      "completo_carta": true,
+      "pendiente": "Carta completa en sus cláusulas (sin disparadores: todo su texto es pasivo). No puede ser Anulada (inmunidades de carta fijadas en el Paso A) ni su ataque cancelado (restricción `cancelar_ataque`); gana 1 de Fuerza por cada tipo de carta distinto en tu Destierro y, con cinco tipos, gana Furia y su daño de combate va al Destierro. `completo: false` sigue la convención de las cartas de solo continuas/restricciones (#174). AMB-167."
+    },
+    "0170": {
+      "nombre": "Daga del Bandido",
+      "texto": "El portador gana 2 de Fuerza y si es un Bandido, a tu oponente le cuesta un Oro adicional jugar cartas en tu Vigilia. Cuando entra en juego, cada jugador Bota tres cartas. Si se Botaron Oros, pon uno de ellos en tu Oro Pagado.",
+      "programa": [
+        {
+          "evento": "etb",
+          "clave": "etb:daga_bandido_cada_jugador_bota_tres",
+          "op": "secuencia",
+          "pasos": [
+            {
+              "v": "botar",
+              "params": {
+                "n": 3,
+                "a": "cada_jugador"
+              }
+            },
+            {
+              "v": "poner_en_oro_pagado",
+              "params": {
+                "n": 1,
+                "desde": "botados",
+                "filtro": "oro"
+              }
+            }
+          ]
+        }
+      ],
+      "continuas": [
+        {
+          "clave": "cont:daga_bandido_portador_fuerza",
+          "texto": "El portador gana 2 de Fuerza",
+          "ambito": "portador",
+          "requiere_tipo": "arma",
+          "condiciones": [],
+          "efectos": [
+            {
+              "tipo": "fuerza",
+              "valor": 2
+            }
+          ]
+        },
+        {
+          "clave": "cont:daga_bandido_recargo_vigilia_bandido",
+          "texto": "si es un Bandido, a tu oponente le cuesta un Oro adicional jugar cartas en tu Vigilia",
+          "ambito": "solo_fuente",
+          "condiciones": [
+            {
+              "tipo": "portador_cumple",
+              "filtro": "nombre_bandido"
+            }
+          ],
+          "efectos": [
+            {
+              "tipo": "recargo_fase",
+              "n": 1,
+              "fases": [
+                "VIGILIA"
+              ],
+              "ambitos": [
+                "jugar"
+              ]
+            }
+          ]
+        }
+      ],
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Carta completa (dictamen 2026-11-07): al entrar, cada jugador Bota tres cartas; si se Botaron Oros, puedes poner UNO cualquiera de ellos (tambien del rival) en tu Oro Pagado. El due?o original se conserva y tu pasas a ser el controlador mientras siga en juego; al agruparse va a tu Reserva y si sale del juego va a la zona de su due?o. Portador +2 de Fuerza y recargo de Vigilia para el rival si es Bandido."
+    },
+    "0177": {
+      "nombre": "Lahmu Inmortal",
+      "texto": "Furia.\nCuando un Aliado entre en juego desde tu Cementerio, puedes jugar este Aliado desde tu Cementerio sin pagar su coste.\nCuando haga daño de combate, Destrúyelo y Destierra hasta una carta de un Cementerio.",
+      "programa": [
+        {
+          "evento": "entrada",
+          "clave": "entrada:lahmu_jugar_desde_cementerio_sin_coste",
+          "opcional": true,
+          "desde_zonas": [
+            "cementerio"
+          ],
+          "frecuencia_entrada": "por_carta",
+          "tipos_entrada": [
+            "Aliado"
+          ],
+          "cuando": {
+            "jugador": "propio",
+            "origen": "Cementerio"
+          },
+          "condiciones": [
+            {
+              "tipo": "puede_jugar_fuente",
+              "sin_coste": true
+            }
+          ],
+          "op": "secuencia",
+          "pasos": [
+            {
+              "v": "jugar",
+              "params": {
+                "carta": "fuente",
+                "origen": [
+                  "cementerio"
+                ],
+                "sin_coste": true
+              }
+            }
+          ]
+        },
+        {
+          "evento": "dano_combate",
+          "clave": "dano:lahmu_se_destruye_y_destierra",
+          "op": "secuencia",
+          "pasos": [
+            {
+              "v": "destruir",
+              "params": {
+                "carta": "fuente",
+                "a": "propio"
+              }
+            },
+            {
+              "op": "hasta",
+              "n": 1,
+              "v": "desterrar",
+              "params": {
+                "a": "ambos",
+                "zonas": [
+                  "cementerio"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Carta completa: Furia impresa; cuando un Aliado entra en juego desde tu Cementerio, puedes jugar esta copia desde el Cementerio sin pagar su coste (disparada opcional desde fuera del juego, con validación previa de jugabilidad); y cuando hace daño de combate se Destruye y Destierra hasta una carta de un Cementerio. AMB-169."
+    },
+    "0182": {
+      "nombre": "Príncipe Ur Nammu",
+      "texto": "En tu Vigilia, una vez por turno, muestra las cinco primeras cartas de tu Castillo. Puedes jugar un Aliado de ahí reduciendo su coste en un Oro hasta un mínimo de 0 y Barajar el resto.\nEn tu Vigilia, una vez por turno, tu oponente Bota tantas cartas como Aliados controles.",
+      "activadas": [
+        {
+          "clave": "activada:ur_nammu_mostrar_jugar_aliado",
+          "texto": "En tu Vigilia, una vez por turno, muestra las cinco primeras cartas de tu Castillo. Puedes jugar un Aliado de ahí reduciendo su coste en un Oro hasta un mínimo de 0 y Barajar el resto.",
+          "momentos": [
+            "vigilia_propia"
+          ],
+          "una_vez_por_turno": true,
+          "tp": "VIGILIA_LIBRE",
+          "programa": [
+            {
+              "v": "buscar",
+              "params": {
+                "n": 1,
+                "hasta": true,
+                "destino": "jugar",
+                "castillo": "propio",
+                "filtro": "aliado",
+                "tope": 5,
+                "revelar": true,
+                "autorizar_jugar_desde_origen": true,
+                "reduccion_coste": {
+                  "cantidad": 1,
+                  "minimo": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "clave": "activada:ur_nammu_botar_aliados",
+          "texto": "En tu Vigilia, una vez por turno, tu oponente Bota tantas cartas como Aliados controles.",
+          "momentos": [
+            "vigilia_propia"
+          ],
+          "una_vez_por_turno": true,
+          "tp": "VIGILIA_LIBRE",
+          "programa": [
+            {
+              "v": "botar",
+              "params": {
+                "n": {
+                  "tipo": "conteo",
+                  "filtro": "aliado",
+                  "a": "propio"
+                },
+                "a": "rival"
+              }
+            }
+          ]
+        }
+      ],
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Carta completa: en tu Vigilia, 1/turno, muestra las cinco primeras cartas de tu Castillo y puedes jugar un Aliado de entre ellas con -1 Oro (mínimo 0), barajando el resto (Buscar acotado al tope, revelado público y con reducción B1); y en tu Vigilia, 1/turno, el oponente Bota tantas cartas como Aliados controles. AMB-170."
+    }
+  }
+}

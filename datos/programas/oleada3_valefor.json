@@ -1,0 +1,53 @@
+{
+ "_nota": "F4 oleada 3 / D.CONVERTIR: #075 Valefor.",
+ "cartas": {
+  "0075": {
+   "nombre": "Valefor",
+   "texto": "Furia. Cuando haga daño, conviértelo en un Oro de nombre Azi hasta tu próximo turno con la habilidad \"En tu Fase Final, Baraja una carta de un Cementerio\" y muévelo a tu Oro Pagado o mira tres cartas del tope de tu Castillo, pon una carta en tu mano y otra en tu Cementerio.",
+   "programa": [
+    {
+     "evento": "dano_combate",
+     "clave": "dano:valefor_se_convierte_en_azi_y_va_a_oro_pagado",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "convertir",
+       "params": {
+        "carta": "fuente",
+        "a": "oro",
+        "duracion": "proximo_turno",
+        "nombre": "Azi",
+        "zona": "oro_pagado",
+        "habilidad": {
+         "texto": "En tu Fase Final, Baraja una carta de un Cementerio.",
+         "programa": [
+          {
+           "evento": "fase_final",
+           "turno": "propio",
+           "clave": "fase_final:azi_baraja_cementerio",
+           "opcional": true,
+           "op": "secuencia",
+           "pasos": [
+            {
+             "v": "barajar",
+             "params": {
+              "n": 1,
+              "objetivo": "cementerio",
+              "de": "cualquiera"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Incompleta: falta la rama ?o mira tres cartas del tope de tu Castillo, pon una carta en tu mano y otra en tu Cementerio?. Solo esta conectada la rama de conversion en un Oro de nombre Azi con la habilidad concedida de la Fase Final. La rama de mirar tres dentro de un `elegir_entre` anidado pierde el contexto de la fuente y no se ejecuta; necesita propagar contexto a las opciones anidadas."
+  }
+ }
+}

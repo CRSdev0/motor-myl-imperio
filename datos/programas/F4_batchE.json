@@ -1,0 +1,11 @@
+{
+ "_nota": "F4 lote Batch E (2026-11-04): extensiones de cartas ya definidas en base.json. #127 El Bandido Egipcio queda completa: la restriccion `activar` declara el contrato `prohibe: activar` y se consulta en `Game.puede_activar_habilidad` (continuas.puede_activar_habilidades), sin tocar los disparos. AMB-149.",
+ "cartas": {},
+ "extensiones": {
+  "0127": {
+   "texto": "Furia.\nCuando entra en juego o ataque, busca dos Oros en el Castillo oponente y ponlos en su Cementerio.\nLos jugadores no pueden activar habilidades de Oros que controlan.",
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.REST): Furia impresa; ETB y ataque buscan 2 Oros en el Castillo oponente y los ponen en su Cementerio (sin limite de usos por turno); y los jugadores no pueden ACTIVAR habilidades de los Oros que controlan. La restriccion es global (alcance ambos) y se consulta en `puede_activar_habilidad`; no suprime las habilidades disparadas, asi que un Oro bajo el Bandido sigue disparando su ETB. AMB-149."
+  }
+ }
+}

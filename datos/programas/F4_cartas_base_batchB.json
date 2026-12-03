@@ -1,0 +1,114 @@
+{
+ "cartas": {},
+ "_nota": "Extensiones F4 lote B: completa #0046 Libro de Revelaciones, #0025/#0065 Trono del Cielo y #0174 Mar de Azufre sin editar base.json (congelado para las referencias de Paso D).",
+ "extensiones": {
+  "0025": {
+   "continuas": [
+    {
+     "clave": "cont:trono_cielo_oro_doble",
+     "texto": "Si en su turno anterior tu oponente genero o puso en juego mas de un Oro, cuenta como dos Oros para pagar el coste de una carta.",
+     "ambito": "solo_fuente",
+     "condiciones": [
+      {
+       "tipo": "historial",
+       "turno": "anterior_propio",
+       "evento": [
+        "entrada",
+        "genero"
+       ],
+       "tipo_carta": "oro",
+       "jugador": "rival",
+       "min": 2
+      }
+     ],
+     "efectos": [
+      {
+       "tipo": "oro_como_dos",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COSTE/D.HIST): ETB de Mirar repartido y clausula continua de Oro como dos. La condicion cuenta los hechos del turno anterior del rival (Oros puestos en juego y Oros generados) y la unidad doble se aplica en el calculo y cobro de costes, no al ETB. AMB-135."
+  },
+  "0046": {
+   "continuas": [
+    {
+     "clave": "cont:revelaciones_reserva",
+     "texto": "Si esta en tu Reserva, no puede perder su habilidad y los demas Oros no pueden ser convertidos.",
+     "ambito": "solo_fuente",
+     "condiciones": [
+      {
+       "tipo": "fuente_en_zona",
+       "zonas": [
+        "reserva_oro"
+       ]
+      }
+     ],
+     "efectos": [
+      {
+       "tipo": "no_pierde_habilidad"
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:revelaciones_oros_no_convertibles",
+     "texto": "Los demas Oros no pueden ser convertidos mientras Libro de Revelaciones este en tu Reserva.",
+     "objetivo": "oro",
+     "prohibe": "ser_convertido",
+     "alcance": "controlador",
+     "excluye_fuente": true,
+     "condiciones": [
+      {
+       "tipo": "fuente_en_zona",
+       "zonas": [
+        "reserva_oro"
+       ]
+      }
+     ]
+    }
+   ],
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTRA/D.COSTE): ETB de Mirar y Barajar, y continua de la Reserva que impide perder su habilidad y que los demas Oros del controlador sean convertidos mientras siga en la Reserva. AMB-136.",
+   "limites": [
+    {
+     "tipo": "controlar_copias",
+     "n": 1
+    }
+   ]
+  },
+  "0065": {
+   "continuas": [
+    {
+     "clave": "cont:trono_cielo_oro_doble",
+     "texto": "Si en su turno anterior tu oponente genero o puso en juego mas de un Oro, cuenta como dos Oros para pagar el coste de una carta.",
+     "ambito": "solo_fuente",
+     "condiciones": [
+      {
+       "tipo": "historial",
+       "turno": "anterior_propio",
+       "evento": [
+        "entrada",
+        "genero"
+       ],
+       "tipo_carta": "oro",
+       "jugador": "rival",
+       "min": 2
+      }
+     ],
+     "efectos": [
+      {
+       "tipo": "oro_como_dos",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COSTE/D.HIST): ETB de Mirar repartido y clausula continua de Oro como dos. La condicion cuenta los hechos del turno anterior del rival (Oros puestos en juego y Oros generados) y la unidad doble se aplica en el calculo y cobro de costes, no al ETB. AMB-135."
+  }
+ }
+}

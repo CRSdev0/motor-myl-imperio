@@ -1,0 +1,45 @@
+{
+ "_nota": "F4 oleada 3 / D.RESP: #195 Invocar Anfibios.",
+ "cartas": {
+  "0195": {
+   "nombre": "Invocar Anfibios",
+   "texto": "Para jugar esta carta muestra tu mano a tus oponentes.\nCancela la habilidad de una carta dentro o fuera del juego.",
+   "resolucion_talisman": {
+    "respuesta": {
+     "categoria": "cancelar"
+    },
+    "objetivos_declaracion": [
+     {
+      "clave": "habilidad",
+      "clase": "habilidad_en_curso",
+      "de": "cualquiera",
+      "zonas_fuente": "cualquiera"
+     }
+    ],
+    "programa": [
+     {
+      "v": "mostrar",
+      "params": {
+       "n": 1,
+       "objetivo": "mano",
+       "todas": true,
+       "destino": "mano",
+       "motivo": "anfibios_mano"
+      }
+     },
+     {
+      "v": "cancelar",
+      "params": {
+       "carta": {
+        "ref": "habilidad"
+       }
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.RESP): para jugarla se muestra la mano a los oponentes (se muestra al resolver, AMB-106) y cancela la habilidad de una carta dentro o fuera del juego (`habilidad_en_curso` con `zonas_fuente: cualquiera`)."
+  }
+ }
+}

@@ -1,0 +1,109 @@
+{
+ "_nota": "F4 oleada 3 / D.CANT: #270 Adan (busqueda de Eva con juego gratuito condicionado y ciclo Mano->fondo del Castillo).",
+ "cartas": {
+  "0270": {
+   "nombre": "Adán",
+   "texto": "Cuando entra en juego, busca a Eva en tu Castillo y ponla en tu mano. Si no controlas más Aliados, juégala sin pagar su coste.\nUna vez por turno, puedes poner hasta dos cartas de tu mano en el fondo de tu Castillo y Robar esa misma cantidad de cartas.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:adan_busca_eva_y_la_juega",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "registro_pasos",
+       "accion": "abrir",
+       "clave": "buscada"
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "mano",
+        "filtro": "nombre_eva"
+       }
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "cerrar",
+       "clave": "buscada"
+      },
+      {
+       "op": "si",
+       "condicion": {
+        "tipo": "controlas_como_maximo",
+        "de": "aliado",
+        "n": 1
+       },
+       "entonces": [
+        {
+         "op": "si",
+         "condicion": {
+          "tipo": "carta_cumple",
+          "carta": {
+           "paso": "buscada",
+           "a_zona": "mano"
+          },
+          "filtro": "nombre_eva"
+         },
+         "entonces": [
+          {
+           "v": "jugar",
+           "params": {
+            "origen": "mano",
+            "filtro": "nombre_eva",
+            "sin_coste": true
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:adan_poner_en_castillo_y_robar",
+     "texto": "Una vez por turno, puedes poner hasta dos cartas de tu mano en el fondo de tu Castillo y Robar esa misma cantidad de cartas.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "op": "registro_pasos",
+       "accion": "abrir",
+       "clave": "puestas"
+      },
+      {
+       "v": "poner_en_castillo",
+       "params": {
+        "n": 2,
+        "origen": "mano",
+        "posicion": "fondo",
+        "hasta": true
+       }
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "cerrar",
+       "clave": "puestas"
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": {
+         "tipo": "resultado_paso",
+         "clave": "puestas",
+         "de_zona": "mano"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CANT/D.COSTE): al entrar, busca a Eva en tu Castillo y la pone en tu Mano; si no controlas mas Aliados (`controlas_como_maximo` de 1), la juega sin pagar su coste (`jugar` sin_coste desde la Mano). Y una vez por turno, pone hasta dos cartas de tu Mano en el fondo de tu Castillo (`poner_en_castillo` con `hasta`) y Roba esa misma cantidad (`resultado_paso` sobre el registro)."
+  }
+ }
+}

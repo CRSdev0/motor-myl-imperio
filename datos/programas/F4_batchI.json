@@ -1,0 +1,163 @@
+{
+ "_nota": "F4 lote I: #053 Noé (el mismo Mostrar al entrar y al bloquear, la decision de jugar uno de los Aliados mostrados si sus costes son distintos y la activada que da Furia) y #091 Lilith (limite de una copia por turno y observador 'cuando se fuera a buscar cartas'). Se declaran como EXTENSIONES de base.json para no editarlo a mano. #111 Monte Meguido y #160 Martires viven en su propio fragmento (A5_continuas.json y oleada3_hist.json) y se completan alli.",
+ "cartas": {},
+ "extensiones": {
+  "0053": {
+   "nombre": "Noé",
+   "texto": "Indestructible. Cuando entra en juego o bloquee, muestra cartas del tope de tu Castillo hasta mostrar dos Aliados y ponlos en tu mano. Si tenían costes distintos, puedes jugar uno reduciendo su coste en un Oro, hasta un mínimo de 1. Una vez por turno, un Aliado gana Furia.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:noe_mostrar_dos_aliados",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "mostrar",
+       "params": {
+        "n": 2,
+        "filtro": "aliado",
+        "destino": "mano",
+        "motivo": "noe_mostrar_aliados",
+        "deja_referencia_conjunto": true
+       }
+      },
+      {
+       "v": "jugar_mostradas",
+       "params": {
+        "opcional": true,
+        "requiere_costes_distintos": true,
+        "reduccion_coste": {
+         "cantidad": 1,
+         "minimo": 1
+        },
+        "motivo": "noe_jugar_aliado_mostrado"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "bloqueo",
+     "clave": "bloqueo:noe_mostrar_dos_aliados",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "mostrar",
+       "params": {
+        "n": 2,
+        "filtro": "aliado",
+        "destino": "mano",
+        "motivo": "noe_mostrar_aliados_bloqueo",
+        "deja_referencia_conjunto": true
+       }
+      },
+      {
+       "v": "jugar_mostradas",
+       "params": {
+        "opcional": true,
+        "requiere_costes_distintos": true,
+        "reduccion_coste": {
+         "cantidad": 1,
+         "minimo": 1
+        },
+        "motivo": "noe_jugar_aliado_mostrado_bloqueo"
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:noe_un_aliado_gana_furia",
+     "texto": "Una vez por turno, un Aliado gana Furia.",
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa",
+        "linea_ataque"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "conceder_keyword",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "keyword": "furia",
+        "duracion": "permanente"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 lote I, AMB-163): «Cuando entra en juego o bloquee, muestra cartas del tope de tu Castillo hasta mostrar dos Aliados y ponlos en tu mano» se declara en los DOS eventos (etb y bloqueo) con el mismo programa; el Mostrar deja el CONJUNTO de copias mostradas (`deja_referencia_conjunto`) y el verbo `jugar_mostradas` solo ofrece esas copias, de la Mano, con -1 Oro y mínimo 1, si sus costes IMPRESOS son distintos (fuera del juego se mide el impreso, AMB-021) y solo si alguna es pagable; el «puedes» se ofrece como opción de no jugar. La activada «Una vez por turno, un Aliado gana Furia» se declara sin duración expresa y por tanto dura el turno (DAR 7.5, AMB-160). Indestructible es palabra clave impresa."
+  },
+  "0091": {
+   "nombre": "Lilith",
+   "texto": "Exhumar. Sólo puedes poner en juego una Lilith por turno. Cuando entra en juego, Roba una carta. Dos veces por turno, cuando se fuera a buscar cartas, Destierra dos cartas del fondo de un Castillo y hasta una carta de un Cementerio.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba1",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    },
+    {
+     "evento": "buscar",
+     "clave": "buscar:lilith_destierra_fondo_y_cementerio",
+     "veces_por_turno": 2,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 2,
+        "a": "controlador",
+        "zonas": [
+         "fondo_castillo"
+        ]
+       }
+      },
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 1,
+        "hasta": true,
+        "a": "ambos",
+        "zonas": [
+         "cementerio"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "limites": [
+    {
+     "tipo": "poner_en_juego_por_turno",
+     "n": 1
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 lote I, AMB-164): Exhumar es palabra clave impresa (`texto_flags`); «Sólo puedes poner en juego una Lilith por turno» es `limites.jugar_por_turno: 1` por NOMBRE de carta; el ETB roba una; y «Dos veces por turno, cuando se fuera a buscar cartas, Destierra dos cartas del fondo de un Castillo y hasta una carta de un Cementerio» es un observador del evento nuevo `buscar` (despachado antes de resolver la busqueda desde el gancho unico del verbo `buscar`), con `veces_por_turno: 2`, que destierra las dos primeras del fondo del Castillo PROPIO (el fondo es oculto: no se abre eleccion de identidades, AMB-087) y hasta una de un Cementerio de CUALQUIER jugador (el texto no dice «tuyo» ni «oponente», AMB-087)."
+  }
+ }
+}

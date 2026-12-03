@@ -1,0 +1,924 @@
+{
+ "cartas": {
+  "0006": {
+   "nombre": "Ángel Jofiel",
+   "texto": "Indesterrable. Una vez por turno, puedes mostrar cartas del tope de tu Castillo hasta mostrar un Aliado o Tótem, ponlo en tu mano y tu oponente Bota cartas igual a su coste. Una vez por turno, cuando juegues un Tótem de coste 2 o más, tu oponente Descarta una carta.",
+   "activadas": [
+    {
+     "clave": "activada:jofiel_muestra_y_bota",
+     "texto": "Una vez por turno, puedes mostrar cartas del tope de tu Castillo hasta mostrar un Aliado o Tótem, ponlo en tu mano y tu oponente Bota cartas igual a su coste.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "op": "registro_pasos",
+       "accion": "abrir",
+       "clave": "mostrada"
+      },
+      {
+       "v": "mostrar",
+       "params": {
+        "n": 1,
+        "objetivo": "castillo",
+        "filtro": "aliado_o_totem",
+        "destino": "mano",
+        "motivo": "jofiel_aliado_o_totem"
+       }
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "cerrar",
+       "clave": "mostrada"
+      },
+      {
+       "v": "botar",
+       "params": {
+        "n": {
+         "tipo": "resultado_paso",
+         "clave": "mostrada",
+         "a_zona": "mano",
+         "medida": "coste"
+        },
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "programa": [
+    {
+     "evento": "jugada",
+     "clave": "jugada:jofiel_totem_oponente_descarta",
+     "una_vez_por_turno": true,
+     "cuando": {
+      "jugador": "propio",
+      "tipos": [
+       "totem"
+      ],
+      "coste_min": 2
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "descartar",
+       "params": {
+        "n": 1,
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.TRIGMOV): Indesterrable (palabra clave), activada que muestra hasta un Aliado o Tótem, lo pone en la mano y el oponente Bota tantas como su coste (D.CANT), y disparada jugada (Tótem de coste B1 2+, una vez por turno): el oponente Descarta una carta. #050 es su reimpresión (generada)."
+  },
+  "0114": {
+   "nombre": "Los Siete Sellos",
+   "texto": "Oro Inicial. Única.\nNo puede ser convertido y no pagas costes adicionales mientras juegas o utilizas la habilidad de cartas Sello.\nHasta dos veces por turno, cuando se resuelva el efecto de uno de tus Talismanes Sello, tu oponente Bota dos cartas.",
+   "restricciones": [
+    {
+     "clave": "restr:siete_sellos_no_convertible",
+     "texto": "No puede ser convertido.",
+     "prohibe": "ser_convertido",
+     "objetivo": "propia",
+     "condiciones": []
+    }
+   ],
+   "programa": [
+    {
+     "evento": "talisman_resuelto",
+     "clave": "talisman_resuelto:siete_sellos_oponente_bota_dos",
+     "veces_por_turno": 2,
+     "cuando": {
+      "jugador": "propio",
+      "filtro": "sello"
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "n": 2,
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.TRIGMOV + ECL-029 P8c): Oro Inicial y Unica (palabras clave de texto), No puede ser convertido, la disparada talisman_resuelto (hasta dos veces por turno, Talisman Sello propio resuelto: el oponente Bota dos) y no pagas costes adicionales al jugar o utilizar la habilidad de cartas Sello: exime_costes_adicionales (Game.exime_costes_adicionales, punto unico consultado por coste_adicional_total) elimina solo los costes adicionales B2 que OTRAS cartas imponen (Raguel, Camino del Inca...), nunca el coste impreso, los costes propios de la habilidad ni los aumentos B1; solo para su controlador y mientras conserve su habilidad.",
+   "exime_costes_adicionales": {
+    "filtro": "sello"
+   }
+  },
+  "0126": {
+   "nombre": "Arakiel",
+   "texto": "Una vez por turno, puedes hacer que un Aliado pierda 2 de Fuerza permanentemente. Cuando sea Barajado desde tu mano, puedes Barajar hasta tres cartas de los Cementerios, o Descartar una carta para jugarlo sin pagar su coste.",
+   "activadas": [
+    {
+     "clave": "activada:arakiel_aliado_pierde_2",
+     "texto": "Una vez por turno, puedes hacer que un Aliado pierda 2 de Fuerza permanentemente.",
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa",
+        "linea_ataque"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "modificar_fuerza",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "n": 2,
+        "signo": "pierde",
+        "duracion": "permanente"
+       }
+      }
+     ]
+    }
+   ],
+   "programa": [
+    {
+     "evento": "movida",
+     "clave": "movida:arakiel_barajado_de_mano_baraja_cementerios",
+     "opcional": true,
+     "cuando": {
+      "de": [
+       "Mano"
+      ],
+      "causa": "barajada"
+     },
+     "modos_declaracion": [
+      {
+       "id": "baraja_cementerios",
+       "pasos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 3,
+          "objetivo": "cementerio",
+          "de": "cualquiera",
+          "hasta": true
+         }
+        }
+       ]
+      },
+      {
+       "id": "descarta_y_juega_una_copia",
+       "coste": {
+        "tipo": "accion",
+        "accion": "descartar",
+        "n": 1
+       },
+       "criterio": [
+        "CP-097",
+        "2026-11-01",
+        "ARAKIEL-JUGARLO-ES-JUGAR-UNA-COPIA-DEL-CASTILLO"
+       ],
+       "pasos": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "origen": "castillo_propio",
+          "destino": "jugar",
+          "filtro": "copia_de_arakiel",
+          "autorizar_jugar_desde_origen": true,
+          "sin_pagar_coste_impreso": true
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.TRIGMOV + ECL-029 P3): activada (un Aliado pierde 2 de Fuerza permanentemente) y la disparada movida (Barajado desde la Mano) con DOS modos elegidos en el Paso A: Barajar hasta tres cartas de los Cementerios, o Descartar una carta (coste del modo, Paso B, no se devuelve si se anula) para jugarlo sin pagar su coste = buscar por nombre una copia de Arakiel en tu Castillo (cualquier copia, 08:102-105), jugarla sin pagar su coste (recargos B2 vigentes) y barajar el Castillo (CP-097)."
+  },
+  "0235": {
+   "nombre": "Lanza Argenta",
+   "texto": "El portador gana 2 de Fuerza e Indesterrable.\nPuedes Destruir esta Arma para cancelar una habilidad o Robar tres cartas.\nCuando sea puesta en tu Cementerio, Baraja esta carta y hasta otras dos cartas de un Cementerio en el Castillo de su dueño.",
+   "continuas": [
+    {
+     "clave": "cont:lanza_argenta_portador_mas2",
+     "texto": "El portador gana 2 de Fuerza.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 2
+      }
+     ],
+     "requiere_tipo": "arma"
+    },
+    {
+     "clave": "cont:lanza_argenta_portador_indesterrable",
+     "texto": "El portador gana Indesterrable.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "keyword",
+       "keyword": "indesterrable"
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:lanza_argenta_destruirla",
+     "texto": "Puedes Destruir esta Arma para cancelar una habilidad o Robar tres cartas.",
+     "opciones": [
+      {
+       "id": "cancelar",
+       "coste": {
+        "tipo": "accion",
+        "accion": "destruir",
+        "fuente": true
+       },
+       "respuesta": {
+        "categoria": "cancelar"
+       },
+       "programa": [
+        {
+         "v": "cancelar",
+         "params": {}
+        }
+       ]
+      },
+      {
+       "id": "robar",
+       "coste": {
+        "tipo": "accion",
+        "accion": "destruir",
+        "fuente": true
+       },
+       "programa": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 3
+         }
+        }
+       ]
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "programa": [
+    {
+     "evento": "salida",
+     "clave": "salida:lanza_argenta_baraja_con_otras_dos",
+     "cuando": {
+      "a": [
+       "Cementerio"
+      ],
+      "zona_de": "controlador_previo"
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": "fuente"
+       }
+      },
+      {
+       "v": "barajar",
+       "params": {
+        "n": 2,
+        "objetivo": "cementerio",
+        "de": "elegir",
+        "hasta": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.TRIGMOV): el portador gana 2 de Fuerza e Indesterrable, activada de dos modos (Destruir esta Arma para cancelar una habilidad, respuesta del Paso D, o para Robar tres) y disparada salida «puesta en tu Cementerio» solo si es el del controlador previo (ECL-026 P6, decisión 8): Baraja esta carta y hasta dos cartas de un Cementerio."
+  },
+  "0300": {
+   "nombre": "Lucifer, el Caído",
+   "texto": "Exhumar. Indesterrable.\nCuando entra en juego, Destierra todos los Aliados oponentes.\nCuando un Oro o una carta de un Cementerio entre en juego bajo tu control, dos veces por turno, una carta en juego o en el Cementerio pierde su habilidad hasta tu próximo turno.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:lucifer_destierra_aliados_oponentes",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 99,
+        "a": "rival",
+        "filtro": "aliado"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "entrada",
+     "clave": "entrada:lucifer_silencia",
+     "frecuencia_entrada": "por_carta",
+     "veces_por_turno": 2,
+     "cuando": {
+      "jugador": "propio",
+      "alternativas": [
+       {
+        "tipos": [
+         "oro"
+        ]
+       },
+       {
+        "origen": [
+         "Cementerio"
+        ]
+       }
+      ]
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "carta",
+       "clase": "carta",
+       "zonas": [
+        "en_juego",
+        "cementerio"
+       ],
+       "de": "cualquiera",
+       "filtro": "todo",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "perder_habilidad",
+       "params": {
+        "carta": {
+         "ref": "carta"
+        },
+        "duracion": "proximo_turno"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.TRIGMOV + ECL-029 P7): Exhumar e Indesterrable (palabras clave), ETB (Destierra todos los Aliados oponentes) y la disparada entrada (Oro o carta que viene de un Cementerio bajo tu control, dos veces por turno) con una carta EN JUEGO o en CUALQUIER Cementerio como objetivo del Paso A que pierde su habilidad hasta tu proximo turno; en el Cementerio el silencio dura mientras la carta siga alli (CardInst.efectos_temporales con fuera_de_juego), quita Exhumar y las habilidades desde el Cementerio, y #089 es inmune."
+  },
+  "0071": {
+   "nombre": "Camael",
+   "texto": "Cuando entra en juego, busca un Arma en tu Castillo o Cementerio y juégala reduciendo su coste en un Oro, hasta un mínimo de 0. Una vez por turno, cuando juegues un Arma, tu oponente Descarta una carta y Baraja una carta que controle que no sea Oro.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:camael_buscar_arma_y_jugar",
+     "modos_declaracion": [
+      {
+       "id": "cementerio_propio",
+       "objetivos_declaracion": [
+        {
+         "clave": "arma",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "propio",
+         "filtro": "arma",
+         "n": 1,
+         "minimo": 1,
+         "jugable": {
+          "sin_coste": false,
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 0
+          }
+         }
+        }
+       ],
+       "pasos": [
+        {
+         "v": "jugar",
+         "params": {
+          "carta": {
+           "ref": "arma"
+          },
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "castillo_propio",
+       "pasos": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "origen": "castillo_propio",
+          "destino": "jugar",
+          "filtro": "arma",
+          "autorizar_jugar_desde_origen": true,
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 0
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "evento": "jugada",
+     "clave": "jugada:camael_arma_oponente_descarta_y_baraja",
+     "una_vez_por_turno": true,
+     "cuando": {
+      "jugador": "propio",
+      "tipos": [
+       "arma"
+      ]
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "descartar",
+       "params": {
+        "n": 1,
+        "a": "rival"
+       }
+      },
+      {
+       "v": "barajar",
+       "params": {
+        "n": 1,
+        "objetivo": "en_juego",
+        "controlador": "oponente",
+        "filtro": "no_oro"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.TRIGMOV + ECL-029 P8a): ETB busca un Arma en tu Castillo o Cementerio (un origen elegido, ECL-012 Q6) y la juega reduciendo su coste en un Oro, hasta un minimo de 0 (buscar con destino jugar y reduccion_coste = B1, ECL-026 P3, no «sin pagar su coste»; la jugada es anulable y el Arma necesita portador valido); y la disparada jugada (Arma propia, una vez por turno: el oponente Descarta y Baraja una carta que controle que no sea Oro), que la propia jugada del Arma del ETB tambien dispara."
+  }
+ },
+ "extensiones": {
+  "0004": {
+   "programa": [
+    {
+     "evento": "salida",
+     "clave": "salida:uriel_desterrado_por_aliado_baraja",
+     "cuando": {
+      "causa": "desterrada",
+      "fuente_tipo": [
+       "aliado"
+      ]
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 1,
+        "objetivo": "destierro",
+        "filtro": "aliado_coste_2_o_mas"
+       }
+      }
+     ]
+    }
+   ],
+   "limites": [
+    {
+     "tipo": "poner_en_juego_por_turno"
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:uriel_repartir_roba_destierra",
+     "texto": "Una vez por turno, Baraja y/o Destierra hasta tres cartas de los Cementerios, Roba una carta y Destierra una carta de tu mano.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "op": "repartir",
+       "n": 3,
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      },
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 1,
+        "zonas": [
+         "mano"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.TRIGMOV + ECL-029 P1): jugarlo de tu Destierro pagando su coste es un PERMISO de jugar desde el Destierro, como Exhumar (jugable_desde; accion Action.jugar(via_destierro=True), 08:240-251), no una activada: no se cancela, no abre Paso D propio, no consume limite por turno y no se ofrece si no se puede pagar; limite de un Uriel por turno (poner_en_juego_por_turno), activada de repartir/robar/desterrar y disparada salida «Cuando sea Desterrado por un Aliado» (causa desterrada y fuente de tipo Aliado, tambien como coste): Baraja un Aliado de coste 2 o mas de tu Destierro. #054 es su reimpresion (generada).",
+   "jugable_desde": [
+    "destierro"
+   ]
+  },
+  "0041": {
+   "programa": [
+    {
+     "evento": "movida",
+     "clave": "movida:vision_enoc_botada_por_dano_baraja",
+     "opcional": true,
+     "cuando": {
+      "de": [
+       "Castillo"
+      ],
+      "por_dano": true
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 5,
+        "objetivo": "cementerio",
+        "de": "cualquiera",
+        "hasta": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.TRIGMOV): Única, Cuando se resuelva Barájalo en tu Castillo, los dos modos de respuesta (CP-081) y la disparada movida Cuando Botes esta carta por daño, puedes Barajar hasta cinco cartas de los Cementerios (Botar de un efecto o daño de combate; el coste de Botar no es daño, DUDA 4)."
+  },
+  "0089": {
+   "programa": [
+    {
+     "evento": "comienzo_turno",
+     "turno": "oponente",
+     "clave": "comienzo_turno_oponente:abraham_desterrar_para_robar",
+     "opcional": true,
+     "condiciones": [
+      {
+       "tipo": "historial",
+       "turno": "anterior_propio",
+       "evento": "dano_hecho",
+       "max": 0
+      }
+     ],
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "n": 1,
+      "zona": "mano"
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "pagar_coste_disparador"
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.HIST + D.TRIGMOV + ECL-029 P5): no puede perder su habilidad (tambien fuera del juego); al comienzo del turno oponente, si no hiciste dano, Desterrar una carta para Robar; y la tercera clausula funciona EN LINEA, como un Escudo de Dano (D16, ECL-016 Q1; sin declaracion, sin Paso D y sin limite): Botada por dano la cubre state.es_escudo_dano (corta el Botar y va al Destierro) y Desterrada del tope por efecto oponente la cubre interrumpe_movimiento (se detiene ESE Desterrar y la carta queda en el Destierro; lo que va tras Luego no se aplica; oponente = controlador del efecto, nunca un coste).",
+   "interrumpe_movimiento": [
+    {
+     "de": [
+      "Castillo"
+     ],
+     "causa": "desterrada",
+     "posicion": "tope",
+     "causante": "rival"
+    }
+   ]
+  },
+  "0233": {
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.TRIGMOV + ECL-029 P5): ETB, autocoste Barajarlo + Destruir y Si Botas esta carta desde tu Castillo por dano, dejas de Botar cartas y Destierra este Aliado, que es el Escudo de Dano del motor EN LINEA (state.es_escudo_dano, ECL-016 caso 6; sin declaracion ni Paso D; un coste de Botar no lo activa): la carta va al Destierro y se cancela el resto del dano."
+  },
+  "0156": {
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba2",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    },
+    {
+     "evento": "movida",
+     "clave": "movida:yomiel_barajado_por_aliado_busca_talisman",
+     "opcional": true,
+     "cuando": {
+      "de": [
+       "Mano"
+      ],
+      "causa": "barajada",
+      "fuente_tipo": [
+       "aliado"
+      ]
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "jugar",
+        "filtro": "talisman_coste_1_o_mas",
+        "autorizar_jugar_desde_origen": true
+       }
+      },
+      {
+       "v": "barajar",
+       "params": {
+        "n": 1,
+        "objetivo": "mano"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.TRIGMOV): ETB Roba dos y disparada movida (Barajado desde tu mano por un Aliado, también como coste): busca un Talismán de coste 1+ en tu Castillo, lo juega pagando su coste y Baraja una carta de tu mano."
+  },
+  "0265": {
+   "programa": [
+    {
+     "evento": "entrada",
+     "clave": "entrada:incensario_pone_oro_pagado",
+     "frecuencia_entrada": "por_lote",
+     "tipos_entrada": [
+      "Oro"
+     ],
+     "desde_zonas": [
+      "Mano",
+      "Cementerio"
+     ],
+     "opcional": true,
+     "cuando": {
+      "jugador": "rival"
+     },
+     "condiciones": [
+      {
+       "tipo": "historial",
+       "turno": "este",
+       "evento": "entrada",
+       "tipo_carta": "oro",
+       "jugador": "rival",
+       "min": 2
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "poner_en_oro_pagado",
+       "params": {
+        "carta": "fuente",
+        "n": 1,
+        "desde": "mano_o_cementerio"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.TRIGMOV + D.HIST): activada de robar y disparada entrada desde la Mano o el Cementerio (el oponente pone Oros en juego y ya puso más de uno este turno: puedes ponerlo en tu Oro Pagado)."
+  },
+  "0296": {
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:serpiente_eden_buscar_no_talisman",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "mano",
+        "filtro": "no_talisman"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "fase_final",
+     "clave": "fase_final:serpiente_reparte_y_roba",
+     "turno": "propio",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "repartir",
+       "n": 2,
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    },
+    {
+     "evento": "salida",
+     "clave": "salida:serpiente_destruido_oponente_bota3",
+     "cuando": {
+      "causa": "destruida"
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "n": 3,
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.TRIGMOV): Furia, ETB de búsqueda, Fase Final propia (Baraja y/o Destierra hasta dos de los Cementerios y Roba) y salida con causa destruida (no por Arma sin portador): el oponente Bota tres."
+  },
+  "0112": {
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba1",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    },
+    {
+     "evento": "salida",
+     "clave": "salida:diadema_a_cementerio_o_destierro_aliado_pierde3",
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa",
+        "linea_ataque"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "cuando": {
+      "a": [
+       "Cementerio",
+       "Destierro"
+      ],
+      "zona_de": "controlador_previo"
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "modificar_fuerza",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "n": 3,
+        "signo": "pierde",
+        "duracion": "turno"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.TRIGMOV + ECL-029 P8b): ETB Roba una carta; activada desde la Mano (Barajarla y pagar un Oro, Paso B) que juega un Aliado o Totem de tu mano (elegido en el Paso E) reduciendo su coste en un Oro hasta un minimo de 1 (B1, ECL-026 P3) y la jugada no puede ser Anulada (verbo jugar con no_anulable = inmunidad fijada en el Paso A de la jugada, ECL-005 Q13.4); y la disparada salida (puesta en tu Cementerio o Destierro desde el juego: un Aliado pierde 3 de Fuerza por el turno).",
+   "activadas": [
+    {
+     "clave": "activada:diadema_baraja_y_juega_aliado_o_totem",
+     "texto": "Puedes Barajarlo de tu mano y pagar un Oro para jugar un Aliado o Totem reduciendo su coste en un Oro hasta un minimo de 1 y no puede ser Anulado.",
+     "zona": "mano",
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "fuente": true,
+      "oro": 1
+     },
+     "programa": [
+      {
+       "v": "jugar",
+       "params": {
+        "origen": "mano",
+        "filtro": "aliado_o_totem",
+        "reduccion_coste": {
+         "cantidad": 1,
+         "minimo": 1
+        },
+        "no_anulable": true
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

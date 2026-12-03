@@ -1,0 +1,258 @@
+{
+ "cartas": {
+  "0020": {
+   "nombre": "Caída del Alba",
+   "texto": "Cuando juegues este Talismán, Destiérralo.\nNombra una carta y tu oponente puede Desterrar una carta de su mano con ese nombre. Si no Destierra ninguna, busca en tu Castillo dos cartas y ponlas en tu mano.\nPuedes Desterrarlo del Cementerio y pagar un Oro para Desterrar una carta de coste 2 o menos.",
+   "destino_final": "destierro",
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.ELIGERIVAL N3): al jugarlo se Destierra (`destino_final`), nombra una carta y el OPONENTE elige (`elegir_entre quien_elige: rival`) si Destierra una carta de su mano con ese nombre (`desterrar nombre_nombrado`); si no destierra ninguna, buscas dos cartas de tu Castillo. Y la activada desde el Cementerio (Desterrarlo + 1 Oro) que Destierra una carta de coste 2 o menos.",
+   "resolucion_talisman": {
+    "destino_final": "destierro",
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "nombrar",
+      "params": {
+       "efecto": "elegido",
+       "indice": 0
+      }
+     },
+     {
+      "op": "elegir_entre",
+      "quien_elige": "rival",
+      "clave": "talisman:caida_oponente_desterrar",
+      "texto": "tu oponente puede Desterrar una carta de su mano con ese nombre",
+      "opciones": [
+       {
+        "clave": "destierra",
+        "pasos": [
+         {
+          "v": "desterrar",
+          "params": {
+           "n": 1,
+           "zonas": [
+            "mano"
+           ],
+           "a": "rival",
+           "nombre_nombrado": 0
+          }
+         },
+         {
+          "op": "si",
+          "condicion": {
+           "t": "hecho_previo",
+           "verbo": "desterrar",
+           "n": 1,
+           "negar": true
+          },
+          "entonces": [
+           {
+            "v": "buscar",
+            "params": {
+             "n": 2,
+             "castillo": "propio",
+             "destino": "mano"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "clave": "no",
+        "pasos": [
+         {
+          "v": "buscar",
+          "params": {
+           "n": 2,
+           "castillo": "propio",
+           "destino": "mano"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "activadas": [
+    {
+     "clave": "activada:caida_desterrar_coste_2_o_menos",
+     "texto": "Puedes Desterrarlo del Cementerio y pagar un Oro para Desterrar una carta de coste 2 o menos.",
+     "zona": "cementerio",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true,
+      "oro": 1
+     },
+     "programa": [
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 1,
+        "zonas": [
+         "en juego"
+        ],
+        "filtro": "coste_2_o_menos",
+        "a": "ambos"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0039": {
+   "nombre": "Caída del Alba",
+   "texto": "Cuando juegues este Talismán, Destiérralo. Nombre una carta y tu oponente puede Desterrar una carta de su mano con ese nombre. Si no Destierra ninguna, busca en tu Castillo dos cartas y ponlas en tu mano. Puedes Desterrarlo del Cementerio y pagar un Oro para Desterrar una carta de coste 2 o menos.",
+   "destino_final": "destierro",
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.ELIGERIVAL N3): al jugarlo se Destierra (`destino_final`), nombra una carta y el OPONENTE elige (`elegir_entre quien_elige: rival`) si Destierra una carta de su mano con ese nombre (`desterrar nombre_nombrado`); si no destierra ninguna, buscas dos cartas de tu Castillo. Y la activada desde el Cementerio (Desterrarlo + 1 Oro) que Destierra una carta de coste 2 o menos.",
+   "resolucion_talisman": {
+    "destino_final": "destierro",
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "nombrar",
+      "params": {
+       "efecto": "elegido",
+       "indice": 0
+      }
+     },
+     {
+      "op": "elegir_entre",
+      "quien_elige": "rival",
+      "clave": "talisman:caida_oponente_desterrar",
+      "texto": "tu oponente puede Desterrar una carta de su mano con ese nombre",
+      "opciones": [
+       {
+        "clave": "destierra",
+        "pasos": [
+         {
+          "v": "desterrar",
+          "params": {
+           "n": 1,
+           "zonas": [
+            "mano"
+           ],
+           "a": "rival",
+           "nombre_nombrado": 0
+          }
+         },
+         {
+          "op": "si",
+          "condicion": {
+           "t": "hecho_previo",
+           "verbo": "desterrar",
+           "n": 1,
+           "negar": true
+          },
+          "entonces": [
+           {
+            "v": "buscar",
+            "params": {
+             "n": 2,
+             "castillo": "propio",
+             "destino": "mano"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "clave": "no",
+        "pasos": [
+         {
+          "v": "buscar",
+          "params": {
+           "n": 2,
+           "castillo": "propio",
+           "destino": "mano"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "activadas": [
+    {
+     "clave": "activada:caida_desterrar_coste_2_o_menos",
+     "texto": "Puedes Desterrarlo del Cementerio y pagar un Oro para Desterrar una carta de coste 2 o menos.",
+     "zona": "cementerio",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true,
+      "oro": 1
+     },
+     "programa": [
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 1,
+        "zonas": [
+         "en juego"
+        ],
+        "filtro": "coste_2_o_menos",
+        "a": "ambos"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0138": {
+   "nombre": "Intervención Divina",
+   "texto": "Puedes jugarla al comienzo de cualquier Fase y cuando lo juegues, Destiérralo. Elige un efecto: - Una carta de coste 2 o menos pierde su habilidad por el turno. - Destierra hasta tres cartas de un Cementerio. - Mueve un Aliado a la Línea de Ataque.",
+   "destino_final": "destierro",
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Solo conectada la clausula de destino final (Destierro) a nivel de carta: «Puedes jugarla al comienzo de cualquier Fase y cuando lo juegues, Destiérralo»: solo la parte de destino final. Sin resolucion_talisman la carta NO es jugable (politica de Talismanes parciales, F4_ecl012.md). Falta el resto del efecto."
+  },
+  "0192": {
+   "nombre": "Amanecer Oscuro",
+   "texto": "Cuando lo juegues, Destiérralo. Elige dos:\n- Prevén el próximo daño que fueras a recibir.\n- Busca un Aliado o Tótem en un Castillo y ponlo en la mano o Destierro, de su dueño.\n- Baraja una carta de coste 2 o menos.",
+   "destino_final": "destierro",
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Solo conectada la clausula de destino final (Destierro) a nivel de carta: «Cuando lo juegues, Destiérralo». Sin resolucion_talisman la carta NO es jugable (politica de Talismanes parciales, F4_ecl012.md). Falta el resto del efecto."
+  },
+  "0254": {
+   "nombre": "Fisión Nuclear",
+   "texto": "Cuando lo juegues, Destiérralo.\nHasta tu próximo turno, no puedes ser afectado por efectos oponentes y para afectar tus cartas en juego tu oponente debe Desterrar una carta de su mano.\nEn la próxima Fase Final oponente, Baraja una carta de coste 2 o menos o Roba dos cartas.",
+   "destino_final": "destierro",
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Solo conectada la clausula de destino final (Destierro) a nivel de carta: «Cuando lo juegues, Destiérralo». Sin resolucion_talisman la carta NO es jugable (politica de Talismanes parciales, F4_ecl012.md). Falta el resto del efecto."
+  },
+  "0259": {
+   "nombre": "Golpe Solar",
+   "texto": "Cuando juegues esta carta, Destiérralo.\nDescarta hasta dos cartas y juega un Aliado de tu mano o Cementerio reduciendo su coste en tantos Oros como cartas hayas Descartado, hasta un mínimo de 0. Baraja hasta una carta oponente de coste 2 o menos.",
+   "destino_final": "destierro",
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Solo conectada la clausula de destino final (Destierro) a nivel de carta: «Cuando juegues esta carta, Destiérralo». Sin resolucion_talisman la carta NO es jugable (politica de Talismanes parciales, F4_ecl012.md). Falta el resto del efecto."
+  },
+  "0260": {
+   "nombre": "Supremacía Kaiju",
+   "texto": "Puedes jugarlo al comienzo de cualquier Fase y cuando lo juegues, Destiérralo.\nBaraja y/o Destierra hasta tres cartas de los Cementerios. Busca en tu Castillo una carta y ponla en tu mano. \nEl próximo Oro que ponga en juego tu oponente entra sin habilidad por el turno.",
+   "destino_final": "destierro",
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Solo conectada la clausula de destino final (Destierro) a nivel de carta: «Puedes jugarlo al comienzo de cualquier Fase y cuando lo juegues, Destiérralo»: solo la parte de destino final. Sin resolucion_talisman la carta NO es jugable (politica de Talismanes parciales, F4_ecl012.md). Falta el resto del efecto."
+  },
+  "0302": {
+   "nombre": "Tentaciones Divinas",
+   "texto": "Cuando lo juegues, Destiérralo. Elige dos efectos:\n- Hasta tres Aliados ganan 1 de Fuerza y hacen daño de combate al Destierro este turno.\n- Roba tres cartas y Descarta dos cartas.\n- Un Oro o carta de coste 2 o menos pierde su habilidad hasta tu próximo turno.",
+   "destino_final": "destierro",
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Solo conectada la clausula de destino final (Destierro) a nivel de carta: «Cuando lo juegues, Destiérralo». Sin resolucion_talisman la carta NO es jugable (politica de Talismanes parciales, F4_ecl012.md). Falta el resto del efecto."
+  }
+ }
+}

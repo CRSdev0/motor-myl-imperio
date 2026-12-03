@@ -1,0 +1,154 @@
+{
+ "cartas": {
+  "0244": {
+   "nombre": "Altar de Moloch",
+   "texto": "Cuando entra en juego, Roba una carta y tus Aliados no pueden salir del juego en Batalla Mitológica hasta tu próximo turno.\nUna vez por turno, puedes pagar el coste de una carta oponente de la que seas dueño para subirla a tu mano y jugarla sin pagar su coste.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:roba1",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "ETB 'Roba una carta' implementado y probado. FALTAN: (1) 'tus Aliados no pueden salir del juego en Batalla Mitológica hasta tu próximo turno' (restricción temporal sin verbo ni clave en el catálogo); (2) la activada 'una vez por turno, pagar el coste de una carta oponente de la que seas dueño para subirla a tu mano y jugarla sin pagar su coste' (no hay verbo de jugar sin pagar una carta ajena desde el Castillo/Cementerio rival en este lote)."
+  },
+  "0024": {
+   "nombre": "Estirpe Maldita",
+   "texto": "Por cada Aliado de distinto coste que controles, pon una carta del tope de un Castillo en juego como un Aliado de Fuerza 2 sin habilidad. Roba dos cartas y tus Aliados ganan 1 de Fuerza permanentemente. Puedes Desterrarlo de tu Cementerio para que un Aliado de coste 2 o menos gane Furia.",
+   "resolucion_talisman": {
+    "elige": 1,
+    "modos_declaracion": [
+     {
+      "id": "castillo_propio",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "op": "por_cada",
+        "de": {
+         "cantidad": {
+          "tipo": "conteo_distintos",
+          "por": "coste",
+          "zona": "en_juego",
+          "a": "propio",
+          "filtro": "aliado"
+         }
+        },
+        "entonces": [
+         {
+          "v": "poner_en_juego",
+          "params": {
+           "n": 1,
+           "desde": "tope_castillo",
+           "alcance": "propio",
+           "conversion": {
+            "a": "aliado",
+            "fuerza": 2,
+            "sin_habilidad": true,
+            "entrada_como": "convertido"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "v": "robar",
+        "params": {
+         "n": 2
+        }
+       },
+       {
+        "v": "modificar_fuerza",
+        "params": {
+         "todas": true,
+         "de": "propio",
+         "n": 1,
+         "duracion": "permanente"
+        }
+       }
+      ]
+     },
+     {
+      "id": "castillo_rival",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "op": "por_cada",
+        "de": {
+         "cantidad": {
+          "tipo": "conteo_distintos",
+          "por": "coste",
+          "zona": "en_juego",
+          "a": "propio",
+          "filtro": "aliado"
+         }
+        },
+        "entonces": [
+         {
+          "v": "poner_en_juego",
+          "params": {
+           "n": 1,
+           "desde": "tope_castillo",
+           "alcance": "rival",
+           "conversion": {
+            "a": "aliado",
+            "fuerza": 2,
+            "sin_habilidad": true,
+            "entrada_como": "convertido"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "v": "robar",
+        "params": {
+         "n": 2
+        }
+       },
+       {
+        "v": "modificar_fuerza",
+        "params": {
+         "todas": true,
+         "de": "propio",
+         "n": 1,
+         "duracion": "permanente"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (A10 + D.CTORTAL + D.KWTEMP): por cada Aliado de distinto coste que controles (conteo_distintos por coste, calculado una vez) pone la carta del tope del Castillo elegido en el Paso A (propio o rival) en juego como un Aliado de Fuerza 2 sin habilidad, conservando su coste impreso y contando como entrada de Aliado (aunque este impresa como Oro o Talisman); Roba dos; tus Aliados ganan 1 de Fuerza permanentemente; y desde el Cementerio se Destierra para dar Furia indefinida a un Aliado de coste 2 o menos. AMB-196."
+  },
+  "0097": {
+   "nombre": "Pacto Sangriento",
+   "texto": "Tu oponente convierte Aliados que controle en Tótem sin habilidad, hasta tener la misma cantidad de Aliados que controlas. Roba dos cartas. Si se convierten tres o menos cartas de esa manera, gana su control.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "robar",
+      "params": {
+       "n": 2
+      }
+     }
+    ]
+   },
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Solo 'Roba dos cartas' está conectado como paso de la resolución del Talismán. FALTAN: la conversión de Aliados oponentes en Tótem sin habilidad hasta igualar la cantidad propia, y la toma de control si se convierten tres o menos."
+  }
+ }
+}

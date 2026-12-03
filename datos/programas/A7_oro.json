@@ -1,0 +1,177 @@
+{
+ "cartas": {
+  "0143": {
+   "nombre": "Puerta del Firmamento",
+   "texto": "En tu Vigilia, una vez por turno, puedes buscar un Tótem en tu Castillo y ponerlo en tu mano o generar un Oro para Tótem de coste 2 o más. Una vez por turno, puedes convertir un Tótem en un Aliado de Fuerza igual a su coste y con la habilidad “Furia”, por el turno.",
+   "activadas": [
+    {
+     "clave": "activada:puerta_firmamento_totem_o_oro",
+     "texto": "En tu Vigilia, una vez por turno, puedes buscar un Tótem en tu Castillo y ponerlo en tu mano o generar un Oro para Tótem de coste 2 o más.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "op": "elegir_entre",
+       "clave": "modo_puerta",
+       "opciones": [
+        {
+         "clave": "buscar_totem",
+         "pasos": [
+          {
+           "v": "buscar",
+           "params": {
+            "n": 1,
+            "destino": "mano",
+            "filtro": "totem"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "generar_oro_totem_2",
+         "pasos": [
+          {
+           "v": "generar_oro",
+           "params": {
+            "n": 1,
+            "restriccion": {
+             "accion": "jugar_carta",
+             "tipo": "Tótems",
+             "coste_impreso_min": 2
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Activada de Vigilia (buscar Tótem o generar Oro) conectada y probada. Falta la activada de convertir un Tótem en un Aliado de Furia por el turno (conversion no expresable)."
+  },
+  "0076": {
+   "nombre": "Metatrón",
+   "texto": "Indestructible. Reduce su coste en un Oro por cada otra carta que tengas en tu mano, hasta un mínimo de 1. En tu Vigilia, una vez por turno, puedes buscar un Aliado o Tótem, de coste 3 o más en tu Castillo y ponerlo en tu mano o generar un Oro para jugar cartas de coste 3 o más.",
+   "activadas": [
+    {
+     "clave": "activada:metatron_buscar_o_oro",
+     "texto": "En tu Vigilia, una vez por turno, puedes buscar un Aliado o Tótem, de coste 3 o más en tu Castillo y ponerlo en tu mano o generar un Oro para jugar cartas de coste 3 o más.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "op": "elegir_entre",
+       "clave": "modo_metatron",
+       "opciones": [
+        {
+         "clave": "buscar_aliado_o_totem",
+         "pasos": [
+          {
+           "v": "buscar",
+           "params": {
+            "n": 1,
+            "destino": "mano",
+            "filtro": "aliado_o_totem_coste_3_o_mas"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "generar_oro_coste_3",
+         "pasos": [
+          {
+           "v": "generar_oro",
+           "params": {
+            "n": 1,
+            "restriccion": {
+             "accion": "jugar_carta",
+             "coste_impreso_min": 3
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Activada de Vigilia conectada y probada. Falta la reduccion de coste por cada otra carta en mano (D.COSTE, no conectada). Indestructible es impresa y la lee el motor."
+  },
+  "0123": {
+   "nombre": "Ángel Raziel",
+   "texto": "Si no controlas Aliados, reduce su coste en un Oro. Una vez por turno, puedes mostrar cartas del tope de tu Castillo hasta mostrar un Tótem y ponerlo en tu mano o generar un Oro para Tótem de coste 2 o más.",
+   "activadas": [
+    {
+     "clave": "activada:raziel_mostrar_totem_o_oro",
+     "texto": "Una vez por turno, puedes mostrar cartas del tope de tu Castillo hasta mostrar un Tótem y ponerlo en tu mano o generar un Oro para Tótem de coste 2 o más.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "op": "elegir_entre",
+       "clave": "modo_raziel",
+       "opciones": [
+        {
+         "clave": "mostrar_totem_a_mano",
+         "pasos": [
+          {
+           "op": "mostrar",
+           "params": {
+            "n": 1,
+            "filtro": "totem",
+            "destino": "mano",
+            "motivo": "raziel_mostrar_totem"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "generar_oro_totem_2",
+         "pasos": [
+          {
+           "v": "generar_oro",
+           "params": {
+            "n": 1,
+            "restriccion": {
+             "accion": "jugar_carta",
+             "tipo": "Tótems",
+             "coste_impreso_min": 2
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COSTE/D.ORO): reduce su coste en un Oro si no controlas Aliados; activada de una vez por turno que muestra hasta un Totem del Castillo a la mano o genera un Oro restringido a Totems de coste 2 o mas.",
+   "coste_propio": [
+    {
+     "clave": "coste:raziel_sin_aliados",
+     "texto": "Si no controlas Aliados, reduce su coste en un Oro.",
+     "efecto": "reducir",
+     "n": 1,
+     "minimo": 0,
+     "condicion": {
+      "tipo": "no_controlas",
+      "de": "aliado",
+      "n": 1
+     }
+    }
+   ]
+  }
+ }
+}

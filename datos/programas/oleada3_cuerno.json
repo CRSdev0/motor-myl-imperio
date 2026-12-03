@@ -1,0 +1,120 @@
+{
+ "_nota": "F4 oleada 3 / D.COSTE: #146 Cuerno de Titan (busqueda de Titan y ajuste temporal del coste en juego).",
+ "cartas": {
+  "0146": {
+   "nombre": "Cuerno de Titán",
+   "texto": "Una vez por turno, puedes Descartar una carta de tu mano para busca una carta Titán en tu Castillo, ponerla en tu mano y aumentar o disminuir el coste de hasta una carta en juego en un Oro. Tus Aliados Titán ganan 1 de Fuerza.",
+   "activadas": [
+    {
+     "clave": "activada:cuerno_titan_discarta_busca_y_ajusta",
+     "texto": "Una vez por turno, puedes Descartar una carta de tu mano para buscar una carta Titan en tu Castillo, ponerla en tu mano y aumentar o disminuir el coste de hasta una carta en juego en un Oro.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "descartar",
+      "n": 1,
+      "zona": "mano"
+     },
+     "opciones": [
+      {
+       "id": "aumentar",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "todo",
+         "n": 1,
+         "minimo": 0
+        }
+       ],
+       "programa": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "origen": "castillo_propio",
+          "destino": "mano",
+          "filtro": "nombre_titan"
+         }
+        },
+        {
+         "v": "modificar_coste_en_juego",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          },
+          "n": 1,
+          "signo": "aumentar",
+          "duracion": "permanente"
+         }
+        }
+       ]
+      },
+      {
+       "id": "disminuir",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "todo",
+         "n": 1,
+         "minimo": 0
+        }
+       ],
+       "programa": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "origen": "castillo_propio",
+          "destino": "mano",
+          "filtro": "nombre_titan"
+         }
+        },
+        {
+         "v": "modificar_coste_en_juego",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          },
+          "n": 1,
+          "signo": "disminuir",
+          "duracion": "permanente"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:cuerno_titan_aliados_titan_fuerza",
+     "texto": "Tus Aliados Titan ganan 1 de Fuerza.",
+     "ambito": "aliados_propios",
+     "filtro": {
+      "nombre": "titan"
+     },
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.COSTE/D.FUERZA): activada 1/turno con coste de Descartar una carta de la Mano que busca un Titan del Castillo a la Mano y AUMENTA o DISMINUYE en 1 Oro el coste en juego de hasta una carta (`modificar_coste_en_juego`, ahora INDEFINIDO: DAR 07:79-81, un efecto sin duracion es indefinido salvo Fuerza); y continua que da +1 Fuerza a tus Aliados Titan."
+  }
+ }
+}

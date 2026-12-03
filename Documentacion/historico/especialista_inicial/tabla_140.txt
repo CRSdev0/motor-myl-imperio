@@ -1,0 +1,140 @@
+| 022 | El Arca | etb, ventana_final | barajar, buscar, devolver_mano, mover_castillo, poner_oro_pagado, preventiva, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 025 | Trono del Cielo | etb | mirar_castillo, multiplicar_coste | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 026 | Trono del Dragón | etb, condicional | barajar, cambiar_fuerza, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 027 | Satanás | es_destruido, 1_por_turno, pago_especifico | devolver_mano, exhumar, generar_oro, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 028 | Miguel | etb, 1_por_turno | forzar_descarte, otorgar_imbloq, robar | Sí | No | Inmunidad a cancelación en Paso D (DAR 6.D) | DAR 7.2 (ETB) / DAR 6.C |
+| 029 | Gran Dragón | etb, 1_por_turno | barajar, fuerza_dinamica, poner_oro_pagado | Sí | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 030 | Ángel Gabriel | 1_por_turno, al_comienzo_de, al_comienzo_turno | anular, barajar, ganar_control, perder_habilidad, robar | No | No | Cambio de controlador; zona de salida = dueño (DAR 8) | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 031 | Semyazza | 1_por_turno, ventana_vigilia | barajar, buscar, cambiar_fuerza, mover_castillo, revelar_mano | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 032 | Cain | etb, hace_dano, descartar_para_jugar | barajar, buscar, mover_castillo, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 033 | Enoc | etb, 1_por_turno, condicional | cambiar_coste, destruir, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 034 | Rafael | etb, condicional | auto_retirar, barajar, mover_destierro, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 035 | Lucifer | 1_por_turno, pago_especifico | exhumar, generar_oro, mover_destierro, preventiva, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 043 | Espada del Juicio | etb | agrupar, auto_retirar, cambiar_fuerza, mover_destierro, otorgar_imbloq, permanente, robar | Sí | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 045 | Libro de Enoc | etb | barajar, cambiar_fuerza, mover_destierro, poner_oro_pagado, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 046 | Libro de Revelaciones | 1_por_turno, ventana_vigilia, condicional | cambiar_fuerza, mirar_castillo, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 047 | Belfegor | 1_por_turno, ventana_vigilia | buscar, cambiar_fuerza, mover_castillo, otorgar_furia, robar | Sí | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 048 | Zadquiel | ataque, 1_por_turno | devolver_mano, nombrar, otorgar_imbloq, preventiva | Sí | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 049 | Leviathan | etb, 1_por_turno, ventana_final | barajar, ganar_control, mover_destierro, robar | No | No | Cambio de controlador; zona de salida = dueño (DAR 8) | DAR 7.2 (ETB) / DAR 6.C |
+| 050 | Ángel Jofiel | 1_por_turno | forzar_descarte, mirar_castillo, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 051 | Sariel | 1_por_turno, pago_especifico | cambiar_fuerza, generar_oro, no_portar_arma | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 052 | Beleth | hace_dano, descartar_para_jugar | auto_retirar, barajar, buscar, cambiar_fuerza, mover_castillo | No | No | ninguna | DAR 6.D / 8 (Respuesta) |
+| 053 | Noé | etb, bloqueo, 1_por_turno | mirar_castillo, otorgar_furia | Sí | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 054 | Uriel | es_destruido, 1_por_turno | barajar, mover_destierro, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 055 | Belcebú | 1_por_turno, ventana_final | barajar, exhumar, ganar_control, mover_destierro, robar | No | No | Cambio de controlador; zona de salida = dueño (DAR 8) | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 064 | El Abismo | 1_por_turno | barajar, mover_destierro, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 067 | Behemot Colosal | etb, 1_por_turno | perder_habilidad, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 068 | Baphomet | etb | exhumar, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 069 | Mammon | etb, 1_por_turno | destruir | No | No | Excepción de coste mínimo 0 (DAR 8 Coste) | DAR 7.2 (ETB) / DAR 6.C |
+| 070 | Danel | etb, condicional | otorgar_furia, robar | Sí | No | Pérdida de texto total vs inmunidades (DAR 7.1 / 7.4) | DAR 7.2 (ETB) / DAR 6.C |
+| 071 | Camael | etb, descartar_para_jugar | barajar, buscar, forzar_descarte, mover_castillo | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 072 | Remiel | ataque, 1_por_turno | buscar, forzar_descarte, mover_castillo, otorgar_imbloq | Sí | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 073 | Dagon | etb | buscar, cambiar_fuerza, cambiar_raza, convertir_en, fuerza_dinamica, mover_castillo | Sí | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 074 | Caos | hace_dano, 1_por_turno | cambiar_coste, crear_carta | No | No | Cambio de tipo y zona efectiva (DAR 8 Convertir) | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 075 | Valefor | hace_dano, ventana_final | barajar, crear_carta, mirar_castillo | No | No | ninguna | DAR 5 (Fases) / 7.2 |
+| 076 | Metatrón | 1_por_turno, ventana_vigilia | buscar, cambiar_coste, mover_castillo, no_atacar | Sí | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 077 | Moloch | ventana_vigilia | barajar, imponer_regla | Sí | No | Obligación condicionada por restricciones (DAR 7.4) | DAR 5 (Fases) / 7.2 |
+| 078 | Chamuel | 1_por_turno, ventana_vigilia, ventana_final, pago_especifico | barajar, generar_oro, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 079 | Gadriel | etb | buscar, fuerza_a_cero, mover_castillo | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 080 | Armaros | etb, condicional | barajar, cambiar_coste, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 081 | Ezequiel | 1_por_turno | buscar, cambiar_fuerza, forzar_descarte, mover_castillo | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 082 | Gog | etb, hace_dano | agrupar, auto_retirar, barajar, buscar, cambiar_fuerza, mover_castillo, permanente | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 083 | Canaán | etb | buscar, cambiar_raza, convertir_en, mover_castillo | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 084 | Nimrod | hace_dano | barajar, bloquear_habilidades, mover_castillo, multiplicar_coste | No | No | ninguna | DAR 6.D / 8 (Respuesta) |
+| 085 | Cam | etb, al_comienzo_de | fuerza_a_cero, preventiva | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 086 | Elías | bloqueo | dano_reducido, no_atacar, robar | Sí | No | ninguna | DAR 6.D / 8 (Respuesta) |
+| 087 | Abel | 1_por_turno, ventana_vigilia | barajar, bloquear_habilidades, fuerza_dinamica, multiplicar_coste | Sí | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 088 | Matusalen | etb, al_comienzo_de | barajar, preventiva | No | No | Inmunidad a cancelación en Paso D (DAR 6.D) | DAR 7.2 (ETB) / DAR 6.C |
+| 089 | Abraham | al_comienzo_de, condicional | mirar_castillo, mover_destierro, robar | No | No | ninguna | DAR 5 (Fases) / 7.2 |
+| 090 | Juan de Patmos | etb, 1_por_turno, ventana_vigilia | auto_retirar, buscar, convertir_en, mover_castillo, perder_habilidad | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 091 | Lilith | etb | buscar, exhumar, mover_destierro, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 092 | Samael | etb | exhumar, mover_destierro | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 093 | Asmodeus | etb, 1_por_turno, pago_especifico | generar_oro, mover_destierro | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 108 | Lanza del Juramento | etb, descartar_para_jugar | otorgar_furia | Sí | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 109 | Cetro Demoniaco | 1_por_turno, pago_especifico, condicional | cambiar_coste, cambiar_fuerza, generar_oro, mover_destierro | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 110 | Monte Hermón | etb, 1_por_turno | buscar, cambiar_fuerza, mirar_castillo, mover_castillo | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 111 | Monte Meguido | etb, 1_por_turno | buscar, cambiar_fuerza, mover_castillo | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 112 | Diadema Angelical | etb | anular, auto_retirar, barajar, mover_destierro, preventiva, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 113 | Corona de la Bestia | 1_por_turno | anular, barajar, otorgar_furia, preventiva, robar | Sí | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 114 | Los Siete Sellos | se_resuelva | robar | No | No | ninguna | DAR 6.D / 8 (Respuesta) |
+| 115 | Libro de las Obras | etb, 1_por_turno | barajar, convertir_en, devolver_mano, perder_habilidad, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 116 | Tablas del Juramento | 1_por_turno, descartar_para_jugar | poner_oro_pagado | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 118 | Furfur | etb | mover_destierro, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 119 | Paladín de la Esperanza | etb | buscar, mover_castillo, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 120 | Raguel | etb | buscar, mover_castillo | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 121 | Tanin | etb | barajar, cambiar_coste, exhumar, mover_destierro | No | No | Excepción de coste mínimo 0 (DAR 8 Coste) | DAR 7.2 (ETB) / DAR 6.C |
+| 122 | Valac | etb | cambiar_coste, destruir | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 123 | Ángel Raziel | 1_por_turno, pago_especifico, condicional | buscar, cambiar_coste, generar_oro, mover_castillo | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 124 | Castiel | sale_del_juego, ventana_final | agrupar, barajar | No | No | ninguna | DAR 5 (Fases) / 7.2 |
+| 125 | Turiel | etb, ventana_final, al_comienzo_de, es_jugable_toda_fase | barajar, fuerza_a_cero | No | No | Ventana de inicio de fase 5.A-D | DAR 7.2 (ETB) / DAR 6.C |
+| 126 | Arakiel | es_destruido, 1_por_turno, descartar_para_jugar | barajar, permanente | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 127 | El Bandido Egipcio | etb | buscar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 129 | Los Señalados | ventana_final | dano_si_castillo, no_portar_arma, permanente | No | No | ninguna | DAR 5 (Fases) / 7.2 |
+| 130 | Sem | al_comienzo_de | dano_reducido | No | No | ninguna | DAR 5 (Fases) / 7.2 |
+| 131 | Lamec | etb | auto_retirar, mover_destierro, preventiva | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 133 | Azazel | etb, descartar_para_jugar | cambiar_raza, convertir_en, mover_destierro, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 134 | Azrael | etb | buscar, otorgar_imbloq, perder_habilidad, preventiva | Sí | No | Pérdida de texto total vs inmunidades (DAR 7.1 / 7.4) | DAR 7.2 (ETB) / DAR 6.C |
+| 142 | Cadenas del Abismo | 1_por_turno, ventana_vigilia, ventana_final | barajar, buscar, cambiar_fuerza, mover_castillo | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 143 | Puerta del Firmamento | 1_por_turno, ventana_vigilia, pago_especifico | buscar, convertir_en, generar_oro, mover_castillo | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 144 | Magog | 1_por_turno, ventana_vigilia | robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 145 | Llave del Abismo | 1_por_turno | cambiar_fuerza, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 146 | Cuerno de Titán | 1_por_turno | buscar, cambiar_fuerza, mover_castillo | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 147 | Marchosias | sale_del_juego, ventana_vigilia | robar | No | No | ninguna | DAR 5 (Fases) / 7.2 |
+| 148 | Demonios del Abismo | hace_dano, condicional | cambiar_coste, otorgar_imbloq | Sí | No | ninguna | DAR 6.D / 8 (Respuesta) |
+| 149 | Guardián del Tiempo | etb, 1_por_turno | dano_reducido, forzar_descarte | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 150 | Paladín del Fuego Blanco | etb | buscar, mover_castillo | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 151 | Azi Demoniaco | 1_por_turno, ventana_final | barajar, crear_carta, mover_destierro, poner_oro_pagado, preventiva | No | No | Cambio de tipo y zona efectiva (DAR 8 Convertir) | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 152 | Azi del Abismo | 1_por_turno | cambiar_fuerza, convertir_en, dano_reducido | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 153 | Sandalfón | 1_por_turno | barajar, cambiar_coste, mirar_castillo | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 154 | Abadón | etb, 1_por_turno | devolver_mano, mover_destierro | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 155 | Yehadiel | ventana_final | barajar, cambiar_coste, mover_destierro | No | No | Excepción de coste mínimo 0 (DAR 8 Coste) | DAR 5 (Fases) / 7.2 |
+| 156 | Yomiel | etb, es_destruido | barajar, buscar, mover_castillo, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 157 | Los Marcados | etb | auto_retirar, devolver_mano | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 158 | Cush | 1_por_turno | cambiar_raza, convertir_en, devolver_mano, mover_destierro, otorgar_imbloq | Sí | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 159 | Jafet | etb | auto_retirar, barajar, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 160 | Mártires  | ventana_final | bloquear_habilidades | No | No | ninguna | DAR 5 (Fases) / 7.2 |
+| 161 | Cuatro Esposas | 1_por_turno, ventana_vigilia, ventana_final, condicional | barajar, no_atacar, robar | Sí | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 163 | Nephilim Titánico | 1_por_turno | exhumar, mover_destierro, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 164 | Titán Abismal | etb, descartar_para_jugar | cambiar_coste, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 170 | Daga del Bandido | etb, ventana_vigilia | bloquear_habilidades, cambiar_fuerza, multiplicar_coste, poner_oro_pagado, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 171 | Alas de Angel | etb, condicional | otorgar_imbloq, otorgar_indestr, robar | Sí | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 172 | Garras de Demonio | etb, ventana_final | barajar, buscar, mover_castillo, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 173 | Altar del Juramento | etb | auto_retirar, devolver_mano, permanente | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 174 | Mar de Azufre | al_comienzo_de, es_jugable_toda_fase, descartar_para_jugar | preventiva | No | No | Ventana de inicio de fase 5.A-D | DAR 5 (Fases) / 7.2 |
+| 175 | Escamas de Azi | 1_por_turno, ventana_final | barajar, buscar, mover_castillo, mover_destierro, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 176 | Tesoro de Bandido | etb, ventana_vigilia, condicional | buscar, cambiar_fuerza, mover_castillo | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 177 | Lahmu Inmortal | hace_dano, descartar_para_jugar | mover_destierro | No | No | ninguna | DAR 6.D / 8 (Respuesta) |
+| 178 | Arturo de Bretaña | etb, 1_por_turno | buscar, exhumar, mover_castillo | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 179 | Wyrm de la Plaga | etb, 1_por_turno, condicional | robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 180 | Shango | 1_por_turno, ventana_vigilia, al_comienzo_de | convertir_en, perder_habilidad, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 182 | Príncipe Ur Nammu | 1_por_turno, ventana_vigilia | barajar, robar | No | No | Excepción de coste mínimo 0 (DAR 8 Coste) | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 183 | Herácles | etb | bloquear_habilidades, cambiar_fuerza | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 184 | Saltigue | etb | barajar, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 185 | Morgana | etb, ventana_vigilia | exhumar, mover_destierro, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 186 | Carro Egipcio | etb | buscar, cambiar_fuerza, mover_castillo, mover_destierro, otorgar_imbloq | Sí | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 187 | Hacha Danesa | 1_por_turno, ventana_vigilia | barajar, cambiar_fuerza, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 188 | Hacha de Seth | 1_por_turno, ventana_vigilia | barajar, buscar, cambiar_fuerza, mover_destierro | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 189 | Spada da Lato | etb | cambiar_fuerza, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 190 | Laboratorio Maldito | 1_por_turno, ventana_vigilia | auto_retirar, buscar, exhumar, mover_castillo | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 191 | Malleus Maleficarum | etb, al_comienzo_de | devolver_mano, nombrar | No | No | Pérdida de texto total vs inmunidades (DAR 7.1 / 7.4) | DAR 7.2 (ETB) / DAR 6.C |
+| 200 | Stonehenge | 1_por_turno, ventana_vigilia | devolver_mano, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 201 | Karakórum | 1_por_turno | barajar, cambiar_fuerza, mirar_castillo | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 202 | Xanadú | 1_por_turno, condicional | fuerza_a_cero, robar | No | No | Pérdida de texto total vs inmunidades (DAR 7.1 / 7.4) | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 203 | Arco del Triunfo | sale_del_juego | barajar, cambiar_fuerza, mover_destierro | No | No | ninguna | DAR 6.D / 8 (Respuesta) |
+| 204 | Túnel de Madriguera | 1_por_turno, ventana_vigilia, ventana_final, condicional | buscar, mover_castillo, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 205 | Laboratorio siniestro | 1_por_turno, ventana_vigilia | buscar, mover_castillo, mover_destierro, otorgar_furia | Sí | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 206 | Tumba de la Esperanza | 1_por_turno, ventana_final | agrupar, anular, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 210 | Compendium Maleficarum | al_comienzo_de | nombrar | No | No | ninguna | DAR 5 (Fases) / 7.2 |
+| 212 | Tetramorfo | etb, 1_por_turno | robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 213 | Salmón del Saber | al_comienzo_de | preventiva, robar | No | No | ninguna | DAR 5 (Fases) / 7.2 |
+| 214 | Carro de Sol | 1_por_turno | auto_retirar, otorgar_imbloq | Sí | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 215 | Yelmo Jepresh | 1_por_turno | auto_retirar, barajar, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 216 | Legión de Honor | 1_por_turno, ventana_vigilia | cambiar_fuerza | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 217 | Flor de Lis | etb | barajar, mirar_castillo | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 219 | Directorium Inquisitorum | etb | buscar, mover_castillo, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 221 | Was | etb, ventana_final, condicional | mirar_castillo | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 222 | Udjat | 1_por_turno, ventana_final | barajar, cambiar_fuerza, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 223 | Hem Hem Real | 1_por_turno | devolver_mano, robar | No | No | ninguna | DAR 7.2 / 7.3 / 7.5 (1/turno) |
+| 224 | Abu Simbel | etb | cambiar_fuerza, ganar_control | No | No | Cambio de controlador; zona de salida = dueño (DAR 8) | DAR 7.2 (ETB) / DAR 6.C |
+| 225 | Onsen | etb | auto_retirar, barajar, buscar, mover_castillo | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |
+| 226 | Hidromiel | etb | barajar, robar | No | No | ninguna | DAR 7.2 (ETB) / DAR 6.C |

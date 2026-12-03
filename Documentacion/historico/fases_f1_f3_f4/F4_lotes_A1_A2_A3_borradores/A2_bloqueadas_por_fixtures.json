@@ -1,0 +1,92 @@
+{
+ "cartas": {
+  "0003": {
+   "nombre": "Rafael",
+   "texto": "No puedes poner en juego más de un Rafael por turno. Si controlas Sacerdotes, puedes jugarlo de tu Destierro reduciendo su coste en un Oro. Cuando entra en juego, Baraja hasta una carta de coste 3 o menos o Roba dos cartas. Puedes Barajarlo para cancelar una habilidad o hacer que tu oponente Bote cuatro cartas.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:rafael_baraja_o_roba",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "elegir_entre",
+       "clave": "modo_baraja_o_roba",
+       "opciones": [
+        {
+         "clave": "barajar_una",
+         "pasos": [
+          {
+           "v": "barajar",
+           "params": {
+            "n": 1,
+            "objetivo": "en_juego",
+            "filtro": "coste_3_o_menos"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "barajar_ninguna",
+         "pasos": [
+          {
+           "v": "barajar",
+           "params": {
+            "n": 0,
+            "objetivo": "en_juego",
+            "filtro": "coste_3_o_menos"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "robar_dos",
+         "pasos": [
+          {
+           "v": "robar",
+           "params": {
+            "n": 2
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la clausula ETB «Baraja hasta una carta de coste 3 o menos o Roba dos cartas» (sin zona = en juego de ambos, ECL-012 Q1; «hasta una» codificado como dos opciones, una y ninguna). Faltan: limite de un Rafael por turno, jugarlo desde el Destierro si controlas Sacerdotes y la activada de Barajarlo para cancelar una habilidad o que el oponente Bote cuatro. #034 es su reimpresion (generada)."
+  },
+  "0113": {
+   "nombre": "Corona de la Bestia",
+   "texto": "Una vez por turno, puedes Robar una carta y Barajar una carta de tu mano. Cuando lo uses para pagar el coste de un Aliado de coste 2 o menos, si atacaste con dos o más Aliados en tu turno anterior, ese Aliado no puede ser Anulado y entra en juego con Furia.",
+   "activadas": [
+    {
+     "clave": "activada:corona_robar_y_barajar_mano",
+     "texto": "Una vez por turno, puedes Robar una carta y Barajar una carta de tu mano.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      },
+      {
+       "v": "barajar",
+       "params": {
+        "n": 1,
+        "objetivo": "mano"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la activada «Una vez por turno, puedes Robar una carta y Barajar una carta de tu mano». Falta la clausula de pagar el coste de un Aliado de coste 2 o menos (no puede ser Anulado y entra con Furia si atacaste con dos o mas Aliados el turno anterior)."
+  }
+ }
+}

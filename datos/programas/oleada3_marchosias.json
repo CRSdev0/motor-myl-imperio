@@ -1,0 +1,47 @@
+{
+ "_nota": "F4 oleada 3 / D.CONVERTIR: #147 Marchosias.",
+ "cartas": {
+  "0147": {
+   "nombre": "Marchosias",
+   "texto": "En tu Vigilia, puedes Botar dos cartas para jugarlo desde tu Cementerio pagando su coste. Cuando entra en juego, puedes convertir hasta una carta de los Cementerios en un Aliado Bestia de Fuerza 2 con la habilidad “Furia” y ponlo en juego bajo tu control.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:marchosias_bestia_furia",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "poner_en_juego",
+       "params": {
+        "n": 1,
+        "desde": "cementerio",
+        "alcance": "ambos",
+        "hasta": true,
+        "conversion": {
+         "a": "aliado",
+         "raza": "bestia",
+         "fuerza": 2,
+         "habilidad": {
+          "texto": "Furia.",
+          "keywords": [
+           "furia"
+          ]
+         }
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (ECL-009 D2 + CP-101): ?puedes Botar dos cartas para jugarlo desde tu Cementerio pagando su coste? es Exhumar con coste adicional de Botar dos, pagado en el Paso B (no es una activada ni dano); al entrar, HASTA una carta de los Cementerios entra en juego bajo tu control como Aliado Bestia de Fuerza 2 con Furia.",
+   "exhumar_con_coste": {
+    "accion": "botar",
+    "n": 2,
+    "texto": "Botar dos cartas para jugarlo desde tu Cementerio"
+   }
+  }
+ }
+}

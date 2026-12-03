@@ -1,0 +1,98 @@
+{
+ "cartas": {
+  "0251": {
+   "nombre": "La Ira de Dios",
+   "texto": "Cuando se resuelva, Barájalo en tu Castillo.\nRedirige un efecto que fuera a afectar a una carta a otro objetivo válido del mismo controlador y tu oponente Destierra una carta de su mano. \nCuando lo Botes, puedes Desterrarlo para subir un Aliado de tu Cementerio a tu mano.",
+   "resolucion_talisman": {
+    "destino_final": "barajar_castillo",
+    "respuesta": {
+     "categoria": "redirigir",
+     "evento": "afectar_carta"
+    },
+    "objetivos_declaracion": [
+     {
+      "clave": "objeto",
+      "clase": "accion_prevenible",
+      "de": "cualquiera",
+      "evento": "afectar_carta",
+      "n": 1,
+      "minimo": 1
+     },
+     {
+      "clave": "nuevo",
+      "clase": "objetivo_redirigido",
+      "de_objeto": "objeto"
+     }
+    ],
+    "programa": [
+     {
+      "v": "redirigir",
+      "params": {
+       "carta": {
+        "ref": "objeto"
+       },
+       "hacia": {
+        "ref": "nuevo"
+       }
+      }
+     },
+     {
+      "v": "desterrar",
+      "params": {
+       "n": 1,
+       "zonas": [
+        "mano"
+       ],
+       "a": "rival"
+      }
+     }
+    ]
+   },
+   "programa": [
+    {
+     "evento": "movida",
+     "clave": "movida:ira_de_dios_botada_desterrarlo_para_subir_aliado",
+     "opcional": true,
+     "cuando": {
+      "de": [
+       "Castillo"
+      ],
+      "causa": "botada"
+     },
+     "condiciones": [
+      {
+       "tipo": "carta_en_zona",
+       "zona": "cementerio",
+       "de": "aliado",
+       "n": 1
+      }
+     ],
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "pagar_coste_disparador"
+      },
+      {
+       "v": "subir",
+       "params": {
+        "n": 1,
+        "origen": "cementerio",
+        "destino": "mano",
+        "filtro": "aliado",
+        "a": "propio"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 / #251): «Cuando se resuelva, Barájalo en tu Castillo» (destino_final barajar_castillo); respuesta `redirigir` con dos ranuras del Paso A (objetivo original `accion_prevenible` y alternativo `objetivo_redirigido` del mismo controlador) que sustituye el objetivo del efecto respondido, y el oponente Destierra una carta de su Mano (elige él); disparada `movida` al ser Botado (cualquier causa de Botar) que, pagando Desterrarlo, sube un Aliado del Cementerio a la Mano. Interpretación conservadora en AMB-130."
+  }
+ }
+}

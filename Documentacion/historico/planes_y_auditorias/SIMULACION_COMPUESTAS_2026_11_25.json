@@ -1,0 +1,12 @@
+{
+ "partidas": 400,
+ "desde": 100000,
+ "resumen": {
+  "ok": 400
+ },
+ "segundos": 360.16,
+ "turno_medio": 16.5,
+ "turno_max": 30,
+ "pasos_medios": 120.0,
+ "fallos": []
+}

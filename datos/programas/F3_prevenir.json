@@ -1,0 +1,614 @@
+{
+ "cartas": {
+  "0128": {
+   "nombre": "Hijo de la bestia",
+   "texto": "Furia.\nPuedes Desterrar este Aliado en juego o pagar un Oro y Desterrarlo de tu mano para prevenir que un Aliado en juego sea afectado por un efecto oponente.",
+   "activadas": [
+    {
+     "clave": "activada:hijo_desterrar_en_juego_para_prevenir",
+     "texto": "Puedes Desterrar este Aliado en juego para prevenir que un Aliado en juego sea afectado por un efecto oponente.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "respuesta": {
+      "categoria": "prevenir"
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "objeto",
+       "clase": "accion_prevenible",
+       "de": "cualquiera",
+       "n": 1,
+       "filtro": "aliado"
+      }
+     ],
+     "programa": [
+      {
+       "v": "prevenir",
+       "params": {
+        "carta": {
+         "ref": "objeto"
+        }
+       }
+      }
+     ],
+     "requiere_tipo": "aliado"
+    },
+    {
+     "clave": "activada:hijo_oro_y_desterrar_de_mano_para_prevenir",
+     "texto": "Puedes pagar un Oro y Desterrarlo de tu mano para prevenir que un Aliado en juego sea afectado por un efecto oponente.",
+     "zona": "mano",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true,
+      "oro": 1
+     },
+     "respuesta": {
+      "categoria": "prevenir"
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "objeto",
+       "clase": "accion_prevenible",
+       "de": "cualquiera",
+       "n": 1,
+       "filtro": "aliado"
+      }
+     ],
+     "programa": [
+      {
+       "v": "prevenir",
+       "params": {
+        "carta": {
+         "ref": "objeto"
+        }
+       }
+      }
+     ],
+     "requiere_tipo": "aliado"
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: Furia es palabra clave de texto_flags y la activada de prevención tiene sus dos formas (Desterrarlo en juego, o pagar un Oro y Desterrarlo de la mano). La prevención es el evento afectar_carta de ECL-009 (alcance: el Aliado elegido en el Paso A de la respuesta frente a los efectos del marco prevenido; F3 etapa 8, CP-078)."
+  },
+  "0022": {
+   "nombre": "El Arca",
+   "texto": "Cuando entra en juego, puedes Robar dos cartas o pagar un Oro para buscar un Oro en tu Castillo y ponerlo en tu Oro Pagado. Puedes Barajarlo para prevenir que una carta sea afectada por un efecto oponente. En tu Fase Final, Baraja hasta dos cartas de los Cementerios por cada Tótem que controles.",
+   "activadas": [
+    {
+     "clave": "activada:arca_baraja_para_prevenir",
+     "texto": "Puedes Barajarlo para prevenir que una carta sea afectada por un efecto oponente.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "fuente": true
+     },
+     "respuesta": {
+      "categoria": "prevenir"
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "objeto",
+       "clase": "accion_prevenible",
+       "de": "cualquiera",
+       "n": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "prevenir",
+       "params": {
+        "carta": {
+         "ref": "objeto"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COMPUESTA/D.CANT): al entrar, elige Robar dos o pagar un Oro para buscar un Oro del Castillo y ponerlo en tu Oro Pagado (modos con coste); puedes Barajarlo para prevenir que una carta sea afectada; en tu Fase Final, Baraja hasta dos cartas de los Cementerios por cada Totem que controles.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:arca_robar_o_pagar_oro",
+     "modos_declaracion": [
+      {
+       "id": "robar_dos",
+       "pasos": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
+      },
+      {
+       "id": "pagar_oro_y_buscar",
+       "coste": {
+        "tipo": "oro",
+        "n": 1
+       },
+       "pasos": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "origen": "castillo_propio",
+          "destino": "oro_pagado",
+          "filtro": "oro"
+         }
+        }
+       ]
+      }
+     ],
+     "opcional": true
+    },
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:arca_baraja_por_totem",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": {
+         "tipo": "conteo",
+         "zona": "en_juego",
+         "a": "propio",
+         "filtro": "totem",
+         "multiplicador": 2
+        },
+        "hasta": true,
+        "objetivo": "cementerio",
+        "de": "cualquiera"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0008": {
+   "nombre": "Lucifer",
+   "texto": "Exhumar. Una vez por turno, puedes Descartar una carta para prevenir que otra carta sea afectada por un efecto oponente o generar un Oro para Aliados. Una vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta.",
+   "activadas": [
+    {
+     "clave": "activada:lucifer_descartar_para_prevenir_o_oro",
+     "texto": "Una vez por turno, puedes Descartar una carta para prevenir que otra carta sea afectada por un efecto oponente o generar un Oro para Aliados.",
+     "opciones": [
+      {
+       "id": "prevenir",
+       "coste": {
+        "tipo": "accion",
+        "accion": "descartar",
+        "n": 1
+       },
+       "respuesta": {
+        "categoria": "prevenir"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "objeto",
+         "clase": "accion_prevenible",
+         "de": "cualquiera",
+         "n": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "prevenir",
+         "params": {
+          "carta": {
+           "ref": "objeto"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "generar_oro",
+       "coste": {
+        "tipo": "accion",
+        "accion": "descartar",
+        "n": 1
+       },
+       "programa": [
+        {
+         "v": "generar_oro",
+         "params": {
+          "n": 1,
+          "restriccion": {
+           "accion": "jugar_carta",
+           "tipo": "Aliados"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "clave": "activada:lucifer_juega_aliado_destierro_rival",
+     "texto": "Una vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta.",
+     "limite": "en_tu_turno",
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "destierro"
+       ],
+       "de": "rival",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 0,
+       "jugable": {
+        "sin_coste": false
+       }
+      }
+     ],
+     "programa": [
+      {
+       "v": "jugar",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        }
+       }
+      },
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 2,
+        "a": "rival",
+        "zonas": [
+         "fondo_castillo"
+        ]
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: Exhumar es palabra clave de texto_flags; la activada de Descartar con dos modos (prevenir en el Paso D, o generar un Oro para jugar Aliados) y la activada «Una vez en tu turno» que juega hasta un Aliado del Destierro oponente (objetivo del Paso A, ECL-021), Destierra dos cartas del fondo del Castillo oponente y Roba una carta."
+  },
+  "0017": {
+   "nombre": "Lucifer",
+   "texto": "Exhumar.\nUna vez por turno, puedes Descartar una carta para prevenir que una carta sea afectada por un efecto oponente o generar un Oro para Aliados.\nUna vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta.",
+   "activadas": [
+    {
+     "clave": "activada:lucifer_descartar_para_prevenir_o_oro",
+     "texto": "Una vez por turno, puedes Descartar una carta para prevenir que una carta sea afectada por un efecto oponente o generar un Oro para Aliados.",
+     "opciones": [
+      {
+       "id": "prevenir",
+       "coste": {
+        "tipo": "accion",
+        "accion": "descartar",
+        "n": 1
+       },
+       "respuesta": {
+        "categoria": "prevenir"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "objeto",
+         "clase": "accion_prevenible",
+         "de": "cualquiera",
+         "n": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "prevenir",
+         "params": {
+          "carta": {
+           "ref": "objeto"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "generar_oro",
+       "coste": {
+        "tipo": "accion",
+        "accion": "descartar",
+        "n": 1
+       },
+       "programa": [
+        {
+         "v": "generar_oro",
+         "params": {
+          "n": 1,
+          "restriccion": {
+           "accion": "jugar_carta",
+           "tipo": "Aliados"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "clave": "activada:lucifer_juega_aliado_destierro_rival",
+     "texto": "Una vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta.",
+     "limite": "en_tu_turno",
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "destierro"
+       ],
+       "de": "rival",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 0,
+       "jugable": {
+        "sin_coste": false
+       }
+      }
+     ],
+     "programa": [
+      {
+       "v": "jugar",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        }
+       }
+      },
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 2,
+        "a": "rival",
+        "zonas": [
+         "fondo_castillo"
+        ]
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: Exhumar es palabra clave de texto_flags; la activada de Descartar con dos modos (prevenir en el Paso D, o generar un Oro para jugar Aliados) y la activada «Una vez en tu turno» que juega hasta un Aliado del Destierro oponente (objetivo del Paso A, ECL-021), Destierra dos cartas del fondo del Castillo oponente y Roba una carta."
+  },
+  "0268": {
+   "nombre": "Jinete del Hambre",
+   "texto": "Exhumar. Indestructible.\nUna vez por turno, puedes Desterrar una carta de tu mano para prevenir que un Jinete salga del juego o Robar una carta. Si controlas otro Jinete, además tu oponente Descarta una carta.\nSi controlas cuatro Aliados Jinete, tu oponente puede utilizar hasta tres habilidades por turno.",
+   "activadas": [
+    {
+     "clave": "activada:hambre_desterrar_para_prevenir_jinete",
+     "texto": "Una vez por turno, puedes Desterrar una carta de tu mano para prevenir que un Jinete salga del juego o Robar una carta. Si controlas otro Jinete, además tu oponente Descarta una carta.",
+     "opciones": [
+      {
+       "id": "prevenir",
+       "coste": {
+        "tipo": "accion",
+        "accion": "desterrar",
+        "n": 1,
+        "zona": "Mano"
+       },
+       "respuesta": {
+        "categoria": "prevenir",
+        "evento": "salir_del_juego"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "objeto",
+         "clase": "accion_prevenible",
+         "evento": "salir_del_juego",
+         "de": "cualquiera",
+         "origen": "cualquiera",
+         "filtro": "jinete",
+         "n": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "prevenir",
+         "params": {
+          "carta": {
+           "ref": "objeto"
+          }
+         }
+        },
+        {
+         "op": "si",
+         "condicion": {
+          "t": "controlas_otro",
+          "de": "aliado",
+          "n": 1,
+          "filtro": {
+           "tipo": "jinete"
+          }
+         },
+         "entonces": [
+          {
+           "v": "descartar",
+           "params": {
+            "n": 1,
+            "a": "rival"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "robar",
+       "coste": {
+        "tipo": "accion",
+        "accion": "desterrar",
+        "n": 1,
+        "zona": "Mano"
+       },
+       "programa": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 1
+         }
+        },
+        {
+         "op": "si",
+         "condicion": {
+          "t": "controlas_otro",
+          "de": "aliado",
+          "n": 1,
+          "filtro": {
+           "tipo": "jinete"
+          }
+         },
+         "entonces": [
+          {
+           "v": "descartar",
+           "params": {
+            "n": 1,
+            "a": "rival"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Parcial (ECL-024): conectados el modo «prevenir que un Jinete salga del juego» (evento salir_del_juego en combate y frente a efectos, incluido Subir a la Mano; CP-079), el modo «Robar una carta» y «Si controlas otro Jinete, ademas tu oponente Descarta una carta» en AMBOS modos (otro Jinete excluye a la propia carta, se comprueba en el Paso E; en el modo prevenir se resuelve aunque la prevencion quede sin efecto). FALTA la continua «Si controlas cuatro Aliados Jinete, tu oponente puede utilizar hasta tres habilidades por turno» (limite de habilidades del oponente, sin infraestructura)."
+  },
+  "0276": {
+   "nombre": "Colapso Global",
+   "texto": "En respuesta a que tu oponente fuera a mirar tu mano o buscar cartas en un Castillo, puedes Desterrar una carta de tu mano para jugarlo sin pagar su coste. \nPrevén que tu oponente mire tu mano o busque cartas y tú Robas una carta.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "respuesta": {
+     "categoria": "prevenir",
+     "evento": "mirar_mano_o_buscar"
+    },
+    "programa": [
+     {
+      "v": "prevenir",
+      "params": {
+       "evento": "mirar_mano_o_buscar"
+      }
+     },
+     {
+      "v": "robar",
+      "params": {
+       "n": 1
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (ECL-024, ECL-010 E.COLAPSO). Segunda frase: previene TODAS las miradas de la Mano y TODAS las busquedas del oponente en ese marco, en cualquier zona (evento mirar_mano_o_buscar, CP-080), y Roba una carta aunque la prevencion no tenga efecto. Primera frase: la via gratuita es un coste alternativo en datos/costes_alternativos.json (Desterrar una carta de tu mano), solo si el efecto mira tu Mano o busca en un Castillo con la zona conocida en el Paso D."
+  }
+ },
+ "extensiones": {
+  "0245": {
+   "activadas": [
+    {
+     "clave": "activada:custodios_baraja_arma_para_prevenir",
+     "texto": "Una vez por turno, puedes Barajar un Arma que controles o de tu mano para prevenir un efecto que fuera a afectar una de tus cartas.",
+     "opciones": [
+      {
+       "id": "arma_en_juego_o_mano",
+       "coste": {
+        "tipo": "accion",
+        "accion": "barajar",
+        "n": 1,
+        "filtro": "arma",
+        "o_en_juego": true
+       },
+       "respuesta": {
+        "categoria": "prevenir"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "objeto",
+         "clase": "accion_prevenible",
+         "de": "propio",
+         "n": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "prevenir",
+         "params": {
+          "carta": {
+           "ref": "objeto"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo_carta": true,
+   "pendiente": "Carta completa (F3 etapa 8C-3). ETB opcional (jugar un Arma de coste 2 o menos desde la mano o el Cementerio sin pagar su coste), Furia e Imbloqueable (palabras clave) y la activada de prevencion: Barajar un Arma que controles o de tu mano (coste Barajar con o_en_juego, ECL-009 D9.3), una vez por turno, para prevenir un efecto que fuera a afectar una de tus cartas."
+  },
+  "0131": {
+   "activadas": [
+    {
+     "clave": "activada:lamec_oro_y_desterrar_para_prevenir_oro",
+     "texto": "Puedes pagar un Oro y Desterrarlo de tu mano o Cementerio para prevenir que un Oro sea puesto en juego por un efecto oponente.",
+     "zona": [
+      "mano",
+      "cementerio"
+     ],
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true,
+      "oro": 1
+     },
+     "respuesta": {
+      "categoria": "prevenir",
+      "evento": "oro_puesto_en_juego"
+     },
+     "programa": [
+      {
+       "v": "prevenir",
+       "params": {
+        "evento": "oro_puesto_en_juego"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: ETB (cada jugador Destierra dos cartas de su mano) y la activada de prevencion desde la Mano o el Cementerio (evento oro_puesto_en_juego sin objeto carta, F3 etapa 8B, CP-080). Alcance (ECL-024): previene UN solo Oro del efecto oponente (el resto del paso entra) y, contra «buscar un Oro y ponerlo en Oro Pagado», solo impide la entrada: la busqueda y el barajado ocurren y el Oro queda donde estaba."
+  }
+ }
+}

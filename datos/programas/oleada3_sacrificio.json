@@ -1,0 +1,144 @@
+{
+ "_nota": "F4 oleada 3 / D.RESP: #272 Sacrificio Solar (Talisman de coste 0: anular/cancelar una jugada o habilidad de coste 0 o jugada sin pagar, y activada de mano con Oro + barajarse para desterrar/barajar y robar).",
+ "cartas": {
+  "0272": {
+   "nombre": "Sacrificio Solar",
+   "texto": "Única.\nAnula o cancela la habilidad de una carta de coste 0 o jugada sin pagar su coste este turno.\nPuedes pagar un Oro y Barajar esta carta desde tu mano para Desterrar o Barajar una carta de coste 2 o menos y Robar una carta.",
+   "resolucion_talisman": {
+    "modos_declaracion": [
+     {
+      "id": "anular",
+      "respuesta": {
+       "categoria": "anular"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "jugada",
+        "clase": "jugada_en_curso",
+        "de": "cualquiera",
+        "filtro": "coste_0_o_sin_pagar"
+       }
+      ],
+      "programa": [
+       {
+        "v": "anular",
+        "params": {
+         "carta": {
+          "ref": "jugada"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "cancelar",
+      "respuesta": {
+       "categoria": "cancelar"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "habilidad",
+        "clase": "habilidad_en_curso",
+        "de": "cualquiera",
+        "filtro": "coste_0_o_sin_pagar",
+        "zonas_fuente": "cualquiera"
+       }
+      ],
+      "programa": [
+       {
+        "v": "cancelar",
+        "params": {
+         "carta": {
+          "ref": "habilidad"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "activadas": [
+    {
+     "clave": "activada:sacrificio_solar_desterrar_o_barajar",
+     "texto": "Puedes pagar un Oro y Barajar esta carta desde tu mano para Desterrar o Barajar una carta de coste 2 o menos y Robar una carta.",
+     "zona": "mano",
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "fuente": true,
+      "oro": 1
+     },
+     "opciones": [
+      {
+       "id": "desterrar",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "coste_2_o_menos",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "desterrar",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          }
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 1
+         }
+        }
+       ]
+      },
+      {
+       "id": "barajar",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "coste_2_o_menos",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "barajar",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          }
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 1
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.RESP/D.COSTE): Talisman de coste 0 y Unica (texto_flags). Como respuesta, elige entre Anular la jugada en curso o Cancelar la habilidad en curso de una carta de coste 0 o jugada sin pagar su coste este turno (`jugada_en_curso`/`habilidad_en_curso` con el filtro `coste_0_o_sin_pagar`). Desde la mano, por 1 Oro y barajarse a si mismo, elige Desterrar o Barajar una carta de coste <=2 en juego y Roba una."
+  }
+ }
+}

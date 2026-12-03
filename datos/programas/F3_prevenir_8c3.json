@@ -1,0 +1,60 @@
+{
+ "cartas": {
+  "0102": {
+   "nombre": "Dos de cada uno",
+   "texto": "Busca dos cartas del mismo tipo que no sea Talismán en tu Castillo y ponlas en tu mano. Puedes pagar un Oro y Desterrarlo de tu mano para prevenir que hasta dos cartas de coste 1 o menos sean afectadas por un efecto oponente.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "buscar",
+      "params": {
+       "n": 2,
+       "destino": "mano",
+       "origen": "castillo_propio",
+       "filtro": "no_talisman_mismo_tipo_entre_ellas"
+      }
+     }
+    ]
+   },
+   "activadas": [
+    {
+     "clave": "activada:dos_de_cada_uno_oro_y_desterrar_de_mano_para_prevenir",
+     "texto": "Puedes pagar un Oro y Desterrarlo de tu mano para prevenir que hasta dos cartas de coste 1 o menos sean afectadas por un efecto oponente.",
+     "zona": "mano",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true,
+      "oro": 1
+     },
+     "respuesta": {
+      "categoria": "prevenir"
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "objeto",
+       "clase": "accion_prevenible",
+       "de": "cualquiera",
+       "n": 2,
+       "filtro": "coste_1_o_menos"
+      }
+     ],
+     "programa": [
+      {
+       "v": "prevenir",
+       "params": {
+        "carta": {
+         "ref": "objeto"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F3 etapa 8C-3). Efecto: busca dos cartas del mismo tipo que no sea Talisman en tu Castillo y las pone en tu mano (filtro relacional no_talisman_mismo_tipo_entre_ellas; en zona privada se puede fallar). Activada desde la Mano (como #128): pagar un Oro y Desterrarlo para prevenir que hasta dos cartas de coste 1 o menos sean afectadas por un efecto oponente (al menos una prevenible, ECL-009 Q16.4)."
+  }
+ }
+}

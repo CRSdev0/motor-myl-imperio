@@ -1,0 +1,158 @@
+{
+ "_nota": "F4 oleada 3 / D.REST: #287 Espada Divina (aura de portador y disparada modal de destruccion con suma de costes).",
+ "cartas": {
+  "0287": {
+   "nombre": "Espada Divina",
+   "texto": "El portador gana 2 de Fuerza y Furia.\nCuando entra en juego o su portador ataque, Destruye una carta en juego que no sea Oro o hasta dos Tótem cuyos costes sumen hasta 3, Roba una carta y tu oponente Bota tres cartas.\nSi controlas dos o más Armas esta habilidad no puede ser cancelada.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:espada_divina_destruye_roba_bota",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "elegir_entre",
+       "clave": "espada_divina_modo",
+       "texto": "Destruye una carta en juego que no sea Oro o hasta dos Totem cuyos costes sumen hasta 3.",
+       "opciones": [
+        {
+         "clave": "carta",
+         "pasos": [
+          {
+           "v": "destruir",
+           "params": {
+            "n": 1,
+            "filtro": "no_oro",
+            "a": "todos"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "totems",
+         "pasos": [
+          {
+           "v": "destruir",
+           "params": {
+            "n": 2,
+            "filtro": "totem",
+            "a": "todos",
+            "hasta": true,
+            "suma_coste_max": 3
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      },
+      {
+       "v": "botar",
+       "params": {
+        "n": 3,
+        "a": "rival"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "ataque",
+     "clave": "ataque:espada_divina_destruye_roba_bota",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "elegir_entre",
+       "clave": "espada_divina_modo",
+       "texto": "Destruye una carta en juego que no sea Oro o hasta dos Totem cuyos costes sumen hasta 3.",
+       "opciones": [
+        {
+         "clave": "carta",
+         "pasos": [
+          {
+           "v": "destruir",
+           "params": {
+            "n": 1,
+            "filtro": "no_oro",
+            "a": "todos"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "totems",
+         "pasos": [
+          {
+           "v": "destruir",
+           "params": {
+            "n": 2,
+            "filtro": "totem",
+            "a": "todos",
+            "hasta": true,
+            "suma_coste_max": 3
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      },
+      {
+       "v": "botar",
+       "params": {
+        "n": 3,
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:espada_divina_portador",
+     "texto": "El portador gana 2 de Fuerza y Furia.",
+     "ambito": "portador",
+     "requiere_tipo": "arma",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 2
+      },
+      {
+       "tipo": "keyword",
+       "keyword": "furia"
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:espada_divina_no_cancelable",
+     "texto": "Si controlas dos o mas Armas esta habilidad no puede ser cancelada.",
+     "prohibe": "ser_cancelado",
+     "objetivo": "habilidades_de_si_misma",
+     "condiciones": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "arma",
+       "n": 2
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.KWTEMP/D.REST): el portador gana 2 de Fuerza y Furia (`continuas` ambito `portador`); al entrar en juego o cuando su portador ataque, elige entre Destruir una carta en juego que no sea Oro o hasta dos Totem cuyos costes sumen hasta 3 (`elegir_entre` + `destruir` con `hasta` y `suma_coste_max`), luego Roba una y el oponente Bota tres. Si controlas dos o mas Armas la habilidad no puede ser cancelada (restriccion `ser_cancelado` `habilidades_de_si_misma`)."
+  }
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "_nota": "F4 D.MOSTRAR/D.RESP: #301 Escritura Sagrada. ETB que revela las dos primeras cartas del Castillo propio y concede un permiso temporal de jugarlas desde ahi pagando su coste (coste impreso >= 1), con Oros opcionales al fondo; activada de respuesta que se sube a la Mano o se convierte en Oro sin habilidad para prevenir el proximo dano recibido. Ver AMB-128.",
+ "cartas": {
+  "0301": {
+   "nombre": "Escritura Sagrada",
+   "texto": "Cuando entra en juego, juega mostrando las primeras dos cartas de tu Castillo y puedes jugar cartas de coste 1 o más de ahí pagando su coste, por el turno. Si muestras Oros, puedes ponerlos en el fondo de tu Castillo.\nPuedes subirlo a tu mano o convertirlo en un Oro sin habilidad para prevenir recibir daño.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:escritura_sagrada_mostrar_dos_jugables",
+     "v": "revelar_jugable",
+     "params": {
+      "n": 2,
+      "de": "propio",
+      "coste_min": 1,
+      "oros_al_fondo": true,
+      "motivo": "escritura_sagrada_etb"
+     }
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:escritura_sagrada_subir_para_prevenir",
+     "texto": "Puedes subirlo a tu mano para prevenir recibir dano.",
+     "respuesta": {
+      "categoria": "prevenir",
+      "evento": "dano_combate"
+     },
+     "programa": [
+      {
+       "v": "subir",
+       "params": {
+        "fuente_propia": true
+       }
+      },
+      {
+       "v": "prevenir_proximo_dano",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "clave": "activada:escritura_sagrada_convertir_para_prevenir",
+     "texto": "Puedes convertirlo en un Oro sin habilidad para prevenir recibir dano.",
+     "respuesta": {
+      "categoria": "prevenir",
+      "evento": "dano_combate"
+     },
+     "programa": [
+      {
+       "v": "convertir",
+       "params": {
+        "carta": "fuente",
+        "a": "oro",
+        "sin_habilidad": true,
+        "duracion": "permanente"
+       }
+      },
+      {
+       "v": "prevenir_proximo_dano",
+       "params": {}
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (E.ESCRITURA, adoptado): durante el turno se muestran dinamicamente las dos primeras cartas interactuables del Castillo propio; se pueden jugar las de coste impreso >=1 pagando su coste y en su momento legal, con permiso renovado al cambiar el tope. Cada Oro que aparece en el tope se puede mandar al fondo; al terminar el turno se baraja el Castillo. Activadas de respuesta: subir esta carta o convertirla en un Oro sin habilidad para prevenir el proximo dano."
+  }
+ }
+}

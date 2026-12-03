@@ -1,0 +1,535 @@
+{
+ "cartas": {
+  "0016": {
+   "nombre": "Semyazza",
+   "texto": "Indesterrable. En tu Vigilia, una vez por turno, puedes Barajar una carta que no sea Oro o buscar un Aliado en tu Castillo y ponerlo en tu mano. Una vez por turno, tu oponente muestra su mano. Baraja una carta de ahí que no sea Oro. Los Aliados oponentes pierden 2 de Fuerza.",
+   "continuas": [
+    {
+     "clave": "cont:semyazza_aliados_oponentes_menos2",
+     "texto": "Los Aliados oponentes pierden 2 de Fuerza.",
+     "ambito": "aliados_oponentes",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": -2
+      }
+     ]
+    }
+   ],
+   "completo": false,
+   "completo_carta": true,
+   "pendiente": "Carta completa: Indesterrable (impresa), continua de Fuerza y las dos activadas (Barajar una carta que no sea Oro [sin zona = en juego, ECL-012 Q1] o buscar un Aliado; el oponente muestra su mano y se baraja una carta de ahí que no sea Oro). U1 (ECL-013 Q1): en la primera activada la opción (barajar o buscar) y su objetivo se eligen en el Paso A (ECL-012 Q7; DAR 07:50-53), antes del coste, y se revalidan al resolver; la carta de la mano rival que se baraja es una elección de resolución tras hacer pública la zona (ECL-007), no un objetivo del Paso A.",
+   "activadas": [
+    {
+     "clave": "activada:semyazza_barajar_o_buscar",
+     "texto": "En tu Vigilia, una vez por turno, puedes Barajar una carta que no sea Oro o buscar un Aliado en tu Castillo y ponerlo en tu mano.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "barajar_no_oro",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta_no_oro",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "no_oro",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "barajar",
+         "params": {
+          "carta": {
+           "ref": "carta_no_oro"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "buscar_aliado",
+       "programa": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "destino": "mano",
+          "filtro": "aliado"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "clave": "activada:semyazza_mano_rival_barajar",
+     "texto": "Una vez por turno, tu oponente muestra su mano. Baraja una carta de ahí que no sea Oro.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "mostrar",
+       "params": {
+        "objetivo": "mano_rival",
+        "todas": true,
+        "de": "rival"
+       }
+      },
+      {
+       "v": "barajar",
+       "params": {
+        "n": 1,
+        "objetivo": "mano_rival",
+        "filtro": "no_oro"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0031": {
+   "nombre": "Semyazza",
+   "texto": "Indesterrable. Una vez por turno, puedes Barajar una carta que no sea Oro o buscar un Aliado en tu Castillo y ponerlo en tu mano. Una vez por turno, tu oponente muestra su mano. Baraja una carta de ahí que no sea Oro. Los Aliados oponentes pierden 2 de Fuerza.",
+   "continuas": [
+    {
+     "clave": "cont:semyazza_aliados_oponentes_menos2",
+     "texto": "Los Aliados oponentes pierden 2 de Fuerza.",
+     "ambito": "aliados_oponentes",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": -2
+      }
+     ]
+    }
+   ],
+   "completo": false,
+   "completo_carta": true,
+   "pendiente": "Carta completa: Indesterrable (impresa), continua de Fuerza y las dos activadas (Barajar una carta que no sea Oro [sin zona = en juego, ECL-012 Q1] o buscar un Aliado; el oponente muestra su mano y se baraja una carta de ahí que no sea Oro). U1 (ECL-013 Q1): en la primera activada la opción (barajar o buscar) y su objetivo se eligen en el Paso A (ECL-012 Q7; DAR 07:50-53), antes del coste, y se revalidan al resolver; la carta de la mano rival que se baraja es una elección de resolución tras hacer pública la zona (ECL-007), no un objetivo del Paso A.",
+   "activadas": [
+    {
+     "clave": "activada:semyazza_barajar_o_buscar",
+     "texto": "Una vez por turno, puedes Barajar una carta que no sea Oro o buscar un Aliado en tu Castillo y ponerlo en tu mano.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "barajar_no_oro",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta_no_oro",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "no_oro",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "barajar",
+         "params": {
+          "carta": {
+           "ref": "carta_no_oro"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "buscar_aliado",
+       "programa": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "destino": "mano",
+          "filtro": "aliado"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "clave": "activada:semyazza_mano_rival_barajar",
+     "texto": "Una vez por turno, tu oponente muestra su mano. Baraja una carta de ahí que no sea Oro.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "mostrar",
+       "params": {
+        "objetivo": "mano_rival",
+        "todas": true,
+        "de": "rival"
+       }
+      },
+      {
+       "v": "barajar",
+       "params": {
+        "n": 1,
+        "objetivo": "mano_rival",
+        "filtro": "no_oro"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0051": {
+   "nombre": "Sariel",
+   "texto": "Una vez por turno, genera un Oro para jugar Aliados. Puedes usar ese Oro hasta el comienzo de tu próximo turno. Los Aliados oponentes no pueden portar Armas, pierden 1 de Fuerza y si tienen Fuerza 1 o menos no pueden utilizar su habilidad.",
+   "activadas": [
+    {
+     "clave": "activada:sariel_generar_oro_aliados",
+     "texto": "Una vez por turno, genera un Oro para jugar Aliados, utilizable hasta el comienzo de tu próximo turno.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "generar_oro",
+       "params": {
+        "n": 1,
+        "filtro": "Aliados",
+        "duracion": "comienzo_proximo_turno"
+       }
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:sariel_aliados_oponentes_menos1",
+     "texto": "Los Aliados oponentes pierden 1 de Fuerza.",
+     "ambito": "aliados_oponentes",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": -1
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:sariel_sin_armas",
+     "texto": "Los Aliados oponentes no pueden portar Armas.",
+     "prohibe": "portar_arma",
+     "objetivo": "aliados_oponentes",
+     "condiciones": []
+    },
+    {
+     "clave": "restr:sariel_sin_activar_debiles",
+     "texto": "Los Aliados oponentes con Fuerza 1 o menos no pueden utilizar su habilidad.",
+     "prohibe": "activar",
+     "objetivo": "aliado",
+     "alcance": "oponente",
+     "filtro": {
+      "fuerza_max": 1
+     },
+     "condiciones": []
+    },
+    {
+     "clave": "restr:sariel_sin_disparar_debiles",
+     "texto": "Los Aliados oponentes con Fuerza 1 o menos no pueden utilizar su habilidad (disparadas, ECL-012 Q2).",
+     "prohibe": "disparar",
+     "objetivo": "aliado",
+     "alcance": "oponente",
+     "filtro": {
+      "fuerza_max": 1
+     },
+     "condiciones": []
+    }
+   ],
+   "completo": false,
+   "completo_carta": true,
+   "pendiente": "Carta completa: activada de Oro, continua de Fuerza y las restricciones de portar Armas, activar y disparar (ECL-012 Q2: «utilizar su habilidad» alcanza activadas y disparadas, no continuas ni palabras clave)."
+  },
+  "0081": {
+   "nombre": "Ezequiel",
+   "texto": "Una vez por turno, puedes buscar un Aliado en tu Castillo, jugarlo pagando su coste y tu oponente Descarta una carta de su mano. Los Aliados oponentes pierden 1 de Fuerza y tus Aliados ganan 1 de Fuerza.",
+   "continuas": [
+    {
+     "clave": "cont:ezequiel_aliados_oponentes_menos1",
+     "texto": "Los Aliados oponentes pierden 1 de Fuerza.",
+     "ambito": "aliados_oponentes",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": -1
+      }
+     ]
+    },
+    {
+     "clave": "cont:ezequiel_aliados_propios_mas1",
+     "texto": "Tus Aliados ganan 1 de Fuerza.",
+     "ambito": "aliados_propios",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 lote C; extension en A12_buscar_jugar.json): las dos continuas de Fuerza y la activada de una vez por turno que busca un Aliado en el Castillo, lo juega pagando su coste (`buscar` con `destino: jugar` y `autorizar_jugar_desde_origen`) y hace que el oponente Descarte una carta de su Mano (`descartar` con `a: rival`)."
+  },
+  "0188": {
+   "nombre": "Hacha de Seth",
+   "texto": "El portador gana 2 de Fuerza. En tu Vigilia, una vez por turno, puedes Barajar una carta de coste 2 o menos. En tu Vigilia, una vez por turno, puedes buscar en cada Castillo dos cartas. Pon una en el Cementerio y la otra en la mano o Destierro.",
+   "continuas": [
+    {
+     "clave": "cont:hacha_seth_portador_mas2",
+     "texto": "El portador gana 2 de Fuerza.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 2
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Conectadas la continua del portador y la activada «Barajar una carta de coste 2 o menos» (sin zona = en juego, ECL-012 Q1; coste según E.COSTE0). Falta la segunda activada: «buscar en cada Castillo dos cartas. Pon una en el Cementerio y la otra en la mano o Destierro» no tiene verbo.",
+   "activadas": [
+    {
+     "clave": "activada:hacha_seth_barajar_coste_2_o_menos",
+     "texto": "En tu Vigilia, una vez por turno, puedes Barajar una carta de coste 2 o menos.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "carta_coste_2_o_menos",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "coste_2_o_menos",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": {
+         "ref": "carta_coste_2_o_menos"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0249": {
+   "nombre": "Ángel Samyaza",
+   "texto": "Indesterrable. Cuando entra o sale del juego, Destierra una carta oponente que no sea Oro. Si tienes cuatro o más cartas en tu mano, tu oponente no puede atacar. Si tienes seis o más cartas en mano, tus cartas no pueden ser Anuladas.",
+   "restricciones": [
+    {
+     "clave": "restr:samyaza_oponente_no_ataca",
+     "texto": "Si tienes cuatro o más cartas en tu mano, tu oponente no puede atacar.",
+     "prohibe": "atacar",
+     "objetivo": "jugador",
+     "alcance": "oponente",
+     "condiciones": [
+      {
+       "tipo": "cartas_en_mano",
+       "n": 4
+      }
+     ]
+    },
+    {
+     "clave": "restr:samyaza_inmune_a_anular_con_6_cartas",
+     "texto": "Si tienes seis o más cartas en mano, tus cartas no pueden ser Anuladas.",
+     "prohibe": "ser_anulado",
+     "objetivo": "jugadas_propias",
+     "alcance": "controlador",
+     "condiciones": [
+      {
+       "tipo": "cartas_en_mano",
+       "n": 6
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: Indesterrable (impresa), Destierro de una carta oponente que no sea Oro al entrar y al salir (sin zona = en juego, ECL-012 Q1), restricción de ataque con 4+ cartas en mano e inmunidad a Anular con 6+ cartas en mano.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:samyaza_destierra_oponente",
+     "op": "secuencia",
+     "objetivos_declaracion": [
+      {
+       "clave": "carta_oponente_no_oro",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "rival",
+       "filtro": "no_oro",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "pasos": [
+      {
+       "v": "desterrar",
+       "params": {
+        "carta": {
+         "ref": "carta_oponente_no_oro"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "evento": "salida",
+     "clave": "salida:samyaza_destierra_oponente",
+     "op": "secuencia",
+     "objetivos_declaracion": [
+      {
+       "clave": "carta_oponente_no_oro",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "rival",
+       "filtro": "no_oro",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "pasos": [
+      {
+       "v": "desterrar",
+       "params": {
+        "carta": {
+         "ref": "carta_oponente_no_oro"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "extensiones": {
+  "0171": {
+   "continuas": [
+    {
+     "clave": "cont:alas_portador_imbloqueable",
+     "texto": "El portador gana Imbloqueable.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "keyword",
+       "keyword": "imbloqueable"
+      }
+     ],
+     "requiere_tipo": "arma"
+    },
+    {
+     "clave": "cont:alas_portador_angel_indestructible_indesterrable",
+     "texto": "Si el portador es un Ángel, gana Indestructible e Indesterrable.",
+     "ambito": "portador",
+     "filtro": {
+      "nombre": "angel"
+     },
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "keyword",
+       "keyword": "indestructible"
+      },
+      {
+       "tipo": "keyword",
+       "keyword": "indesterrable"
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "pendiente": "Carta completa: ETB (base.json), el portador gana Imbloqueable, el portador Ángel gana Indestructible e Indesterrable y el límite de un atacante (ECL-012 Q3: «Ángel» = Aliado cuyo nombre contiene «Ángel», arquetipos.py).",
+   "restricciones": [
+    {
+     "clave": "restr:alas_un_atacante_si_controlas_angeles",
+     "texto": "Si controlas Aliados Ángel, tu oponente sólo puede declarar ataque con un Aliado por turno.",
+     "prohibe": "limite_atacantes",
+     "objetivo": "jugador",
+     "alcance": "oponente",
+     "n": 1,
+     "condiciones": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "aliado",
+       "n": 1,
+       "filtro": {
+        "nombre": "angel"
+       }
+      }
+     ]
+    }
+   ],
+   "completo_carta": true
+  },
+  "0281": {
+   "continuas": [
+    {
+     "clave": "cont:diadema_bloqueadores_mas1",
+     "texto": "Tus Aliados bloqueadores ganan 1 de Fuerza.",
+     "ambito": "aliados_propios",
+     "filtro": {
+      "estado": "bloqueando"
+     },
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ]
+    },
+    {
+     "clave": "cont:diadema_oponentes_sin_imbloqueable",
+     "texto": "Los Aliados oponentes pierden Imbloqueable.",
+     "ambito": "aliados_oponentes",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "quita_keyword",
+       "keyword": "imbloqueable"
+      }
+     ]
+    }
+   ],
+   "completo_carta": true,
+   "pendiente": "Carta completa: ETB, las dos continuas y el Escudo de Daño (state.py) estan implementados y probados."
+  }
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "_nota": "F4 oleada 3 / D.REST: #213 Salmon del Saber (Oro Inicial, proteccion frente a Talismanes y robos de inicio de juego/Vigilia).",
+ "cartas": {
+  "0213": {
+   "nombre": "Salmón del Saber",
+   "texto": "Oro Inicial.\nNo puede salir del juego por efectos de Talismanes.\nAl comienzo del juego, si tienes menos de ocho cartas en tu mano, Roba una carta.\nAl comienzo de tu Vigilia, Roba hasta tener dos cartas en tu mano.",
+   "programa": [
+    {
+     "evento": "comienzo_juego",
+     "clave": "comienzo_juego:salmon_roba_si_menos_de_ocho",
+     "op": "secuencia",
+     "condiciones": [
+      {
+       "tipo": "cartas_en_mano",
+       "de": "propio",
+       "cmp": "<",
+       "n": 8
+      }
+     ],
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    },
+    {
+     "evento": "comienzo_vigilia",
+     "turno": "propio",
+     "clave": "comienzo_vigilia:salmon_roba_hasta_dos",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": {
+         "tipo": "hasta_mano",
+         "n": 2
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:salmon_no_sale_por_talismanes",
+     "texto": "No puede salir del juego por efectos de Talismanes.",
+     "objetivo": "propia",
+     "prohibe": "salir_del_juego",
+     "fuentes_bloqueadas": "talisman",
+     "condiciones": []
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COSTE/D.REST): Oro Inicial (impresa, detectada por texto); no puede salir del juego por efectos de Talismanes (`restricciones` con `prohibe: salir_del_juego`, `objetivo: propia` y `fuentes_bloqueadas: talisman`); al comienzo del juego, si tienes menos de ocho cartas en Mano, Roba una (`condiciones.cartas_en_mano` con `cmp: <`); y al comienzo de tu Vigilia, Roba hasta tener dos cartas en Mano (`robar` con la formula `hasta_mano`)."
+  }
+ }
+}

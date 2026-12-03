@@ -1,0 +1,119 @@
+{
+ "cartas": {
+  "0225": {
+   "nombre": "Onsen",
+   "texto": "Cuando entra en juego, busca en tu Castillo una carta que no sea Aliado ni Talismán y ponla en tu mano.\nPuedes Destruirlo para Barajar y/o Desterrar hasta cinco cartas de los Cementerios.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:onsen_buscar_no_aliado_ni_talisman",
+     "op": "secuencia",
+     "pasos": [
+      {"v": "buscar", "params": {"n": 1, "destino": "mano", "filtro": "no_aliado_ni_talisman"}}
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:onsen_destruirlo_repartir5",
+     "texto": "Puedes Destruirlo para Barajar y/o Desterrar hasta cinco cartas de los Cementerios.",
+     "una_vez_por_turno": true,
+     "coste": {"tipo": "accion", "accion": "destruir", "fuente": true},
+     "programa": [
+      {
+       "op": "repartir", "n": 5, "zonas": ["cementerio"],
+       "verbos": [
+        {"v": "barajar", "params": {"n": 1, "objetivo": "cementerio"}},
+        {"v": "desterrar", "params": {"n": 1, "zonas": ["cementerio"]}}
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: ETB de busqueda y activada con autocoste Destruir (D.AUTOCOSTE) probados."
+  },
+  "0233": {
+   "nombre": "Miguel Grau",
+   "texto": "Cuando entra en juego, Baraja hasta tres cartas de los Cementerios y Roba dos cartas.\nPuedes Barajarlo para Destruir una carta de coste 2 o menos.\nSi Botas esta carta desde tu Castillo por daño, dejas de Botar cartas y Destierra este Aliado.",
+   "programa": [
+    {
+     "evento": "etb", "clave": "etb:grau_baraja_tres_roba_dos",
+     "op": "secuencia",
+     "pasos": [
+      {"v": "barajar", "params": {"n": 3, "objetivo": "cementerio", "de": "cualquiera", "hasta": true}},
+      {"v": "robar", "params": {"n": 2}}
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:grau_barajarlo_destruir",
+     "texto": "Puedes Barajarlo para Destruir una carta de coste 2 o menos.",
+     "una_vez_por_turno": true,
+     "coste": {"tipo": "accion", "accion": "barajar", "fuente": true},
+     "objetivos_declaracion": [
+      {"clave": "carta_coste_2_o_menos", "clase": "carta",
+       "zonas": ["en_juego"], "de": "cualquiera",
+       "filtro": "coste_2_o_menos", "n": 1, "minimo": 1}
+     ],
+     "programa": [
+      {"v": "destruir", "params": {"carta": {"ref": "carta_coste_2_o_menos"}}}
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Clausulas 1 (ETB «Baraja hasta tres de los Cementerios y Roba dos», ECL-011 P1) y 2 (autocoste Barajarlo + Destruir) implementadas. Pendiente: la clausula de Botar esta carta desde el Castillo por daño."
+  },
+  "0246": {
+   "nombre": "Arcanistas",
+   "texto": "Indestructible. Indesterrable. \nCuando entra en juego, puedes buscar un Talismán o Tótem de coste 2 o menos en tu Castillo y jugarlo sin pagar su coste. \nUna vez por turno, puedes Descartar una carta para Barajar una carta que no sea Oro o buscar una carta en tu Castillo y ponerla en tu mano.",
+   "activadas": [
+    {
+     "clave": "activada:arcanistas_descartar_modal",
+     "texto": "Una vez por turno, puedes Descartar una carta para Barajar una carta que no sea Oro o buscar una carta en tu Castillo y ponerla en tu mano.",
+     "una_vez_por_turno": true,
+     "coste": {"tipo": "accion", "accion": "descartar", "n": 1},
+     "opciones": [
+      {
+       "id": "barajar_no_oro",
+       "objetivos_declaracion": [
+        {"clave": "carta_no_oro", "clase": "carta", "zonas": ["en_juego"],
+         "de": "cualquiera", "filtro": "no_oro", "n": 1, "minimo": 1}
+       ],
+       "programa": [
+        {"v": "barajar", "params": {"carta": {"ref": "carta_no_oro"}}}
+       ]
+      },
+      {
+       "id": "buscar_a_mano",
+       "programa": [
+        {"v": "buscar", "params": {"n": 1, "destino": "mano"}}
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la clausula 4 (activada con coste Descartar; ECL-012 Q7 / ECL-019 b: el modo, barajar una carta que no sea Oro o buscar, y su objetivo se eligen en el Paso A, antes de pagar el coste). Indestructible/Indesterrable son keywords parseadas. Pendiente: ETB buscar y jugar sin pagar."
+  },
+  "0013": {
+   "nombre": "Asmodeus",
+   "texto": "Cuando entra en juego, tu oponente pone sus cartas de coste 2 o menos en el fondo del Castillo y tú generas un Oro por el turno. Una vez en tu turno, Destierra hasta dos cartas del fondo de un Castillo. Tus cartas en juego aumentan su coste en un Oro.",
+   "modificadores_coste": [
+    {
+     "clave": "continua:asmodeus_aumenta_coste_en_juego",
+     "texto": "Tus cartas en juego aumentan su coste en un Oro.",
+     "aplica": "en_juego", "efecto": "aumentar", "n": 1,
+     "objetivo": {"quien": "propias"}
+    }
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Solo la continua de coste (D.COSTE). Pendiente: ETB (poner en el fondo las cartas oponentes en juego de coste <=2, orden/seleccion) y activada 'hasta dos del fondo de un Castillo' (eleccion del Castillo)."
+  }
+ }
+}

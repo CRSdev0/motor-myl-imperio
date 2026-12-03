@@ -1,0 +1,360 @@
+{
+ "cartas": {
+  "0236": {
+   "nombre": "Dulce Canasta",
+   "texto": "Cuando entra en juego, busca un Oro en tu Castillo o Cementerio y ponlo en tu mano. \nUna vez por turno, un Aliado gana o pierde 2 de Fuerza permanentemente.\nSi está en tu Reserva, los Aliados de coste 1 o menos no pueden ser Desterrados.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:dulce_canasta_buscar_oro",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "mano",
+        "filtro": "oro",
+        "origenes": [
+         "castillo_propio",
+         "cementerio_propio"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la clausula ETB «busca un Oro en tu Castillo o Cementerio y ponlo en tu mano» (un origen elegido, CP-045). Faltan: la activada «un Aliado gana o pierde 2 de Fuerza permanentemente» y la continua de los Aliados de coste 1 o menos que no pueden ser Desterrados."
+  },
+  "0239": {
+   "nombre": "Don de Belial",
+   "texto": "Cuando entra en juego, busca un Oro en tu Castillo y ponlo en tu mano.\nPuedes pagarlo y convertirlo en un Oro sin habilidad para subir otro Oro que controles a la mano. Si lo haces, pon un Oro de tu mano en tu Oro Pagado.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:don_belial_buscar_oro",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "mano",
+        "filtro": "oro"
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:don_belial_pagar_subir_oro",
+     "texto": "Puedes pagarlo y convertirlo en un Oro sin habilidad para subir otro Oro que controles a la mano. Si lo haces, pon un Oro de tu mano en tu Oro Pagado.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "pagar",
+      "fuente": true
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "otro_oro",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "propio",
+       "filtro": "oro",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "condiciones": [
+      {
+       "tipo": "carta_en_zona",
+       "de": "oro",
+       "zona": "mano",
+       "n": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "convertir",
+       "params": {
+        "carta": "fuente",
+        "a": "oro",
+        "sin_habilidad": true,
+        "duracion": "permanente"
+       }
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "abrir",
+       "clave": "subida"
+      },
+      {
+       "v": "subir",
+       "params": {
+        "carta": {
+         "ref": "otro_oro"
+        }
+       }
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "cerrar",
+       "clave": "subida"
+      },
+      {
+       "op": "si",
+       "condicion": {
+        "tipo": "resultado_paso",
+        "clave": "subida",
+        "medida": "cartas",
+        "cmp": ">=",
+        "n": 1
+       },
+       "entonces": [
+        {
+         "v": "poner_en_oro_pagado",
+         "params": {
+          "n": 1,
+          "desde": "mano",
+          "filtro": "oro"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (2026-11-07): ETB busca un Oro en el Castillo y lo pone en la Mano. La activada paga la propia fuente (pasa a Oro Pagado) y la convierte en Oro sin habilidad mediante una conversion C (no un silencio A); despues sube otro Oro propio en juego a la Mano. Solo si el Subir se realiza (condicion resultado_paso 'si lo haces') pone un Oro de la Mano en el Oro Pagado. La activada solo se ofrece con otro Oro en juego y un Oro en la Mano."
+  },
+  "0186": {
+   "nombre": "Carro Egipcio",
+   "texto": "El portador gana 1 de Fuerza, Furia, es Imbloqueable y su daño de combate es enviado al Destierro. \nCuando entra en juego, busca en tu Castillo una carta que no sea Talismán y ponla en tu mano.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:carro_egipcio_buscar_no_talisman",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "mano",
+        "filtro": "no_talisman"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la clausula ETB «busca en tu Castillo una carta que no sea Talisman y ponla en tu mano». Faltan las continuas del portador (Fuerza, Furia, Imbloqueable) y que su daño de combate sea enviado al Destierro (sin efecto de aura para el daño al Destierro)."
+  },
+  "0296": {
+   "nombre": "La Serpiente del Edén",
+   "texto": "Furia.\nCuando entra en juego, busca una carta que no sea Talismán en tu Castillo y ponla en tu mano.\nEn tu Fase Final, Baraja y/o Destierra hasta dos cartas de los Cementerios y Roba una carta.\nCuando sea Destruido, tu oponente Bota tres cartas.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:serpiente_eden_buscar_no_talisman",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "mano",
+        "filtro": "no_talisman"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la clausula ETB «busca una carta que no sea Talisman en tu Castillo y ponla en tu mano». Faltan la Fase Final (Baraja y/o Destierra hasta dos cartas de los Cementerios y Roba una) y «Cuando sea Destruido, tu oponente Bota tres cartas» (el disparador `salida` no distingue la causa de la salida)."
+  },
+  "0120": {
+   "nombre": "Raguel",
+   "texto": "Cuando entra en juego, puedes buscar en tu Castillo o Cementerio un Aliado y ponerlo en tu mano. Los jugadores solo pueden poner un Oro en juego en su turno y jugar Talismanes cuesta un Oro adicional si ya jugó Talismanes ese turno.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:raguel_buscar_aliado",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "mano",
+        "filtro": "aliado",
+        "origenes": [
+         "castillo_propio",
+         "cementerio_propio"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la clausula ETB «puedes buscar en Castillo o Cementerio un Aliado y ponerlo en mano» (opcional, un origen elegido). Faltan las dos restricciones globales (solo un Oro en juego por turno y su propio turno; Talismanes cuestan un Oro adicional si ya se jugaron)."
+  },
+  "0204": {
+   "nombre": "Túnel de Madriguera",
+   "texto": "Sólo puedes jugarlo si controlas dos o más Aliados y/o Tótem. \nEn tu Vigilia, una vez por turno, puedes buscar un Arma o Tótem en tu Castillo y ponlo en tu mano. \nEn tu Fase Final, puedes Robar una carta o hacer que tu oponente Bote tres cartas.",
+   "activadas": [
+    {
+     "clave": "activada:tunel_buscar_arma_o_totem",
+     "texto": "En tu Vigilia, una vez por turno, puedes buscar un Arma o Tótem en tu Castillo y ponerlo en tu mano.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "mano",
+        "filtro": "arma_o_totem"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la activada «En tu Vigilia, una vez por turno, busca un Arma o Totem en tu Castillo y ponlo en tu mano». Faltan la condicion de juego (controlar dos o mas Aliados y/o Totem) y la Fase Final (Robar una carta o que el oponente Bote tres)."
+  },
+  "0142": {
+   "nombre": "Cadenas del Abismo",
+   "texto": "El portador gana 1 de Fuerza.\nEn tu Vigilia, una vez por turno, puedes buscar un Arma en tu Castillo y ponerla en tu mano.\nEn tu Fase Final, puedes Barajar y/o Desterrar hasta tantas cartas de los Cementerios como Fuerza tenga el portador.",
+   "activadas": [
+    {
+     "clave": "activada:cadenas_buscar_arma",
+     "texto": "En tu Vigilia, una vez por turno, puedes buscar un Arma en tu Castillo y ponerla en tu mano.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "mano",
+        "filtro": "arma"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la activada «En tu Vigilia, una vez por turno, busca un Arma en tu Castillo y ponla en tu mano». Faltan la continua del portador (+1 Fuerza) y la Fase Final (Barajar y/o Desterrar hasta tantas cartas de los Cementerios como Fuerza tenga el portador; cantidad dinamica de `repartir` no soportada)."
+  },
+  "0219": {
+   "nombre": "Directorium Inquisitorum",
+   "texto": "Puedes ponerlo en juego desde tu Cementerio como si estuviera en tu mano. \nCuando entra en juego, puedes buscar un Oro en tu Castillo y ponerlo en tu mano. Si entró en juego desde tu Cementerio, en vez de eso puedes Robar dos cartas.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:directorium_buscar_oro",
+     "opcional": true,
+     "condiciones": [
+      {
+       "tipo": "fuente_entro_desde",
+       "zonas": [
+        "cementerio"
+       ],
+       "negar": true
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "mano",
+        "filtro": "oro"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "etb",
+     "clave": "etb:directorium_desde_cementerio_roba_dos",
+     "opcional": true,
+     "condiciones": [
+      {
+       "tipo": "fuente_entro_desde",
+       "zonas": [
+        "cementerio"
+       ]
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ],
+   "jugable_desde": [
+    "cementerio"
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: «Puedes ponerlo en juego desde tu Cementerio como si estuviera en tu mano» es un permiso de origen (`jugable_desde: cementerio`) que consume la misma puesta de Oro del turno (DAR 5.B.3), con los mismos vetos y disparando el ETB con origen Cementerio (AMB-132); el ETB busca un Oro del Castillo cuando no entro desde el Cementerio y, si entro desde alli, en vez de eso Roba dos (ambos opcionales)."
+  },
+  "0134": {
+   "nombre": "Azrael",
+   "texto": "Cuando entra en juego, un Aliado oponente pierde su habilidad y no puede salir del juego hasta tu próximo turno. Busca un Aliado en cada Castillo y ponlo en el Cementerio.\n Las cartas oponentes en juego reducen su coste en un Oro y pierden Imbloqueable.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:azrael_busca_aliado_en_cada_castillo",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "cementerio",
+        "filtro": "aliado"
+       }
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "cementerio",
+        "filtro": "aliado",
+        "castillo": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la segunda frase del ETB: «Busca un Aliado en cada Castillo y ponlo en el Cementerio» (una busqueda por Castillo, la carta va al Cementerio de su dueño). Falta la primera frase («un Aliado oponente pierde su habilidad y no puede salir del juego hasta tu proximo turno») y la continua de las cartas oponentes en juego (-1 coste, pierden Imbloqueable)."
+  }
+ }
+}

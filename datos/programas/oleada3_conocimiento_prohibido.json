@@ -1,0 +1,84 @@
+{
+ "_nota": "F4 oleada 3 / D.BUSCAR: #105 Conocimiento Prohibido (Talisman, coste 3, Exhumar). Busca un Talisman de coste 3 o menos en el Castillo propio y otro Talisman en el Castillo rival; el controlador elige cual de los dos juega sin pagar su coste impreso (Paso A, modos_declaracion + elige 1) y el otro se Destierra.",
+ "cartas": {
+  "0105": {
+   "nombre": "Conocimiento Prohibido",
+   "texto": "Exhumar.\nBusca un Talismán en tu Castillo de coste 3 o menos y un Talismán en el Castillo oponente. Juega uno sin pagar su coste y Destierra el otro.",
+   "resolucion_talisman": {
+    "elige": 1,
+    "modos_declaracion": [
+     {
+      "id": "jugar_propio",
+      "condicion": {
+       "tipo": "carta_en_zona",
+       "zona": "castillo",
+       "de": "talisman",
+       "jugador": "propio",
+       "n": 1,
+       "filtro": {
+        "coste_max": 3
+       }
+      },
+      "programa": [
+       {
+        "v": "buscar",
+        "params": {
+         "n": 1,
+         "origen": "castillo_propio",
+         "destino": "jugar",
+         "filtro": "talisman_coste_3_o_menos",
+         "autorizar_jugar_desde_origen": true,
+         "sin_pagar_coste_impreso": true
+        }
+       },
+       {
+        "v": "buscar",
+        "params": {
+         "n": 1,
+         "origen": "castillo_rival",
+         "destino": "destierro",
+         "filtro": "talisman"
+        }
+       }
+      ]
+     },
+     {
+      "id": "jugar_rival",
+      "condicion": {
+       "tipo": "carta_en_zona",
+       "zona": "castillo",
+       "de": "talisman",
+       "jugador": "rival",
+       "n": 1
+      },
+      "programa": [
+       {
+        "v": "buscar",
+        "params": {
+         "n": 1,
+         "origen": "castillo_rival",
+         "destino": "jugar",
+         "filtro": "talisman",
+         "autorizar_jugar_desde_origen": true,
+         "sin_pagar_coste_impreso": true
+        }
+       },
+       {
+        "v": "buscar",
+        "params": {
+         "n": 1,
+         "origen": "castillo_propio",
+         "destino": "destierro",
+         "filtro": "talisman_coste_3_o_menos"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.BUSCAR/D.COSTE): Exhumar impreso (palabra clave, via de juego desde el Cementerio) y resolucion de Talisman con dos modos declarados en el Paso A (elige 1): jugar el Talisman propio de coste 3 o menos y desterrar el Talisman oponente, o jugar el Talisman oponente y desterrar el propio de coste 3 o menos. Cada modo solo se ofrece si su lado tiene candidata (condicion carta_en_zona con filtro de coste), y la busqueda del lado ausente resuelve sin mover cartas (08:646-651). El Talisman jugado no paga su coste impreso pero si los recargos B2 vigentes."
+  }
+ }
+}

@@ -1,0 +1,452 @@
+{
+ "reemplaza": [
+  "0009",
+  "0027",
+  "0259"
+ ],
+ "cartas": {
+  "0009": {
+   "nombre": "Satanás",
+   "texto": "Exhumar. Cuando sea Descartado por un Aliado, cada jugador Bota tres cartas. Una vez en tu turno, sube un Aliado de tu Cementerio a tu mano y tu oponente Bota tantas cartas como su Fuerza. Roba dos cartas o genera un Oro para Aliados por el turno.",
+   "programa": [
+    {
+     "evento": "descarte",
+     "clave": "descarte:satanas_cada_jugador_bota_tres",
+     "requiere_descartada": true,
+     "requiere_fuente_tipo": "Aliado",
+     "desde_zonas": [
+      "Mano"
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "n": 3,
+        "a": "cada_jugador"
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:satanas_sube_aliado_oponente_bota",
+     "texto": "Una vez en tu turno, sube un Aliado de tu Cementerio a tu mano y tu oponente Bota tantas cartas como su Fuerza. Roba dos cartas o genera un Oro para Aliados por el turno.",
+     "limite": "en_tu_turno",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "robar_dos",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado_cementerio",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "propio",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "op": "registro_pasos",
+         "accion": "abrir",
+         "clave": "subida"
+        },
+        {
+         "v": "subir",
+         "params": {
+          "carta": {
+           "ref": "aliado_cementerio"
+          }
+         }
+        },
+        {
+         "op": "registro_pasos",
+         "accion": "cerrar",
+         "clave": "subida"
+        },
+        {
+         "v": "botar",
+         "params": {
+          "n": {
+           "tipo": "fuerza_carta",
+           "carta": {
+            "paso": "subida"
+           }
+          },
+          "a": "rival"
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
+      },
+      {
+       "id": "oro_para_aliados",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado_cementerio",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "propio",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "op": "registro_pasos",
+         "accion": "abrir",
+         "clave": "subida"
+        },
+        {
+         "v": "subir",
+         "params": {
+          "carta": {
+           "ref": "aliado_cementerio"
+          }
+         }
+        },
+        {
+         "op": "registro_pasos",
+         "accion": "cerrar",
+         "clave": "subida"
+        },
+        {
+         "v": "botar",
+         "params": {
+          "n": {
+           "tipo": "fuerza_carta",
+           "carta": {
+            "paso": "subida"
+           }
+          },
+          "a": "rival"
+         }
+        },
+        {
+         "v": "generar_oro",
+         "params": {
+          "n": 1,
+          "filtro": "Aliados"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (ECL-027 P3, CP-090): Exhumar (impreso), disparada de Descarte, y activada «una vez en tu turno» con las dos opciones (Robar dos / Oro para Aliados) elegidas en el Paso A junto con el Aliado del Cementerio; el Botar mide la Fuerza IMPRESA del Aliado ya subido (fuera del juego). #027 es idéntica."
+  },
+  "0027": {
+   "nombre": "Satanás",
+   "texto": "Exhumar. Cuando sea Descartado por un Aliado, cada jugador Bota tres cartas. Una vez en tu turno, sube un Aliado de tu Cementerio a tu mano y tu oponente Bota tantas cartas como su Fuerza. Roba dos cartas o genera un Oro para Aliados por el turno.",
+   "programa": [
+    {
+     "evento": "descarte",
+     "clave": "descarte:satanas_cada_jugador_bota_tres",
+     "requiere_descartada": true,
+     "requiere_fuente_tipo": "Aliado",
+     "desde_zonas": [
+      "Mano"
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "n": 3,
+        "a": "cada_jugador"
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:satanas_sube_aliado_oponente_bota",
+     "texto": "Una vez en tu turno, sube un Aliado de tu Cementerio a tu mano y tu oponente Bota tantas cartas como su Fuerza. Roba dos cartas o genera un Oro para Aliados por el turno.",
+     "limite": "en_tu_turno",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "robar_dos",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado_cementerio",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "propio",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "op": "registro_pasos",
+         "accion": "abrir",
+         "clave": "subida"
+        },
+        {
+         "v": "subir",
+         "params": {
+          "carta": {
+           "ref": "aliado_cementerio"
+          }
+         }
+        },
+        {
+         "op": "registro_pasos",
+         "accion": "cerrar",
+         "clave": "subida"
+        },
+        {
+         "v": "botar",
+         "params": {
+          "n": {
+           "tipo": "fuerza_carta",
+           "carta": {
+            "paso": "subida"
+           }
+          },
+          "a": "rival"
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
+      },
+      {
+       "id": "oro_para_aliados",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado_cementerio",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "propio",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "op": "registro_pasos",
+         "accion": "abrir",
+         "clave": "subida"
+        },
+        {
+         "v": "subir",
+         "params": {
+          "carta": {
+           "ref": "aliado_cementerio"
+          }
+         }
+        },
+        {
+         "op": "registro_pasos",
+         "accion": "cerrar",
+         "clave": "subida"
+        },
+        {
+         "v": "botar",
+         "params": {
+          "n": {
+           "tipo": "fuerza_carta",
+           "carta": {
+            "paso": "subida"
+           }
+          },
+          "a": "rival"
+         }
+        },
+        {
+         "v": "generar_oro",
+         "params": {
+          "n": 1,
+          "filtro": "Aliados"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (ECL-027 P3, CP-090): Exhumar (impreso), disparada de Descarte, y activada «una vez en tu turno» con las dos opciones (Robar dos / Oro para Aliados) elegidas en el Paso A junto con el Aliado del Cementerio; el Botar mide la Fuerza IMPRESA del Aliado ya subido (fuera del juego). #027 es idéntica."
+  },
+  "0259": {
+   "nombre": "Golpe Solar",
+   "texto": "Cuando juegues esta carta, Destiérralo.\nDescarta hasta dos cartas y juega un Aliado de tu mano o Cementerio reduciendo su coste en tantos Oros como cartas hayas Descartado, hasta un mínimo de 0. Baraja hasta una carta oponente de coste 2 o menos.",
+   "destino_final": "destierro",
+   "resolucion_talisman": {
+    "elige": 1,
+    "modos_declaracion": [
+     {
+      "id": "mano",
+      "objetivos_declaracion": [
+       {
+        "clave": "oponente_mano",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "rival",
+        "filtro": "coste_2_o_menos",
+        "n": 1,
+        "minimo": 0
+       }
+      ],
+      "programa": [
+       {
+        "v": "descartar",
+        "params": {
+         "n": 2
+        },
+        "hasta": true,
+        "registro": "descartadas"
+       },
+       {
+        "v": "jugar",
+        "params": {
+         "origen": "mano",
+         "filtro": "aliado",
+         "reduccion_coste": {
+          "cantidad": {
+           "tipo": "resultado_paso",
+           "clave": "descartadas",
+           "medida": "cartas",
+           "a_zona": "cementerio",
+           "de_zona": "mano",
+           "cota_declaracion": {
+            "mano_max": 2
+           }
+          },
+          "minimo": 0
+         }
+        }
+       },
+       {
+        "v": "barajar",
+        "params": {
+         "carta": {
+          "ref": "oponente_mano"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "cementerio",
+      "objetivos_declaracion": [
+       {
+        "clave": "aliado_cementerio",
+        "clase": "carta",
+        "zonas": [
+         "cementerio"
+        ],
+        "de": "propio",
+        "filtro": "aliado",
+        "n": 1,
+        "minimo": 1,
+        "jugable": {
+         "sin_coste": false,
+         "reduccion_coste": {
+          "cantidad": {
+           "tipo": "resultado_paso",
+           "clave": "descartadas",
+           "medida": "cartas",
+           "a_zona": "cementerio",
+           "de_zona": "mano",
+           "cota_declaracion": {
+            "mano_max": 2
+           }
+          },
+          "minimo": 0
+         }
+        }
+       },
+       {
+        "clave": "oponente_cementerio",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "rival",
+        "filtro": "coste_2_o_menos",
+        "n": 1,
+        "minimo": 0
+       }
+      ],
+      "programa": [
+       {
+        "v": "descartar",
+        "params": {
+         "n": 2
+        },
+        "hasta": true,
+        "registro": "descartadas"
+       },
+       {
+        "v": "jugar",
+        "params": {
+         "carta": {
+          "ref": "aliado_cementerio"
+         },
+         "reduccion_coste": {
+          "cantidad": {
+           "tipo": "resultado_paso",
+           "clave": "descartadas",
+           "medida": "cartas",
+           "a_zona": "cementerio",
+           "de_zona": "mano",
+           "cota_declaracion": {
+            "mano_max": 2
+           }
+          },
+          "minimo": 0
+         }
+        }
+       },
+       {
+        "v": "barajar",
+        "params": {
+         "carta": {
+          "ref": "oponente_cementerio"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (ECL-027 P9, CP-088 revisado): Destierro al jugarla; Descarta hasta dos cartas (se eligen en el Paso E); juega un Aliado de la Mano (se elige tras el descarte) o del Cementerio (objetivo del Paso A, validado con la reducción máxima y revalidado en el E) con una reducción de coste igual a las cartas realmente descartadas (B1, mínimo 0); Baraja hasta una carta oponente de coste 2 o menos."
+  }
+ }
+}

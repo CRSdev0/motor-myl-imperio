@@ -1,0 +1,529 @@
+{
+ "_nota": "F4 oleada 3 / D.KWTEMP (estados temporales y palabras clave por efecto): #132 Jared, #159 Jafet y #214 Carro de Sol completas; tras ECL-030 tambien #095 Orden Restaurado (CP-098), #113 Corona de la Bestia (CP-099) y #014/#047 Belfegor (CP-101) completas; #024/#060 parcial. Reimpresiones (#047, #060) por tools/generar_reimpresiones.py.",
+ "cartas": {
+  "0132": {
+   "nombre": "Jared",
+   "texto": "Puedes Desterrarlo de tu mano o Cementerio y pagar un Oro para que un Aliado que controles pierda su habilidad y no pueda salir del juego, hasta tu próximo turno.",
+   "activadas": [
+    {
+     "clave": "activada:jared_desterrarlo_silencia_y_ancla",
+     "texto": "Puedes Desterrarlo de tu mano o Cementerio y pagar un Oro para que un Aliado que controles pierda su habilidad y no pueda salir del juego, hasta tu próximo turno.",
+     "zona": [
+      "mano",
+      "cementerio"
+     ],
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true,
+      "oro": 1
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado_propio",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa",
+        "linea_ataque"
+       ],
+       "de": "propio",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "perder_habilidad",
+       "params": {
+        "carta": {
+         "ref": "aliado_propio"
+        },
+        "duracion": "proximo_turno",
+        "y_no_sale_del_juego": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.KWTEMP): activada desde la Mano o el Cementerio (Desterrarlo y pagar un Oro, D.ACTFUERA + D.AUTOCOSTE) con el Aliado PROPIO elegido en el Paso A: pierde su habilidad y no puede salir del juego hasta tu proximo turno (perder_habilidad con y_no_sale_del_juego; el silencio y el estado caducan juntos)."
+  },
+  "0159": {
+   "nombre": "Jafet",
+   "texto": "Cuando entra en juego, puedes Barajar y/o Desterrar hasta cinco cartas de los Cementerios y Robar tres cartas.\nPuedes Desterrarlo de tu mano y pagar dos Oros para que hasta dos Aliados no puedan salir del juego hasta tu próximo turno.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:jafet_reparte_cementerios_y_roba",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "repartir",
+       "n": 5,
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 3
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:jafet_desterrarlo_dos_aliados_no_salen",
+     "texto": "Puedes Desterrarlo de tu mano y pagar dos Oros para que hasta dos Aliados no puedan salir del juego hasta tu próximo turno.",
+     "zona": "mano",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true,
+      "oro": 2
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "aliados",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa",
+        "linea_ataque"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado",
+       "n": 2,
+       "minimo": 0
+      }
+     ],
+     "programa": [
+      {
+       "v": "conceder_estado",
+       "params": {
+        "carta": {
+         "ref": "aliados"
+        },
+        "estado": "no_sale",
+        "duracion": "proximo_turno"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.KWTEMP): ETB opcional de repartir hasta cinco cartas de los Cementerios entre Barajar y Desterrar y Robar tres; y activada desde la Mano (Desterrarlo y pagar dos Oros) con hasta dos Aliados del Paso A (cualquier controlador) que no pueden salir del juego hasta tu proximo turno (estado temporal no_sale, conceder_estado)."
+  },
+  "0214": {
+   "nombre": "Carro de Sol",
+   "texto": "Una vez por turno, puedes hacer que un Aliado de coste 2 o menos gane Furia, Indestructible o Imbloqueable por el turno.\nSi está en tu Reserva, puedes Desterrarlo para Desterrar una carta de coste 2 o menos.",
+   "activadas": [
+    {
+     "clave": "activada:carro_sol_aliado_gana_keyword",
+     "texto": "Una vez por turno, puedes hacer que un Aliado de coste 2 o menos gane Furia, Indestructible o Imbloqueable por el turno.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "furia",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado_coste_2_o_menos",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "conceder_keyword",
+         "params": {
+          "carta": {
+           "ref": "aliado"
+          },
+          "keyword": "furia",
+          "duracion": "turno"
+         }
+        }
+       ]
+      },
+      {
+       "id": "indestructible",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado_coste_2_o_menos",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "conceder_keyword",
+         "params": {
+          "carta": {
+           "ref": "aliado"
+          },
+          "keyword": "indestructible",
+          "duracion": "turno"
+         }
+        }
+       ]
+      },
+      {
+       "id": "imbloqueable",
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado",
+         "clase": "carta",
+         "zonas": [
+          "linea_defensa",
+          "linea_ataque"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado_coste_2_o_menos",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "conceder_keyword",
+         "params": {
+          "carta": {
+           "ref": "aliado"
+          },
+          "keyword": "imbloqueable",
+          "duracion": "turno"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "clave": "activada:carro_sol_desterrarlo_desterrar",
+     "texto": "Si está en tu Reserva, puedes Desterrarlo para Desterrar una carta de coste 2 o menos.",
+     "condiciones": [
+      {
+       "tipo": "fuente_en_zona",
+       "zonas": [
+        "reserva_oro"
+       ]
+      }
+     ],
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "carta",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "coste_2_o_menos",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "desterrar",
+       "params": {
+        "carta": {
+         "ref": "carta"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.KWTEMP): activada de una vez por turno con tres modos (Furia, Indestructible o Imbloqueable por el turno a un Aliado de coste 2 o menos, de cualquier controlador, en el Paso A) y activada desde la Reserva (condicion fuente_en_zona) que se Destierra a si misma para Desterrar una carta en juego de coste 2 o menos."
+  },
+  "0095": {
+   "nombre": "Orden Restaurado",
+   "texto": "Busca en tu Castillo un Aliado de coste 1 y juégalo sin pagar su coste. Ese Aliado no puede ser Anulado y entra en juego con Furia. \nPuedes Desterrarla de tu Cementerio para que una carta no pueda ser afectada por efectos oponentes este turno y gane Indestructible.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "buscar",
+      "params": {
+       "n": 1,
+       "destino": "jugar",
+       "filtro": "aliado_coste_1",
+       "autorizar_jugar_desde_origen": true,
+       "sin_pagar_coste_impreso": true,
+       "no_anulable": true,
+       "con_keywords": [
+        "furia"
+       ]
+      }
+     }
+    ]
+   },
+   "activadas": [
+    {
+     "clave": "activada:orden_restaurado_desterrarla_inmune_indestructible",
+     "texto": "Puedes Desterrarla de tu Cementerio para que una carta no pueda ser afectada por efectos oponentes este turno y gane Indestructible.",
+     "zona": "cementerio",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "carta",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "conceder_estado",
+       "params": {
+        "carta": {
+         "ref": "carta"
+        },
+        "estado": "inmune_oponentes",
+        "duracion": "turno"
+       }
+      },
+      {
+       "v": "conceder_keyword",
+       "params": {
+        "carta": {
+         "ref": "carta"
+        },
+        "keyword": "indestructible",
+        "duracion": "permanente",
+        "criterio": [
+         "CP-098",
+         "2026-11-02",
+         "INDESTRUCTIBLE-INDEFINIDO-SOLO-LA-INMUNIDAD-DURA-EL-TURNO"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 ECL-030 C1 / CP-098, decidido por el usuario el 2026-11-02): busca un Aliado de coste 1 en tu Castillo y lo juega sin pagar su coste, no anulable y con Furia al entrar; activada del Cementerio: Desterrarla para que una carta no pueda ser afectada por efectos oponentes este turno (conceder_estado inmune_oponentes, duracion turno) y gane Indestructible, que es INDEFINIDO (DAR 7.5): solo la inmunidad a efectos oponentes dura el turno."
+  },
+  "0113": {
+   "nombre": "Corona de la Bestia",
+   "texto": "Una vez por turno, puedes Robar una carta y Barajar una carta de tu mano. Cuando lo uses para pagar el coste de un Aliado de coste 2 o menos, si atacaste con dos o más Aliados en tu turno anterior, ese Aliado no puede ser Anulado y entra en juego con Furia.",
+   "activadas": [
+    {
+     "clave": "activada:corona_bestia_roba_y_baraja",
+     "texto": "Una vez por turno, puedes Robar una carta y Barajar una carta de tu mano.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      },
+      {
+       "v": "barajar",
+       "params": {
+        "n": 1,
+        "objetivo": "mano"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 ECL-030 C3 / CP-099): activada de una vez por turno (Robar una carta y Barajar una carta de tu mano) y `al_pagar_jugada`: «Cuando lo uses para pagar el coste de un Aliado de coste 2 o menos, si atacaste con dos o más Aliados en tu turno anterior, ese Aliado no puede ser Anulado y entra en juego con Furia». No es una disparada: es una condición del pago (DAR 08:172-176), evaluada y fijada en el Paso B de la jugada del Aliado (ECL-005 Q13.4: la inmunidad que concede la instrucción que la juega o la paga queda fijada desde el Paso A o el B), antes de que nadie pueda Anular; no abre Paso C/D ni consume el límite por turno. Cuenta que el Oro esté entre los pagados por esa jugada (recargos B2 incluidos); el coste de 2 o menos es el B1; la Furia usa el registro por UID de entrada con palabras clave (permanente, DAR 7.5).",
+   "al_pagar_jugada": [
+    {
+     "clave": "pago:corona_bestia_aliado_coste_2_o_menos",
+     "texto": "Cuando lo uses para pagar el coste de un Aliado de coste 2 o menos, si atacaste con dos o más Aliados en tu turno anterior, ese Aliado no puede ser Anulado y entra en juego con Furia.",
+     "filtro": "aliado_coste_2_o_menos",
+     "condicion": {
+      "tipo": "historial",
+      "turno": "anterior_propio",
+      "evento": "ataque",
+      "tipo_carta": "aliado",
+      "min": 2
+     },
+     "inmunidades": [
+      "anular"
+     ],
+     "con_keywords": [
+      "furia"
+     ],
+     "criterio": [
+      "CP-099",
+      "2026-11-02",
+      "CORONA-DE-LA-BESTIA-CONDICION-DEL-PAGO-FIJADA-EN-EL-PASO-B"
+     ]
+    }
+   ]
+  },
+  "0014": {
+   "nombre": "Belfegor",
+   "texto": "En tu Vigilia, puedes Botar tres cartas para jugarlo desde tu Cementerio pagando su coste. En tu Vigilia, una vez por turno, busca una carta en tu Castillo, ponla en tu Cementerio y un Aliado gana Furia por el turno. Tus demás Aliados ganan 1 de Fuerza.",
+   "activadas": [
+    {
+     "clave": "activada:belfegor_busca_cementerio_y_furia",
+     "texto": "En tu Vigilia, una vez por turno, busca una carta en tu Castillo, ponla en tu Cementerio y un Aliado gana Furia por el turno.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa",
+        "linea_ataque"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "cementerio",
+        "castillo": "propio"
+       }
+      },
+      {
+       "v": "conceder_keyword",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "keyword": "furia",
+        "duracion": "turno"
+       }
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:belfegor_demas_aliados_mas1",
+     "texto": "Tus demás Aliados ganan 1 de Fuerza.",
+     "ambito": "aliados_propios",
+     "excluye_fuente": true,
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 ECL-030 C2 / CP-101, ECL-009 D2): activada de Vigilia (busca una carta en tu Castillo, ponla en tu Cementerio y un Aliado, de cualquier controlador, gana Furia por el turno), continua (+1 de Fuerza a tus demás Aliados) y `exhumar_con_coste` («En tu Vigilia, puedes Botar tres cartas para jugarlo desde tu Cementerio pagando su coste»): es Exhumar (08:249-251) con un coste adicional de Botar tres, pagado en el Paso B junto con el Oro y validado entero antes de cobrar (AGENTS 2.1-2.2); no es una activada (no abre Paso D propio, no se puede cancelar), cuenta como carta con Exhumar (CP-054) y ese Botar no es daño. #047 es su reimpresión (generada).",
+   "exhumar_con_coste": {
+    "accion": "botar",
+    "n": 3,
+    "texto": "Botar tres cartas para jugarlo desde tu Cementerio"
+   }
+  }
+ },
+ "extensiones": {
+  "0024": {
+   "activadas": [
+    {
+     "clave": "activada:estirpe_desterrarlo_aliado_gana_furia",
+     "texto": "Puedes Desterrarlo de tu Cementerio para que un Aliado de coste 2 o menos gane Furia.",
+     "zona": "cementerio",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "linea_defensa",
+        "linea_ataque"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado_coste_2_o_menos",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "conceder_keyword",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "keyword": "furia",
+        "duracion": "permanente"
+       }
+      }
+     ]
+    }
+   ],
+   "pendiente": "Carta completa (A10 + D.KWTEMP + D.CTORTAL): la resolucion del Talisman esta en A10_robar.json (por cada Aliado de distinto coste pone la carta del tope del Castillo elegido en el Paso A como Aliado de Fuerza 2 sin habilidad; Roba dos; +1 de Fuerza permanente a tus Aliados) y esta extension aporta la activada desde el Cementerio: Desterrarlo para que un Aliado de coste 2 o menos gane Furia, sin duracion expresa y por tanto indefinida (DAR 7.5). AMB-196. La reimpresion #060 la genera tools/generar_reimpresiones.py."
+  }
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "_nota": "F4 oleada 3 / D.RESP: #018 Guerra Celestial (Talismán) y su reimpresión #036. Respuesta a que se juegue un Aliado o Tótem de coste B1 3 o menos: la copia jugada queda con una TASA de +1 Oro por uso de sus habilidades hasta el fin del turno; cada vez que su controlador la paga, el controlador de Guerra Celestial Roba una carta. AMB-129.",
+ "cartas": {
+  "0018": {
+   "nombre": "Guerra Celestial",
+   "texto": "Única. Sólo puedes jugarlo en respuesta a que se juegue un Aliado o Tótem de coste 3 o menos. Tu oponente no puede utilizar las habilidades de esa carta este turno a menos que pague un Oro. Cuando tu oponente pague un Oro de esta forma, tú Robas una carta",
+   "resolucion_talisman": {
+    "respuesta": {
+     "categoria": "en_respuesta",
+     "evento": "jugar_carta",
+     "filtro": "aliado_o_totem_coste_3_o_menos"
+    },
+    "objetivos_declaracion": [
+     {
+      "clave": "carta",
+      "clase": "jugada_en_curso",
+      "de": "rival",
+      "filtro": "aliado_o_totem_coste_3_o_menos"
+     }
+    ],
+    "programa": [
+     {
+      "v": "tasa_habilidad",
+      "params": {
+       "carta": {
+        "ref": "carta"
+       },
+       "oro": 1,
+       "duracion": "turno",
+       "roba": 1
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.RESP, AMB-129): «Única» (texto_flags); solo se juega en el Paso D de la jugada de un Aliado o Tótem rival de coste B1 3 o menos (`en_respuesta` + ranura `jugada_en_curso`). Esa copia queda con una tasa de +1 Oro por uso de sus habilidades hasta el fin del turno (`tasa_habilidad`); pagarla dispara el robo de una carta del controlador de Guerra Celestial."
+  },
+  "0036": {
+   "nombre": "Guerra Celestial",
+   "texto": "Única.\nSólo puedes jugarlo en respuesta a que se juegue un Aliado o Tótem de coste 3 o menos.\nTu oponente no puede utilizar las habilidades de esa carta este turno a menos que pague un Oro. Cuando tu oponente pague un Oro de esta forma, tú Robas una carta.",
+   "resolucion_talisman": {
+    "respuesta": {
+     "categoria": "en_respuesta",
+     "evento": "jugar_carta",
+     "filtro": "aliado_o_totem_coste_3_o_menos"
+    },
+    "objetivos_declaracion": [
+     {
+      "clave": "carta",
+      "clase": "jugada_en_curso",
+      "de": "rival",
+      "filtro": "aliado_o_totem_coste_3_o_menos"
+     }
+    ],
+    "programa": [
+     {
+      "v": "tasa_habilidad",
+      "params": {
+       "carta": {
+        "ref": "carta"
+       },
+       "oro": 1,
+       "duracion": "turno",
+       "roba": 1
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Reimpresión #036 de Guerra Celestial (Ultra Real): mismo diseño y mismo texto normalizado que #018; el generador de reimpresiones exige que la entrada manual sea idéntica al diseño (el texto impreso de #036 solo difiere en saltos de línea y el punto final). «Única» (texto_flags); solo se juega en el Paso D de la jugada de un Aliado o Tótem rival de coste B1 3 o menos (`en_respuesta` + ranura `jugada_en_curso`); esa copia queda con una tasa de +1 Oro por uso de sus habilidades hasta el fin del turno (`tasa_habilidad`) y cada pago dispara el robo de una carta del controlador de Guerra Celestial."
+  }
+ }
+}

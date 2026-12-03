@@ -1,0 +1,85 @@
+{
+ "_nota": "F4 oleada 3 / D.CANT: #269 Jinete de la Muerte (barajado desde el Destierro con otro Jinete y barrido alternativo con cuatro Jinetes).",
+ "cartas": {
+  "0269": {
+   "nombre": "Jinete de la Muerte",
+   "texto": "Exhumar. Indesterrable.\nUna vez por turno, si está en tu Destierro, puedes Barajarlo con hasta a otro Jinete de ahí.\nUna vez por turno, Destierra una carta que no sea Oro. Si controlas cuatro Aliados Jinete, en vez de eso, las cartas que no sean Jinete ni Oro pierden su habilidad y son Destruidas.",
+   "activadas": [
+    {
+     "clave": "activada:jinete_muerte_baraja_desde_destierro",
+     "texto": "Una vez por turno, si esta en tu Destierro, puedes Barajarlo con hasta a otro Jinete de ahi.",
+     "zona": "destierro",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": "fuente",
+        "objetivo": "destierro"
+       }
+      },
+      {
+       "v": "barajar",
+       "params": {
+        "n": 1,
+        "objetivo": "destierro",
+        "filtro": "jinete",
+        "hasta": true
+       }
+      }
+     ]
+    },
+    {
+     "clave": "activada:jinete_muerte_destierra_o_barre_jinetes",
+     "texto": "Una vez por turno, Destierra una carta que no sea Oro. Si controlas cuatro Aliados Jinete, en vez de eso, las cartas que no sean Jinete ni Oro pierden su habilidad y son Destruidas.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "op": "si",
+       "condicion": {
+        "tipo": "controlas_al_menos",
+        "de": "aliado",
+        "n": 4,
+        "filtro": {
+         "nombre": "jinete"
+        }
+       },
+       "entonces": [
+        {
+         "v": "perder_habilidad",
+         "params": {
+          "todas": true,
+          "filtro": "no_jinete_ni_oro",
+          "de": "cualquiera",
+          "duracion": "fin_de_turno"
+         }
+        },
+        {
+         "v": "destruir",
+         "params": {
+          "todas": true,
+          "filtro": "no_jinete_ni_oro",
+          "a": "todos"
+         }
+        }
+       ],
+       "si_no": [
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "a": "ambos",
+          "filtro": "no_oro"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CANT/D.KWTEMP): Exhumar e Indesterrable (impresas); activada desde el Destierro que se Baraja a si misma (`carta: fuente`) y hasta otro Jinete de ahi (`barajar` con `hasta` en el Destierro); y activada que Destierra una carta que no sea Oro o, con cuatro Aliados Jinete, hace que las cartas que no sean Jinete ni Oro pierdan su habilidad y sean Destruidas (`perder_habilidad` + `destruir` con `todas` y filtro `no_jinete_ni_oro`)."
+  }
+ }
+}

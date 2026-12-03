@@ -1,0 +1,36 @@
+
+C1  Un coste numerico se comporta como antes
+
+C2  Costes ACCION, no numeros
+
+C3  El coste es ESTRICTO al 100% (DAR 7.1), no parcial
+
+C4  El filtro del coste cuenta para la legalidad
+
+C5  Grimorio: el coste deja REFERENCIA (el filtro la hereda)
+
+C6  'Barajar' es mezclar, NO es 'poner en el Castillo'
+
+C7  Un coste con ORO y ACCION paga las dos, o ninguna
+
+C8  El coste ACCION puede usar Oro VIRTUAL para su parte de Oro
+
+C9  Regresi�n Fallo 1: Desterrar carta protegida en Castillo no gasta Oro
+
+C10  Regresi�n Fallo 2: Descartar alinea consulta y pago para cartas protegidas
+
+C11  Protecci�n en rutas afines: Destruir, Barajar y Botar
+
+C12  Descarte de carta ajena en Mano y destino a Cementerio del due�o
+
+C13  Pureza de consultas y demostraci�n de escasez
+
+C14  Validaci�n estricta y selecci�n en el coste de Barajar
+
+C15  Costes desde el tope del Castillo: omisi�n de cartas protegidas (DAR 6 y 8)
+
+C16  Validaci�n estricta de selecci�n en el coste de Botar
+
+======================================================================
+194 aserciones, 0 fallos
+OK: los costes no-Oro funcionan y son estrictos al 100%

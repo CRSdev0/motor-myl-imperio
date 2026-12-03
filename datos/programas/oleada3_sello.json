@@ -1,0 +1,64 @@
+{
+ "_nota": "F4 oleada 3 / D.REST: #61 Sexto Sello (efecto alternativo al ser Anulado, busqueda de Sello, destruccion masiva de no-Oros y Botar repartido).",
+ "cartas": {
+  "0061": {
+   "nombre": "Sexto Sello",
+   "texto": "Si es Anulado agrupa dos Oros. Busca un Sello en tu Castillo y ponlo en tu mano. Destruye todas las cartas que no sean Oro. Cada jugador Bota seis cartas y por cada otro Sello que hayas jugado este turno, tu oponente Bota una carta adicional.",
+   "al_ser_anulado": [
+    {
+     "v": "agrupar",
+     "params": {
+      "n": 2,
+      "tipo": "oro"
+     }
+    }
+   ],
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "buscar",
+      "params": {
+       "n": 1,
+       "origen": "castillo_propio",
+       "destino": "mano",
+       "filtro": "nombre_sello"
+      }
+     },
+     {
+      "v": "destruir",
+      "params": {
+       "filtro": "no_oro",
+       "a": "todos",
+       "todas": true
+      }
+     },
+     {
+      "v": "botar",
+      "params": {
+       "n": 6,
+       "a": "cada_jugador"
+      }
+     },
+     {
+      "v": "botar",
+      "params": {
+       "n": {
+        "tipo": "historial",
+        "turno": "este",
+        "evento": "jugada",
+        "tipo_carta": "talisman",
+        "filtro": "nombre_sello",
+        "restar": 1
+       },
+       "a": "rival"
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.REST/D.CANT): si es Anulado, agrupa dos Oros (`al_ser_anulado`); al resolver, Busca un Sello en tu Castillo a tu Mano, Destruye TODAS las cartas que no sean Oro (propio y rival; `destruir` con `todas` y filtro `no_oro`), cada jugador Bota seis y, por cada OTRO Sello jugado este turno (`historial` con `restar: 1`), el oponente Bota una adicional."
+  }
+ }
+}

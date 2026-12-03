@@ -1,0 +1,118 @@
+{
+ "_nota": "F4 oleada 3 / D.CANT: #110 Monte Herman (busqueda de Totem con robo condicionado por nombre, exhibicion hasta Talisman y aura negativa).",
+ "cartas": {
+  "0110": {
+   "nombre": "Monte Hermón",
+   "texto": "Cuando entra en juego, busca un Tótem en tu Castillo y ponlo en tu mano. Si es un Monte, puedes Robar una carta. Una vez por turno, Descarta un Aliado o Tótem para mostrar cartas del tope de tu Castillo hasta mostrar un Talismán y ponlo en tu mano. Los Aliados oponentes pierden 1 de Fuerza.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:monte_herman_busca_totem",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "registro_pasos",
+       "accion": "abrir",
+       "clave": "buscado"
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "mano",
+        "filtro": "totem"
+       }
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "cerrar",
+       "clave": "buscado"
+      },
+      {
+       "op": "si",
+       "condicion": {
+        "tipo": "carta_cumple",
+        "carta": {
+         "paso": "buscado",
+         "a_zona": "MANO"
+        },
+        "filtro": "totem_monte"
+       },
+       "entonces": [
+        {
+         "op": "elegir_entre",
+         "clave": "monte_roba",
+         "texto": "si la carta buscada es un Monte, puedes Robar una carta",
+         "opciones": [
+          {
+           "clave": "robar",
+           "pasos": [
+            {
+             "v": "robar",
+             "params": {
+              "n": 1
+             }
+            }
+           ]
+          },
+          {
+           "clave": "no_robar",
+           "pasos": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:monte_herman_muestra_hasta_talisman",
+     "texto": "Una vez por turno, Descarta un Aliado o Totem para mostrar cartas del tope de tu Castillo hasta mostrar un Talisman y ponlo en tu mano.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "descartar",
+      "n": 1,
+      "zona": "mano",
+      "filtro": "aliado_o_totem"
+     },
+     "programa": [
+      {
+       "v": "mostrar",
+       "params": {
+        "objetivo": "castillo",
+        "requisitos": [
+         {
+          "filtro": "talisman",
+          "destino": "mano"
+         }
+        ],
+        "motivo": "monte_herman_hasta_talisman"
+       }
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:monte_herman_aliados_oponentes_menos1",
+     "texto": "Los Aliados oponentes pierden 1 de Fuerza.",
+     "ambito": "aliados_oponentes",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": -1
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CANT/D.AURA2): al entrar, busca un Totem en tu Castillo a la Mano y, si la carta buscada es un Monte (`carta_cumple` sobre el registro del paso), puedes Robar una; activada 1/turno que Descarta un Aliado o Totem para Mostrar desde el tope hasta un Talisman y ponerlo en la Mano; y los Aliados oponentes pierden 1 de Fuerza."
+  }
+ }
+}

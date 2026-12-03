@@ -1,0 +1,295 @@
+{
+ "_nota": "F4 batch G: cierre de #108 Lanza del Juramento, #109 Cetro Demoniaco, #191 Malleus Maleficarum y #210 Compendium Maleficarum. Se declaran como EXTENSIONES para no editar a mano los fragmentos de origen (oleada3_dano.json, F3_silenciar.json y oleada3_nombrar.json).",
+ "cartas": {},
+ "extensiones": {
+  "0108": {
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:lanza_juramento_oro_no_agrupable_y_carta_no_activa",
+     "objetivos_declaracion": [
+      {
+       "clave": "oro_rival",
+       "clase": "carta",
+       "zonas": [
+        "reserva_oro",
+        "oro_pagado"
+       ],
+       "de": "rival",
+       "filtro": "oro",
+       "n": 1,
+       "minimo": 0
+      },
+      {
+       "clave": "carta_no_activa",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "no_agrupable",
+       "params": {
+        "carta": {
+         "ref": "oro_rival"
+        },
+        "ventana": "hasta_proximo_turno_propio"
+       }
+      },
+      {
+       "v": "conceder_estado",
+       "params": {
+        "carta": {
+         "ref": "carta_no_activa"
+        },
+        "estado": "no_activa",
+        "duracion": "proximo_turno"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "dano_combate",
+     "clave": "dano:lanza_juramento_juega_carta_gratis",
+     "op": "secuencia",
+     "opcional": true,
+     "pasos": [
+      {
+       "v": "jugar",
+       "params": {
+        "origen": [
+         "mano",
+         "cementerio"
+        ],
+        "filtro": "coste_2_o_menos",
+        "sin_coste": true,
+        "opcional": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 batch G; AMB-155 y AMB-156): continua del portador (Furia y +4 de Fuerza); ETB con dos objetivos declarados en el Paso A (un Oro OPONENTE que queda `no_agrupable` con ventana `hasta_proximo_turno_propio`, y una carta cualquiera en juego que recibe el estado temporal `no_activa` hasta tu proximo turno: no puede ACTIVAR sus habilidades, sin silenciarla); y la disparada de dano de combate que juega una carta de coste 2 o menos de la Mano o el Cementerio sin pagar su coste."
+  },
+  "0109": {
+   "coste_propio": [
+    {
+     "clave": "coste:certro_menos1_armas_o_lucifer",
+     "efecto": "reducir",
+     "n": 1,
+     "condicion": {
+      "tipo": "alguna",
+      "condiciones": [
+       {
+        "tipo": "controlas_al_menos",
+        "de": "arma",
+        "n": 1
+       },
+       {
+        "tipo": "historial",
+        "turno": "este",
+        "evento": "jugada",
+        "tipo_carta": "arma",
+        "min": 1
+       },
+       {
+        "tipo": "controlas_al_menos",
+        "de": "aliado",
+        "n": 1,
+        "filtro": {
+         "nombre_exacto": "Lucifer"
+        }
+       },
+       {
+        "tipo": "historial",
+        "turno": "este",
+        "evento": "jugada",
+        "nombre": "Lucifer",
+        "min": 1
+       }
+      ]
+     }
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:certro_genera_oro_y_destierra_cuatro",
+     "texto": "Una vez por turno, genera un Oro y Destierra cuatro cartas del tope de un Castillo.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "castillo_propio",
+       "programa": [
+        {
+         "v": "generar_oro",
+         "params": {
+          "n": 1
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 4,
+          "zonas": [
+           "tope_castillo"
+          ],
+          "a": "controlador"
+         }
+        }
+       ]
+      },
+      {
+       "id": "castillo_rival",
+       "programa": [
+        {
+         "v": "generar_oro",
+         "params": {
+          "n": 1
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 4,
+          "zonas": [
+           "tope_castillo"
+          ],
+          "a": "rival"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:certro_no_recibes_dano",
+     "texto": "No puedes recibir daño.",
+     "prohibe": "recibir_dano",
+     "objetivo": "jugador",
+     "alcance": "controlador",
+     "condiciones": []
+    },
+    {
+     "clave": "restr:certro_rival_no_destierra_tu_castillo",
+     "texto": "Tu oponente no puede Desterrar cartas de tu Castillo.",
+     "prohibe": "desterrar_del_castillo",
+     "objetivo": "jugador",
+     "alcance": "controlador",
+     "condiciones": []
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 batch G; AMB-156 a AMB-158): continua del portador (+3 de Fuerza e Indesterrable); coste propio reducido en 1 Oro si controlas o jugaste este turno Armas o a Lucifer (`coste_propio` con la condicion OR `alguna`); activada de una vez por turno con dos opciones (genera un Oro y Destierra las cuatro primeras del tope de un Castillo, propio o rival); «No puedes recibir daño» y «tu oponente no puede Desterrar cartas de tu Castillo» (restricciones de jugador `recibir_dano` y `desterrar_del_castillo`)."
+  },
+  "0191": {
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:malleus_nombra_carta",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "nombrar",
+       "params": {
+        "efecto": "elegido",
+        "excluir_fuente": true
+       }
+      }
+     ]
+    },
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:malleus_desterrar_otra_y_subir",
+     "desde_zonas": [
+      "Cementerio"
+     ],
+     "opcional": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "n": 1,
+      "zona": "cementerio",
+      "excluye_fuente": true
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "pagar_coste_disparador"
+      },
+      {
+       "v": "subir",
+       "params": {
+        "fuente_propia": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 batch G; AMB-158): ETB que nombra una carta distinta de Malleus Maleficarum; continua que silencia a las nombradas mientras este Oro esta en la Reserva; y disparada de tu Fase Final desde el Cementerio (`desde_zonas: [Cementerio]`) que paga «Desterrar OTRA carta de tu Cementerio» (`Coste.excluye_fuente`: no puede pagarse con la propia copia) para subirlo a la Mano. Sin otra carta en el Cementerio no se ofrece."
+  },
+  "0210": {
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:compendium_nombra_y_prohibe",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "nombrar",
+       "params": {
+        "efecto": "elegido",
+        "prohibe_jugar": true,
+        "duracion": "proximo_turno_propio"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "comienzo_vigilia",
+     "turno": "propio",
+     "clave": "comienzo_vigilia:compendium_desterrar_otra_y_subir",
+     "desde_zonas": [
+      "Cementerio"
+     ],
+     "opcional": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "n": 1,
+      "zona": "cementerio",
+      "excluye_fuente": true
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "pagar_coste_disparador"
+      },
+      {
+       "v": "subir",
+       "params": {
+        "fuente_propia": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 batch G; AMB-158): ETB que nombra una carta y prohibe al oponente jugarla durante su proximo turno; y disparada del comienzo de tu Vigilia desde el Cementerio (`desde_zonas: [Cementerio]`) que paga «Desterrar OTRA carta de tu Cementerio» (`Coste.excluye_fuente`: no puede pagarse con la propia copia) para ponerlo en tu Mano. Sin otra carta en el Cementerio no se ofrece."
+  }
+ }
+}

@@ -1,0 +1,525 @@
+{
+ "_nota": "F4 oleada 3 / D.CONTROL: intercambio de control (#209 Hervidero de Sangre).",
+ "cartas": {
+  "0002": {
+   "nombre": "Ángel Gabriel",
+   "texto": "Una vez por turno, puedes ganar el control de una carta en juego que no sea Oro. Al comienzo de tu próximo turno, esa carta pierde su habilidad y es Barajada.\nUna vez por turno, puedes Barajar una carta que no sea Oro o Robar hasta dos cartas o puedes pagar un Oro para Anular una carta.",
+   "activadas": [
+    {
+     "clave": "activada:gabriel_gana_control",
+     "texto": "Una vez por turno, puedes ganar el control de una carta en juego que no sea Oro. Al comienzo de tu próximo turno, esa carta pierde su habilidad y es Barajada.",
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "carta",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "no_oro",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "ganar_control",
+       "params": {
+        "carta": {
+         "ref": "carta"
+        }
+       }
+      },
+      {
+       "v": "retardar",
+       "params": {
+        "evento": "comienzo_turno",
+        "cuando": "proximo_propio",
+        "clave": "gabriel_baraja_carta",
+        "carta": {
+         "ref": "carta"
+        },
+        "programa": [
+         {
+          "v": "perder_habilidad",
+          "params": {
+           "carta": "fuente",
+           "duracion": "fin_de_turno"
+          }
+         },
+         {
+          "v": "barajar",
+          "params": {
+           "carta": "fuente"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "clave": "activada:gabriel_barajar_o_robar",
+     "texto": "Una vez por turno, puedes Barajar una carta que no sea Oro o Robar hasta dos cartas.",
+     "una_vez_por_turno": true,
+     "grupo_limite": "gabriel_segunda",
+     "opciones": [
+      {
+       "id": "barajar",
+       "texto": "Barajar una carta que no sea Oro",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "no_oro",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "barajar",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "robar",
+       "texto": "Robar hasta dos cartas",
+       "programa": [
+        {
+         "op": "hasta",
+         "n": 2,
+         "v": "robar",
+         "params": {}
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "clave": "activada:gabriel_anular",
+     "texto": "Una vez por turno, puedes pagar un Oro para Anular una carta.",
+     "una_vez_por_turno": true,
+     "grupo_limite": "gabriel_segunda",
+     "coste": {
+      "tipo": "oro",
+      "n": 1
+     },
+     "respuesta": {
+      "categoria": "anular"
+     },
+     "programa": [
+      {
+       "v": "anular"
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTROL/D.FASE): dos activadas. Primera: ganar el control de una carta en juego que no sea Oro y, al comienzo de tu proximo turno, esa copia pierde su habilidad y es Barajada. Segunda (una vez por turno compartido, `grupo_limite`): Barajar una carta que no sea Oro, Robar hasta dos cartas, o pagar un Oro para Anular una carta (respuesta). #030 es su reimpresion."
+  },
+  "0010": {
+   "nombre": "Belcebú",
+   "texto": "Exhumar.\nUna vez por turno, Destierra tres cartas del fondo de un Castillo y gana el control de hasta una carta de coste 3 o menos. En la Fase Final, ponla en el fondo del Castillo y Roba una carta.\nTus Aliados en juego aumentan su coste en un Oro.",
+   "activadas": [
+    {
+     "clave": "activada:belcebu_control_y_fase_final",
+     "texto": "Una vez por turno, Destierra tres cartas del fondo de un Castillo y gana el control de hasta una carta de coste 3 o menos. En la Fase Final, ponla en el fondo del Castillo y Roba una carta.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar_castillo",
+      "n": 3,
+      "de": "cualquiera"
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "carta",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "coste_3_o_menos",
+       "n": 1,
+       "minimo": 0
+      }
+     ],
+     "programa": [
+      {
+       "v": "ganar_control",
+       "params": {
+        "carta": {
+         "ref": "carta"
+        }
+       }
+      },
+      {
+       "v": "retardar",
+       "params": {
+        "evento": "fase_final",
+        "cuando": "este_turno",
+        "clave": "belcebu_fondo_castillo",
+        "carta": {
+         "ref": "carta"
+        },
+        "programa": [
+         {
+          "v": "poner_en_castillo",
+          "params": {
+           "carta": "fuente",
+           "posicion": "fondo"
+          }
+         },
+         {
+          "v": "robar",
+          "params": {
+           "n": 1
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "modificadores_coste": [
+    {
+     "clave": "cont:belcebu_aliados_cuestan_mas",
+     "texto": "Tus Aliados en juego aumentan su coste en un Oro.",
+     "aplica": "en_juego",
+     "efecto": "aumentar",
+     "n": 1,
+     "objetivo": {
+      "quien": "propias",
+      "tipo": "aliado"
+     }
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTROL/D.COSTE/D.FASE): Exhumar; activada que destierra las tres cartas del fondo de un Castillo (coste `desterrar_castillo`), gana el control de hasta una carta de coste 3 o menos y en la Fase Final la pone en el fondo del Castillo de su dueño y Roba; continua que aumenta en un Oro el coste en juego de tus Aliados. #055 es su reimpresión."
+  },
+  "0137": {
+   "nombre": "Corromper",
+   "texto": "Elige un Aliado que controles y uno oponente. Si tu Aliado tiene más Fuerza, gana el control del Aliado oponente por el turno y cambia su habilidad por “Furia” mientras esté en juego. De lo contrario, tu Aliado gana Fuerza igual a la Fuerza del Aliado oponente por el turno.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [
+     {
+      "clave": "propio",
+      "clase": "carta",
+      "zonas": [
+       "en_juego"
+      ],
+      "de": "propio",
+      "filtro": "aliado",
+      "n": 1,
+      "minimo": 1
+     },
+     {
+      "clave": "rival",
+      "clase": "carta",
+      "zonas": [
+       "en_juego"
+      ],
+      "de": "rival",
+      "filtro": "aliado",
+      "n": 1,
+      "minimo": 1
+     }
+    ],
+    "programa": [
+     {
+      "op": "si",
+      "condicion": {
+       "t": "fuerza_comparada",
+       "carta": {
+        "ref": "propio"
+       },
+       "otra": {
+        "ref": "rival"
+       },
+       "cmp": ">"
+      },
+      "entonces": [
+       {
+        "v": "convertir",
+        "params": {
+         "carta": {
+          "ref": "rival"
+         },
+         "a": "mismo_tipo",
+         "sin_habilidad": true,
+         "habilidad": {
+          "keywords": [
+           "furia"
+          ]
+         },
+         "duracion": "permanente"
+        }
+       },
+       {
+        "v": "ganar_control",
+        "params": {
+         "carta": {
+          "ref": "rival"
+         },
+         "duracion": "turno"
+        }
+       }
+      ],
+      "si_no": [
+       {
+        "v": "modificar_fuerza",
+        "params": {
+         "carta": {
+          "ref": "propio"
+         },
+         "n": {
+          "tipo": "fuerza_carta",
+          "carta": {
+           "ref": "rival"
+          }
+         },
+         "signo": "gana",
+         "duracion": "turno"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTROL): dos objetivos del Paso A; si el propio tiene más Fuerza, el rival pierde su habilidad, gana Furia mientras esté en juego y su control pasa al jugador hasta el paso c; si no, el propio gana Fuerza igual a la del rival por el turno."
+  },
+  "0209": {
+   "nombre": "Hervidero de Sangre",
+   "texto": "Única.\nCuando este Oro entra en juego desde tu mano, puedes intercambiar su control con un Oro que controle tu oponente.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:hervidero_intercambia_oro",
+     "opcional": true,
+     "condiciones": [
+      {
+       "tipo": "fuente_entro_desde",
+       "zonas": [
+        "mano"
+       ]
+      }
+     ],
+     "objetivos_declaracion": [
+      {
+       "clave": "oro_rival",
+       "clase": "carta",
+       "zonas": [
+        "reserva_oro",
+        "oro_pagado"
+       ],
+       "de": "rival",
+       "filtro": "oro",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "intercambiar_control",
+       "params": {
+        "carta": {
+         "ref": "oro_rival"
+        },
+        "otra": "fuente"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTROL): «Única»; al entrar desde tu mano, opcional: intercambia su control con un Oro oponente mediante `intercambiar_control` (atómico y con las prohibiciones de `ganar_control`)."
+  },
+  "0187": {
+   "nombre": "Hacha Danesa",
+   "texto": "El portador gana 2 de Fuerza.\nEn tu Vigilia, una vez por turno, puedes Barajar un Aliado oponente de coste 2 o menos y Roba una carta.\nNo puede perder su habilidad y tus Aliados no pueden cambiar de controlador.",
+   "continuas": [
+    {
+     "clave": "cont:hacha_portador_fuerza",
+     "texto": "El portador gana 2 de Fuerza.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 2
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:hacha_baraja_aliado",
+     "texto": "En tu Vigilia, una vez por turno, puedes Barajar un Aliado oponente de coste 2 o menos y Robar una carta.",
+     "una_vez_por_turno": true,
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "rival",
+       "filtro": "aliado_coste_2_o_menos",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        }
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:hacha_no_pierde_habilidad",
+     "texto": "No puede perder su habilidad",
+     "objetivo": "propia",
+     "prohibe": "perder_habilidad",
+     "condiciones": []
+    },
+    {
+     "clave": "restr:hacha_aliados_no_cambian",
+     "texto": "Tus Aliados no pueden cambiar de controlador",
+     "objetivo": "aliado",
+     "prohibe": "cambiar_control",
+     "alcance": "controlador",
+     "condiciones": []
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTROL): portador +2 Fuerza; activada de Vigilia que Baraja un Aliado oponente de coste 2 o menos y Roba; no puede perder su habilidad y sus Aliados no cambian de controlador."
+  },
+  "0298": {
+   "nombre": "Paladín de la luz",
+   "texto": "Una vez por turno, puedes Barajar un Arma que controles para Barajar y/o Desterrar hasta dos cartas de los Cementerios y buscar un Aliado en tu Castillo y ponerlo en tu mano.\nSi controlas o jugaste Armas en tu turno anterior, tus Aliados no cambian de controlador.",
+   "activadas": [
+    {
+     "clave": "activada:paladin_baraja_arma",
+     "texto": "Una vez por turno, puedes Barajar un Arma que controles para Barajar y/o Desterrar hasta dos cartas de los Cementerios y buscar un Aliado en tu Castillo y ponerlo en tu mano.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "n": 1,
+      "filtro": "arma",
+      "solo_en_juego": true
+     },
+     "programa": [
+      {
+       "op": "repartir",
+       "n": 2,
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "filtro": "aliado",
+        "destino": "mano",
+        "origenes": [
+         "castillo_propio"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:paladin_sin_cambio_armas",
+     "texto": "Si controlas Armas, tus Aliados no cambian de controlador",
+     "objetivo": "aliado",
+     "prohibe": "cambiar_control",
+     "alcance": "controlador",
+     "condiciones": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "arma",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "clave": "restr:paladin_sin_cambio_jugadas",
+     "texto": "Si jugaste Armas en tu turno anterior, tus Aliados no cambian de controlador",
+     "objetivo": "aliado",
+     "prohibe": "cambiar_control",
+     "alcance": "controlador",
+     "condiciones": [
+      {
+       "tipo": "historial",
+       "turno": "anterior_propio",
+       "evento": "jugada",
+       "tipo_carta": "arma",
+       "min": 1
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTROL): activada que Baraja un Arma propia como coste, reparte hasta dos cartas de los Cementerios entre Barajar y Desterrar y busca un Aliado del Castillo a la mano; restricciones de cambio de control si controlas Armas o las jugaste el turno anterior."
+  }
+ }
+}

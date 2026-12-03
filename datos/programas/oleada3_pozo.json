@@ -1,0 +1,78 @@
+{
+ "_nota": "F4 oleada 3 / D.COSTE: #240 Pozo Impuro (coste alternativo Barajar/Desterrar + continua que quita palabras clave).",
+ "cartas": {
+  "0240": {
+   "nombre": "Pozo Impuro",
+   "texto": "Exhumar. \nUna vez por turno, puedes Barajar una carta de coste 1 o menos o Desterrar una carta de tu mano para Barajar una carta de coste 2.\nLos Aliados pierden Furia e Imbloqueable.",
+   "continuas": [
+    {
+     "clave": "cont:pozo_impuro_quita_furia_imbloqueable",
+     "texto": "Los Aliados pierden Furia e Imbloqueable.",
+     "ambito": "aliados_todos",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "quita_keyword",
+       "keyword": "furia"
+      },
+      {
+       "tipo": "quita_keyword",
+       "keyword": "imbloqueable"
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:pozo_impuro_barajar_coste_2",
+     "texto": "Una vez por turno, puedes Barajar una carta de coste 1 o menos o Desterrar una carta de tu mano para Barajar una carta de coste 2.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "barajar_coste_1",
+       "coste": {
+        "tipo": "accion",
+        "accion": "barajar",
+        "n": 1,
+        "filtro": "coste_1_o_menos",
+        "solo_en_juego": true
+       },
+       "programa": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "en_juego",
+          "filtro": "coste_2"
+         }
+        }
+       ]
+      },
+      {
+       "id": "desterrar_de_mano",
+       "coste": {
+        "tipo": "accion",
+        "accion": "desterrar",
+        "n": 1,
+        "zona": "mano"
+       },
+       "programa": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "en_juego",
+          "filtro": "coste_2"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COSTE/D.KWTEMP): Exhumar (impresa); continua que quita Furia e Imbloqueable a los Aliados; y activada una vez por turno con DOS formas de pago (barajar una carta de coste 1 o menos EN JUEGO [AMB-055] o desterrar una carta de tu Mano) para Barajar una carta de coste 2 en juego."
+  }
+ }
+}

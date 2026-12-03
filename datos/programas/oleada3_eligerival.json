@@ -1,0 +1,131 @@
+{
+ "_nota": "F4 oleada 3 / D.ELIGERIVAL: elecciones que contesta el rival dentro de un efecto del controlador.",
+ "cartas": {
+  "0154": {
+   "nombre": "Abadón",
+   "texto": "Cuando entra en juego, tu oponente elige entre Descartar dos cartas de su mano o Desterrar una carta al azar de su mano. Una vez por turno, puedes subir un Tótem que controles a la mano para cancelar una habilidad.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:abadon_oponente_elige",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "elegir_entre",
+       "quien_elige": "rival",
+       "clave": "etb:abadon_oponente_elige",
+       "texto": "tu oponente elige: descartar dos cartas o desterrar una al azar de su mano",
+       "opciones": [
+        {
+         "clave": "descartar",
+         "pasos": [
+          {
+           "v": "descartar",
+           "params": {
+            "a": "rival",
+            "n": 2
+           }
+          }
+         ]
+        },
+        {
+         "clave": "desterrar",
+         "pasos": [
+          {
+           "v": "desterrar",
+           "params": {
+            "a": "rival",
+            "n": 1,
+            "zonas": [
+             "mano"
+            ],
+            "al_azar": true
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:abadon_subir_totem_cancelar",
+     "texto": "Una vez por turno, puedes subir un Totem que controles a la mano para cancelar una habilidad.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "subir",
+      "n": 1,
+      "filtro": "totem"
+     },
+     "respuesta": {
+      "categoria": "cancelar"
+     },
+     "programa": [
+      {
+       "v": "cancelar",
+       "params": {}
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.ELIGERIVAL/D.CONTROL): ETB en la que el OPONENTE elige con `elegir_entre quien_elige: rival`: descartar dos cartas de su mano o desterrar una al azar de ella (`desterrar al_azar`). Y la respuesta que sube un Totem propio a la mano para cancelar una habilidad."
+  },
+  "0104": {
+   "nombre": "Visión de Noé",
+   "texto": "Cada jugador elige un Aliado de cada coste que controle y Baraja el resto. Si tu oponente Barajó dos o menos Aliados de esta forma, Destierra las primeras cinco cartas de su Castillo y si tú Barajaste dos o más Aliados de esta forma, Roba tres cartas.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "op": "elegir_cada_jugador",
+      "por_coste": true
+     },
+     {
+      "op": "si",
+      "condicion": {
+       "t": "barajadas_cada_jugador",
+       "de": "rival",
+       "max": 2
+      },
+      "entonces": [
+       {
+        "v": "desterrar",
+        "params": {
+         "n": 5,
+         "zonas": [
+          "tope_castillo"
+         ],
+         "a": "rival"
+        }
+       }
+      ]
+     },
+     {
+      "op": "si",
+      "condicion": {
+       "t": "barajadas_cada_jugador",
+       "de": "propio",
+       "min": 2
+      },
+      "entonces": [
+       {
+        "v": "robar",
+        "params": {
+         "n": 3
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.ELIGERIVAL N2): cada jugador elige un Aliado de cada coste que controle y baraja el resto (`elegir_cada_jugador` `por_coste`). Si el oponente barajo dos o menos, se destierran las cinco primeras de su Castillo; si tu barajaste dos o mas, robas tres (`barajadas_cada_jugador` como condicion)."
+  }
+ }
+}

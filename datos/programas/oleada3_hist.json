@@ -1,0 +1,556 @@
+{
+ "cartas": {
+  "0080": {
+   "nombre": "Armaros",
+   "texto": "Si jugaste Aliados de coste 1 o más este turno, reduce su coste en un Oro.\nCuando entra en juego, Baraja hasta tantas cartas oponentes de coste 2 o menos como Aliados de distinto coste controles y Roba dos cartas.",
+   "coste_propio": [
+    {
+     "clave": "coste:armaros_aliados_coste_1_o_mas",
+     "texto": "Si jugaste Aliados de coste 1 o más este turno, reduce su coste en un Oro.",
+     "efecto": "reducir",
+     "n": 1,
+     "condicion": {
+      "tipo": "historial",
+      "turno": "este",
+      "evento": "jugada",
+      "tipo_carta": "aliado",
+      "coste_min": 1
+     }
+    }
+   ],
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:armaros_baraja_y_roba",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": {
+         "tipo": "conteo_distintos",
+         "por": "coste",
+         "zona": "en_juego",
+         "a": "propio",
+         "filtro": "aliado"
+        },
+        "objetivo": "en_juego",
+        "controlador": "oponente",
+        "filtro": "coste_2_o_menos",
+        "hasta": true
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.HIST): reducción de coste condicionada por el historial de jugadas del turno (Aliados de coste B1 1 o más; DUDA 2 de F4_oleada3_hist.md) y ETB «Baraja hasta tantas cartas oponentes de coste 2 o menos como Aliados de distinto coste controles» (D.CANT conteo_distintos, ECL-012 Q1: sin zona = en juego) más Robar dos."
+  },
+  "0089": {
+   "nombre": "Abraham",
+   "texto": "No puede perder su habilidad en ninguna Zona.\nAl comienzo del turno oponente, si no hiciste daño en tu turno anterior, puedes Desterrar una carta de tu mano para Robar una carta.\nSi Botas o Destierras del tope de tu Castillo esta carta por daño o efecto oponente, dejas de Botar o Desterrar cartas y Destiérralo.",
+   "continuas": [
+    {
+     "clave": "cont:abraham_no_pierde_habilidad",
+     "texto": "No puede perder su habilidad en ninguna Zona.",
+     "ambito": "fuente",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "no_pierde_habilidad"
+      }
+     ]
+    }
+   ],
+   "programa": [
+    {
+     "evento": "comienzo_turno",
+     "turno": "oponente",
+     "clave": "comienzo_turno_oponente:abraham_desterrar_para_robar",
+     "opcional": true,
+     "condiciones": [
+      {
+       "tipo": "historial",
+       "turno": "anterior_propio",
+       "evento": "dano_hecho",
+       "max": 0
+      }
+     ],
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "n": 1,
+      "zona": "mano"
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "pagar_coste_disparador"
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Parcial (F4 oleada 3 / D.HIST): implementadas «No puede perder su habilidad» (protección continua) y «Al comienzo del turno oponente, si no hiciste daño en tu turno anterior, puedes Desterrar una carta de tu mano para Robar» (historial dano_hecho del turno propio anterior). Falta la tercera cláusula (Botar o Desterrar esta carta del tope del Castillo por daño o efecto oponente: dejas de Botar o Desterrar y Destiérrala), que necesita D.TRIGMOV."
+  },
+  "0129": {
+   "nombre": "Los Señalados",
+   "texto": "Imbloqueable. No puede portar Armas. En la Fase Final, si hizo daño al Castillo oponente, gana 2 de Fuerza permanentemente.",
+   "restricciones": [
+    {
+     "clave": "restr:senalados_no_porta_armas",
+     "texto": "No puede portar Armas.",
+     "prohibe": "portar_arma",
+     "objetivo": "propia",
+     "condiciones": []
+    }
+   ],
+   "programa": [
+    {
+     "evento": "fase_final",
+     "turno": "ambos",
+     "clave": "fase_final:senalados_gana_fuerza",
+     "condiciones": [
+      {
+       "tipo": "historial",
+       "turno": "este",
+       "evento": "dano_hecho",
+       "fuente": true
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "modificar_fuerza",
+       "params": {
+        "carta": "fuente",
+        "n": 2,
+        "signo": "gana",
+        "duracion": "permanente"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.HIST): Imbloqueable (palabra clave), restricción «No puede portar Armas» sobre la propia carta y, en la Fase Final, si este Aliado hizo daño de combate al Castillo oponente este turno, gana 2 de Fuerza permanentemente (D.FUERZA). «En la Fase Final» sin «tu» = la de cada jugador (turno ambos)."
+  },
+  "0155": {
+   "nombre": "Yehadiel",
+   "texto": "Reduce su coste en un Oro por cada Aliado que controles, hasta un mínimo de 0.\nEn tu Fase Final, Baraja y/o Destierra hasta tantas cartas de los Cementerios como Talismanes y Aliados hayas jugado este turno.",
+   "coste_propio": [
+    {
+     "clave": "coste:yehadiel_por_aliado",
+     "texto": "Reduce su coste en un Oro por cada Aliado que controles, hasta un mínimo de 0.",
+     "efecto": "reducir",
+     "n": 1,
+     "por_cada": {
+      "contar": "aliados_controlados"
+     },
+     "minimo": 0
+    }
+   ],
+   "programa": [
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:yehadiel_reparte_por_jugadas",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "repartir",
+       "n": {
+        "tipo": "historial",
+        "turno": "este",
+        "evento": "jugada",
+        "tipo_carta": [
+         "talisman",
+         "aliado"
+        ]
+       },
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.HIST): reducción de coste por Aliado controlado (mínimo 0) y, en tu Fase Final, Baraja y/o Destierra hasta tantas cartas de los Cementerios como Talismanes y Aliados hayas jugado este turno (cantidad dinámica historial; las jugadas cuentan desde el final del Paso B, ECL-005 Q9)."
+  },
+  "0160": {
+   "nombre": "Mártires ",
+   "texto": "Cuando ataque, no se pueden utilizar habilidades ni jugar cartas por el resto de la Batalla Mitológica. En la Fase Final si este Aliado atacó, Destiérralo.",
+   "programa": [
+    {
+     "evento": "ataque",
+     "clave": "ataque:martires_cierra_batalla",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "regla_global_batalla",
+       "params": {
+        "prohibe_jugar": true,
+        "prohibe_activar": true
+       }
+      }
+     ]
+    },
+    {
+     "evento": "fase_final",
+     "turno": "ambos",
+     "clave": "fase_final:martires_se_destierra",
+     "condiciones": [
+      {
+       "tipo": "historial",
+       "turno": "este",
+       "evento": "ataque",
+       "fuente": true
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "desterrar",
+       "params": {
+        "carta": "fuente"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 lote I, AMB-166): «Cuando ataque, no se pueden utilizar habilidades ni jugar cartas por el resto de la Batalla Mitológica» es una regla GLOBAL temporal (`regla_global_batalla`) que prohíbe ACTIVAR habilidades (no las disparadas, AMB-129) y jugar cartas de cualquier tipo a los DOS jugadores (sin sujeto, 08_glosario.md:230-232); vive en `GameState.reglas_globales_temporales` con `duracion: fin_batalla`, se consulta en `puede_activar_habilidades` y `puede_jugar_carta` solo mientras el punto de temporización pertenece a la Batalla, y caduca al entrar en la Fase Final. «En la Fase Final, si este Aliado atacó, Destiérralo» sigue con el historial de ataque de la copia."
+  },
+  "0161": {
+   "nombre": "Cuatro Esposas",
+   "texto": "No puede atacar. En tu Vigilia, una vez por turno, puedes Barajar hasta tantas cartas de tu Cementerio como Fuerza tenga este Aliado. En tu Fase Final, si no Barajaste cartas este turno, tu oponente Bota tres cartas.",
+   "activadas": [
+    {
+     "clave": "activada:cuatro_esposas_barajar_por_fuerza",
+     "texto": "En tu Vigilia, una vez por turno, puedes Barajar hasta tantas cartas de tu Cementerio como Fuerza tenga este Aliado.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": {
+         "tipo": "fuerza_carta",
+         "carta": "fuente"
+        },
+        "objetivo": "cementerio",
+        "de": "propio",
+        "hasta": true
+       }
+      }
+     ]
+    }
+   ],
+   "programa": [
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:cuatro_esposas_oponente_bota_tres",
+     "condiciones": [
+      {
+       "tipo": "historial",
+       "turno": "este",
+       "evento": "barajo",
+       "max": 0
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "n": 3,
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.HIST): No puede atacar (palabra clave), activada de Vigilia (una vez por turno) que Baraja hasta tantas cartas de tu Cementerio como Fuerza tenga y, en tu Fase Final, si no Barajaste cartas este turno (historial barajo; DUDA 3), el oponente Bota tres."
+  },
+  "0176": {
+   "nombre": "Tesoro de Bandido",
+   "texto": "Cuando entra en juego, busca en tu Castillo un Aliado o Bandido y ponlo en tu mano. En tu Vigilia, si no has puesto Oros en juego este turno, puedes poner un Oro del Cementerio oponente en tu Reserva. Tus Aliados Bandido ganan 1 de Fuerza.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:tesoro_bandido_busca_aliado_o_bandido",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "mano",
+        "filtro": "aliado_o_bandido"
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:tesoro_bandido_oro_del_cementerio",
+     "texto": "En tu Vigilia, si no has puesto Oros en juego este turno, puedes poner un Oro del Cementerio oponente en tu Reserva.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "condiciones": [
+      {
+       "tipo": "historial",
+       "turno": "este",
+       "evento": "entrada",
+       "tipo_carta": "oro",
+       "max": 0
+      }
+     ],
+     "programa": [
+      {
+       "v": "poner_en_juego",
+       "params": {
+        "n": 1,
+        "desde": "cementerio_rival",
+        "filtro": "oro"
+       }
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:tesoro_bandido_aliados_bandido_mas1",
+     "texto": "Tus Aliados Bandido ganan 1 de Fuerza.",
+     "ambito": "aliados_propios",
+     "filtro": {
+      "nombre": "bandido"
+     },
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.HIST): ETB que busca un Aliado o Bandido en tu Castillo (filtro aliado_o_bandido, DUDA 5), activada de Vigilia condicionada por el historial («no has puesto Oros en juego este turno» = ningún Oro entró en juego bajo tu control, por cualquier vía; DUDA 4) que pone un Oro del Cementerio oponente en tu Reserva, y aura +1 de Fuerza a tus Aliados Bandido."
+  },
+  "0230": {
+   "nombre": "Trono divino",
+   "texto": "Al comienzo de tu Vigilia, si controlas dos o más Armas y/o Tótem, puedes mirar la primera carta de tu Castillo y elegir ponerla en tu mano o Cementerio.\nLa primera Arma o Tótem de coste 2 o más que juegues en tu turno no puede ser Anulado.",
+   "programa": [
+    {
+     "evento": "comienzo_vigilia",
+     "turno": "propio",
+     "clave": "comienzo_vigilia:trono_divino_mira_la_primera",
+     "opcional": true,
+     "condiciones": [
+      {
+       "tipo": "controlas_tipos",
+       "tipos": [
+        "arma",
+        "totem"
+       ],
+       "n": 2
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "mirar",
+       "params": {
+        "n": 1,
+        "zona": "castillo",
+        "de": "propio",
+        "destinos": [
+         "mano?",
+         "cementerio"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:trono_divino_primera_arma_o_totem_no_anulable",
+     "texto": "La primera Arma o Tótem de coste 2 o más que juegues en tu turno no puede ser Anulado.",
+     "prohibe": "ser_anulado",
+     "objetivo": "jugadas_propias",
+     "condiciones": [],
+     "primera_jugada": {
+      "tipo_carta": [
+       "arma",
+       "totem"
+      ],
+      "coste_min": 2,
+      "turno": "propio"
+     }
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.HIST): al comienzo de tu Vigilia, si controlas dos o más Armas y/o Tótems (condición controlas_tipos), puedes mirar la primera carta de tu Castillo y ponerla en tu mano o Cementerio; y la primera Arma o Tótem de coste B1 2 o más que juegues en tu turno es inmune a Anular (restricción con primera_jugada sobre el historial; DUDA 6)."
+  }
+ },
+ "extensiones": {
+  "0120": {
+   "modificadores_coste": [
+    {
+     "clave": "coste:raguel_talismanes_adicional",
+     "texto": "Jugar Talismanes cuesta un Oro adicional si ya jugó Talismanes ese turno.",
+     "aplica": "jugar",
+     "efecto": "aumentar",
+     "n": 1,
+     "objetivo": {
+      "quien": "todas",
+      "tipo": [
+       "talisman"
+      ]
+     },
+     "condicion": {
+      "tipo": "historial",
+      "turno": "este",
+      "evento": "jugada",
+      "tipo_carta": "talisman",
+      "jugador": "que_juega"
+     }
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:raguel_oro_solo_en_su_turno",
+     "texto": "Los jugadores solo pueden poner un Oro en juego en su turno (primer límite: solo en el turno propio).",
+     "prohibe": "poner_oro_fuera_de_turno",
+     "objetivo": "jugador",
+     "alcance": "ambos",
+     "condiciones": []
+    },
+    {
+     "clave": "restr:raguel_un_oro_por_turno",
+     "texto": "Los jugadores solo pueden poner un Oro en juego en su turno (segundo límite: como máximo un Oro por turno, por cualquier vía).",
+     "prohibe": "limite_oros_por_turno",
+     "objetivo": "jugador",
+     "alcance": "ambos",
+     "n": 1,
+     "condiciones": []
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (extiende A1_buscar; F4 oleada 3 / D.HIST y ECL-028 H1, CP-092): ETB de búsqueda; recargo de un Oro a jugar Talismanes para el jugador que ya jugó Talismanes ese turno (historial propio de quien juega, ambos jugadores); y «Los jugadores solo pueden poner un Oro en juego en su turno» como dos límites a la vez para ambos jugadores (solo en el turno propio y como máximo una entrada de Oro por turno, por cualquier vía), con un punto único de control (Game.veto_entrada_oro)."
+  },
+  "0285": {
+   "activadas": [
+    {
+     "clave": "activada:mirar6_repartir_tope_fondo",
+     "texto": "Una vez por turno, puedes mirar seis cartas del tope de un Castillo y devolverlas en cualquier orden en el tope y/o fondo del Castillo.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "mirar",
+       "params": {
+        "n": 6,
+        "zona": "castillo",
+        "de": "elegir",
+        "reparto_tope_fondo": true
+       }
+      }
+     ]
+    },
+    {
+     "clave": "activada:infernum_vox_de_la_mano_a_la_reserva",
+     "texto": "En tu Vigilia, si no pusiste Oros en juego este turno, ponlo de tu mano en tu Reserva.",
+     "zona": "mano",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "condiciones": [
+      {
+       "tipo": "historial",
+       "turno": "este",
+       "evento": "entrada",
+       "tipo_carta": "oro",
+       "max": 0
+      }
+     ],
+     "programa": [
+      {
+       "v": "poner_en_juego",
+       "params": {
+        "carta": "fuente",
+        "desde": "mano"
+       }
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:infernum_vox_aliados_oponentes_menos1",
+     "texto": "Los Aliados oponentes pierden 1 de Fuerza.",
+     "ambito": "aliados_oponentes",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": -1
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (extiende base.json; F4 oleada 3 / D.HIST): activada desde la Mano («En tu Vigilia, si no pusiste Oros en juego este turno, ponlo de tu mano en tu Reserva»; entra por efecto, no consume el Oro de turno), ETB que Roba una carta, activada de Mirar seis cartas del tope de un Castillo con reparto libre tope/fondo y aura -1 de Fuerza a los Aliados oponentes."
+  }
+ }
+}

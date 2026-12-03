@@ -1,0 +1,69 @@
+{
+ "_nota": "F4 oleada 3 / D.REST: #196 Manipular Destino (limite, descuento propio, barajado y recargo de AMB-078).",
+ "cartas": {
+  "0196": {
+   "nombre": "Manipular Destino",
+   "texto": "Sólo puedes jugar un Manipular Destino por turno y reduce su coste en un Oro por cada carta de coste 2 o más que controles, hasta un mínimo de 1.\nBaraja una carta de coste 2 o menos y Roba dos cartas. Hasta tu próximo turno, afectar a tus Aliados cuesta un Oro adicional.",
+   "limites": [
+    {
+     "tipo": "jugar_por_turno",
+     "n": 1
+    }
+   ],
+   "coste_propio": [
+    {
+     "clave": "coste:manipular_destino_coste_2_o_mas",
+     "texto": "Reduce su coste en un Oro por cada carta de coste 2 o mas que controles, hasta un minimo de 1.",
+     "efecto": "reducir",
+     "n": 1,
+     "por_cada": {
+      "contar": "controladas_filtro",
+      "filtro": "coste_2_o_mas"
+     },
+     "minimo": 1
+    }
+   ],
+   "resolucion_talisman": {
+    "objetivos_declaracion": [
+     {
+      "clave": "carta",
+      "clase": "carta",
+      "zonas": [
+       "en_juego"
+      ],
+      "de": "cualquiera",
+      "filtro": "coste_2_o_menos",
+      "n": 1,
+      "minimo": 1
+     }
+    ],
+    "programa": [
+     {
+      "v": "barajar",
+      "params": {
+       "carta": {
+        "ref": "carta"
+       }
+      }
+     },
+     {
+      "v": "robar",
+      "params": {
+       "n": 2
+      }
+     },
+     {
+      "v": "recargo_afectar",
+      "params": {
+       "n": 1,
+       "duracion": "proximo_turno"
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.REST/D.COSTE): limite de una copia jugada por turno (`limites.jugar_por_turno`), descuento de 1 Oro por cada carta de coste >=2 que controles (minimo 1), y al resolver: Baraja hasta una carta de coste <=2 en juego, Roba dos y aplica el recargo de `recargo_afectar` (+1 Oro al oponente por afectar a tus Aliados) hasta tu proximo turno."
+  }
+ }
+}

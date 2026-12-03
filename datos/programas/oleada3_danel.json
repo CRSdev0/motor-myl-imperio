@@ -1,0 +1,105 @@
+{
+ "_nota": "F4 oleada 3 / D.TRIGMOV: #070 Danel.",
+ "cartas": {
+  "0070": {
+   "nombre": "Danel",
+   "texto": "Cuando entra en juego, cada jugador Descarta una carta. Si Descartas Armas, Roba una carta. Una vez por turno, puedes hacer que un Aliado con Arma gane Furia e Imbloqueable y los Talismanes que sean puestos en el Cementerio este turno no tengan habilidad.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:danel_cada_jugador_descarta",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "registro_pasos",
+       "accion": "abrir",
+       "clave": "descarte"
+      },
+      {
+       "v": "descartar",
+       "params": {
+        "n": 1,
+        "a": "cada_jugador"
+       }
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "cerrar",
+       "clave": "descarte"
+      },
+      {
+       "op": "si",
+       "condicion": {
+        "tipo": "carta_cumple",
+        "carta": {
+         "paso": "descarte"
+        },
+        "filtro": "arma"
+       },
+       "entonces": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 1
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:danel_aliado_con_arma_furia_imbloqueable",
+     "texto": "Una vez por turno, puedes hacer que un Aliado con Arma gane Furia e Imbloqueable y los Talismanes que sean puestos en el Cementerio este turno no tengan habilidad.",
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "portando_arma",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "conceder_keyword",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "keyword": "furia",
+        "duracion": "permanente"
+       }
+      },
+      {
+       "v": "conceder_keyword",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "keyword": "imbloqueable",
+        "duracion": "permanente"
+       }
+      },
+      {
+       "v": "sin_habilidad_en_cementerio",
+       "params": {
+        "filtro": "talisman",
+        "duracion": "turno"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.TRIGMOV/D.KWTEMP): al entrar, cada jugador Descarta una carta y, si la descartada es un Arma, Robas una; una vez por turno, un Aliado con Arma gana Furia e Imbloqueable y los Talismanes puestos en el Cementerio este turno no tienen habilidad (AMB-110)."
+  }
+ }
+}

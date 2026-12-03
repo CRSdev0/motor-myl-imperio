@@ -1,0 +1,43 @@
+{
+ "_nota": "F4 oleada 3 / D.AURA2: #107 Tercer Sello (aura global temporal que alcanza a los Aliados que entran despues y barajado de los Aliados oponentes de Fuerza 0).",
+ "cartas": {
+  "0107": {
+   "nombre": "Tercer Sello",
+   "texto": "Busca un Sello en tu Castillo y ponlo en tu mano.\nHasta tu próximo turno, los Aliados que estén o entren en juego pierden 3 de Fuerza y si tienen Fuerza 0 no pueden disparar sus habilidades. Baraja los Aliados oponentes de Fuerza 0.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "buscar",
+      "params": {
+       "n": 1,
+       "origen": "castillo_propio",
+       "destino": "mano",
+       "filtro": "nombre_sello"
+      }
+     },
+     {
+      "v": "aura_global_temporal",
+      "params": {
+       "fuerza": -3,
+       "bloquea_disparo_fuerza": 0,
+       "duracion": "proximo_turno"
+      }
+     },
+     {
+      "v": "barajar",
+      "params": {
+       "objetivo": "en_juego",
+       "controlador": "oponente",
+       "filtro": "fuerza_0",
+       "todas": true
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.AURA2): al resolver, Busca un Sello en tu Castillo a la Mano; hasta tu proximo turno, los Aliados que estan o ENTRAN despues pierden 3 de Fuerza (regla global temporal `aura_global_temporal`, consultada por `fuerza_efectiva`) y, con Fuerza 0, no pueden disparar sus habilidades (`puede_disparar_habilidades`); despues se Barajan los Aliados oponentes de Fuerza 0 (filtro `fuerza_0`, AMB-113)."
+  }
+ }
+}

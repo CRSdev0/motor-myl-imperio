@@ -1,0 +1,1 @@
+OK: 35 IDs originales + 15 subescenarios Q2 �nicos, tablas de seis columnas, pruebas existentes y enlaces locales con destino existente.

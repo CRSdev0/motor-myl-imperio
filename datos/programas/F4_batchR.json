@@ -1,0 +1,151 @@
+{
+ "_nota": "F4 lote R: ultimas cartas del catalogo sin entrada. #0056 Marca de la Bestia (D.MOMENTOS + D.AUTOCOSTE + D.CANT) y #0220 Grimorio (D.AUTOCOSTE + D.FILTRO + D.COSTEDECL). Ver AMB-197 y AMB-198.",
+ "cartas": {
+  "0056": {
+   "nombre": "Marca de la Bestia",
+   "texto": "Puedes jugarlo al comienzo de tu Agrupación. Muestra cartas del tope de tu Castillo hasta mostrar un Oro y ponlo en tu mano. Puedes Desterrarlo de tu Cementerio y pagar el coste de una carta para Desterrarla y Robar tantas cartas como su coste.",
+   "resolucion_talisman": {
+    "momentos": [
+     "agrupacion_propia"
+    ],
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "mostrar",
+      "params": {
+       "n": 1,
+       "objetivo": "castillo",
+       "filtro": "oro",
+       "destino": "mano",
+       "barajar_resto": true,
+       "motivo": "marca_bestia_mostrar_oro"
+      }
+     }
+    ]
+   },
+   "activadas": [
+    {
+     "clave": "activada:marca_bestia_pagar_coste_carta",
+     "texto": "Puedes Desterrarlo de tu Cementerio y pagar el coste de una carta para Desterrarla y Robar tantas cartas como su coste.",
+     "zona": "cementerio",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true,
+      "pagar_coste_de": "carta",
+      "texto": "Desterrar esta carta y pagar el coste impreso de una carta"
+     },
+     "condiciones": [
+      {
+       "tipo": "puede_pagar_coste_de",
+       "de": "cualquiera",
+       "filtro": "no_oro",
+       "coste": "impreso",
+       "n": 1
+      }
+     ],
+     "objetivos_declaracion": [
+      {
+       "clave": "carta",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "no_oro",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "op": "registro_pasos",
+       "accion": "abrir",
+       "clave": "marca_desterrada"
+      },
+      {
+       "v": "desterrar",
+       "params": {
+        "carta": {
+         "ref": "carta"
+        }
+       }
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "cerrar",
+       "clave": "marca_desterrada"
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": {
+         "tipo": "resultado_paso",
+         "clave": "marca_desterrada",
+         "medida": "coste"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 lote R, AMB-197): se juega al comienzo de tu Agrupacion (D.MOMENTOS, agrupacion_propia); muestra del tope hasta un Oro y lo pone en la mano, barajando el resto. Desde el Cementerio paga un coste compuesto: se Destierra a si misma y paga el coste IMPRESO de una carta no Oro en juego (`pagar_coste_de`); despues Destierra esa carta y Roba tantas como su coste impreso (`registro_pasos`/`resultado_paso`)."
+  },
+  "0220": {
+   "nombre": "Grimorio",
+   "texto": "Puedes pagar este Oro y Barajar una carta de tu mano para buscar en el Castillo oponente una carta del mismo tipo. Destierra esa carta y todas sus copias del Castillo oponente.",
+   "activadas": [
+    {
+     "clave": "activada:grimorio_pagar_barajar_buscar_copias",
+     "texto": "Puedes pagar este Oro y Barajar una carta de tu mano para buscar en el Castillo oponente una carta del mismo tipo. Destierra esa carta y todas sus copias del Castillo oponente.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "n": 1,
+      "deja_referencia": true,
+      "pagar_fuente": true,
+      "texto": "Pagar este Oro y Barajar una carta de tu mano"
+     },
+     "programa": [
+      {
+       "op": "registro_pasos",
+       "accion": "abrir",
+       "clave": "grimorio_buscada"
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_rival",
+        "destino": "destierro",
+        "filtro": {
+         "tipo": "@referencia_coste.tipo"
+        },
+        "motivo": "grimorio_mismo_tipo"
+       }
+      },
+      {
+       "op": "registro_pasos",
+       "accion": "cerrar",
+       "clave": "grimorio_buscada"
+      },
+      {
+       "v": "desterrar_copias",
+       "params": {
+        "carta": {
+         "paso": "grimorio_buscada"
+        },
+        "castillo": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 lote R, AMB-198): coste compuesto `pagar_fuente` (mueve este Oro de la Reserva al Oro Pagado) y Barajar una carta de tu mano con `deja_referencia`; el tipo de la carta barajada sustituye `@referencia_coste.tipo` en el filtro del Buscar. Busca en el Castillo oponente una carta de ese tipo, la Destierra y `desterrar_copias` Destierra todas las copias del mismo nombre que sigan en ese Castillo (Glosario Copia, AMB-060)."
+  }
+ }
+}

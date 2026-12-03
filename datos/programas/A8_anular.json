@@ -1,0 +1,54 @@
+{
+ "cartas": {
+  "0019": {
+   "nombre": "El Gran Descenso",
+   "texto": "No puede ser Anulado. Destierra una carta que no sea Oro. Si la carta Desterrada es de coste 2 o más, puedes jugar una carta de coste 1 de tu mano o Cementerio sin pagar su coste. De lo contrario, puedes jugar una carta de coste 2 en vez de coste 1.",
+   "inmunidades": [
+    "anular"
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Solo conectada la clausula de inmunidad a Anular a nivel de carta: «No puede ser Anulado». Sin resolucion_talisman la carta NO es jugable (politica de Talismanes parciales, F4_ecl012.md). Falta el resto del efecto."
+  },
+  "0042": {
+   "nombre": "Septimo Sello",
+   "texto": "No puede ser Anulado. Convierte un Oro y otra carta oponente en cartas del mismo tipo, de Fuerza 0 y sin habilidad. Una carta que controles gana Indestructible e Indesterrable. Roba dos cartas o tu oponente Bota dos cartas por cada otro Sello que hayas jugado este turno.",
+   "inmunidades": [
+    "anular"
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Solo conectada la clausula de inmunidad a Anular a nivel de carta: «No puede ser Anulado». Sin resolucion_talisman la carta NO es jugable (politica de Talismanes parciales, F4_ecl012.md). Falta el resto del efecto."
+  },
+  "0101": {
+   "nombre": "Juicio de Metatrón",
+   "texto": "No puede ser Anulado.\nBaraja o Destierra una carta que no sea Oro. Tu oponente Destierra tantas cartas del tope de su Castillo como coste o Fuerza tenga esa carta y tú Robas tantas cartas como su coste. \nPuedes Desterrarlo del Cementerio para que los Aliados pierdan 1 de Fuerza por el turno.",
+   "inmunidades": [
+    "anular"
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Solo conectada la clausula de inmunidad a Anular a nivel de carta: «No puede ser Anulado». Sin resolucion_talisman la carta NO es jugable (politica de Talismanes parciales, F4_ecl012.md). Falta el resto del efecto."
+  },
+  "0135": {
+   "nombre": "Despertar de Behemot",
+   "texto": "Exhumar.\nNo puede ser Anulada.\nBaraja una carta oponente de coste 3 o más o busca en tu Castillo una carta de coste 3 o más y ponla en tu mano. No puedes jugar cartas ni utilizar habilidades por el resto del turno.",
+   "inmunidades": [
+    "anular"
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Solo conectada la clausula de inmunidad a Anular a nivel de carta: «No puede ser Anulada» (Exhumar es palabra clave impresa). Sin resolucion_talisman la carta NO es jugable (politica de Talismanes parciales, F4_ecl012.md). Falta el resto del efecto."
+  },
+  "0275": {
+   "nombre": "Aniquilar Titanes",
+   "texto": "No puede ser Anulado. \nDestruye una carta oponente de coste 2 o menos, o Baraja una carta sin habilidad que no sea Oro. \nCuando se resuelva, conviértelo en un Oro sin habilidad y ponlo en tu Oro Pagado. ",
+   "inmunidades": [
+    "anular"
+   ],
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Solo conectada la clausula de inmunidad a Anular a nivel de carta: «No puede ser Anulado». Sin resolucion_talisman la carta NO es jugable (politica de Talismanes parciales, F4_ecl012.md). Falta el resto del efecto."
+  }
+ }
+}

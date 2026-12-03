@@ -1,0 +1,11 @@
+{
+ "fecha": "2026-11-02",
+ "partidas_analizadas": 2500,
+ "desde": 0,
+ "semillas": 300,
+ "disenos_totales": 279,
+ "disenos_cubiertos": 279,
+ "cobertura": 1.0,
+ "comando": "python tools/seleccionar_semillas.py --partidas 2500 --jobs 6 --n 300",
+ "estrategia": "greedy de disenos (15) + relleno uniforme hasta 300"
+}

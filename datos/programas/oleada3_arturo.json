@@ -1,0 +1,102 @@
+{
+ "_nota": "F4 oleada 3 / D.COSTE: #178 Arturo de Bretana.",
+ "cartas": {
+  "0178": {
+   "nombre": "Arturo de Bretaña",
+   "texto": "Cuando entra en juego, puedes buscar en tu Castillo y/o Cementerio hasta dos Armas. Puedes jugarlas reduciendo su coste en un Oro, hasta un mínimo de 1, y/o ponerlas en tu mano.\nUna vez por turno, puedes hacer que un Arma en tu Cementerio gane Exhumar por el turno.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:arturo_dos_armas",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "elegir_entre",
+       "clave": "arturo_armas",
+       "texto": "Puedes jugarlas reduciendo su coste en un Oro, hasta un minimo de 1, y/o ponerlas en tu mano.",
+       "opciones": [
+        {
+         "clave": "jugar",
+         "pasos": [
+          {
+           "v": "buscar",
+           "params": {
+            "n": 2,
+            "origenes": [
+             "castillo_propio",
+             "cementerio_propio"
+            ],
+            "destino": "jugar",
+            "filtro": "arma",
+            "autorizar_jugar_desde_origen": true,
+            "reduccion_coste": {
+             "cantidad": 1,
+             "minimo": 1
+            },
+            "hasta": true
+           }
+          }
+         ]
+        },
+        {
+         "clave": "mano",
+         "pasos": [
+          {
+           "v": "buscar",
+           "params": {
+            "n": 2,
+            "origenes": [
+             "castillo_propio",
+             "cementerio_propio"
+            ],
+            "destino": "mano",
+            "filtro": "arma",
+            "hasta": true
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:arturo_exhumar_arma_cementerio",
+     "texto": "Una vez por turno, puedes hacer que un Arma en tu Cementerio gane Exhumar por el turno.",
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "arma",
+       "clase": "carta",
+       "zonas": [
+        "cementerio"
+       ],
+       "de": "propio",
+       "filtro": "arma",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "conceder_keyword",
+       "params": {
+        "carta": {
+         "ref": "arma"
+        },
+        "keyword": "exhumar",
+        "duracion": "turno"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COSTE/D.KWTEMP): al entrar, busca hasta dos Armas del Castillo y/o Cementerio y elige jugarlas con -1 Oro (minimo 1) o ponerlas en la mano (AMB-109: la eleccion es de modo, no carta a carta); una vez por turno, un Arma del Cementerio gana Exhumar por el turno."
+  }
+ }
+}

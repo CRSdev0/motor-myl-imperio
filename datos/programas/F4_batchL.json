@@ -1,0 +1,439 @@
+{
+ "_nota": "F4 lote L: resoluciones completas de Talismanes que solo tenian destino final o inmunidad (extensiones; no redefine ninguna carta).",
+ "cartas": {},
+ "extensiones": {
+  "0138": {
+   "resolucion_talisman": {
+    "destino_final": "destierro",
+    "momentos": [
+     "cualquier_fase"
+    ],
+    "elige": 1,
+    "modos_declaracion": [
+     {
+      "id": "perder_habilidad",
+      "objetivos_declaracion": [
+       {
+        "clave": "carta_coste_2_o_menos",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "coste_2_o_menos",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "perder_habilidad",
+        "params": {
+         "carta": {
+          "ref": "carta_coste_2_o_menos"
+         },
+         "duracion": "fin_de_turno"
+        }
+       }
+      ]
+     },
+     {
+      "id": "desterrar_propio",
+      "grupo": "cementerio",
+      "objetivos_declaracion": [
+       {
+        "clave": "cementerio_propio",
+        "clase": "carta",
+        "zonas": [
+         "cementerio"
+        ],
+        "de": "propio",
+        "n": 3,
+        "minimo": 0
+       }
+      ],
+      "programa": [
+       {
+        "v": "desterrar",
+        "params": {
+         "carta": {
+          "ref": "cementerio_propio"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "desterrar_rival",
+      "grupo": "cementerio",
+      "objetivos_declaracion": [
+       {
+        "clave": "cementerio_rival",
+        "clase": "carta",
+        "zonas": [
+         "cementerio"
+        ],
+        "de": "rival",
+        "n": 3,
+        "minimo": 0
+       }
+      ],
+      "programa": [
+       {
+        "v": "desterrar",
+        "params": {
+         "carta": {
+          "ref": "cementerio_rival"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "mover_aliado",
+      "objetivos_declaracion": [
+       {
+        "clave": "aliado",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "aliado",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "mover_a_linea_ataque",
+        "params": {
+         "carta": {
+          "ref": "aliado"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 lote L): se puede jugar al comienzo de cualquier Fase (`momentos: cualquier_fase`) y al resolverse se Destierra (`destino_final`). Elige 1 de 3 efectos: una carta en juego de coste 2 o menos pierde su habilidad por el turno; Destierra hasta tres cartas de UN Cementerio (propio o rival, alternativas del mismo efecto impreso); o mueve un Aliado en juego a la Linea de Ataque de su controlador (verbo nuevo generico `mover_a_linea_ataque`, AMB-176)."
+  },
+  "0254": {
+   "resolucion_talisman": {
+    "destino_final": "destierro",
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "proteger_jugador",
+      "params": {
+       "duracion": "proximo_turno"
+      }
+     },
+     {
+      "v": "proteger_cartas",
+      "params": {
+       "de": "propio",
+       "duracion": "proximo_turno"
+      }
+     },
+     {
+      "v": "retardar",
+      "params": {
+       "evento": "fase_final",
+       "cuando": "proximo_oponente",
+       "clave": "fision_nuclear_fase_final",
+       "programa": [
+        {
+         "op": "elegir_entre",
+         "clave": "fision_nuclear_barajar_o_robar",
+         "texto": "Baraja una carta de coste 2 o menos o Roba dos cartas",
+         "opciones": [
+          {
+           "clave": "barajar",
+           "pasos": [
+            {
+             "v": "barajar",
+             "params": {
+              "n": 1,
+              "objetivo": "en_juego",
+              "hasta": true,
+              "filtro": "coste_2_o_menos",
+              "controlador": "cualquiera"
+             }
+            }
+           ]
+          },
+          {
+           "clave": "robar",
+           "pasos": [
+            {
+             "v": "robar",
+             "params": {
+              "n": 2
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Pendiente de decision del usuario: la clausula ?para afectar tus cartas en juego tu oponente debe Desterrar una carta de su mano? no se implementa. Hoy `proteger_cartas` concede inmunidad plena (AMB-175, sin canonizar como CP); falta el coste alternativo en el punto de cobro de objetivos elegidos al resolver. La opcion diferida ?Baraja una carta de coste 2 o menos? usa `hasta: true` (permite 0) y el texto no dice ?hasta?. Pregunta en PREGUNTAS_USUARIO.md."
+  },
+  "0260": {
+   "resolucion_talisman": {
+    "destino_final": "destierro",
+    "momentos": [
+     "cualquier_fase"
+    ],
+    "objetivos_declaracion": [
+     {
+      "clave": "barajar",
+      "clase": "carta",
+      "zonas": [
+       "cementerio"
+      ],
+      "de": "cualquiera",
+      "n": 3,
+      "minimo": 0,
+      "presupuesto": {
+       "grupo": "reparto",
+       "max": 3
+      }
+     },
+     {
+      "clave": "desterrar",
+      "clase": "carta",
+      "zonas": [
+       "cementerio"
+      ],
+      "de": "cualquiera",
+      "n": 3,
+      "minimo": 0,
+      "presupuesto": {
+       "grupo": "reparto",
+       "max": 3
+      },
+      "distinta_de": [
+       "barajar"
+      ]
+     }
+    ],
+    "programa": [
+     {
+      "op": "repartir",
+      "n": 3,
+      "verbos": [
+       {
+        "v": "barajar",
+        "params": {
+         "carta": {
+          "ref": "barajar"
+         }
+        }
+       },
+       {
+        "v": "desterrar",
+        "params": {
+         "carta": {
+          "ref": "desterrar"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "v": "buscar",
+      "params": {
+       "n": 1,
+       "destino": "mano"
+      }
+     },
+     {
+      "v": "entrada_sin_habilidad",
+      "params": {
+       "tipos": [
+        "oro"
+       ],
+       "quien": "oponente"
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 lote L): jugable al comienzo de cualquier Fase; al resolverse se Destierra. Reparte hasta 3 cartas de los Cementerios entre Barajar y/o Desterrar (`repartir`), busca una carta en tu Castillo y la pone en tu Mano, y el proximo Oro que ponga en juego el oponente entra sin habilidad por el turno (`entrada_sin_habilidad`)."
+  },
+  "0275": {
+   "resolucion_talisman": {
+    "destino_final": {
+     "convertir": {
+      "a": "oro",
+      "sin_habilidad": true,
+      "zona": "oro_pagado"
+     }
+    },
+    "elige": 1,
+    "modos_declaracion": [
+     {
+      "id": "destruir",
+      "objetivos_declaracion": [
+       {
+        "clave": "carta_oponente",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "rival",
+        "filtro": "coste_2_o_menos",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "destruir",
+        "params": {
+         "carta": {
+          "ref": "carta_oponente"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "barajar_sin_habilidad",
+      "objetivos_declaracion": [
+       {
+        "clave": "carta_sin_habilidad",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "sin_habilidad_no_oro",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "barajar",
+        "params": {
+         "carta": {
+          "ref": "carta_sin_habilidad"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 lote L): No puede ser Anulado (inmunidad de carta). Elige 1: Destruye una carta oponente en juego de coste 2 o menos, o Baraja una carta en juego sin habilidad que no sea Oro. Cuando se resuelve se convierte en un Oro sin habilidad y va a tu Oro Pagado (`destino_final.convertir`, CP-077)."
+  },
+  "0302": {
+   "resolucion_talisman": {
+    "destino_final": "destierro",
+    "elige": 2,
+    "modos_declaracion": [
+     {
+      "id": "fuerza_y_destierro",
+      "objetivos_declaracion": [
+       {
+        "clave": "aliados",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "aliado",
+        "n": 3,
+        "minimo": 0
+       }
+      ],
+      "programa": [
+       {
+        "v": "modificar_fuerza",
+        "params": {
+         "carta": {
+          "ref": "aliados"
+         },
+         "n": 1,
+         "signo": "gana",
+         "duracion": "turno"
+        }
+       },
+       {
+        "v": "modificar_destino_dano",
+        "params": {
+         "carta": {
+          "ref": "aliados"
+         },
+         "destino": "destierro",
+         "duracion": "turno"
+        }
+       }
+      ]
+     },
+     {
+      "id": "robar_descartar",
+      "programa": [
+       {
+        "v": "robar",
+        "params": {
+         "n": 3
+        }
+       },
+       {
+        "v": "descartar",
+        "params": {
+         "n": 2
+        }
+       }
+      ]
+     },
+     {
+      "id": "perder_habilidad",
+      "objetivos_declaracion": [
+       {
+        "clave": "oro_o_coste_2",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "oro_o_coste_2_o_menos",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "perder_habilidad",
+        "params": {
+         "carta": {
+          "ref": "oro_o_coste_2"
+         },
+         "duracion": "proximo_turno"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 lote L): al jugarlo se Destierra y elige 2 de 3 efectos. (1) Hasta tres Aliados en juego ganan 1 de Fuerza y su dano de combate es enviado al Destierro este turno. (2) Roba tres cartas y Descarta dos. (3) Un Oro o carta en juego de coste 2 o menos pierde su habilidad hasta tu proximo turno."
+  }
+ }
+}

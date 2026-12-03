@@ -1,0 +1,93 @@
+{
+ "_nota": "F4 oleada 3 / D.CANT: #092 Samael (destierro multiple al entrar y descuento de coste a las cartas oponentes).",
+ "cartas": {
+  "0092": {
+   "nombre": "Samael",
+   "texto": "Exhumar.\nCuando entra en juego, Destierra hasta una carta de coste 1 o menos, hasta dos cartas de un Cementerio y dos cartas del fondo de un Castillo.\nLas cartas oponentes en juego reducen su coste en un Oro.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:samael_destierra_lote",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 1,
+        "hasta": true,
+        "a": "ambos",
+        "filtro": "coste_1_o_menos"
+       }
+      },
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 2,
+        "hasta": true,
+        "a": "ambos",
+        "zonas": [
+         "cementerio"
+        ]
+       }
+      },
+      {
+       "op": "elegir_entre",
+       "clave": "samael_castillo_del_fondo",
+       "texto": "Destierra dos cartas del fondo de un Castillo.",
+       "prompt": "elige de que Castillo salen las dos cartas del fondo",
+       "opciones": [
+        {
+         "clave": "propio",
+         "texto": "Tu Castillo",
+         "pasos": [
+          {
+           "v": "desterrar",
+           "params": {
+            "n": 2,
+            "a": "controlador",
+            "zonas": [
+             "fondo_castillo"
+            ]
+           }
+          }
+         ]
+        },
+        {
+         "clave": "rival",
+         "texto": "Castillo oponente",
+         "pasos": [
+          {
+           "v": "desterrar",
+           "params": {
+            "n": 2,
+            "a": "rival",
+            "zonas": [
+             "fondo_castillo"
+            ]
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modificadores_coste": [
+    {
+     "clave": "cont:samael_oponentes_cuestan_menos",
+     "texto": "Las cartas oponentes en juego reducen su coste en un Oro.",
+     "aplica": "en_juego",
+     "efecto": "reducir",
+     "n": 1,
+     "objetivo": {
+      "quien": "oponentes"
+     }
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (dictamen 2026-11-06): «dos cartas del fondo de un Castillo» permite elegir el Castillo propio o el del oponente; las dos cartas se toman del FONDO del Castillo elegido. El resto del ETB (Destierra hasta una carta de coste 1 o menos y hasta dos de un Cementerio) y la reduccion de coste a las cartas oponentes estan conectados."
+  }
+ }
+}

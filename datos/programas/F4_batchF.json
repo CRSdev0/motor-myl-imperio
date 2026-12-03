@@ -1,0 +1,273 @@
+{
+ "cartas": {},
+ "_nota": "F4 lote batchF: #069 Mamón (activada de Aliado Bestia desde la Mano o el Cementerio con -1 Oro, mínimo 0) y #013 Asmodeo (ETB que manda al fondo las cartas oponentes de coste 2 o menos y genera un Oro, más la activada de destierro del fondo de un Castillo). Se declaran como extensiones para no editar base.json ni oleada1_costes.json.",
+ "extensiones": {
+  "0069": {
+   "activadas": [
+    {
+     "clave": "activada:mammon_juega_bestia_reducida",
+     "texto": "Una vez en tu turno, puedes jugar un Aliado Bestia de tu mano o Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "mano",
+       "condiciones": [
+        {
+         "tipo": "carta_en_zona",
+         "zona": "mano",
+         "de": "aliado",
+         "n": 1,
+         "jugador": "propio",
+         "filtro": {
+          "tipo": "aliado_bestia"
+         }
+        }
+       ],
+       "programa": [
+        {
+         "v": "jugar",
+         "params": {
+          "origen": "mano",
+          "filtro": "aliado_bestia",
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "cementerio",
+       "condiciones": [
+        {
+         "tipo": "carta_en_zona",
+         "zona": "cementerio",
+         "de": "aliado",
+         "n": 1,
+         "jugador": "propio",
+         "filtro": {
+          "tipo": "aliado_bestia"
+         }
+        }
+       ],
+       "objetivos_declaracion": [
+        {
+         "clave": "aliado",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "propio",
+         "filtro": "aliado_bestia",
+         "n": 1,
+         "minimo": 0,
+         "jugable": {
+          "sin_coste": false,
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 0
+          }
+         }
+        }
+       ],
+       "programa": [
+        {
+         "v": "jugar",
+         "params": {
+          "carta": {
+           "ref": "aliado"
+          },
+          "reduccion_coste": {
+           "cantidad": 1,
+           "minimo": 0
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "limite": "en_tu_turno"
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.REST/D.COSTE): Furia (impresa) y ETB de destrucción en masa (constructor `destruir_en`, respeta Indestructible). La activada «una vez en tu turno» se declara con dos opciones: `jugar` un Aliado Bestia de la Mano (elegido en privado al resolver) o del Cementerio (objetivo del Paso A), en ambos casos con `reduccion_coste` de 1 Oro y suelo 0. Jugar del Cementerio por esta vía no es Exhumar (CP-067).",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:destruye_aliados_baratos",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "destruir_en",
+       "params": {
+        "a": "rival",
+        "filtro": "aliado_coste_2_o_menos"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0013": {
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:asmodeus_fondo_y_oro",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "poner_en_castillo",
+       "params": {
+        "posicion": "fondo",
+        "origen": "en_juego",
+        "a": "rival",
+        "filtro": {
+         "coste_max": 2
+        },
+        "todas": true,
+        "ordena": "dueno"
+       }
+      },
+      {
+       "v": "generar_oro",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:asmodeus_destierra_fondo",
+     "texto": "Una vez en tu turno, Destierra hasta dos cartas del fondo de un Castillo.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "propio",
+       "programa": [
+        {
+         "op": "elegir_entre",
+         "clave": "asmodeus_cantidad_propio",
+         "texto": "Destierra hasta dos cartas del fondo de tu Castillo.",
+         "prompt": "elige cuántas cartas del fondo de tu Castillo destierras",
+         "opciones": [
+          {
+           "clave": "2",
+           "pasos": [
+            {
+             "v": "desterrar",
+             "params": {
+              "n": 2,
+              "a": "controlador",
+              "zonas": [
+               "fondo_castillo"
+              ]
+             }
+            }
+           ]
+          },
+          {
+           "clave": "1",
+           "pasos": [
+            {
+             "v": "desterrar",
+             "params": {
+              "n": 1,
+              "a": "controlador",
+              "zonas": [
+               "fondo_castillo"
+              ]
+             }
+            }
+           ]
+          },
+          {
+           "clave": "0",
+           "pasos": [
+            {
+             "v": "desterrar",
+             "params": {
+              "n": 0,
+              "a": "controlador",
+              "zonas": [
+               "fondo_castillo"
+              ]
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "rival",
+       "programa": [
+        {
+         "op": "elegir_entre",
+         "clave": "asmodeus_cantidad_rival",
+         "texto": "Destierra hasta dos cartas del fondo del Castillo oponente.",
+         "prompt": "elige cuántas cartas del fondo del Castillo oponente destierras",
+         "opciones": [
+          {
+           "clave": "2",
+           "pasos": [
+            {
+             "v": "desterrar",
+             "params": {
+              "n": 2,
+              "a": "rival",
+              "zonas": [
+               "fondo_castillo"
+              ]
+             }
+            }
+           ]
+          },
+          {
+           "clave": "1",
+           "pasos": [
+            {
+             "v": "desterrar",
+             "params": {
+              "n": 1,
+              "a": "rival",
+              "zonas": [
+               "fondo_castillo"
+              ]
+             }
+            }
+           ]
+          },
+          {
+           "clave": "0",
+           "pasos": [
+            {
+             "v": "desterrar",
+             "params": {
+              "n": 0,
+              "a": "rival",
+              "zonas": [
+               "fondo_castillo"
+              ]
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "limite": "en_tu_turno"
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CANT/D.COSTE): al entrar, el oponente pone TODAS sus cartas en juego de coste 2 o menos en el fondo de su Castillo (`poner_en_castillo` con `todas` y `ordena: dueno`: es el propio oponente quien ordena el bloque) y tú generas un Oro virtual por el turno. Activada 1/turno con dos modos (tu Castillo o el rival) y, dentro de cada uno, elección de 0, 1 o 2 cartas del fondo (`elegir_entre` + `desterrar` con `n` fijo, porque el fondo es oculto y no se abre elección de identidades). Continua ya existente: tus cartas en juego aumentan su coste en un Oro (`modificadores_coste`, `aplica: en_juego`)."
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "_nota": "F4 oleada 3 / D.TRIGMOV: #255 Colmillo de Vampiro.",
+ "cartas": {
+  "0255": {
+   "nombre": "Colmillo de Vampiro",
+   "texto": "Al comienzo de la Vigilia, puedes Barajar y/o Desterrar hasta dos cartas de los Cementerios.\nSi controlas Aliados y no hay Oros en tu Reserva, además Roba una carta.\nA tu oponente le cuesta un Oro adicional afectar tus demás Oros o Aliados atacantes, por efectos de Aliados u Oros.",
+   "programa": [
+    {
+     "evento": "comienzo_vigilia",
+     "turno": "propio",
+     "clave": "comienzo_vigilia:colmillo_reparte_roba_y_recarga",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 2,
+        "hasta": true,
+        "objetivo": "cementerio",
+        "de": "cualquiera"
+       }
+      },
+      {
+       "op": "si",
+       "condicion": {
+        "tipo": "controlas_al_menos",
+        "de": "aliado",
+        "n": 1
+       },
+       "entonces": [
+        {
+         "op": "si",
+         "condicion": {
+          "tipo": "carta_en_zona",
+          "de": "oro",
+          "zona": "reserva_oro",
+          "n": 1
+         },
+         "si_no": [
+          {
+           "v": "robar",
+           "params": {
+            "n": 1
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "v": "modificar_coste",
+       "params": {
+        "tipo": "aliado",
+        "n": 1,
+        "ambito": "rival",
+        "duracion": "turno"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Pendiente de decision del usuario: el recargo ?le cuesta un Oro adicional afectar tus demas Oros o Aliados atacantes, por efectos de Aliados u Oros? se modela como coste de jugar Aliados (AMB-107), no como recargo por afectar con filtro de fuente. AMB-107 no esta canonizado como CP. Pregunta en PREGUNTAS_USUARIO.md."
+  }
+ }
+}

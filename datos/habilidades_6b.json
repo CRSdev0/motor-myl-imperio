@@ -1,0 +1,5443 @@
+{
+ "generado_por": "tools/clasificar_habilidades.py",
+ "edicion": "AyD Vigilantes",
+ "nota_alcance": "Solo cartas reales: una por nombre, sin promos ni reimpresiones. La BD tiene 302 filas de las que 93 son promos; el pool de diseno son 209.",
+ "total_cartas": 200,
+ "categorias": {
+  "talisman": 47,
+  "etb": 73,
+  "activada": 49,
+  "reaccion": 6,
+  "estatica_con_efecto": 5,
+  "ventana_fase": 12,
+  "keywords_o_estatica": 3,
+  "menu_efectos": 1,
+  "oro_auto_pagable": 4
+ },
+ "verbos_distintos": [
+  "agrupar",
+  "anular",
+  "auto_retirar",
+  "barajar",
+  "bloquear_habilidades",
+  "botar",
+  "botar_como_coste",
+  "buscar",
+  "cambiar_coste",
+  "cambiar_fuerza",
+  "convertir_en",
+  "crear_carta",
+  "dano_reducido",
+  "dano_si_castillo",
+  "desterrar",
+  "destruir",
+  "devolver_mano",
+  "elegir_efecto",
+  "exhumar",
+  "forzar_descarte",
+  "fuerza_a_cero",
+  "fuerza_dinamica",
+  "ganar_control",
+  "generar_oro",
+  "imponer_regla",
+  "mirar_castillo",
+  "mover_castillo",
+  "mover_destierro",
+  "multiplicar_coste",
+  "no_atacar",
+  "no_portar_arma",
+  "nombrar",
+  "otorgar_furia",
+  "otorgar_imbloq",
+  "otorgar_indestr",
+  "perder_habilidad",
+  "permanente",
+  "poner_oro_pagado",
+  "preventiva",
+  "revelar_mano",
+  "robar"
+ ],
+ "cartas": [
+  {
+   "id": 20975,
+   "numero": "018",
+   "nombre": "Guerra Celestial",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "paga_oponente",
+     "t": "reaccion"
+    },
+    {
+     "n": "en_respuesta_a",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Única Sólo puedes jugarlo en respuesta a que se juegue un Aliado o Tótem de coste 3 o menos Tu oponente no puede utilizar las habilidades de esa carta este turno a menos que pague un Oro Cuando tu oponente pague un Oro de esta forma tú Robas una carta",
+   "nota": ""
+  },
+  {
+   "id": 20976,
+   "numero": "019",
+   "nombre": "El Gran Descenso",
+   "tipo": "Talismán",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "anular",
+    "desterrar",
+    "mover_destierro",
+    "preventiva"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "No puede ser Anulado Destierra una carta que no sea Oro Si la carta Desterrada es de coste 2 o más puedes jugar una carta de coste 1 de tu mano o Cementerio sin pagar su coste De lo contrario puedes jugar una carta de coste 2 en vez de coste 1",
+   "nota": ""
+  },
+  {
+   "id": 20977,
+   "numero": "020",
+   "nombre": "Caída del Alba",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "jugar_talisman",
+     "t": "reaccion"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "buscar",
+    "desterrar",
+    "mover_castillo",
+    "mover_destierro",
+    "nombrar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando juegues este Talismán Destiérralo Nombra una carta y tu oponente puede Desterrar una carta de su mano con ese nombre Si no Destierra ninguna busca en tu Castillo dos cartas y ponlas en tu mano Puedes Desterrarlo del Cementerio y pagar un Oro para Desterrar una carta de coste 2 o menos",
+   "nota": ""
+  },
+  {
+   "id": 20978,
+   "numero": "021",
+   "nombre": "Gran Diluvio",
+   "tipo": "Talismán",
+   "coste_oro": 3,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "anular",
+    "barajar",
+    "elegir_efecto",
+    "forzar_descarte",
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": true,
+   "coste_mod": false,
+   "texto": "Descarta hasta dos cartas para reducir su coste en esa misma cantidad de Oros Elige un efecto Anula una carta que no sea Aliado Destierra esa carta y tres cartas del tope de un Castillo Tu oponente Descarta dos cartas de su mano Cada jugador elige uno de sus Aliados y Baraja el resto",
+   "nota": ""
+  },
+  {
+   "id": 20979,
+   "numero": "022",
+   "nombre": "El Arca",
+   "tipo": "Tótem",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "barajar",
+    "buscar",
+    "mover_castillo",
+    "poner_oro_pagado",
+    "preventiva",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego puedes Robar dos cartas o pagar un Oro para buscar un Oro en tu Castillo y ponerlo en tu Oro Pagado Puedes Barajarlo para prevenir que una carta sea afectada por un efecto oponente En tu Fase Final Baraja hasta dos cartas de los Cementerios por cada Tótem que controles",
+   "nota": ""
+  },
+  {
+   "id": 20980,
+   "numero": "023",
+   "nombre": "Fuego Purificador",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "en_respuesta_a",
+     "t": "reaccion"
+    },
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "En respuesta a que un Oro que controles fuera a ser afectado por un efecto oponente puedes jugar este Talismán sin pagar su coste y Destiérralo Prevén que una carta que controles sea afectada por un efecto oponente",
+   "nota": ""
+  },
+  {
+   "id": 20981,
+   "numero": "024",
+   "nombre": "Estirpe Maldita",
+   "tipo": "Talismán",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "auto_retirar",
+    "cambiar_fuerza",
+    "desterrar",
+    "perder_habilidad",
+    "permanente",
+    "robar"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Por cada Aliado de distinto coste que controles pon una carta del tope de un Castillo en juego como un Aliado de Fuerza 2 sin habilidad Roba dos cartas y tus Aliados ganan 1 de Fuerza permanentemente Puedes Desterrarlo de tu Cementerio para que un Aliado de coste 2 o menos gane Furia",
+   "nota": ""
+  },
+  {
+   "id": 20982,
+   "numero": "025",
+   "nombre": "Trono del Cielo",
+   "tipo": "Oro",
+   "coste_oro": null,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "mirar_castillo",
+    "multiplicar_coste"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Única Cuando entra en juego mira tres cartas del tope de tu Castillo pon una de ahí en tu mano otra en el fondo de tu Castillo y ordena el resto Si en su turno anterior tu oponente generó o puso en juego más de un Oro cuenta como dos Oros para pagar el coste de una carta",
+   "nota": ""
+  },
+  {
+   "id": 20983,
+   "numero": "026",
+   "nombre": "Trono del Dragón",
+   "tipo": "Oro",
+   "coste_oro": null,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "cambiar_fuerza",
+    "robar"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego Baraja dos cartas de tu mano y Roba tres cartas Si controlas tres o más Aliados de la misma Raza tus Aliados ganan 1 de Fuerza y no pueden ser afectados por habilidades de cartas fuera del juego mientras atacan",
+   "nota": ""
+  },
+  {
+   "id": 20984,
+   "numero": "027",
+   "nombre": "Satanás",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "bestia",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "es_destruido",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "pago_especifico",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "botar",
+    "devolver_mano",
+    "exhumar",
+    "generar_oro",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Exhumar Cuando sea Descartado por un Aliado cada jugador Bota tres cartas Una vez en tu turno sube un Aliado de tu Cementerio a tu mano y tu oponente Bota tantas cartas como su Fuerza Roba dos cartas o genera un Oro para Aliados por el turno",
+   "nota": ""
+  },
+  {
+   "id": 20985,
+   "numero": "028",
+   "nombre": "Miguel",
+   "tipo": "Aliado",
+   "coste_oro": 3,
+   "raza": "caballero",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "forzar_descarte",
+    "otorgar_imbloq",
+    "robar"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Imbloqueable Cuando entra en juego tu oponente Descarta dos cartas y tú Robas hasta dos cartas Esta habilidad no puede ser cancelada Una vez en tu turno juega una carta de tu mano o de un Cementerio reduciendo su coste en un Oro hasta un mínimo de 0",
+   "nota": ""
+  },
+  {
+   "id": 20986,
+   "numero": "029",
+   "nombre": "Gran Dragón",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "dragon",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "devolver_mano",
+    "fuerza_dinamica",
+    "poner_oro_pagado"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Cuando entra en juego o ataca Baraja hasta dos cartas cuyos costes sumen 3 o menos Cuando entra en juego mira la mano de tu oponente y puedes poner un Oro desde tu mano o Cementerio en tu Oro Pagado Gana Fuerza igual a los Oros en tu Oro Pagado",
+   "nota": ""
+  },
+  {
+   "id": 20987,
+   "numero": "030",
+   "nombre": "Ángel Gabriel",
+   "tipo": "Aliado",
+   "coste_oro": 3,
+   "raza": "eterno",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    },
+    {
+     "n": "al_comienzo_turno",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "anular",
+    "barajar",
+    "ganar_control",
+    "perder_habilidad",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Una vez por turno puedes ganar el control de una carta en juego que no sea Oro Al comienzo de tu próximo turno esa carta pierde su habilidad y es Barajada Una vez por turno puedes Barajar una carta que no sea Oro o Robar hasta dos cartas o puedes pagar un Oro para Anular una carta",
+   "nota": ""
+  },
+  {
+   "id": 20988,
+   "numero": "031",
+   "nombre": "Semyazza",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "faerie",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "buscar",
+    "cambiar_fuerza",
+    "desterrar",
+    "mover_castillo",
+    "revelar_mano"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Indesterrable Una vez por turno puedes Barajar una carta que no sea Oro o buscar un Aliado en tu Castillo y ponerlo en tu mano Una vez por turno tu oponente muestra su mano Baraja una carta de ahí que no sea Oro Los Aliados oponentes pierden 2 de Fuerza",
+   "nota": ""
+  },
+  {
+   "id": 20989,
+   "numero": "032",
+   "nombre": "Cain",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "guerrero",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "hace_dano",
+     "t": "reaccion"
+    },
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "barajar",
+    "buscar",
+    "mover_castillo",
+    "otorgar_imbloq",
+    "robar"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Imbloqueable Cuando entra en juego Baraja hasta una carta de coste 2 o menos o Roba dos cartas Cuando haga daño de combate puedes Barajarlo para buscar dos Aliados de coste 2 o menos en tu Castillo Juega uno sin pagar su coste y pon el otro en tu mano",
+   "nota": ""
+  },
+  {
+   "id": 20990,
+   "numero": "033",
+   "nombre": "Enoc",
+   "tipo": "Aliado",
+   "coste_oro": 3,
+   "raza": "heroe",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "cambiar_coste",
+    "destruir",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": true,
+   "texto": "Si no controlas más de un Aliado reduce su coste en un Oro Cuando entra en juego Destruye todos los Aliados o todos los Tótem en juego Una vez por turno Roba dos cartas o un Aliado hace doble daño de combate por el turno Tus Héroes Héroe son Indestructibles",
+   "nota": ""
+  },
+  {
+   "id": 20991,
+   "numero": "034",
+   "nombre": "Rafael",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "sacerdote",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "barajar",
+    "botar",
+    "mover_destierro",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "No puedes poner en juego más de un Rafael por turno Si controlas Sacerdotes puedes jugarlo de tu Destierro reduciendo su coste en un Oro Cuando entra en juego Baraja hasta una carta de coste 3 o menos o Roba dos cartas Puedes Barajarlo para cancelar una habilidad o hacer que tu oponente Bote cuatro cartas",
+   "nota": ""
+  },
+  {
+   "id": 20992,
+   "numero": "035",
+   "nombre": "Lucifer",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "sombra",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "pago_especifico",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "desterrar",
+    "exhumar",
+    "generar_oro",
+    "mover_destierro",
+    "preventiva",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Exhumar Una vez por turno puedes Descartar una carta para prevenir que otra carta sea afectada por un efecto oponente o generar un Oro para Aliados Una vez en tu turno puedes jugar hasta un Aliado del Destierro oponente Desterrar dos cartas del fondo de su Castillo y Robar una carta",
+   "nota": ""
+  },
+  {
+   "id": 20994,
+   "numero": "037",
+   "nombre": "Juicio de Vigilantes",
+   "tipo": "Talismán",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "pago_especifico",
+     "t": "al_jugar"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "anular",
+    "barajar",
+    "bloquear_habilidades",
+    "buscar",
+    "cambiar_fuerza",
+    "generar_oro",
+    "mover_castillo",
+    "multiplicar_coste",
+    "permanente"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Si es Anulado genera un Oro por el turno Baraja hasta una carta que no sea Oro busca una carta en tu Castillo ponla en tu mano y tus Aliados ganan 2 de Fuerza permanentemente Hasta tu próximo turno a tu oponente le cuesta un Oro adicional afectar a tus Aliados",
+   "nota": ""
+  },
+  {
+   "id": 20998,
+   "numero": "041",
+   "nombre": "Visión de Enoc",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "se_resuelva",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "anular",
+    "barajar",
+    "botar",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Única Cuando se resuelva Barájalo en tu Castillo Anula un Talismán de coste 2 o menos o prevén que un Aliado sea afectado por un efecto oponente Cuando Botes esta carta por daño puedes Barajar hasta cinco cartas de los Cementerios",
+   "nota": ""
+  },
+  {
+   "id": 20999,
+   "numero": "042",
+   "nombre": "Septimo Sello",
+   "tipo": "Talismán",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "anular",
+    "botar",
+    "desterrar",
+    "fuerza_a_cero",
+    "otorgar_indestr",
+    "perder_habilidad",
+    "preventiva",
+    "robar"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "No puede ser Anulado Convierte un Oro y otra carta oponente en cartas del mismo tipo de Fuerza 0 y sin habilidad Una carta que controles gana Indestructible e Indesterrable Roba dos cartas o tu oponente Bota dos cartas por cada otro Sello que hayas jugado este turno",
+   "nota": ""
+  },
+  {
+   "id": 21000,
+   "numero": "043",
+   "nombre": "Espada del Juicio",
+   "tipo": "Arma",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "agrupar",
+    "auto_retirar",
+    "cambiar_fuerza",
+    "desterrar",
+    "mover_destierro",
+    "otorgar_imbloq",
+    "permanente",
+    "robar"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "El portador gana 2 de Fuerza e Imbloqueable Cuando entra en juego y en tu Agrupación Destierra tres cartas del tope de un Castillo y Roba una carta Puedes Desterrarla de tu Cementerio para que un Aliado gane o pierda 2 de Fuerza permanentemente",
+   "nota": ""
+  },
+  {
+   "id": 21002,
+   "numero": "045",
+   "nombre": "Libro de Enoc",
+   "tipo": "Oro",
+   "coste_oro": null,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "cambiar_fuerza",
+    "mover_destierro",
+    "otorgar_indestr",
+    "poner_oro_pagado",
+    "robar"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego Roba una carta Si está en tu Reserva los jugadores no pueden jugar cartas o utilizar habilidades de cartas que estén en su Cementerio o Destierro a menos que Barajen una carta de su mano Si está en tu Oro Pagado tus Aliados ganan 1 de Fuerza e Indestructible",
+   "nota": ""
+  },
+  {
+   "id": 21003,
+   "numero": "046",
+   "nombre": "Libro de Revelaciones",
+   "tipo": "Oro",
+   "coste_oro": null,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "barajar"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Solo puedes controlar una copia de esta carta Cuando entra en juego mira las primeras tres cartas de tu Castillo pon una carta de ahí en tu mano y Baraja el resto Si está en tu Reserva no puede perder su habilidad y los demás Oros no pueden ser convertidos",
+   "nota": ""
+  },
+  {
+   "id": 21004,
+   "numero": "047",
+   "nombre": "Belfegor",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "bestia",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "botar",
+    "botar_como_coste",
+    "buscar",
+    "cambiar_fuerza",
+    "mover_castillo",
+    "otorgar_furia"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "En tu Vigilia puedes Botar tres cartas para jugarlo desde tu Cementerio pagando su coste En tu Vigilia una vez por turno busca una carta en tu Castillo ponla en tu Cementerio y un Aliado gana Furia por el turno Tus demás Aliados ganan 1 de Fuerza",
+   "nota": ""
+  },
+  {
+   "id": 21005,
+   "numero": "048",
+   "nombre": "Zadquiel",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "caballero",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "hace_dano",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "devolver_mano",
+    "nombrar",
+    "otorgar_imbloq",
+    "preventiva"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Imbloqueable Cuando haga daño de combate mira la mano de tu oponente y nombra una carta Esa carta no puede ser jugada hasta tu próximo turno Una vez por turno puedes jugar un Arma sobre este Aliado o uno oponente reduciendo su coste en un Oro hasta un mínimo de 1",
+   "nota": ""
+  },
+  {
+   "id": 21006,
+   "numero": "049",
+   "nombre": "Leviathan",
+   "tipo": "Aliado",
+   "coste_oro": 4,
+   "raza": "dragon",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "ganar_control",
+    "mover_destierro",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "No puede ser Barajado Cuando entra en juego Destierra hasta dos cartas que no sean Oro y Roba dos cartas Una vez por turno puedes Destruir un Oro que controles para ganar el control de un Oro oponente y en tu Fase Final Barájalo No puedes recibir daño de combate",
+   "nota": ""
+  },
+  {
+   "id": 21007,
+   "numero": "050",
+   "nombre": "Ángel Jofiel",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "eterno",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "botar",
+    "desterrar",
+    "forzar_descarte",
+    "mirar_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Indesterrable Una vez por turno puedes mostrar cartas del tope de tu Castillo hasta mostrar un Aliado o Tótem ponlo en tu mano y tu oponente Bota cartas igual a su coste Una vez por turno cuando juegues un Tótem de coste 2 o más tu oponente Descarta una carta",
+   "nota": ""
+  },
+  {
+   "id": 21008,
+   "numero": "051",
+   "nombre": "Sariel",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "faerie",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "pago_especifico",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "cambiar_fuerza",
+    "generar_oro",
+    "no_portar_arma"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Una vez por turno genera un Oro para jugar Aliados Puedes usar ese Oro hasta el comienzo de tu próximo turno Los Aliados oponentes no pueden portar Armas pierden 1 de Fuerza y si tienen Fuerza 1 o menos no pueden utilizar su habilidad",
+   "nota": ""
+  },
+  {
+   "id": 21009,
+   "numero": "052",
+   "nombre": "Beleth",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "guerrero",
+   "categoria": "reaccion",
+   "disparadores": [
+    {
+     "n": "hace_dano",
+     "t": "reaccion"
+    },
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "barajar",
+    "buscar",
+    "cambiar_fuerza",
+    "mover_castillo",
+    "otorgar_imbloq"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Imbloqueable Cuando haga daño puedes Barajarlo en tu Castillo para buscar dos Aliados de coste 1 en tu Castillo que no sean Beleth Juega uno sin pagar su coste y pon el otro en tu mano Tus demás Guerreros ganan 1 de Fuerza",
+   "nota": ""
+  },
+  {
+   "id": 21010,
+   "numero": "053",
+   "nombre": "Noé",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "heroe",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "bloqueo",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "mirar_castillo",
+    "otorgar_furia"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Indestructible Cuando entra en juego o bloquee muestra cartas del tope de tu Castillo hasta mostrar dos Aliados y ponlos en tu mano Si tenían costes distintos puedes jugar uno reduciendo su coste en un Oro hasta un mínimo de 1 Una vez por turno un Aliado gana Furia",
+   "nota": ""
+  },
+  {
+   "id": 21011,
+   "numero": "054",
+   "nombre": "Uriel",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "sacerdote",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "es_destruido",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "desterrar",
+    "mover_destierro",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes jugarlo de tu Destierro pagando su coste Sólo puedes poner en juego un Uriel por turno Una vez por turno Baraja y o Destierra hasta tres cartas de los Cementerios Roba una carta y Destierra una carta de tu mano Cuando sea Desterrado por un Aliado Baraja un Aliado de coste 2 o más de tu Destierro",
+   "nota": ""
+  },
+  {
+   "id": 21012,
+   "numero": "055",
+   "nombre": "Belcebú",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "sombra",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "exhumar",
+    "ganar_control",
+    "mover_destierro",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Exhumar Una vez por turno Destierra tres cartas del fondo de un Castillo y gana el control de hasta una carta de coste 3 o menos En la Fase Final ponla en el fondo del Castillo y Roba una carta Tus Aliados en juego aumentan su coste en un Oro",
+   "nota": ""
+  },
+  {
+   "id": 21013,
+   "numero": "056",
+   "nombre": "Marca de la Bestia",
+   "tipo": "Talismán",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "agrupar",
+    "auto_retirar",
+    "desterrar",
+    "mirar_castillo",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes jugarlo al comienzo de tu Agrupación Muestra cartas del tope de tu Castillo hasta mostrar un Oro y ponlo en tu mano Puedes Desterrarlo de tu Cementerio y pagar el coste de una carta para Desterrarla y Robar tantas cartas como su coste",
+   "nota": ""
+  },
+  {
+   "id": 21014,
+   "numero": "057",
+   "nombre": "Marca de los Justos",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "auto_retirar",
+    "desterrar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Este turno cada vez que un Aliado fuera a ganar Fuerza en vez de eso gana el doble hasta un máximo de 4 de Fuerza por vez No puede modificar su Fuerza de otra forma este turno Puedes Desterrarlo de tu Cementerio para que un Aliado gane 1 de Fuerza por el turno",
+   "nota": ""
+  },
+  {
+   "id": 21015,
+   "numero": "058",
+   "nombre": "El Dragón Emerge",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "anular",
+    "buscar",
+    "cambiar_fuerza",
+    "mover_castillo",
+    "preventiva"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Busca un Aliado de coste 3 o más en tu Castillo y juégalo reduciendo su coste en un Oro Ese Aliado no puede ser Anulado y sus habilidades no pueden ser canceladas este turno Si está en tu Cementerio tus Aliados de coste 3 o más ganan 1 de Fuerza",
+   "nota": ""
+  },
+  {
+   "id": 21018,
+   "numero": "061",
+   "nombre": "Sexto Sello",
+   "tipo": "Talismán",
+   "coste_oro": 3,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "anular",
+    "botar",
+    "buscar",
+    "destruir",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Si es Anulado agrupa dos Oros Busca un Sello en tu Castillo y ponlo en tu mano Destruye todas las cartas que no sean Oro Cada jugador Bota seis cartas y por cada otro Sello que hayas jugado este turno tu oponente Bota una carta adicional",
+   "nota": ""
+  },
+  {
+   "id": 21019,
+   "numero": "062",
+   "nombre": "Quinto Sello",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "barajar",
+    "buscar",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Busca un Sello en tu Castillo y ponlo en tu mano Baraja hasta cinco cartas de los Cementerios y juega hasta un Aliado de tu Cementerio reduciendo su coste en un Oro hasta un mínimo de 0 o un Sello pagando su coste Si está en tu Cementerio no se pueden poner en juego más de cinco Aliados por turno",
+   "nota": ""
+  },
+  {
+   "id": 21020,
+   "numero": "063",
+   "nombre": "Trompeta del Apocalipsis",
+   "tipo": "Arma",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "estatica_con_efecto",
+   "disparadores": [],
+   "verbos": [
+    "botar",
+    "exhumar",
+    "perder_habilidad"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Exhumar El portador pierde su Fuerza y su habilidad En su Fase Final tu oponente pone en juego hasta una carta de un Cementerio como un Aliado sin habilidad de Fuerza 2 y tú Botas tantas cartas como Aliados sin habilidad controle tu oponente",
+   "nota": ""
+  },
+  {
+   "id": 21021,
+   "numero": "064",
+   "nombre": "El Abismo",
+   "tipo": "Tótem",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "mover_destierro",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Una vez por turno tu oponente Destierra una carta del tope de su Castillo por cada Tótem que controles y tú Robas dos cartas Una vez en tu turno puedes mirar la mano de tu oponente y Barajar una carta de coste 2 o menos de ahí que no sea Aliado Tus Tótem no pueden perder su habilidad",
+   "nota": ""
+  },
+  {
+   "id": 21024,
+   "numero": "067",
+   "nombre": "Behemot Colosal",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "bestia",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "perder_habilidad",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego puedes Descartar o Destruir una de tus cartas para Robar dos cartas o Destruir una carta de coste 2 o menos Una vez por turno puedes poner en juego un Aliado de cualquier Cementerio como un Aliado Bestia sin habilidad",
+   "nota": ""
+  },
+  {
+   "id": 21025,
+   "numero": "068",
+   "nombre": "Baphomet",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "bestia",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "botar",
+    "exhumar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Exhumar Puedes Descartar una carta de tu mano para reducir su coste en un Oro Cuando entra en juego tu oponente Bota tantas cartas como Aliados controles o como Fuerza tenga un Aliado de coste 3 o menos",
+   "nota": ""
+  },
+  {
+   "id": 21026,
+   "numero": "069",
+   "nombre": "Mammon",
+   "tipo": "Aliado",
+   "coste_oro": 3,
+   "raza": "bestia",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "destruir"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Cuando entra en juego Destruye todos los Aliados oponentes de coste 2 o menos Una vez en tu turno puedes jugar un Aliado Bestia de tu mano o Cementerio reduciendo su coste en un Oro hasta un mínimo de 0",
+   "nota": ""
+  },
+  {
+   "id": 21027,
+   "numero": "070",
+   "nombre": "Danel",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "caballero",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "otorgar_imbloq",
+    "robar"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego cada jugador Descarta una carta Si Descartas Armas Roba una carta Una vez por turno puedes hacer que un Aliado con Arma gane Furia e Imbloqueable y los Talismanes que sean puestos en el Cementerio este turno no tengan habilidad",
+   "nota": ""
+  },
+  {
+   "id": 21028,
+   "numero": "071",
+   "nombre": "Camael",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "caballero",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "buscar",
+    "forzar_descarte",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego busca un Arma en tu Castillo o Cementerio y juégala reduciendo su coste en un Oro hasta un mínimo de 0 Una vez por turno cuando juegues un Arma tu oponente Descarta una carta y Baraja una carta que controle que no sea Oro",
+   "nota": ""
+  },
+  {
+   "id": 21029,
+   "numero": "072",
+   "nombre": "Remiel",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "caballero",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "ataque",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "forzar_descarte",
+    "mover_castillo",
+    "otorgar_imbloq"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Imbloqueable Cuando ataca tu oponente Descarta una carta de su mano Una vez por turno cuando una carta sea Descartada busca en tu Castillo o Cementerio un Aliado y un Arma y ponlas en tu mano",
+   "nota": ""
+  },
+  {
+   "id": 21030,
+   "numero": "073",
+   "nombre": "Dagon",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "dragon",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "cambiar_fuerza",
+    "fuerza_dinamica",
+    "mover_castillo"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Cuando entra en juego busca una carta de nombre Azi en tu Castillo y ponla en tu mano Gana 2 de Fuerza por cada Oro Azi de distinto nombre que controles",
+   "nota": ""
+  },
+  {
+   "id": 21031,
+   "numero": "074",
+   "nombre": "Caos",
+   "tipo": "Aliado",
+   "coste_oro": 3,
+   "raza": "dragon",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "hace_dano",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "cambiar_coste",
+    "crear_carta"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": true,
+   "texto": "Reduce su coste en un Oro por cada Oro que controles más que tu oponente hasta un mínimo de 1 Una vez en tu turno un Oro gana la habilidad Cuando lo pagues conviértelo en un Aliado de Fuerza 3 Cuando haga daño convierte este Aliado en un Oro y ponlo a tu Oro Pagado",
+   "nota": ""
+  },
+  {
+   "id": 21032,
+   "numero": "075",
+   "nombre": "Valefor",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "dragon",
+   "categoria": "ventana_fase",
+   "disparadores": [
+    {
+     "n": "hace_dano",
+     "t": "reaccion"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "crear_carta",
+    "mirar_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Cuando haga daño conviértelo en un Oro de nombre Azi hasta tu próximo turno con la habilidad En tu Fase Final Baraja una carta de un Cementerio y muévelo a tu Oro Pagado o mira tres cartas del tope de tu Castillo pon una carta en tu mano y otra en tu Cementerio",
+   "nota": ""
+  },
+  {
+   "id": 21033,
+   "numero": "076",
+   "nombre": "Metatrón",
+   "tipo": "Aliado",
+   "coste_oro": 5,
+   "raza": "eterno",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    },
+    {
+     "n": "pago_especifico",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "cambiar_coste",
+    "generar_oro",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": true,
+   "texto": "Indestructible Reduce su coste en un Oro por cada otra carta que tengas en tu mano hasta un mínimo de 1 En tu Vigilia una vez por turno puedes buscar un Aliado o Tótem de coste 3 o más en tu Castillo y ponerlo en tu mano o generar un Oro para jugar cartas de coste 3 o más",
+   "nota": ""
+  },
+  {
+   "id": 21034,
+   "numero": "077",
+   "nombre": "Moloch",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "eterno",
+   "categoria": "ventana_fase",
+   "disparadores": [
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "imponer_regla"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Indestructible En tu Vigilia o Fase Final puedes Barajar hasta tantas cartas de los Cementerios como Oros controle un jugador Sólo se puede atacar con hasta tres Aliados y los Aliados bloqueados no hacen daño",
+   "nota": ""
+  },
+  {
+   "id": 21035,
+   "numero": "078",
+   "nombre": "Chamuel",
+   "tipo": "Aliado",
+   "coste_oro": 3,
+   "raza": "eterno",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    },
+    {
+     "n": "pago_especifico",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "botar",
+    "desterrar",
+    "generar_oro",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "En tu Vigilia una vez por turno puedes Barajar hasta dos cartas de coste 2 o menos o Robar dos cartas y generar un Oro para jugar Tótem Una vez por turno tu oponente Bota tantas cartas como coste tenga una carta en juego En tu Fase Final puedes Barajar y o Desterrar hasta cuatro cartas de los Cementerios",
+   "nota": ""
+  },
+  {
+   "id": 21036,
+   "numero": "079",
+   "nombre": "Gadriel",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "faerie",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "fuerza_a_cero",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego puedes buscar un Aliado en tu Castillo y jugarlo reduciendo su coste en un Oro hasta un mínimo de 1 Los Aliados de Fuerza 0 no pueden atacar bloquear ni activar sus habilidades",
+   "nota": ""
+  },
+  {
+   "id": 21037,
+   "numero": "080",
+   "nombre": "Armaros",
+   "tipo": "Aliado",
+   "coste_oro": 3,
+   "raza": "faerie",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "cambiar_coste",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": true,
+   "texto": "Si jugaste Aliados de coste 1 o más este turno reduce su coste en un Oro Cuando entra en juego Baraja hasta tantas cartas oponentes de coste 2 o menos como Aliados de distinto coste controles y Roba dos cartas",
+   "nota": ""
+  },
+  {
+   "id": 21038,
+   "numero": "081",
+   "nombre": "Ezequiel",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "faerie",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "cambiar_fuerza",
+    "forzar_descarte",
+    "mover_castillo"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Una vez por turno puedes buscar un Aliado en tu Castillo jugarlo pagando su coste y tu oponente Descarta una carta de su mano Los Aliados oponentes pierden 1 de Fuerza y tus Aliados ganan 1 de Fuerza",
+   "nota": ""
+  },
+  {
+   "id": 21039,
+   "numero": "082",
+   "nombre": "Gog",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "guerrero",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "hace_dano",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "barajar",
+    "buscar",
+    "cambiar_fuerza",
+    "mover_castillo",
+    "permanente"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Cuando entra en juego hasta dos Aliados ganan 2 de Fuerza permanentemente Cuando haga daño puedes Barajarlo para que un Oro no pueda ser agrupado el próximo turno y buscar un Aliado y un Arma en tu Castillo y ponerlas en tu mano",
+   "nota": ""
+  },
+  {
+   "id": 21040,
+   "numero": "083",
+   "nombre": "Canaán",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "guerrero",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Cuando entra en juego puedes hacer que un Oro que controles gane las habilidades de un Oro oponente o buscar un Arma en tu Castillo y ponerla en tu mano",
+   "nota": ""
+  },
+  {
+   "id": 21041,
+   "numero": "084",
+   "nombre": "Nimrod",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "guerrero",
+   "categoria": "reaccion",
+   "disparadores": [
+    {
+     "n": "hace_dano",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "barajar",
+    "bloquear_habilidades",
+    "mover_castillo",
+    "multiplicar_coste",
+    "otorgar_imbloq"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Imbloqueable Cuando haga daño puedes Barajarlo en tu Castillo para poner en tu Línea de Defensa una carta de un Cementerio como un Aliado de Fuerza 3 con la habilidad A los jugadores les cuesta un Oro adicional jugar Talismanes",
+   "nota": ""
+  },
+  {
+   "id": 21042,
+   "numero": "085",
+   "nombre": "Cam",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "heroe",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "fuerza_a_cero",
+    "preventiva"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes jugarlo al comienzo del Bloqueo Cuando entra en juego un Aliado no puede salir del juego hasta tu próximo turno o hasta dos Aliados cuyos costes sumen 3 o menos cambian su habilidad por Indestructible y tienen Fuerza 0 por el turno",
+   "nota": ""
+  },
+  {
+   "id": 21043,
+   "numero": "086",
+   "nombre": "Elías",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "heroe",
+   "categoria": "ventana_fase",
+   "disparadores": [
+    {
+     "n": "bloqueo",
+     "t": "reaccion"
+    },
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "no_atacar",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Indestructible Puedes jugarlo al comienzo del Bloqueo No puede atacar puede bloquear hasta dos Aliados y no recibe daño de Aliados bloqueados por este Aliado Cuando bloquee puedes Robar una carta por cada Aliado al que bloquee",
+   "nota": ""
+  },
+  {
+   "id": 21044,
+   "numero": "087",
+   "nombre": "Abel",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "heroe",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "bloquear_habilidades",
+    "fuerza_dinamica",
+    "multiplicar_coste"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Indestructible En tu Vigilia una vez por turno un Aliado gana Fuerza igual a la cantidad de Héroes que controles o Aliados que controle tu oponente Convertir o Barajar Aliados Héroe que controles cuesta un Oro adicional",
+   "nota": ""
+  },
+  {
+   "id": 21045,
+   "numero": "088",
+   "nombre": "Matusalen",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "sacerdote",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "desterrar",
+    "preventiva"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego elige Barajar todos los Aliados oponentes de coste 1 o menos o Barajarlos al comienzo del siguiente turno Puedes Desterrar esta y otra carta de tu mano para prevenir el daño de hasta dos Aliados",
+   "nota": ""
+  },
+  {
+   "id": 21046,
+   "numero": "089",
+   "nombre": "Abraham",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "sacerdote",
+   "categoria": "ventana_fase",
+   "disparadores": [
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "botar",
+    "desterrar",
+    "mirar_castillo",
+    "mover_destierro",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "No puede perder su habilidad en ninguna Zona Al comienzo del turno oponente si no hiciste daño en tu turno anterior puedes Desterrar una carta de tu mano para Robar una carta Si Botas o Destierras del tope de tu Castillo esta carta por daño o efecto oponente dejas de Botar o Desterrar cartas y Destiérralo",
+   "nota": ""
+  },
+  {
+   "id": 21047,
+   "numero": "090",
+   "nombre": "Juan de Patmos",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "sacerdote",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "convertir_en",
+    "desterrar",
+    "mover_destierro",
+    "perder_habilidad",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego puedes Desterrar una carta de tu mano para convertir un Oro o carta de coste 2 o menos en una carta del mismo tipo sin habilidad y Roba una carta Al comienzo de tu Vigilia Baraja o Destierra una carta de un Cementerio",
+   "nota": ""
+  },
+  {
+   "id": 21048,
+   "numero": "091",
+   "nombre": "Lilith",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "sombra",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "exhumar",
+    "mover_destierro",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Exhumar Sólo puedes poner en juego una Lilith por turno Cuando entra en juego Roba una carta Dos veces por turno cuando se fuera a buscar cartas Destierra dos cartas del fondo de un Castillo y hasta una carta de un Cementerio",
+   "nota": ""
+  },
+  {
+   "id": 21049,
+   "numero": "092",
+   "nombre": "Samael",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "sombra",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "exhumar",
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Exhumar Cuando entra en juego Destierra hasta una carta de coste 1 o menos hasta dos cartas de un Cementerio y dos cartas del fondo de un Castillo Las cartas oponentes en juego reducen su coste en un Oro",
+   "nota": ""
+  },
+  {
+   "id": 21050,
+   "numero": "093",
+   "nombre": "Asmodeus",
+   "tipo": "Aliado",
+   "coste_oro": 3,
+   "raza": "sombra",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego tu oponente pone sus cartas de coste 2 o menos en el fondo del Castillo y tú generas un Oro por el turno Una vez en tu turno Destierra hasta dos cartas del fondo de un Castillo Tus cartas en juego aumentan su coste en un Oro",
+   "nota": ""
+  },
+  {
+   "id": 21051,
+   "numero": "094",
+   "nombre": "Juramento",
+   "tipo": "Talismán",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "buscar",
+    "desterrar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Juega un Aliado de coste 2 o menos desde un Cementerio sin pagar su coste Puedes Desterrarlo de tu Cementerio y pagar un Oro para buscar hasta dos cartas de distinto nombre en el Castillo oponente y Desterrarlas",
+   "nota": ""
+  },
+  {
+   "id": 21052,
+   "numero": "095",
+   "nombre": "Orden Restaurado",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "anular",
+    "auto_retirar",
+    "buscar",
+    "desterrar",
+    "mover_castillo",
+    "preventiva"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Busca en tu Castillo un Aliado de coste 1 y juégalo sin pagar su coste Ese Aliado no puede ser Anulado y entra en juego con Furia Puedes Desterrarla de tu Cementerio para que una carta no pueda ser afectada por efectos oponentes este turno y gane Indestructible",
+   "nota": ""
+  },
+  {
+   "id": 21053,
+   "numero": "096",
+   "nombre": "Expulsar el Mal",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "anular",
+    "buscar",
+    "exhumar",
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Anula una carta con Exhumar y Destierra esa carta Si tenía coste 2 o menos puedes buscar un Aliado en cada Castillo y ponerlo en la mano o Destierro de su dueño",
+   "nota": ""
+  },
+  {
+   "id": 21054,
+   "numero": "097",
+   "nombre": "Pacto Sangriento",
+   "tipo": "Talismán",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "perder_habilidad",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Tu oponente convierte Aliados que controle en Tótem sin habilidad hasta tener la misma cantidad de Aliados que controlas Roba dos cartas Si se convierten tres o menos cartas de esa manera gana su control",
+   "nota": ""
+  },
+  {
+   "id": 21055,
+   "numero": "098",
+   "nombre": "Clamor de los Justos",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "pago_especifico",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "bloquear_habilidades",
+    "cambiar_fuerza",
+    "elegir_efecto",
+    "generar_oro"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Elige efectos según las Razas que controles Caballero Genera un Oro para jugar Armas y o Caballeros de coste 2 o más Guerrero Tus Aliados ganan 2 de Fuerza Héroe Los Talismanes cuestan un Oro adicional por el turno",
+   "nota": ""
+  },
+  {
+   "id": 21056,
+   "numero": "099",
+   "nombre": "Legión Demoniaca",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "pago_especifico",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "elegir_efecto",
+    "generar_oro",
+    "otorgar_furia"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Elige efectos según las Razas que controles Bestia Tus Aliados de coste 1 o menos ganan Furia e Indestructible por el turno Dragón Genera un Oro para jugar Aliados de coste 3 o más Sombra Busca tres cartas de distinto nombre en el Castillo oponente y Destiérralas",
+   "nota": ""
+  },
+  {
+   "id": 21057,
+   "numero": "100",
+   "nombre": "Legión Celestial",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "pago_especifico",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "cambiar_fuerza",
+    "elegir_efecto",
+    "generar_oro",
+    "mover_destierro",
+    "permanente",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Elige efectos según las Razas que controles Eterno Genera un Oro para jugar Tótem Faerie Hasta dos Aliados pierden 3 de Fuerza permanentemente Sacerdote Baraja y o Destierra hasta seis cartas de los Cementerios y Roba una carta",
+   "nota": ""
+  },
+  {
+   "id": 21058,
+   "numero": "101",
+   "nombre": "Juicio de Metatrón",
+   "tipo": "Talismán",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "anular",
+    "auto_retirar",
+    "barajar",
+    "desterrar",
+    "mover_destierro",
+    "preventiva",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "No puede ser Anulado Baraja o Destierra una carta que no sea Oro Tu oponente Destierra tantas cartas del tope de su Castillo como coste o Fuerza tenga esa carta y tú Robas tantas cartas como su coste Puedes Desterrarlo del Cementerio para que los Aliados pierdan 1 de Fuerza por el turno",
+   "nota": ""
+  },
+  {
+   "id": 21059,
+   "numero": "102",
+   "nombre": "Dos de cada uno",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "auto_retirar",
+    "buscar",
+    "desterrar",
+    "mover_castillo",
+    "preventiva"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Busca dos cartas del mismo tipo que no sea Talismán en tu Castillo y ponlas en tu mano Puedes pagar un Oro y Desterrarlo de tu mano para prevenir que hasta dos cartas de coste 1 o menos sean afectadas por un efecto oponente",
+   "nota": ""
+  },
+  {
+   "id": 21060,
+   "numero": "103",
+   "nombre": "Ascenso de Enoc",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    },
+    {
+     "n": "es_jugable_toda_fase",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "mirar_castillo",
+    "perder_habilidad"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes jugarlo al comienzo de cualquier Fase Baraja hasta una carta sin habilidad que no sea Oro Muestra cartas del tope de tu Castillo hasta mostrar dos Aliados y ponlos en tu mano Si está en tu Cementerio tus Aliados en juego no pueden perder la habilidad",
+   "nota": ""
+  },
+  {
+   "id": 21061,
+   "numero": "104",
+   "nombre": "Visión de Noé",
+   "tipo": "Talismán",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "barajar",
+    "mover_destierro",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cada jugador elige un Aliado de cada coste que controle y Baraja el resto Si tu oponente Barajó dos o menos Aliados de esta forma Destierra las primeras cinco cartas de su Castillo y si tú Barajaste dos o más Aliados de esta forma Roba tres cartas",
+   "nota": ""
+  },
+  {
+   "id": 21062,
+   "numero": "105",
+   "nombre": "Conocimiento Prohibido",
+   "tipo": "Talismán",
+   "coste_oro": 3,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "exhumar",
+    "mover_castillo",
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Exhumar Busca un Talismán en tu Castillo de coste 3 o menos y un Talismán en el Castillo oponente Juega uno sin pagar su coste y Destierra el otro",
+   "nota": ""
+  },
+  {
+   "id": 21063,
+   "numero": "106",
+   "nombre": "Cuarto Sello",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    },
+    {
+     "n": "es_jugable_toda_fase",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "buscar",
+    "destruir",
+    "mover_castillo",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes jugarlo al comienzo de cualquier Fase Busca un Sello en tu Castillo y ponlo en tu mano Destruye hasta una carta de coste 4 o menos Puedes pagar un Oro y Descartarlo para que un Aliado pierda su habilidad y 4 de Fuerza por el turno Roba dos cartas",
+   "nota": ""
+  },
+  {
+   "id": 21064,
+   "numero": "107",
+   "nombre": "Tercer Sello",
+   "tipo": "Talismán",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "barajar",
+    "buscar",
+    "cambiar_fuerza",
+    "fuerza_a_cero",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Busca un Sello en tu Castillo y ponlo en tu mano Hasta tu próximo turno los Aliados que estén o entren en juego pierden 3 de Fuerza y si tienen Fuerza 0 no pueden disparar sus habilidades Baraja los Aliados oponentes de Fuerza 0",
+   "nota": ""
+  },
+  {
+   "id": 21065,
+   "numero": "108",
+   "nombre": "Lanza del Juramento",
+   "tipo": "Arma",
+   "coste_oro": 3,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "otorgar_furia"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "El portador gana Furia y 4 de Fuerza Cuando entra en juego un Oro oponente no puede ser agrupado y una carta no puede utilizar sus habilidades hasta tu próximo turno Cuando el portador haga daño de combate juega una carta de coste 2 o menos de tu mano o Cementerio sin pagar su coste",
+   "nota": ""
+  },
+  {
+   "id": 21066,
+   "numero": "109",
+   "nombre": "Cetro Demoniaco",
+   "tipo": "Arma",
+   "coste_oro": 3,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "pago_especifico",
+     "t": "al_jugar"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "cambiar_coste",
+    "cambiar_fuerza",
+    "desterrar",
+    "generar_oro",
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": true,
+   "texto": "Reduce su coste en un Oro si controlas o jugaste este turno Armas o a Lucifer El portador gana 3 de Fuerza e Indesterrable Una vez por turno genera un Oro y Destierra cuatro cartas del tope de un Castillo No puedes recibir daño y tu oponente no puede Desterrar cartas de tu Castillo",
+   "nota": ""
+  },
+  {
+   "id": 21067,
+   "numero": "110",
+   "nombre": "Monte Hermón",
+   "tipo": "Tótem",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "cambiar_fuerza",
+    "mirar_castillo",
+    "mover_castillo",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego busca un Tótem en tu Castillo y ponlo en tu mano Si es un Monte puedes Robar una carta Una vez por turno Descarta un Aliado o Tótem para mostrar cartas del tope de tu Castillo hasta mostrar un Talismán y ponlo en tu mano Los Aliados oponentes pierden 1 de Fuerza",
+   "nota": ""
+  },
+  {
+   "id": 21068,
+   "numero": "111",
+   "nombre": "Monte Meguido",
+   "tipo": "Tótem",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "cambiar_fuerza",
+    "mover_castillo",
+    "otorgar_indestr",
+    "robar"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego busca un Tótem en tu Castillo y ponlo en tu mano Si es un Monte puedes Robar una carta Una vez por turno puedes Descartar una carta para jugar un Aliado de coste 3 o más de tu Cementerio reduciendo su coste en un Oro Tus Aliados ganan 1 de Fuerza e Indestructible",
+   "nota": ""
+  },
+  {
+   "id": 21069,
+   "numero": "112",
+   "nombre": "Diadema Angelical",
+   "tipo": "Oro",
+   "coste_oro": null,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "anular",
+    "auto_retirar",
+    "barajar",
+    "cambiar_fuerza",
+    "imponer_regla",
+    "mover_destierro",
+    "preventiva",
+    "robar"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego Roba una carta Puedes Barajarlo de tu mano y pagar un Oro para jugar un Aliado o Tótem reduciendo su coste en un Oro hasta un mínimo de 1 y no puede ser Anulado Cuando sea puesto en tu Cementerio o Destierro un Aliado pierde 3 de Fuerza por el turno",
+   "nota": ""
+  },
+  {
+   "id": 21070,
+   "numero": "113",
+   "nombre": "Corona de la Bestia",
+   "tipo": "Oro",
+   "coste_oro": null,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "anular",
+    "barajar",
+    "preventiva",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Una vez por turno puedes Robar una carta y Barajar una carta de tu mano Cuando lo uses para pagar el coste de un Aliado de coste 2 o menos si atacaste con dos o más Aliados en tu turno anterior ese Aliado no puede ser Anulado y entra en juego con Furia",
+   "nota": ""
+  },
+  {
+   "id": 21071,
+   "numero": "114",
+   "nombre": "Los Siete Sellos",
+   "tipo": "Oro",
+   "coste_oro": null,
+   "raza": "noraza",
+   "categoria": "reaccion",
+   "disparadores": [
+    {
+     "n": "se_resuelva",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "botar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Oro Inicial Única No puede ser convertido y no pagas costes adicionales mientras juegas o utilizas la habilidad de cartas Sello Hasta dos veces por turno cuando se resuelva el efecto de uno de tus Talismanes Sello tu oponente Bota dos cartas",
+   "nota": ""
+  },
+  {
+   "id": 21072,
+   "numero": "115",
+   "nombre": "Libro de las Obras",
+   "tipo": "Oro",
+   "coste_oro": null,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "devolver_mano",
+    "perder_habilidad",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "No puedes controlar más copias de esta carta Cuando entra en juego Baraja hasta cuatro cartas de los Cementerios y Roba una carta En tu turno si tu oponente controla dos o más Oros que tú puedes convertirlo en un Oro sin habilidad para subir un Oro oponente desde el Oro Pagado a la mano de su dueño",
+   "nota": ""
+  },
+  {
+   "id": 21073,
+   "numero": "116",
+   "nombre": "Tablas del Juramento",
+   "tipo": "Oro",
+   "coste_oro": null,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "poner_oro_pagado"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando tu oponente juegue una carta sin pagar su coste impreso por segunda vez en el turno puedes poner este Oro desde tu mano o Cementerio en tu Oro Pagado No se puede reducir costes ni jugar cartas sin pagar su coste más de una vez por turno",
+   "nota": ""
+  },
+  {
+   "id": 21074,
+   "numero": "117",
+   "nombre": "La Bestia",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "bestia",
+   "categoria": "keywords_o_estatica",
+   "disparadores": [],
+   "verbos": [
+    "auto_retirar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Puedes Descartar esta carta para que un Aliado de coste 1 gane Furia por el turno Si está en tu Cementerio tus Aliados no pueden perder su habilidad por Talismanes oponentes",
+   "nota": ""
+  },
+  {
+   "id": 21075,
+   "numero": "118",
+   "nombre": "Furfur",
+   "tipo": "Aliado",
+   "coste_oro": 0,
+   "raza": "bestia",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "mover_destierro",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Indestructible Cuando entra en juego Destierra hasta una carta de un Cementerio Si hace daño de combate Barájalo Roba una carta y Descarta una carta de tu mano",
+   "nota": ""
+  },
+  {
+   "id": 21076,
+   "numero": "119",
+   "nombre": "Paladín de la Esperanza",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "caballero",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "mover_castillo",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego puedes buscar hasta dos Aliados y o Armas en tu Castillo y ponerlas en tu Cementerio Si lo haces por cada Aliado puesto en tu Cementerio de esta forma puedes Robar una carta",
+   "nota": ""
+  },
+  {
+   "id": 21077,
+   "numero": "120",
+   "nombre": "Raguel",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "caballero",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "bloquear_habilidades",
+    "buscar",
+    "mover_castillo",
+    "multiplicar_coste"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego puedes buscar en tu Castillo o Cementerio un Aliado y ponerlo en tu mano Los jugadores solo pueden poner un Oro en juego en su turno y jugar Talismanes cuesta un Oro adicional si ya jugó Talismanes ese turno",
+   "nota": ""
+  },
+  {
+   "id": 21078,
+   "numero": "121",
+   "nombre": "Tanin",
+   "tipo": "Aliado",
+   "coste_oro": 3,
+   "raza": "dragon",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "botar",
+    "cambiar_coste",
+    "exhumar",
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": true,
+   "texto": "Exhumar No puedes controlar más copias de esta carta Reduce su coste en un Oro por cada carta que Botes al jugarlo hasta un mínimo de 1 Cuando entra en juego Baraja y o Destierra hasta tantas cartas de los Cementerios como Oros controles más que tu oponente",
+   "nota": ""
+  },
+  {
+   "id": 21079,
+   "numero": "122",
+   "nombre": "Valac",
+   "tipo": "Aliado",
+   "coste_oro": 4,
+   "raza": "dragon",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "cambiar_coste",
+    "destruir",
+    "perder_habilidad"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": true,
+   "texto": "Furia Reduce su coste en un Oro por cada Oro sin habilidad que controles hasta un mínimo de 1 Cuando entra en juego Destruye hasta tantas cartas oponentes de coste 2 o menos como Oros hayas pagado por este Aliado más uno",
+   "nota": ""
+  },
+  {
+   "id": 21080,
+   "numero": "123",
+   "nombre": "Ángel Raziel",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "eterno",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "pago_especifico",
+     "t": "al_jugar"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "cambiar_coste",
+    "generar_oro",
+    "mirar_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": true,
+   "texto": "Si no controlas Aliados reduce su coste en un Oro Una vez por turno puedes mostrar cartas del tope de tu Castillo hasta mostrar un Tótem y ponerlo en tu mano o generar un Oro para Tótem de coste 2 o más",
+   "nota": ""
+  },
+  {
+   "id": 21081,
+   "numero": "124",
+   "nombre": "Castiel",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "eterno",
+   "categoria": "ventana_fase",
+   "disparadores": [
+    {
+     "n": "sale_del_juego",
+     "t": "reaccion"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "agrupar",
+    "barajar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Indestructible Cuando entra o sale del juego puedes Barajar una carta oponente de coste 3 o menos En tu Fase Final puedes Barajar una carta de tu mano para agrupar un Oro",
+   "nota": ""
+  },
+  {
+   "id": 21082,
+   "numero": "125",
+   "nombre": "Turiel",
+   "tipo": "Aliado",
+   "coste_oro": 0,
+   "raza": "faerie",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    },
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    },
+    {
+     "n": "es_jugable_toda_fase",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "fuerza_a_cero"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes jugarlo al comienzo de cualquier Fase Cuando entra en juego puedes hacer que un Aliado oponente tenga Fuerza 0 y no pueda salir del juego este turno En tu Fase Final puedes Barajar una carta de un Cementerio",
+   "nota": ""
+  },
+  {
+   "id": 21083,
+   "numero": "126",
+   "nombre": "Arakiel",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "faerie",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "es_destruido",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "permanente"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Una vez por turno puedes hacer que un Aliado pierda 2 de Fuerza permanentemente Cuando sea Barajado desde tu mano puedes Barajar hasta tres cartas de los Cementerios o Descartar una carta para jugarlo sin pagar su coste",
+   "nota": ""
+  },
+  {
+   "id": 21084,
+   "numero": "127",
+   "nombre": "El Bandido Egipcio",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "guerrero",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "ataque",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "buscar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Cuando entra en juego o ataque busca dos Oros en el Castillo oponente y ponlos en su Cementerio Los jugadores no pueden activar habilidades de Oros que controlan",
+   "nota": ""
+  },
+  {
+   "id": 21085,
+   "numero": "128",
+   "nombre": "Hijo de la bestia",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "guerrero",
+   "categoria": "keywords_o_estatica",
+   "disparadores": [],
+   "verbos": [
+    "auto_retirar",
+    "desterrar",
+    "preventiva"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Puedes Desterrar este Aliado en juego o pagar un Oro y Desterrarlo de tu mano para prevenir que un Aliado en juego sea afectado por un efecto oponente",
+   "nota": ""
+  },
+  {
+   "id": 21086,
+   "numero": "129",
+   "nombre": "Los Señalados",
+   "tipo": "Aliado",
+   "coste_oro": 0,
+   "raza": "heroe",
+   "categoria": "ventana_fase",
+   "disparadores": [
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "cambiar_fuerza",
+    "dano_si_castillo",
+    "no_portar_arma",
+    "otorgar_imbloq",
+    "permanente"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Imbloqueable No puede portar Armas En la Fase Final si hizo daño al Castillo oponente gana 2 de Fuerza permanentemente",
+   "nota": ""
+  },
+  {
+   "id": 21087,
+   "numero": "130",
+   "nombre": "Sem",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "heroe",
+   "categoria": "ventana_fase",
+   "disparadores": [
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "dano_reducido"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Indestructible Si tu oponente controla cuatro o más Aliados puedes jugarlo al comienzo del Bloqueo reduciendo su coste en un Oro Durante el turno en que este Aliado entra en juego el daño de combate es cinco",
+   "nota": ""
+  },
+  {
+   "id": 21088,
+   "numero": "131",
+   "nombre": "Lamec",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "sacerdote",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "desterrar",
+    "mover_destierro",
+    "preventiva"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes pagar un Oro y Desterrarlo de tu mano o Cementerio para prevenir que un Oro sea puesto en juego por un efecto oponente Cuando entra en juego puedes hacer que cada jugador Destierre dos cartas de su mano",
+   "nota": ""
+  },
+  {
+   "id": 21089,
+   "numero": "132",
+   "nombre": "Jared",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "sacerdote",
+   "categoria": "estatica_con_efecto",
+   "disparadores": [],
+   "verbos": [
+    "auto_retirar",
+    "desterrar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes Desterrarlo de tu mano o Cementerio y pagar un Oro para que un Aliado que controles pierda su habilidad y no pueda salir del juego hasta tu próximo turno",
+   "nota": ""
+  },
+  {
+   "id": 21090,
+   "numero": "133",
+   "nombre": "Azazel",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "sombra",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "botar",
+    "botar_como_coste",
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes Botar dos cartas para jugarlo sin pagar su coste Sólo puedes jugar un Azazel por turno Cuando entra en juego Destierra una carta del fondo del Castillo oponente",
+   "nota": ""
+  },
+  {
+   "id": 21091,
+   "numero": "134",
+   "nombre": "Azrael",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "sombra",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "otorgar_imbloq",
+    "perder_habilidad",
+    "preventiva"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego un Aliado oponente pierde su habilidad y no puede salir del juego hasta tu próximo turno Busca un Aliado en cada Castillo y ponlo en el Cementerio Las cartas oponentes en juego reducen su coste en un Oro y pierden Imbloqueable",
+   "nota": ""
+  },
+  {
+   "id": 21092,
+   "numero": "135",
+   "nombre": "Despertar de Behemot",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "anular",
+    "barajar",
+    "buscar",
+    "exhumar",
+    "mover_castillo",
+    "preventiva"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Exhumar No puede ser Anulada Baraja una carta oponente de coste 3 o más o busca en tu Castillo una carta de coste 3 o más y ponla en tu mano No puedes jugar cartas ni utilizar habilidades por el resto del turno",
+   "nota": ""
+  },
+  {
+   "id": 21093,
+   "numero": "136",
+   "nombre": "Fin de Travesía",
+   "tipo": "Talismán",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "anular",
+    "barajar",
+    "preventiva"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Si atacaste en tu anterior turno este Talismán no puede ser Anulado ni prevenido Baraja todas las cartas que no sean Oros que estén convertidas en su mismo u otro tipo en el Castillo de su dueño",
+   "nota": ""
+  },
+  {
+   "id": 21094,
+   "numero": "137",
+   "nombre": "Corromper",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "fuerza_dinamica",
+    "ganar_control"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Elige un Aliado que controles y uno oponente Si tu Aliado tiene más Fuerza gana el control del Aliado oponente por el turno y cambia su habilidad por Furia mientras esté en juego De lo contrario tu Aliado gana Fuerza igual a la Fuerza del Aliado oponente por el turno",
+   "nota": ""
+  },
+  {
+   "id": 21095,
+   "numero": "138",
+   "nombre": "Intervención Divina",
+   "tipo": "Talismán",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    },
+    {
+     "n": "es_jugable_toda_fase",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "elegir_efecto",
+    "mover_destierro",
+    "perder_habilidad"
+   ],
+   "continuo": false,
+   "menu": true,
+   "coste_mod": false,
+   "texto": "Puedes jugarla al comienzo de cualquier Fase y cuando lo juegues Destiérralo Elige un efecto Una carta de coste 2 o menos pierde su habilidad por el turno Destierra hasta tres cartas de un Cementerio Mueve un Aliado a la Línea de Ataque",
+   "nota": ""
+  },
+  {
+   "id": 21096,
+   "numero": "139",
+   "nombre": "Rito del Bandido",
+   "tipo": "Talismán",
+   "coste_oro": 3,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "auto_retirar",
+    "barajar",
+    "bloquear_habilidades",
+    "cambiar_coste",
+    "desterrar",
+    "multiplicar_coste"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": true,
+   "texto": "Reduce su coste en un Oro por cada Bandido que controles hasta un mínimo de 1 A tu oponente le cuesta un Oro adicional jugar Talismanes y disparar habilidades este turno Puedes Desterrarlo de tu Cementerio y pagar un Oro para Barajar un Aliado de coste 2 o menos",
+   "nota": ""
+  },
+  {
+   "id": 21097,
+   "numero": "140",
+   "nombre": "Segundo Sello",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "buscar",
+    "cambiar_fuerza",
+    "desterrar",
+    "mover_castillo",
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Busca un Sello en tu Castillo y ponlo en tu mano Hasta dos Aliados ganan 2 de Fuerza y su daño de combate es enviado al Destierro o el daño directo de tus Sello aumenta en 1 este turno Si está en tu Cementerio los Sello en tu Cementerio no pueden ser Desterrados",
+   "nota": ""
+  },
+  {
+   "id": 21098,
+   "numero": "141",
+   "nombre": "Armadura Celestial",
+   "tipo": "Arma",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "estatica_con_efecto",
+   "disparadores": [],
+   "verbos": [
+    "anular",
+    "cambiar_fuerza",
+    "desterrar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "El portador gana 1 de Fuerza e Indesterrable Cuando esta Arma salga del juego puedes Descartar una carta para ponerla en tu mano Puedes Destruir el portador para Anular un Talismán de coste 2 o menos o cancelar la habilidad de una carta que afecte a un Aliado",
+   "nota": ""
+  },
+  {
+   "id": 21099,
+   "numero": "142",
+   "nombre": "Cadenas del Abismo",
+   "tipo": "Arma",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "buscar",
+    "cambiar_fuerza",
+    "desterrar",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "El portador gana 1 de Fuerza En tu Vigilia una vez por turno puedes buscar un Arma en tu Castillo y ponerla en tu mano En tu Fase Final puedes Barajar y o Desterrar hasta tantas cartas de los Cementerios como Fuerza tenga el portador",
+   "nota": ""
+  },
+  {
+   "id": 21100,
+   "numero": "143",
+   "nombre": "Puerta del Firmamento",
+   "tipo": "Tótem",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    },
+    {
+     "n": "pago_especifico",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "convertir_en",
+    "generar_oro",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "En tu Vigilia una vez por turno puedes buscar un Tótem en tu Castillo y ponerlo en tu mano o generar un Oro para Tótem de coste 2 o más Una vez por turno puedes convertir un Tótem en un Aliado de Fuerza igual a su coste y con la habilidad Furia por el turno",
+   "nota": ""
+  },
+  {
+   "id": 21101,
+   "numero": "144",
+   "nombre": "Magog",
+   "tipo": "Tótem",
+   "coste_oro": 3,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "En tu Vigilia una vez por turno elige un Oro para que no pueda ser agrupado el próximo turno Una vez por turno puedes Destruir un Aliado de coste 3 o menos y Robar una carta",
+   "nota": ""
+  },
+  {
+   "id": 21102,
+   "numero": "145",
+   "nombre": "Llave del Abismo",
+   "tipo": "Oro",
+   "coste_oro": null,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "botar",
+    "cambiar_fuerza",
+    "otorgar_indestr"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando un Aliado con Furia entra en juego bajo tu control tu oponente Bota una carta Puedes utilizar esta habilidad más de una vez por turno Tus Aliados ganan 1 de Fuerza e Indestructible",
+   "nota": ""
+  },
+  {
+   "id": 21103,
+   "numero": "146",
+   "nombre": "Cuerno de Titán",
+   "tipo": "Oro",
+   "coste_oro": null,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "cambiar_fuerza",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Una vez por turno puedes Descartar una carta de tu mano para busca una carta Titán en tu Castillo ponerla en tu mano y aumentar o disminuir el coste de hasta una carta en juego en un Oro Tus Aliados Titán ganan 1 de Fuerza",
+   "nota": ""
+  },
+  {
+   "id": 21104,
+   "numero": "147",
+   "nombre": "Marchosias",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "bestia",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "botar",
+    "botar_como_coste"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "En tu Vigilia puedes Botar dos cartas para jugarlo desde tu Cementerio pagando su coste Cuando entra en juego puedes convertir hasta una carta de los Cementerios en un Aliado Bestia de Fuerza 2 con la habilidad Furia y ponlo en juego bajo tu control",
+   "nota": ""
+  },
+  {
+   "id": 21105,
+   "numero": "148",
+   "nombre": "Demonios del Abismo",
+   "tipo": "Aliado",
+   "coste_oro": 7,
+   "raza": "bestia",
+   "categoria": "reaccion",
+   "disparadores": [
+    {
+     "n": "hace_dano",
+     "t": "reaccion"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "cambiar_coste",
+    "otorgar_imbloq"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": true,
+   "texto": "Furia Reduce su coste en un Oro por cada Aliado que controles hasta un mínimo de 1 Si controlas siete o más Aliados este Aliado gana Imbloqueable Cuando haga daño de combate Destiérralo",
+   "nota": ""
+  },
+  {
+   "id": 21106,
+   "numero": "149",
+   "nombre": "Guardián del Tiempo",
+   "tipo": "Aliado",
+   "coste_oro": 3,
+   "raza": "caballero",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "dano_reducido",
+    "forzar_descarte"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego no recibes daño de combate hasta tu próximo turno Una vez por turno tu oponente Descarta una carta de su mano Si controlas Armas tu oponente Descarta una carta adicional",
+   "nota": ""
+  },
+  {
+   "id": 21107,
+   "numero": "150",
+   "nombre": "Paladín del Fuego Blanco",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "caballero",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "pago_especifico",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "generar_oro",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego puedes Descartar una carta para generar un Oro para Armas o buscar en tu Castillo o Cementerio un Arma de coste 1 y ponerla en tu mano",
+   "nota": ""
+  },
+  {
+   "id": 21108,
+   "numero": "151",
+   "nombre": "Azi Demoniaco",
+   "tipo": "Aliado",
+   "coste_oro": 0,
+   "raza": "dragon",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "crear_carta",
+    "mover_destierro",
+    "poner_oro_pagado",
+    "preventiva"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Única Una vez en tu turno convierte este Aliado hasta tu próximo turno en un Oro con la habilidad No puede salir del juego En tu Fase Final Baraja o Destierra una carta de un Cementerio y ponlo en tu Oro Pagado",
+   "nota": ""
+  },
+  {
+   "id": 21109,
+   "numero": "152",
+   "nombre": "Azi del Abismo",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "dragon",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "cambiar_fuerza",
+    "convertir_en",
+    "dano_reducido"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Una vez por turno Descarta una carta de tu mano para convertir este Aliado hasta tu próximo turno en un Oro con la habilidad Reduce el daño recibido por tu Castillo en 1 por cada Oro Azi que controles Tus demás Aliados ganan 1 de Fuerza",
+   "nota": ""
+  },
+  {
+   "id": 21110,
+   "numero": "153",
+   "nombre": "Sandalfón",
+   "tipo": "Aliado",
+   "coste_oro": 5,
+   "raza": "eterno",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "botar",
+    "cambiar_coste",
+    "mirar_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": true,
+   "texto": "Reduce su coste en dos Oros por cada carta de coste 3 o más que controles hasta un mínimo de 1 Una vez por turno muestra cartas del tope de tu Castillo hasta mostrar una carta de coste 4 o más Ponla en tu mano Baraja el resto y tu oponente Bota cartas igual a su coste",
+   "nota": ""
+  },
+  {
+   "id": 21111,
+   "numero": "154",
+   "nombre": "Abadón",
+   "tipo": "Aliado",
+   "coste_oro": 3,
+   "raza": "eterno",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "desterrar",
+    "devolver_mano"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego tu oponente elige entre Descartar dos cartas de su mano o Desterrar una carta al azar de su mano Una vez por turno puedes subir un Tótem que controles a la mano para cancelar una habilidad",
+   "nota": ""
+  },
+  {
+   "id": 21112,
+   "numero": "155",
+   "nombre": "Yehadiel",
+   "tipo": "Aliado",
+   "coste_oro": 4,
+   "raza": "faerie",
+   "categoria": "ventana_fase",
+   "disparadores": [
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "cambiar_coste",
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": true,
+   "texto": "Reduce su coste en un Oro por cada Aliado que controles hasta un mínimo de 0 En tu Fase Final Baraja y o Destierra hasta tantas cartas de los Cementerios como Talismanes y Aliados hayas jugado este turno",
+   "nota": ""
+  },
+  {
+   "id": 21113,
+   "numero": "156",
+   "nombre": "Yomiel",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "faerie",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "es_destruido",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "buscar",
+    "mover_castillo",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego Roba dos cartas Cuando sea Barajado desde tu mano por un Aliado puedes buscar un Talismán de coste 1 o más en tu Castillo jugarlo pagando su coste y Barajar una carta de tu mano",
+   "nota": ""
+  },
+  {
+   "id": 21114,
+   "numero": "157",
+   "nombre": "Los Marcados",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "guerrero",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "desterrar",
+    "devolver_mano"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego puedes subir hasta un Aliado y un Arma de tu Cementerio a tu mano Puedes Desterrarlo en juego o de tu Cementerio para que tu oponente no pueda declarar más de dos Aliados bloqueadores este turno",
+   "nota": ""
+  },
+  {
+   "id": 21115,
+   "numero": "158",
+   "nombre": "Cush",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "guerrero",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "devolver_mano",
+    "mover_destierro",
+    "otorgar_imbloq"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando un Aliado entre en juego puedes subir este Aliado de tu Cementerio a tu mano Una vez en tu turno un Aliado gana Imbloqueable o hace daño de combate al Destierro este turno",
+   "nota": ""
+  },
+  {
+   "id": 21116,
+   "numero": "159",
+   "nombre": "Jafet",
+   "tipo": "Aliado",
+   "coste_oro": 3,
+   "raza": "heroe",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "barajar",
+    "desterrar",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego puedes Barajar y o Desterrar hasta cinco cartas de los Cementerios y Robar tres cartas Puedes Desterrarlo de tu mano y pagar dos Oros para que hasta dos Aliados no puedan salir del juego hasta tu próximo turno",
+   "nota": ""
+  },
+  {
+   "id": 21117,
+   "numero": "160",
+   "nombre": "Mártires ",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "heroe",
+   "categoria": "ventana_fase",
+   "disparadores": [
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "bloquear_habilidades"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando ataque no se pueden utilizar habilidades ni jugar cartas por el resto de la Batalla Mitológica En la Fase Final si este Aliado atacó Destiérralo",
+   "nota": ""
+  },
+  {
+   "id": 21118,
+   "numero": "161",
+   "nombre": "Cuatro Esposas",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "sacerdote",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "botar",
+    "no_atacar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "No puede atacar En tu Vigilia una vez por turno puedes Barajar hasta tantas cartas de tu Cementerio como Fuerza tenga este Aliado En tu Fase Final si no Barajaste cartas este turno tu oponente Bota tres cartas",
+   "nota": ""
+  },
+  {
+   "id": 21119,
+   "numero": "162",
+   "nombre": "Antipas",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "sacerdote",
+   "categoria": "estatica_con_efecto",
+   "disparadores": [],
+   "verbos": [
+    "anular",
+    "cambiar_fuerza",
+    "fuerza_dinamica",
+    "mover_destierro",
+    "otorgar_furia",
+    "preventiva"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "No puede ser Anulado ni su ataque cancelado Gana 1 de Fuerza por cada tipo de carta en tu Destierro Si tienes cinco tipos de cartas en tu Destierro gana Furia y hace daño al Destierro",
+   "nota": ""
+  },
+  {
+   "id": 21120,
+   "numero": "163",
+   "nombre": "Nephilim Titánico",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "sombra",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "desterrar",
+    "exhumar",
+    "mover_destierro",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Exhumar Una vez en tu turno Destierra tantas cartas del fondo del castillo oponente como Aliados Titán controles y Roba dos cartas Tus demás Aliados Titán ganan Indesterrable y aumentan su coste en un Oro en juego",
+   "nota": ""
+  },
+  {
+   "id": 21121,
+   "numero": "164",
+   "nombre": "Titán Abismal",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "sombra",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "cambiar_fuerza"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Cuando entra en juego juega una carta Titán de tu Cementerio reduciendo su coste en un Oro hasta un mínimo de 1 Tus demás Aliados Titán ganan 1 de Fuerza y aumentan su coste en un Oro en juego",
+   "nota": ""
+  },
+  {
+   "id": 21122,
+   "numero": "165",
+   "nombre": "Falso Profeta",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "botar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Muestra la primera carta de tu Castillo Si es un Aliado ponlo en tu Cementerio y tu oponente Bota dos cartas de lo contrario ponla en tu mano Puedes repetir este efecto hasta que muestres una carta que no sea Aliado hasta un máximo de tres veces",
+   "nota": ""
+  },
+  {
+   "id": 21123,
+   "numero": "166",
+   "nombre": "Canto de los Serafin",
+   "tipo": "Talismán",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "anular",
+    "desterrar",
+    "perder_habilidad",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Anula una carta oponente Si es un Aliado puedes ponerlo en juego como un Aliado sin habilidad bajo tu control Elige entre Robar dos cartas Desterrar una carta oponente que no sea Oro o no recibir daño este turno",
+   "nota": ""
+  },
+  {
+   "id": 21124,
+   "numero": "167",
+   "nombre": "Rugido de Titán",
+   "tipo": "Talismán",
+   "coste_oro": 3,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "anular",
+    "cambiar_coste"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": true,
+   "texto": "Reduce su coste en un Oro hasta un mínimo de 1 por cada Aliado que controles y o muestres de tu mano de nombre Titán Prevén que una carta Titán sea Anulada cancelada o afectada por un efecto oponente",
+   "nota": ""
+  },
+  {
+   "id": 21125,
+   "numero": "168",
+   "nombre": "Purificar Alma",
+   "tipo": "Talismán",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "barajar",
+    "elegir_efecto",
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": true,
+   "coste_mod": false,
+   "texto": "Elige un tipo de carta Baraja y o Destierra todas las cartas del tipo elegido de los Cementerios de los jugadores",
+   "nota": ""
+  },
+  {
+   "id": 21126,
+   "numero": "169",
+   "nombre": "Primer Sello",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "botar",
+    "buscar",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Busca un Sello en tu Castillo y ponlo en tu mano Tu oponente Bota una carta más una por cada otro Sello que hayas jugado este turno Si está en tu Cementerio el daño de tus Sello no puede ser reducido",
+   "nota": ""
+  },
+  {
+   "id": 21127,
+   "numero": "170",
+   "nombre": "Daga del Bandido",
+   "tipo": "Arma",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "bloquear_habilidades",
+    "botar",
+    "cambiar_fuerza",
+    "multiplicar_coste",
+    "poner_oro_pagado"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "El portador gana 2 de Fuerza y si es un Bandido a tu oponente le cuesta un Oro adicional jugar cartas en tu Vigilia Cuando entra en juego cada jugador Bota tres cartas Si se Botaron Oros pon uno de ellos en tu Oro Pagado",
+   "nota": ""
+  },
+  {
+   "id": 21128,
+   "numero": "171",
+   "nombre": "Alas de Angel",
+   "tipo": "Arma",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "desterrar",
+    "otorgar_imbloq",
+    "otorgar_indestr",
+    "robar"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "El Portador gana Imbloqueable y si es un Ángel gana Indestructible e Indesterrable Cuando entra en juego Roba dos cartas Si controlas Aliados Ángel tu oponente sólo puede declarar ataque con un Aliado por turno",
+   "nota": ""
+  },
+  {
+   "id": 21129,
+   "numero": "172",
+   "nombre": "Garras de Demonio",
+   "tipo": "Arma",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "botar",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego puedes mostrar un Arma de tu mano para Robar tantas cartas como su coste En tu Fase Final puedes Barajar hasta dos cartas de los Cementerios Cuando salga del juego tu oponente Bota dos cartas de su Castillo",
+   "nota": ""
+  },
+  {
+   "id": 21130,
+   "numero": "173",
+   "nombre": "Altar del Juramento",
+   "tipo": "Tótem",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "desterrar",
+    "devolver_mano",
+    "permanente"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego hasta dos Aliados ganan o pierden 2 a la Fuerza permanentemente Puedes Desterrarlo para subir del Cementerio a tu mano hasta dos cartas al azar",
+   "nota": ""
+  },
+  {
+   "id": 21131,
+   "numero": "174",
+   "nombre": "Mar de Azufre",
+   "tipo": "Tótem",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "ventana_fase",
+   "disparadores": [
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    },
+    {
+     "n": "es_jugable_toda_fase",
+     "t": "al_jugar"
+    },
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "preventiva"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes jugarlo al comienzo de cualquier Fase No puede ser afectado por Oros ni cartas oponentes de coste 1 o menos No se puede generar Oros reducir el coste de cartas ni jugar cartas sin pagar su coste",
+   "nota": ""
+  },
+  {
+   "id": 21132,
+   "numero": "175",
+   "nombre": "Escamas de Azi",
+   "tipo": "Oro",
+   "coste_oro": null,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "botar",
+    "botar_como_coste",
+    "buscar",
+    "desterrar",
+    "mover_castillo",
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego Descarta una carta o Bota tres cartas para buscar un Oro o un Azi en tu Castillo y ponerlo en tu mano En tu Fase Final Destierra y o Baraja hasta dos cartas de los Cementerios Los Oros en juego ganan Indesterrable",
+   "nota": ""
+  },
+  {
+   "id": 21133,
+   "numero": "176",
+   "nombre": "Tesoro de Bandido",
+   "tipo": "Oro",
+   "coste_oro": null,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "cambiar_fuerza",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego busca en tu Castillo un Aliado o Bandido y ponlo en tu mano En tu Vigilia si no has puesto Oros en juego este turno puedes poner un Oro del Cementerio oponente en tu Reserva Tus Aliados Bandido ganan 1 de Fuerza",
+   "nota": ""
+  },
+  {
+   "id": 21134,
+   "numero": "177",
+   "nombre": "Lahmu Inmortal",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "bestia",
+   "categoria": "reaccion",
+   "disparadores": [
+    {
+     "n": "hace_dano",
+     "t": "reaccion"
+    },
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Furia Cuando un Aliado entre en juego desde tu Cementerio puedes jugar este Aliado desde tu Cementerio sin pagar su coste Cuando haga daño de combate Destrúyelo y Destierra hasta una carta de un Cementerio",
+   "nota": ""
+  },
+  {
+   "id": 21135,
+   "numero": "178",
+   "nombre": "Arturo de Bretaña",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "caballero",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "exhumar",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego puedes buscar en tu Castillo y o Cementerio hasta dos Armas Puedes jugarlas reduciendo su coste en un Oro hasta un mínimo de 1 y o ponerlas en tu mano Una vez por turno puedes hacer que un Arma en tu Cementerio gane Exhumar por el turno",
+   "nota": ""
+  },
+  {
+   "id": 21136,
+   "numero": "179",
+   "nombre": "Wyrm de la Plaga",
+   "tipo": "Aliado",
+   "coste_oro": 3,
+   "raza": "dragon",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "botar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Única Furia Cuando entra en juego si controlas siete o más Oros tu oponente Bota una carta por cada Oro en juego Cuando un Oro entre en juego bajo tu control tu oponente Bota dos cartas Puedes utilizar esta habilidad más de una vez por turno",
+   "nota": ""
+  },
+  {
+   "id": 21137,
+   "numero": "180",
+   "nombre": "Shango",
+   "tipo": "Aliado",
+   "coste_oro": 3,
+   "raza": "eterno",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    },
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "botar",
+    "convertir_en",
+    "desterrar",
+    "perder_habilidad"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Indesterrable En tu Vigilia una vez por turno si sólo controlas Eternos puedes convertir un Aliado en un Tótem sin habilidad Al comienzo de tu Fase Final tu oponente Bota dos cartas por cada Tótem en juego",
+   "nota": ""
+  },
+  {
+   "id": 21138,
+   "numero": "181",
+   "nombre": "Sibila Saint Germain",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "faerie",
+   "categoria": "menu_efectos",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "crear_carta",
+    "elegir_efecto",
+    "perder_habilidad",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": true,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego convierte un Oro oponente en un Oro sin habilidad Una vez por turno elige un tipo de carta Las cartas en juego de ese tipo pierden su habilidad hasta tu próximo turno y Roba dos cartas",
+   "nota": ""
+  },
+  {
+   "id": 21139,
+   "numero": "182",
+   "nombre": "Príncipe Ur Nammu",
+   "tipo": "Aliado",
+   "coste_oro": 2,
+   "raza": "guerrero",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "botar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "En tu Vigilia una vez por turno muestra las cinco primeras cartas de tu Castillo Puedes jugar un Aliado de ahí reduciendo su coste en un Oro hasta un mínimo de 0 y Barajar el resto En tu Vigilia una vez por turno tu oponente Bota tantas cartas como Aliados controles",
+   "nota": ""
+  },
+  {
+   "id": 21140,
+   "numero": "183",
+   "nombre": "Herácles",
+   "tipo": "Aliado",
+   "coste_oro": 3,
+   "raza": "heroe",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "bloquear_habilidades",
+    "cambiar_fuerza"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Sólo puedes controlar una copia de esta carta Cuando entra en juego hasta dos Héroes ganan 2 de Fuerza hasta la Fase Final Los Talismanes y habilidades oponentes que hagan objetivo a un Héroe que controles cuestan un Oro adicional y los Héroes que controles hacen doble daño de combate",
+   "nota": ""
+  },
+  {
+   "id": 21141,
+   "numero": "184",
+   "nombre": "Saltigue",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "sacerdote",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "desterrar",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego si sólo controlas Sacerdotes puedes Barajar y o Desterrar hasta dos cartas de los Cementerios y Robar esa misma cantidad de cartas",
+   "nota": ""
+  },
+  {
+   "id": 21142,
+   "numero": "185",
+   "nombre": "Morgana",
+   "tipo": "Aliado",
+   "coste_oro": 1,
+   "raza": "sombra",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "exhumar",
+    "mover_destierro",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Exhumar Cuando entra en juego si sólo controlas Sombras Roba dos cartas y Descarta una carta de tu mano En tu Vigilia si sólo controlas Sombras puedes hacer que tu oponente Destierre las dos primeras cartas de su Castillo",
+   "nota": ""
+  },
+  {
+   "id": 21143,
+   "numero": "186",
+   "nombre": "Carro Egipcio",
+   "tipo": "Arma",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "cambiar_fuerza",
+    "mover_castillo",
+    "mover_destierro",
+    "otorgar_imbloq"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "El portador gana 1 de Fuerza Furia es Imbloqueable y su daño de combate es enviado al Destierro Cuando entra en juego busca en tu Castillo una carta que no sea Talismán y ponla en tu mano",
+   "nota": ""
+  },
+  {
+   "id": 21144,
+   "numero": "187",
+   "nombre": "Hacha Danesa",
+   "tipo": "Arma",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "cambiar_fuerza",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "El portador gana 2 de Fuerza En tu Vigilia una vez por turno puedes Barajar un Aliado oponente de coste 2 o menos y Roba una carta No puede perder su habilidad y tus Aliados no pueden cambiar de controlador",
+   "nota": ""
+  },
+  {
+   "id": 21145,
+   "numero": "188",
+   "nombre": "Hacha de Seth",
+   "tipo": "Arma",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "buscar",
+    "cambiar_fuerza",
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "El portador gana 2 de Fuerza En tu Vigilia una vez por turno puedes Barajar una carta de coste 2 o menos En tu Vigilia una vez por turno puedes buscar en cada Castillo dos cartas Pon una en el Cementerio y la otra en la mano o Destierro",
+   "nota": ""
+  },
+  {
+   "id": 21146,
+   "numero": "189",
+   "nombre": "Spada da Lato",
+   "tipo": "Arma",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "cambiar_fuerza",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "El portador gana 1 de Fuerza Cuando esta Arma entra en juego puedes Robar tantas cartas como Fuerza tenga el portador",
+   "nota": ""
+  },
+  {
+   "id": 21147,
+   "numero": "190",
+   "nombre": "Laboratorio Maldito",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "buscar",
+    "exhumar",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "En tu Vigilia puedes pagar este Oro para buscar en tu Castillo un Aliado y ponerlo en tu mano Una vez por turno puedes hacer que un Aliado de tu Cementerio gane Exhumar por el turno",
+   "nota": ""
+  },
+  {
+   "id": 21148,
+   "numero": "191",
+   "nombre": "Malleus Maleficarum",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "desterrar",
+    "devolver_mano",
+    "nombrar"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego nombra una carta que no sea Malleus Maleficarum Si está en tu Reserva las cartas nombradas con este Oro pierden su habilidad Al comienzo de tu Fase Final si está en tu Cementerio puedes Desterrar otra carta de tu Cementerio para subirlo a tu mano",
+   "nota": ""
+  },
+  {
+   "id": 21149,
+   "numero": "192",
+   "nombre": "Amanecer Oscuro",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "barajar",
+    "buscar",
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando lo juegues Destiérralo Elige dos Prevén el próximo daño que fueras a recibir Busca un Aliado o Tótem en un Castillo y ponlo en la mano o Destierro de su dueño Baraja una carta de coste 2 o menos",
+   "nota": ""
+  },
+  {
+   "id": 21150,
+   "numero": "193",
+   "nombre": "Expulsar del Edén",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "barajar",
+    "perder_habilidad"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Baraja una carta oponente de coste 2 o menos El próximo Aliado o Tótem que entre en juego bajo el control de tu oponente entra en juego sin habilidad hasta el comienzo de su próximo turno",
+   "nota": ""
+  },
+  {
+   "id": 21151,
+   "numero": "194",
+   "nombre": "Fantasma del Puente",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "barajar",
+    "botar",
+    "mover_castillo",
+    "mover_destierro",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Baraja y o Destierra hasta cuatro cartas de los Cementerios Roba dos cartas En tu Vigilia si está en tu Cementerio puedes Barajar este Talismán en tu Castillo Si Botas esta carta desde tu Castillo por daño dejas de Botar cartas y Destierra este Talismán",
+   "nota": ""
+  },
+  {
+   "id": 21152,
+   "numero": "195",
+   "nombre": "Invocar Anfibios",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "devolver_mano"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Para jugar esta carta muestra tu mano a tus oponentes Cancela la habilidad de una carta dentro o fuera del juego",
+   "nota": ""
+  },
+  {
+   "id": 21153,
+   "numero": "196",
+   "nombre": "Manipular Destino",
+   "tipo": "Talismán",
+   "coste_oro": 3,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "barajar",
+    "bloquear_habilidades",
+    "cambiar_coste",
+    "multiplicar_coste",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": true,
+   "texto": "Sólo puedes jugar un Manipular Destino por turno y reduce su coste en un Oro por cada carta de coste 2 o más que controles hasta un mínimo de 1 Baraja una carta de coste 2 o menos y Roba dos cartas Hasta tu próximo turno afectar a tus Aliados cuesta un Oro adicional",
+   "nota": ""
+  },
+  {
+   "id": 21154,
+   "numero": "197",
+   "nombre": "Marcha sobre Versalles",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "mover_destierro",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes jugarlo al comienzo de la Fase Final oponente Si tu oponente puso más de un Oro en juego este turno Destierra un Oro oponente Si no Destierra una carta oponente de coste 2 o menos y Roba una carta",
+   "nota": ""
+  },
+  {
+   "id": 21155,
+   "numero": "198",
+   "nombre": "Ragnarok",
+   "tipo": "Talismán",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "barajar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Si todos los Aliados que controlas son de la misma Raza Baraja todos los Aliados en juego Cada jugador muestra cartas de la parte superior de su Castillo hasta mostrar dos Aliados de coste 2 o menos pone uno al azar en su mano juega el otro sin pagar su coste y Baraja el resto",
+   "nota": ""
+  },
+  {
+   "id": 21156,
+   "numero": "199",
+   "nombre": "Voces de Hielo",
+   "tipo": "Talismán",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "talisman",
+   "disparadores": [],
+   "verbos": [
+    "anular",
+    "barajar",
+    "destruir",
+    "devolver_mano",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes pagar un Oro para subirlo de tu Cementerio a tu mano Destruye una carta de coste 2 o menos o Anula un Tótem de coste 2 o menos Baraja hasta tres cartas de tu Cementerio en tu Castillo",
+   "nota": ""
+  },
+  {
+   "id": 21157,
+   "numero": "200",
+   "nombre": "Stonehenge",
+   "tipo": "Tótem",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "botar",
+    "botar_como_coste",
+    "devolver_mano"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "No puedes controlar más copias de esta carta Puedes Descartar una carta de tu mano para reducir su coste en un Oro En tu Vigilia una vez por turno puedes Botar dos cartas para subir una carta que no sea Talismán de tu Cementerio a tu mano",
+   "nota": ""
+  },
+  {
+   "id": 21158,
+   "numero": "201",
+   "nombre": "Karakórum",
+   "tipo": "Tótem",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "cambiar_fuerza",
+    "mirar_castillo"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Una vez por turno puedes mirar tantas cartas del tope de tu Castillo como Aliados controles pon dos cartas de ahí en tu mano y Baraja el resto Tus Aliados ganan 1 de Fuerza",
+   "nota": ""
+  },
+  {
+   "id": 21159,
+   "numero": "202",
+   "nombre": "Xanadú",
+   "tipo": "Tótem",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "fuerza_a_cero",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Los Aliados de Fuerza 0 pierden su habilidad Una vez por turno si controlas dos o más Tótem puedes Robar una carta",
+   "nota": ""
+  },
+  {
+   "id": 21160,
+   "numero": "203",
+   "nombre": "Arco del Triunfo",
+   "tipo": "Tótem",
+   "coste_oro": 3,
+   "raza": "noraza",
+   "categoria": "reaccion",
+   "disparadores": [
+    {
+     "n": "sale_del_juego",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "cambiar_fuerza",
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra o sale del juego muestra cartas de la parte superior de tu Castillo hasta mostrar un Aliado o Tótem de coste 2 Ponlo en juego o en tu mano y Baraja el resto Los Aliados que controlas ganan 1 de Fuerza y su daño de combate es enviado al Destierro",
+   "nota": ""
+  },
+  {
+   "id": 21161,
+   "numero": "204",
+   "nombre": "Túnel de Madriguera",
+   "tipo": "Tótem",
+   "coste_oro": 1,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "botar",
+    "buscar",
+    "mover_castillo",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Sólo puedes jugarlo si controlas dos o más Aliados y o Tótem En tu Vigilia una vez por turno puedes buscar un Arma o Tótem en tu Castillo y ponlo en tu mano En tu Fase Final puedes Robar una carta o hacer que tu oponente Bote tres cartas",
+   "nota": ""
+  },
+  {
+   "id": 21162,
+   "numero": "205",
+   "nombre": "Laboratorio siniestro",
+   "tipo": "Tótem",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "mover_castillo",
+    "mover_destierro",
+    "otorgar_furia"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "En tu Vigilia una vez por turno puedes buscar en tu Castillo un Aliado y un Oro y ponerlos en tu mano En tu Vigilia una vez por turno un Aliado que controles gana Furia por el turno y su daño es enviado al Destierro este turno",
+   "nota": ""
+  },
+  {
+   "id": 21163,
+   "numero": "206",
+   "nombre": "Tumba de la Esperanza",
+   "tipo": "Tótem",
+   "coste_oro": 2,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "agrupar",
+    "anular",
+    "desterrar",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Una vez por turno puedes Destruir o Anular una carta de coste 0 Una vez por turno puedes Descartar una carta para Robar dos cartas En tu Fase Final puedes Desterrar una carta de tu mano para agrupar un Oro",
+   "nota": ""
+  },
+  {
+   "id": 21164,
+   "numero": "207",
+   "nombre": "Huitzilin",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "oro_auto_pagable",
+   "disparadores": [],
+   "verbos": [
+    "auto_retirar",
+    "barajar"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Sólo puedes controlar una copia de esta carta Si está en tu Reserva puedes Barajarlo para cancelar una habilidad Esa habilidad no puede volver a utilizarse este turno",
+   "nota": ""
+  },
+  {
+   "id": 21165,
+   "numero": "208",
+   "nombre": "Camino del Inca",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "estatica_con_efecto",
+   "disparadores": [
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "bloquear_habilidades",
+    "multiplicar_coste"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Sólo puedes controlar una copia de esta carta Mientras esté en tu Reserva jugar cartas sin pagar su coste cuesta un Oro adicional",
+   "nota": ""
+  },
+  {
+   "id": 21166,
+   "numero": "209",
+   "nombre": "Hervidero de Sangre",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "keywords_o_estatica",
+   "disparadores": [],
+   "verbos": [],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Única Cuando este Oro entra en juego desde tu mano puedes intercambiar su control con un Oro que controle tu oponente",
+   "nota": ""
+  },
+  {
+   "id": 21167,
+   "numero": "210",
+   "nombre": "Compendium Maleficarum",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "ventana_fase",
+   "disparadores": [
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "desterrar",
+    "nombrar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando este Oro entra en juego nombra una carta Tu oponente no puede jugar cartas con ese nombre durante su próximo turno Al comienzo de tu Vigilia si este Oro está en tu Cementerio puedes Desterrar otra carta de tu Cementerio para ponerlo en tu mano",
+   "nota": ""
+  },
+  {
+   "id": 21168,
+   "numero": "211",
+   "nombre": "Santa Diestra",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "oro_auto_pagable",
+   "disparadores": [
+    {
+     "n": "descartar_para_jugar",
+     "t": "al_jugar"
+    }
+   ],
+   "verbos": [
+    "anular",
+    "auto_retirar",
+    "desterrar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes Desterrar este Oro para Anular una carta jugada sin pagar su coste",
+   "nota": ""
+  },
+  {
+   "id": 21169,
+   "numero": "212",
+   "nombre": "Tetramorfo",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "desterrar",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego Roba una carta Una vez en tu turno puedes Desterrar una carta de tu Cementerio para que una carta que no sea Oro y todas sus copias pierdan su habilidad hasta la Fase Final",
+   "nota": ""
+  },
+  {
+   "id": 21170,
+   "numero": "213",
+   "nombre": "Salmón del Saber",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "ventana_fase",
+   "disparadores": [
+    {
+     "n": "al_comienzo_de",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "preventiva",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Oro Inicial No puede salir del juego por efectos de Talismanes Al comienzo del juego si tienes menos de ocho cartas en tu mano Roba una carta Al comienzo de tu Vigilia Roba hasta tener dos cartas en tu mano",
+   "nota": ""
+  },
+  {
+   "id": 21171,
+   "numero": "214",
+   "nombre": "Carro de Sol",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "desterrar",
+    "otorgar_imbloq"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Una vez por turno puedes hacer que un Aliado de coste 2 o menos gane Furia Indestructible o Imbloqueable por el turno Si está en tu Reserva puedes Desterrarlo para Desterrar una carta de coste 2 o menos",
+   "nota": ""
+  },
+  {
+   "id": 21172,
+   "numero": "215",
+   "nombre": "Yelmo Jepresh",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "barajar",
+    "desterrar",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Una vez por turno puedes Descartar una carta para mostrar cartas de la parte superior de tu Castillo hasta mostrar una carta del mismo tipo Ponla en tu mano y Baraja el resto Puedes Desterrarlo para Barajar dos cartas de tu Cementerio y Robar dos cartas",
+   "nota": ""
+  },
+  {
+   "id": 21173,
+   "numero": "216",
+   "nombre": "Legión de Honor",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_vigilia",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "cambiar_fuerza"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "En tu Vigilia una vez por turno puedes pagarlo para mover un Oro oponente a su Oro Pagado Si está en tu Reserva los Aliados que controlas ganan 1 de Fuerza",
+   "nota": ""
+  },
+  {
+   "id": 21174,
+   "numero": "217",
+   "nombre": "Flor de Lis",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "mirar_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego muestra cartas del tope de tu Castillo hasta mostrar un Oro Pon esa carta en tu mano y Baraja el resto Puedes Descartar un Oro para cancelar el ataque de hasta dos Aliados de coste 2 o menos",
+   "nota": ""
+  },
+  {
+   "id": 21175,
+   "numero": "218",
+   "nombre": "Guitarra Morisca",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "oro_auto_pagable",
+   "disparadores": [],
+   "verbos": [
+    "auto_retirar",
+    "barajar",
+    "desterrar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes Destruir este Oro para reducir a 0 todo el Daño que fueras a recibir este turno Puedes Desterrar esta carta de tu Cementerio para Barajar hasta tres cartas de tu Cementerio",
+   "nota": ""
+  },
+  {
+   "id": 21176,
+   "numero": "219",
+   "nombre": "Directorium Inquisitorum",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "buscar",
+    "mover_castillo",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes ponerlo en juego desde tu Cementerio como si estuviera en tu mano Cuando entra en juego puedes buscar un Oro en tu Castillo y ponerlo en tu mano Si entró en juego desde tu Cementerio en vez de eso puedes Robar dos cartas",
+   "nota": ""
+  },
+  {
+   "id": 21177,
+   "numero": "220",
+   "nombre": "Grimorio",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "oro_auto_pagable",
+   "disparadores": [],
+   "verbos": [
+    "auto_retirar",
+    "barajar",
+    "buscar",
+    "mover_destierro"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Puedes pagar este Oro y Barajar una carta de tu mano para buscar en el Castillo oponente una carta del mismo tipo Destierra esa carta y todas sus copias del Castillo oponente",
+   "nota": ""
+  },
+  {
+   "id": 21178,
+   "numero": "221",
+   "nombre": "Was",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    },
+    {
+     "n": "condicional",
+     "t": "condicion"
+    }
+   ],
+   "verbos": [
+    "desterrar",
+    "mirar_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego muestra cartas del tope de tu Castillo hasta mostrar dos cartas que no sean Talismán y ponlas en tu mano En tu Fase Final si controlas tres o más Aliados puedes Desterrar dos cartas de los Cementerios Esta habilidad no se puede cancelar",
+   "nota": ""
+  },
+  {
+   "id": 21179,
+   "numero": "222",
+   "nombre": "Udjat",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    },
+    {
+     "n": "ventana_final",
+     "t": "ventana"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "cambiar_fuerza",
+    "desterrar",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Una vez por turno dos Aliados ganan y o pierden 1 de Fuerza por el turno o Baraja una carta de tu mano para Robar una carta En tu Fase Final puedes Desterrar una carta de tu Cementerio para Desterrar hasta dos cartas del Cementerio oponente",
+   "nota": ""
+  },
+  {
+   "id": 21180,
+   "numero": "223",
+   "nombre": "Hem Hem Real",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "activada",
+   "disparadores": [
+    {
+     "n": "1_por_turno",
+     "t": "activada"
+    }
+   ],
+   "verbos": [
+    "devolver_mano",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Una vez por turno puedes hacer que un Aliado no haga daño de combate este turno Puedes subir este Oro a tu mano para Robar dos cartas y hacer que un Aliado gane 2 de Fuerza por el turno",
+   "nota": ""
+  },
+  {
+   "id": 21181,
+   "numero": "224",
+   "nombre": "Abu Simbel",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "cambiar_fuerza",
+    "ganar_control"
+   ],
+   "continuo": true,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Tus Aliados ganan 1 de Fuerza y no pueden perder su habilidad Cuando entra en juego cada jugador gana el control de todas las cartas de las que sea dueño Los jugadores no pueden ganar el control de cartas de las que no sean dueño",
+   "nota": ""
+  },
+  {
+   "id": 21182,
+   "numero": "225",
+   "nombre": "Onsen",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "auto_retirar",
+    "barajar",
+    "buscar",
+    "desterrar",
+    "mover_castillo"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego busca en tu Castillo una carta que no sea Aliado ni Talismán y ponla en tu mano Puedes Destruirlo para Barajar y o Desterrar hasta cinco cartas de los Cementerios",
+   "nota": ""
+  },
+  {
+   "id": 21183,
+   "numero": "226",
+   "nombre": "Hidromiel",
+   "tipo": "Oro",
+   "coste_oro": 0,
+   "raza": "noraza",
+   "categoria": "etb",
+   "disparadores": [
+    {
+     "n": "etb",
+     "t": "reaccion"
+    }
+   ],
+   "verbos": [
+    "barajar",
+    "robar"
+   ],
+   "continuo": false,
+   "menu": false,
+   "coste_mod": false,
+   "texto": "Cuando entra en juego Baraja hasta tres cartas de un Cementerio y Roba dos cartas",
+   "nota": ""
+  }
+ ]
+}

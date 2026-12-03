@@ -1,0 +1,27 @@
+{
+ "_nota": "Correcciones de la auditoria 4b7af04 (primada tanda): Zadquiel nombra de forma obligatoria.",
+ "extensiones": {
+  "0007": {
+   "programa": [
+    {
+     "evento": "dano_combate",
+     "clave": "dano:zadquiel_nombra_y_prohibe",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "nombrar",
+       "params": {
+        "efecto": "elegido",
+        "de_mano": "rival",
+        "prohibe_jugar": true,
+        "duracion": "proximo_turno_propio"
+       }
+      }
+     ]
+    }
+   ],
+   "completo_carta": true
+  }
+ },
+ "cartas": {}
+}

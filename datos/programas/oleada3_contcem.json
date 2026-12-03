@@ -1,0 +1,353 @@
+{
+ "_nota": "F4 oleada 3 / D.CONTCEM: cláusulas activas desde el Cementerio.",
+ "cartas": {
+  "0117": {
+   "nombre": "La Bestia",
+   "texto": "Furia. Puedes Descartar esta carta para que un Aliado de coste 1 gane Furia por el turno. Si está en tu Cementerio, tus Aliados no pueden perder su habilidad por Talismanes oponentes.",
+   "activadas": [
+    {
+     "clave": "activada:bestia_descarta_para_furia",
+     "texto": "Puedes Descartar esta carta para que un Aliado de coste 1 gane Furia por el turno.",
+     "zona": "mano",
+     "coste": {
+      "tipo": "accion",
+      "accion": "descartar",
+      "fuente": true
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado_coste_1",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "conceder_keyword",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "keyword": "furia",
+        "duracion": "turno"
+       }
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:bestia_cementerio_sin_perder_habilidad",
+     "texto": "Si está en tu Cementerio, tus Aliados no pueden perder su habilidad por Talismanes oponentes",
+     "objetivo": "aliado",
+     "prohibe": "perder_habilidad",
+     "alcance": "controlador",
+     "zona": "cementerio",
+     "fuentes_bloqueadas": "talisman_oponente",
+     "condiciones": []
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTCEM): Furia impresa; activada desde la Mano que se Descarta como coste para dar Furia por el turno a un Aliado de coste 1; restricción desde el Cementerio que impide perder la habilidad a tus Aliados por Talismanes oponentes."
+  },
+  "0058": {
+   "nombre": "El Dragón Emerge",
+   "texto": "Busca un Aliado de coste 3 o más en tu Castillo y juégalo reduciendo su coste en un Oro. Ese Aliado no puede ser Anulado y sus habilidades no pueden ser canceladas este turno. Si está en tu Cementerio, tus Aliados de coste 3 o más ganan 1 de Fuerza.",
+   "continuas": [
+    {
+     "clave": "cont:dragon_cementerio_fuerza",
+     "texto": "Si esta en tu Cementerio, tus Aliados de coste 3 o mas ganan 1 de Fuerza.",
+     "ambito": "aliados_propios",
+     "zona": "cementerio",
+     "filtro": {
+      "coste_min": 3
+     },
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTCEM/D.KWTEMP): Talisman que busca un Aliado de coste 3 o mas en el Castillo y lo juega reduciendo su coste en un Oro (minimo 1); ese Aliado no puede ser Anulado (`no_anulable`) y sus habilidades no pueden ser canceladas este turno (`no_cancelable`, estado temporal `no_cancelable`). Continua desde el Cementerio: tus Aliados de coste 3 o mas ganan 1 de Fuerza.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "buscar",
+      "params": {
+       "n": 1,
+       "origen": "castillo_propio",
+       "destino": "jugar",
+       "filtro": "aliado_coste_3_o_mas",
+       "autorizar_jugar_desde_origen": true,
+       "reduccion_coste": {
+        "cantidad": 1,
+        "minimo": 1
+       },
+       "no_anulable": true,
+       "no_cancelable": true
+      }
+     }
+    ]
+   }
+  },
+  "0103": {
+   "nombre": "Ascenso de Enoc",
+   "texto": "Puedes jugarlo al comienzo de cualquier Fase. Baraja hasta una carta sin habilidad que no sea Oro. Muestra cartas del tope de tu Castillo hasta mostrar dos Aliados y ponlos en tu mano. Si está en tu Cementerio, tus Aliados en juego no pueden perder la habilidad.",
+   "restricciones": [
+    {
+     "clave": "restr:ascenso_cementerio_sin_perder",
+     "texto": "Si esta en tu Cementerio, tus Aliados en juego no pueden perder la habilidad",
+     "objetivo": "aliado",
+     "prohibe": "perder_habilidad",
+     "alcance": "controlador",
+     "zona": "cementerio",
+     "condiciones": []
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTCEM/D.MOMENTOS): Talisman jugable al comienzo de cualquier Fase; baraja hasta una carta sin habilidad que no sea Oro y muestra cartas del tope del Castillo hasta mostrar dos Aliados, que van a la mano. Restriccion desde el Cementerio: tus Aliados en juego no pueden perder la habilidad.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "momentos": [
+     "cualquier_fase"
+    ],
+    "programa": [
+     {
+      "op": "hasta",
+      "n": 1,
+      "v": "barajar",
+      "params": {
+       "objetivo": "en_juego",
+       "filtro": "sin_habilidad_no_oro"
+      }
+     },
+     {
+      "v": "mostrar",
+      "params": {
+       "n": 2,
+       "objetivo": "castillo",
+       "filtro": "aliado",
+       "destino": "mano",
+       "motivo": "ascenso_de_enoc_dos_aliados"
+      }
+     }
+    ]
+   }
+  },
+  "0273": {
+   "nombre": "Pecado Original",
+   "texto": "Baraja hasta dos cartas que no sean Oro. Busca dos cartas en tu Castillo y ponlas en tu mano.\nSi está en tu Cementerio, cuando un Aliado entra en juego bajo el control de tu oponente, Destierra una carta del tope de su Castillo. Puedes utilizar esta habilidad de Pecado Original hasta tres veces por turno.",
+   "resolucion_talisman": {
+    "programa": [
+     {
+      "op": "hasta",
+      "n": 2,
+      "v": "barajar",
+      "params": {
+       "objetivo": "en_juego",
+       "filtro": "no_oro"
+      }
+     },
+     {
+      "v": "buscar",
+      "params": {
+       "n": 2,
+       "destino": "mano",
+       "origenes": [
+        "castillo_propio"
+       ]
+      }
+     }
+    ],
+    "objetivos_declaracion": []
+   },
+   "programa": [
+    {
+     "evento": "entrada",
+     "clave": "entrada:pecado_original_destierra_tope",
+     "desde_zonas": [
+      "cementerio"
+     ],
+     "cuando": {
+      "filtro": "aliado",
+      "jugador": "rival"
+     },
+     "veces_por_turno": 3,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "desterrar",
+       "params": {
+        "n": 1,
+        "zonas": [
+         "castillo"
+        ],
+        "a": "rival"
+       }
+      }
+     ],
+     "frecuencia_entrada": "por_carta"
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTCEM): Talisman que baraja hasta dos cartas no-Oro y busca dos cartas del Castillo a la mano; disparada desde el Cementerio (hasta 3 por turno) que destierra el tope del Castillo oponente cuando entra un Aliado bajo su control."
+  },
+  "0140": {
+   "nombre": "Segundo Sello",
+   "texto": "Busca un Sello en tu Castillo y ponlo en tu mano. Hasta dos Aliados ganan 2 de Fuerza y su daño de combate es enviado al Destierro, o el daño directo de tus Sello aumenta en 1 este turno. Si está en tu Cementerio, los Sello en tu Cementerio no pueden ser Desterrados.",
+   "restricciones": [
+    {
+     "clave": "restr:segundo_sello_cementerio_no_desterrable",
+     "texto": "Si esta en tu Cementerio, los Sello en tu Cementerio no pueden ser Desterrados",
+     "objetivo": "carta",
+     "prohibe": "ser_desterrado",
+     "zona": "cementerio",
+     "objetivo_zona": "cementerio",
+     "alcance": "controlador",
+     "filtro": {
+      "nombre": "sello"
+     },
+     "condiciones": []
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTCEM/D.DANO): Talisman con dos modos (elige 1). Modo A: hasta dos Aliados ganan 2 de Fuerza y su dano de combate se envia al Destierro este turno; modo B: el dano directo de tus Sello aumenta en 1 este turno (`aumentar_dano_sello`). En ambos, busca un Sello en tu Castillo. Clausula desde el Cementerio: los Sello en tu Cementerio no pueden ser Desterrados.",
+   "resolucion_talisman": {
+    "elige": 1,
+    "modos_declaracion": [
+     {
+      "id": "fuerza_y_destierro",
+      "objetivos_declaracion": [
+       {
+        "clave": "aliados",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "aliado",
+        "n": 2,
+        "minimo": 0
+       }
+      ],
+      "programa": [
+       {
+        "v": "buscar",
+        "params": {
+         "n": 1,
+         "origen": "castillo_propio",
+         "destino": "mano",
+         "filtro": "nombre_sello"
+        }
+       },
+       {
+        "v": "modificar_fuerza",
+        "params": {
+         "carta": {
+          "ref": "aliados"
+         },
+         "n": 2,
+         "signo": "gana",
+         "duracion": "turno"
+        }
+       },
+       {
+        "v": "modificar_destino_dano",
+        "params": {
+         "carta": {
+          "ref": "aliados"
+         },
+         "destino": "destierro",
+         "duracion": "turno"
+        }
+       }
+      ]
+     },
+     {
+      "id": "dano_sello",
+      "objetivos_declaracion": [],
+      "programa": [
+       {
+        "v": "buscar",
+        "params": {
+         "n": 1,
+         "origen": "castillo_propio",
+         "destino": "mano",
+         "filtro": "nombre_sello"
+        }
+       },
+       {
+        "v": "aumentar_dano_sello",
+        "params": {
+         "n": 1,
+         "duracion": "turno"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "0169": {
+   "nombre": "Primer Sello",
+   "texto": "Busca un Sello en tu Castillo y ponlo en tu mano. Tu oponente Bota una carta más una por cada otro Sello que hayas jugado este turno. Si está en tu Cementerio, el daño de tus Sello no puede ser reducido.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "buscar",
+      "params": {
+       "n": 1,
+       "origen": "castillo_propio",
+       "destino": "mano",
+       "filtro": "nombre_sello"
+      }
+     },
+     {
+      "v": "botar",
+      "params": {
+       "n": {
+        "tipo": "historial",
+        "turno": "este",
+        "evento": "jugada",
+        "tipo_carta": "talisman",
+        "filtro": "nombre_sello"
+       },
+       "a": "rival"
+      }
+     }
+    ]
+   },
+   "restricciones": [
+    {
+     "clave": "restr:primer_sello_cementerio_dano_no_reducible",
+     "texto": "Si esta en tu Cementerio, el dano de tus Sello no puede ser reducido",
+     "objetivo": "jugador",
+     "prohibe": "reducir_dano_sello",
+     "zona": "cementerio",
+     "alcance": "controlador",
+     "condiciones": []
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONTCEM/D.CANT): Talisman que busca un Sello, tu oponente Bota una carta mas una por cada otro Sello jugado este turno (cantidad dinamica `historial`), y restriccion desde el Cementerio: el dano de tus Sello no puede ser reducido (no consume el Escudo de Dano)."
+  }
+ }
+}

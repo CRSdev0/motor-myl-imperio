@@ -1,0 +1,214 @@
+{
+ "_nota": "F4 oleada 3 / D.NOMBRAR: nombrar una carta y prohibir jugarla.",
+ "cartas": {
+  "0210": {
+   "nombre": "Compendium Maleficarum",
+   "texto": "Cuando este Oro entra en juego, nombra una carta. Tu oponente no puede jugar cartas con ese nombre durante su próximo turno.\nAl comienzo de tu Vigilia, si este Oro está en tu Cementerio, puedes Desterrar otra carta de tu Cementerio para ponerlo en tu mano.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:compendium_nombra_y_prohibe",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "nombrar",
+       "params": {
+        "efecto": "elegido",
+        "prohibe_jugar": true,
+        "duracion": "proximo_turno_propio"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Conectada la primera clausula (F4 D.NOMBRAR N2): al entrar, nombra una carta y el oponente no puede jugarla durante su proximo turno (`nombrar` con `prohibe_jugar` y `hasta_turno`). FALTA la disparada de la Vigilia desde el Cementerio (Desterrar otra carta de tu Cementerio para ponerlo en tu mano): el coste necesita excluir su propia fuente."
+  },
+  "0007": {
+   "nombre": "Zadquiel",
+   "texto": "Furia. Imbloqueable. Cuando haga daño de combate, mira la mano de tu oponente y nombra una carta. Esa carta no puede ser jugada hasta tu próximo turno. Una vez por turno, puedes jugar un Arma sobre este Aliado o uno oponente, reduciendo su coste en un Oro, hasta un mínimo de 1.",
+   "programa": [
+    {
+     "evento": "dano_combate",
+     "clave": "dano:zadquiel_nombra_y_prohibe",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "nombrar",
+       "params": {
+        "efecto": "elegido",
+        "de_mano": "rival",
+        "prohibe_jugar": true,
+        "duracion": "proximo_turno_propio"
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:zadquiel_juega_arma_reducido",
+     "texto": "Una vez por turno, puedes jugar un Arma sobre este Aliado o uno oponente, reduciendo su coste en un Oro, hasta un minimo de 1.",
+     "una_vez_por_turno": true,
+     "condiciones": [
+      {
+       "tipo": "carta_en_zona",
+       "zona": "mano",
+       "de": "arma",
+       "n": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "jugar",
+       "params": {
+        "origen": [
+         "mano"
+        ],
+        "filtro": "arma",
+        "portadores": "fuente_y_oponentes",
+        "reduccion_coste": {
+         "cantidad": 1,
+         "minimo": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.NOMBRAR/D.ARMA): Furia e Imbloqueable impresas; al hacer dano de combate, mira la mano rival y nombra una carta, que no puede jugarse hasta tu proximo turno (`nombrar` con `prohibe_jugar` y `duracion: proximo_turno_propio`); y una vez por turno puedes jugar un Arma desde tu Mano sobre ZADQUIEL o un Aliado oponente con -1 de Oro hasta un minimo de 1 (`jugar` con `portadores: fuente_y_oponentes` y `reduccion_coste`). AMB-143: el Arma conserva a su controlador y el portador oponente se elige al resolver; la reduccion es B1 y solo se ofrece si hay un Arma pagable en la Mano."
+  },
+  "0261": {
+   "nombre": "Tesoro de los Césares",
+   "texto": "Única.\nCuando entra en juego, mira cartas del tope de tu Castillo como Oros controles. Pon dos cartas de ahí en tu mano y ordena el resto.\nUna vez por turno, puedes Barajar una carta de tu mano para nombrar una carta. Esa carta cuesta un Oro adicional el próximo turno.",
+   "activadas": [
+    {
+     "clave": "activada:tesoro_baraja_para_nombrar",
+     "texto": "Una vez por turno, puedes Barajar una carta de tu mano para nombrar una carta. Esa carta cuesta un Oro adicional el proximo turno.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "n": 1
+     },
+     "programa": [
+      {
+       "v": "nombrar",
+       "params": {
+        "efecto": "elegido",
+        "coste_extra": 1,
+        "coste_extra_ambito": "jugar",
+        "duracion": "proximo_turno_propio"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.NOMBRAR N3 y D.CONTCEM/Mirar): al entrar mira tantas cartas del tope de tu Castillo como Oros controles, pone dos de ellas en tu Mano (`mirar` con `a_mano`) y ordena el resto entre tope y fondo (`reparto_tope_fondo`). Una vez por turno, Barajar una carta de tu mano para nombrar una carta que cuesta un Oro adicional el proximo turno (`coste_extra` de ambito `jugar`).",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:tesoro_mira_pon_dos",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "mirar",
+       "params": {
+        "n": {
+         "tipo": "conteo",
+         "filtro": "oro",
+         "alcance": "propio"
+        },
+        "zona": "castillo",
+        "de": "propio",
+        "reparto_tope_fondo": true,
+        "a_mano": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0243": {
+   "nombre": "Gehena",
+   "texto": "Una vez por turno, puedes mirar la mano de tu oponente y nombrar dos cartas que no sean Talismán. Busca una de ellas en el Castillo oponente y Destiérrala y busca la otra en tu Castillo y ponla en tu mano.\nEn tu Fase Final, agrupa un Oro y Roba una carta.",
+   "programa": [
+    {
+     "evento": "fase_final",
+     "clave": "fase_final:gehena_agrupa_y_roba",
+     "turno": "propio",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "agrupar",
+       "params": {
+        "n": 1,
+        "tipo": "oro"
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:gehena_nombra_dos_y_busca",
+     "texto": "Una vez por turno, puedes mirar la mano de tu oponente y nombrar dos cartas que no sean Talisman. Busca una de ellas en el Castillo oponente y Destierrala y busca la otra en tu Castillo y ponla en tu mano.",
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "nombrar",
+       "params": {
+        "efecto": "elegido",
+        "de_mano": "rival",
+        "excluir_tipo": "talisman",
+        "indice": 0
+       }
+      },
+      {
+       "v": "nombrar",
+       "params": {
+        "efecto": "elegido",
+        "de_mano": "rival",
+        "excluir_tipo": "talisman",
+        "indice": 1
+       }
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "castillo": "rival",
+        "destino": "destierro",
+        "nombre_nombrado": 0
+       }
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "castillo": "propio",
+        "destino": "mano",
+        "nombre_nombrado": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.NOMBRAR N4): activada que nombra DOS cartas de la mano rival que no sean Talisman (`nombrar` con `de_mano`, `excluir_tipo` e `indice`), busca la primera en el Castillo oponente y la Destierra y la segunda en el Castillo propio a la mano (`buscar` con `nombre_nombrado`). Y en tu Fase Final agrupa un Oro y Roba una carta."
+  }
+ }
+}

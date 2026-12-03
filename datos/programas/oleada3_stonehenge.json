@@ -1,0 +1,49 @@
+{
+ "_nota": "F4 oleada 3 / D.COSTE: #200 Stonehenge (limite de copia, reduccion opcional por descarte y activada de Vigilia).",
+ "cartas": {
+  "0200": {
+   "nombre": "Stonehenge",
+   "texto": "No puedes controlar más copias de esta carta.\nPuedes Descartar una carta de tu mano para reducir su coste en un Oro. \nEn tu Vigilia, una vez por turno, puedes Botar dos cartas para subir una carta que no sea Talismán de tu Cementerio a tu mano.",
+   "limites": [
+    {
+     "tipo": "controlar_copias",
+     "n": 1
+    }
+   ],
+   "reduccion_por_descarte": {
+    "n": 1
+   },
+   "activadas": [
+    {
+     "clave": "activada:stonehenge_botar_dos_subir",
+     "texto": "En tu Vigilia, una vez por turno, puedes Botar dos cartas para subir una carta que no sea Talisman de tu Cementerio a tu mano.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "botar",
+      "n": 2
+     },
+     "programa": [
+      {
+       "v": "subir",
+       "params": {
+        "n": 1,
+        "origen": [
+         "cementerio"
+        ],
+        "a": "propio",
+        "filtro": "no_talisman"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COSTE/D.CANT): limite de una copia en juego (`limites: controlar_copias`); puede Descartar una carta de la Mano para reducir su coste en 1 Oro (`reduccion_por_descarte`, decision opcional antes del pago); y activada de Vigilia una vez por turno que Bota dos cartas para subir a la Mano una carta que no sea Talisman del Cementerio (`subir` con filtro `no_talisman`)."
+  }
+ }
+}

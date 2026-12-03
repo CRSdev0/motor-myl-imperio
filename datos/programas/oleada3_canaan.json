@@ -1,0 +1,75 @@
+{
+ "cartas": {
+  "0083": {
+   "nombre": "Canaán",
+   "texto": "Furia. Cuando entra en juego, puedes hacer que un Oro que controles gane las habilidades de un Oro oponente o buscar un Arma en tu Castillo y ponerla en tu mano.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:canaan_oro_o_arma",
+     "opcional": true,
+     "modos_declaracion": [
+      {
+       "id": "copiar_oro",
+       "condicion": {
+        "tipo": "controlas_al_menos",
+        "de": "oro",
+        "n": 1,
+        "jugador": "rival"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "oro_propio",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "propio",
+         "filtro": "oro",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "pasos": [
+        {
+         "v": "copiar_habilidad",
+         "params": {
+          "carta": {
+           "ref": "oro_propio"
+          },
+          "de": "oponente",
+          "filtro": "oro",
+          "duracion": "permanente"
+         }
+        }
+       ]
+      },
+      {
+       "id": "buscar_arma",
+       "condicion": {
+        "tipo": "carta_en_zona",
+        "zona": "castillo",
+        "de": "arma",
+        "n": 1
+       },
+       "pasos": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "origen": "castillo_propio",
+          "destino": "mano",
+          "filtro": "arma"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.CONVERTIR): Furia impresa; cuando haga dano de combate se convierte en un Oro de NOMBRE Azi hasta tu proximo turno (`convertir` con `nombre`, AMB-108), con la habilidad concedida de barajar una carta de un Cementerio en tu Fase Final; la habilidad copiada del Oro oponente es INDEFINIDA (DAR 07:79-81), no caduca al fin del turno; y se mueve a tu Oro Pagado."
+  }
+ }
+}

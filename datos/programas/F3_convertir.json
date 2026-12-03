@@ -1,0 +1,614 @@
+{
+ "cartas": {
+  "0181": {
+   "nombre": "Sibila Saint Germain",
+   "texto": "Cuando entra en juego, convierte un Oro oponente en un Oro sin habilidad.\nUna vez por turno, elige un tipo de carta. Las cartas en juego de ese tipo pierden su habilidad hasta tu próximo turno y Roba dos cartas.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:sibila_convierte_oro_oponente",
+     "op": "secuencia",
+     "objetivos_declaracion": [
+      {
+       "clave": "oro_oponente",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "rival",
+       "filtro": "oro",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "pasos": [
+      {
+       "v": "convertir",
+       "params": {
+        "carta": {
+         "ref": "oro_oponente"
+        },
+        "a": "mismo_tipo",
+        "sin_habilidad": true
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:sibila_tipo_pierde_habilidad",
+     "texto": "Una vez por turno, elige un tipo de carta. Las cartas en juego de ese tipo pierden su habilidad hasta tu próximo turno y Roba dos cartas.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "aliado",
+       "programa": [
+        {
+         "v": "perder_habilidad",
+         "params": {
+          "filtro": "aliado",
+          "todas": true,
+          "duracion": "proximo_turno"
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
+      },
+      {
+       "id": "totem",
+       "programa": [
+        {
+         "v": "perder_habilidad",
+         "params": {
+          "filtro": "totem",
+          "todas": true,
+          "duracion": "proximo_turno"
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
+      },
+      {
+       "id": "oro",
+       "programa": [
+        {
+         "v": "perder_habilidad",
+         "params": {
+          "filtro": "oro",
+          "todas": true,
+          "duracion": "proximo_turno"
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
+      },
+      {
+       "id": "arma",
+       "programa": [
+        {
+         "v": "perder_habilidad",
+         "params": {
+          "filtro": "arma",
+          "todas": true,
+          "duracion": "proximo_turno"
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
+      },
+      {
+       "id": "talisman",
+       "programa": [
+        {
+         "v": "perder_habilidad",
+         "params": {
+          "filtro": "talisman",
+          "todas": true,
+          "duracion": "proximo_turno"
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: ETB convertir un Oro oponente en un Oro sin habilidad (verbo convertir, F3 etapa 6) y activada modal «elige un tipo de carta» (perder_habilidad en todas las cartas en juego de ese tipo hasta tu próximo turno + Roba dos)."
+  },
+  "0232": {
+   "nombre": "Mano de Destrucción",
+   "texto": "Convierte un Oro oponente en un Oro sin habilidad, o una carta de coste 4 o menos pierde su habilidad y es Desterrada. \nPuedes Desterrarlo de tu Cementerio para buscar un Oro en tu Castillo. Si es tu turno y no has puesto Oros en juego este turno, ponlo en tu Oro Pagado. Si no, ponlo en tu mano.",
+   "resolucion_talisman": {
+    "elige": 1,
+    "modos_declaracion": [
+     {
+      "id": "convertir",
+      "objetivos_declaracion": [
+       {
+        "clave": "oro_oponente",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "rival",
+        "filtro": "oro",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "convertir",
+        "params": {
+         "carta": {
+          "ref": "oro_oponente"
+         },
+         "a": "mismo_tipo",
+         "sin_habilidad": true
+        }
+       }
+      ]
+     },
+     {
+      "id": "desterrar",
+      "objetivos_declaracion": [
+       {
+        "clave": "carta_coste_4",
+        "clase": "carta",
+        "zonas": [
+         "en_juego"
+        ],
+        "de": "cualquiera",
+        "filtro": "coste_4_o_menos",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "perder_habilidad",
+        "params": {
+         "carta": {
+          "ref": "carta_coste_4"
+         }
+        }
+       },
+       {
+        "v": "desterrar",
+        "params": {
+         "carta": {
+          "ref": "carta_coste_4"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 oleada 3 / D.CTORTAL): Talisman con dos modos elegidos en el Paso A (CP-081; «o» = un modo): convertir un Oro oponente en un Oro sin habilidad, o una carta de coste 4 o menos pierde su habilidad y es Desterrada; y activada desde el Cementerio (Desterrarlo) que busca un Oro y, con `si` + rama `si_no` (condicion `todas`: turno propio y sin Oros puestos este turno), lo pone en el Oro Pagado o en la mano.",
+   "activadas": [
+    {
+     "clave": "activada:mano_destruccion_busca_oro",
+     "texto": "Puedes Desterrarlo de tu Cementerio para buscar un Oro en tu Castillo. Si es tu turno y no has puesto Oros en juego este turno, ponlo en tu Oro Pagado. Si no, ponlo en tu mano.",
+     "zona": "cementerio",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "programa": [
+      {
+       "op": "si",
+       "condicion": {
+        "t": "todas",
+        "condiciones": [
+         {
+          "t": "turno_propio"
+         },
+         {
+          "tipo": "historial",
+          "turno": "este",
+          "evento": "entrada",
+          "tipo_carta": "oro",
+          "max": 0
+         }
+        ]
+       },
+       "entonces": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "origen": "castillo_propio",
+          "destino": "oro_pagado",
+          "filtro": "oro"
+         }
+        }
+       ],
+       "si_no": [
+        {
+         "v": "buscar",
+         "params": {
+          "n": 1,
+          "origen": "castillo_propio",
+          "destino": "mano",
+          "filtro": "oro"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "0180": {
+   "nombre": "Shango",
+   "texto": "Indesterrable.\nEn tu Vigilia, una vez por turno, si sólo controlas Eternos, puedes convertir un Aliado en un Tótem sin habilidad.\nAl comienzo de tu Fase Final, tu oponente Bota dos cartas por cada Tótem en juego.",
+   "programa": [
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:shango_bota_por_totem",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "n": {
+         "tipo": "conteo",
+         "filtro": "totem",
+         "a": "ambos",
+         "multiplicador": 2
+        },
+        "a": "rival"
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:shango_convierte_aliado_en_totem",
+     "texto": "En tu Vigilia, una vez por turno, si sólo controlas Eternos, puedes convertir un Aliado en un Tótem sin habilidad.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "condiciones": [
+      {
+       "tipo": "solo_controlas_aliados",
+       "raza": "eterno"
+      }
+     ],
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "convertir",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "a": "totem",
+        "sin_habilidad": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: Indesterrable (texto_flags), activada de Vigilia con condición «sólo controlas Eternos» (solo_controlas_aliados, convención de F4 oleada 1) que convierte un Aliado en un Tótem sin habilidad, y disparada de la Fase Final propia: el oponente Bota dos cartas por cada Tótem en juego (conteo con multiplicador, ambos jugadores)."
+  },
+  "0090": {
+   "nombre": "Juan de Patmos",
+   "texto": "Cuando entra en juego, puedes Desterrar una carta de tu mano para convertir un Oro o carta de coste 2 o menos en una carta del mismo tipo, sin habilidad y Roba una carta. Al comienzo de tu Vigilia, Baraja o Destierra una carta de un Cementerio.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:juan_desterrar_para_convertir",
+     "opcional": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "n": 1
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "oro_o_coste_2",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "oro_o_coste_2_o_menos",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "pagar_coste_disparador"
+      },
+      {
+       "v": "convertir",
+       "params": {
+        "carta": {
+         "ref": "oro_o_coste_2"
+        },
+        "a": "mismo_tipo",
+        "sin_habilidad": true
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    },
+    {
+     "evento": "comienzo_vigilia",
+     "turno": "propio",
+     "clave": "comienzo_vigilia:juan_baraja_o_destierra",
+     "modos_declaracion": [
+      {
+       "id": "barajar",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta_cementerio",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "cualquiera",
+         "filtro": "todo",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "pasos": [
+        {
+         "v": "barajar",
+         "params": {
+          "carta": {
+           "ref": "carta_cementerio"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "desterrar",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta_cementerio",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "cualquiera",
+         "filtro": "todo",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "pasos": [
+        {
+         "v": "desterrar",
+         "params": {
+          "carta": {
+           "ref": "carta_cementerio"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: ETB opcional (Desterrar una carta de tu mano para convertir un Oro o carta de coste 2 o menos en una carta del mismo tipo sin habilidad y Roba una carta) y disparada del comienzo de tu Vigilia (Baraja o Destierra una carta de un Cementerio, modo elegido en el Paso A)."
+  },
+  "0289": {
+   "nombre": "Los Olvidados",
+   "texto": "Convierte una carta oponente de coste 2 o menos en un Tótem con la habilidad “Al comienzo de tu Vigilia, tu oponente Roba una carta”. Cuando se resuelva, conviértelo en un Tótem sin habilidad y ponlo en tu Línea de Apoyo.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [
+     {
+      "clave": "olvidada",
+      "clase": "carta",
+      "zonas": [
+       "en_juego"
+      ],
+      "de": "rival",
+      "filtro": "coste_2_o_menos",
+      "n": 1,
+      "minimo": 1
+     }
+    ],
+    "programa": [
+     {
+      "v": "convertir",
+      "params": {
+       "carta": {
+        "ref": "olvidada"
+       },
+       "a": "totem",
+       "habilidad": "olvidados"
+      }
+     }
+    ],
+    "destino_final": {
+     "convertir": {
+      "a": "totem",
+      "sin_habilidad": true
+     }
+    }
+   },
+   "concedidas": {
+    "olvidados": {
+     "texto": "Al comienzo de tu Vigilia, tu oponente Roba una carta.",
+     "programa": [
+      {
+       "evento": "comienzo_vigilia",
+       "turno": "propio",
+       "clave": "comienzo_vigilia:olvidados_oponente_roba",
+       "op": "secuencia",
+       "pasos": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 1,
+          "a": "rival"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F3 etapa 7C): convierte una carta oponente de coste 2 o menos en un Tótem con la habilidad concedida (CP-075) y, al resolverse, se convierte en un Tótem sin habilidad en tu Línea de Apoyo (destino_final convertir, CP-077)."
+  }
+ },
+ "extensiones": {
+  "0143": {
+   "activadas": [
+    {
+     "clave": "activada:puerta_firmamento_totem_o_oro",
+     "texto": "En tu Vigilia, una vez por turno, puedes buscar un Tótem en tu Castillo y ponerlo en tu mano o generar un Oro para Tótem de coste 2 o más.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "op": "elegir_entre",
+       "clave": "modo_puerta",
+       "opciones": [
+        {
+         "clave": "buscar_totem",
+         "pasos": [
+          {
+           "v": "buscar",
+           "params": {
+            "n": 1,
+            "destino": "mano",
+            "filtro": "totem"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "generar_oro_totem_2",
+         "pasos": [
+          {
+           "v": "generar_oro",
+           "params": {
+            "n": 1,
+            "restriccion": {
+             "accion": "jugar_carta",
+             "tipo": "Tótems",
+             "coste_impreso_min": 2
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "clave": "activada:puerta_firmamento_convierte_totem",
+     "texto": "Una vez por turno, puedes convertir un Tótem en un Aliado de Fuerza igual a su coste y con la habilidad “Furia”, por el turno.",
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "totem",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "totem",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "convertir",
+       "params": {
+        "carta": {
+         "ref": "totem"
+        },
+        "a": "aliado",
+        "fuerza": "coste",
+        "duracion": "fin_de_turno",
+        "habilidad": "furia"
+       }
+      }
+     ]
+    }
+   ],
+   "concedidas": {
+    "furia": {
+     "texto": "Furia",
+     "keywords": [
+      "Furia"
+     ]
+    }
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa: activada de Vigilia (buscar Tótem u Oro para Tótem de coste 2 o más) y activada que convierte un Tótem en un Aliado de Fuerza igual a su coste con la habilidad concedida Furia hasta la Fase Final (F3 etapa 7B, ECL-008 D5, CP-072/CP-075)."
+  }
+ }
+}

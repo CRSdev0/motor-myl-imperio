@@ -1,0 +1,127 @@
+{
+ "_nota": "F4 oleada 3 / D.AURA2: #175 Escamas de Azi (Oro con ETB modal de pago, reparto de Cementerios en Fase Final y aura a los Oros).",
+ "cartas": {
+  "0175": {
+   "nombre": "Escamas de Azi",
+   "texto": "Cuando entra en juego, Descarta una carta o Bota tres cartas para buscar un Oro o un Azi en tu Castillo y ponerlo en tu mano. En tu Fase Final, Destierra y/o Baraja hasta dos cartas de los Cementerios. Los Oros en juego ganan Indesterrable.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:escamas_paga_y_busca_oro_o_azi",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "elegir_entre",
+       "clave": "escamas_forma_de_pago",
+       "texto": "Descarta una carta o Bota tres cartas para buscar un Oro o un Azi en tu Castillo.",
+       "opciones": [
+        {
+         "clave": "descartar",
+         "pasos": [
+          {
+           "op": "si",
+           "condicion": {
+            "tipo": "cartas_en_mano",
+            "de": "propio",
+            "cmp": ">=",
+            "n": 1
+           },
+           "entonces": [
+            {
+             "v": "descartar",
+             "params": {
+              "n": 1
+             }
+            },
+            {
+             "v": "buscar",
+             "params": {
+              "n": 1,
+              "origen": "castillo_propio",
+              "destino": "mano",
+              "filtro": "oro_o_azi"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "clave": "botar",
+         "pasos": [
+          {
+           "v": "botar",
+           "params": {
+            "n": 3,
+            "a": "propio"
+           }
+          },
+          {
+           "v": "buscar",
+           "params": {
+            "n": 1,
+            "origen": "castillo_propio",
+            "destino": "mano",
+            "filtro": "oro_o_azi"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:escamas_reparte_cementerios",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "repartir",
+       "n": 2,
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:escamas_oros_indesterrable",
+     "texto": "Los Oros en juego ganan Indesterrable.",
+     "ambito": "oros_todos",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "keyword",
+       "keyword": "indesterrable"
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CANT/D.AURA2): al entrar, elige entre Descartar una carta o Botar tres para buscar un Oro o un Azi en tu Castillo y ponerlo en tu Mano (`elegir_entre` con la condicion `cartas_en_mano` en la rama de descarte); en tu Fase Final, Destierra y/o Baraja hasta dos cartas de los Cementerios (`repartir`); y los Oros en juego ganan Indesterrable (continua `oros_todos`)."
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "cartas": {
+  "0229": {
+   "nombre": "Santo, santo, santo",
+   "texto": "Sólo puede jugarse pagando su coste impreso.\nTu oponente Descarta tres cartas al azar de su mano. Por cada carta Descartada de esta forma, tu oponente puede Desterrar cuatro cartas del tope de su Castillo para subir esa carta del Cementerio a su mano y tú Robas una carta.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "descartar",
+      "params": {
+       "n": 3,
+       "al_azar": true,
+       "a": "rival"
+      }
+     }
+    ]
+   },
+   "completo": false,
+   "completo_carta": false,
+   "pendiente": "Talisman: el rival descarta tres cartas al azar conectado y probado. Falta la opcion de que el rival Desterre cuatro cartas del tope de su Castillo para subir la carta descartada a su mano y tu Robes una (no expresable en la resolucion)."
+  }
+ }
+}

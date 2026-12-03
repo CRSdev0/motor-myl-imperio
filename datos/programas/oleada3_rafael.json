@@ -1,0 +1,130 @@
+{
+ "_nota": "F4 oleada 3 / D.LIMITE: #003 Rafael (limite por turno, permiso condicionado de jugar desde el Destierro con descuento, ETB modal y autocoste de barajado con dos modos).",
+ "cartas": {
+  "0003": {
+   "nombre": "Rafael",
+   "texto": "No puedes poner en juego más de un Rafael por turno. Si controlas Sacerdotes, puedes jugarlo de tu Destierro reduciendo su coste en un Oro. Cuando entra en juego, Baraja hasta una carta de coste 3 o menos o Roba dos cartas. Puedes Barajarlo para cancelar una habilidad o hacer que tu oponente Bote cuatro cartas.",
+   "limites": [
+    {
+     "tipo": "poner_en_juego_por_turno",
+     "n": 1
+    }
+   ],
+   "jugable_desde": [
+    {
+     "zona": "destierro",
+     "condicion": {
+      "tipo": "controlas_al_menos",
+      "de": "aliado",
+      "raza": "sacerdote",
+      "n": 1
+     }
+    }
+   ],
+   "coste_propio": [
+    {
+     "clave": "coste:rafael_sacerdotes",
+     "texto": "Si controlas Sacerdotes, puedes jugarlo de tu Destierro reduciendo su coste en un Oro.",
+     "efecto": "reducir",
+     "n": 1,
+     "minimo": 0,
+     "condicion": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "aliado",
+       "raza": "sacerdote",
+       "n": 1
+      },
+      {
+       "tipo": "fuente_en_zona",
+       "zonas": [
+        "destierro"
+       ]
+      }
+     ]
+    }
+   ],
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:rafael_baraja_o_roba",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "elegir_entre",
+       "clave": "rafael_modal",
+       "opciones": [
+        {
+         "clave": "barajar",
+         "pasos": [
+          {
+           "v": "barajar",
+           "params": {
+            "n": 1,
+            "objetivo": "en_juego",
+            "hasta": true,
+            "filtro": "coste_3_o_menos",
+            "controlador": "cualquiera"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "robar",
+         "pasos": [
+          {
+           "v": "robar",
+           "params": {
+            "n": 2
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:rafael_barajarlo",
+     "texto": "Puedes Barajarlo para cancelar una habilidad o hacer que tu oponente Bote cuatro cartas.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "fuente": true
+     },
+     "opciones": [
+      {
+       "id": "cancelar",
+       "respuesta": {
+        "categoria": "cancelar"
+       },
+       "programa": [
+        {
+         "v": "cancelar",
+         "params": {}
+        }
+       ]
+      },
+      {
+       "id": "botar",
+       "programa": [
+        {
+         "v": "botar",
+         "params": {
+          "n": 4,
+          "a": "rival"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.LIMITE/D.COSTE): no puedes poner en juego mas de un Rafael por turno (`limites.poner_en_juego_por_turno`); si controlas Sacerdotes puedes jugarlo de tu Destierro con -1 Oro (`jugable_desde` con `condicion` de raza y `coste_propio` con `fuente_en_zona`); al entrar, elige entre Barajar hasta una carta de coste <=3 en juego o Robar dos; y puedes Barajarlo como coste para cancelar una habilidad (respuesta) o hacer que el oponente Bote cuatro."
+  }
+ }
+}

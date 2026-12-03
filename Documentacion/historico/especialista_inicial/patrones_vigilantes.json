@@ -1,0 +1,1316 @@
+{
+  "al_comienzo_cualquier_fase": [
+    {
+      "info": "#103 Ascenso de Enoc [Talismán C:1 F:None]",
+      "habilidad": "Puedes jugarlo al comienzo de cualquier Fase. \nBaraja una carta sin habilidad en juego que no sea Oro. Muestra cartas del tope de tu Castillo hasta mostrar un Aliado y ponlo en tu mano.\nSi está en tu Cementerio, no puede ser Desterrado y tus Aliados en juego no pueden perder la habilidad."
+    },
+    {
+      "info": "#106 Cuarto Sello [Talismán C:1 F:None]",
+      "habilidad": "Puedes jugarlo al comienzo de cualquier Fase.\nBusca un Sello en tu Castillo y ponlo en tu mano.\nDestruye hasta una carta de coste 4 o menos.\nPuedes pagar un Oro y Descartarlo para que un Aliado pierda su habilidad y 4 de Fuerza por el turno. Roba dos cartas."
+    },
+    {
+      "info": "#125 Turiel [Aliado C:0 F:2]",
+      "habilidad": "Puedes jugarlo al comienzo de cualquier Fase.\nCuando entra en juego, puedes hacer que un Aliado oponente tenga Fuerza 0 y no pueda salir del juego este turno.\nEn tu Fase Final, puedes Barajar una carta de un Cementerio."
+    },
+    {
+      "info": "#138 Intervención Divina [Talismán C:0 F:None]",
+      "habilidad": "Puedes jugarla al comienzo de cualquier Fase. \nElige un efecto:\n - Una carta pierde su habilidad por el turno.\n - Baraja y/o Destierra hasta tres cartas de los Cementerios.\n - Mueve un Aliado a la Línea de Ataque."
+    },
+    {
+      "info": "#174 Mar de Azufre [Tótem C:2 F:None]",
+      "habilidad": "Puedes jugarlo al comienzo de cualquier Fase. \nNo puede ser afectado por Oros ni cartas oponentes de coste 1 o menos.\nNo se puede generar Oros, reducir el coste de cartas ni jugar cartas sin pagar su coste."
+    },
+    {
+      "info": "#260 Supremacía Kaiju [Talismán C:1 F:None]",
+      "habilidad": "Puedes jugarlo al comienzo de cualquier Fase y cuando lo juegues, Destiérralo.\nBaraja y/o Destierra hasta tres cartas de los Cementerios. Busca en tu Castillo una carta y ponla en tu mano. \nEl próximo Oro que ponga en juego tu oponente entra sin habilidad por el turno."
+    }
+  ],
+  "en_respuesta": [
+    {
+      "info": "#018 Guerra Celestial [Talismán C:1 F:None]",
+      "habilidad": "Única.\nSólo puedes jugarlo en respuesta a que se juegue un Aliado o Tótem de coste 3 o menos.\nTu oponente no puede utilizar las habilidades de esa carta este turno a menos que pague un Oro. Cuando tu oponente pague un Oro de esta forma, tú Robas una carta."
+    },
+    {
+      "info": "#023 Fuego Purificador [Talismán C:1 F:None]",
+      "habilidad": "En respuesta a que un Oro que controles fuera a ser afectado por un efecto oponente, puedes Barajar una carta de tu mano para jugar este Talismán sin pagar su coste y Destiérralo.\nPrevén que una carta que controles sea afectada por un efecto oponente."
+    },
+    {
+      "info": "#036 Guerra Celestial [Talismán C:1 F:None]",
+      "habilidad": "Única.\nSólo puedes jugarlo en respuesta a que se juegue un Aliado o Tótem de coste 3 o menos.\nTu oponente no puede utilizar las habilidades de esa carta este turno a menos que pague un Oro. Cuando tu oponente pague un Oro de esta forma, tú Robas una carta."
+    },
+    {
+      "info": "#059 Fuego Purificador [Talismán C:1 F:None]",
+      "habilidad": "En respuesta a que un Oro que controles fuera a ser afectado por un efecto oponente, puedes Barajar una carta de tu mano para jugar este Talismán sin pagar su coste y Destiérralo.\nPrevén que una carta que controles sea afectada por un efecto oponente."
+    },
+    {
+      "info": "#276 Colapso Global [Talismán C:1 F:None]",
+      "habilidad": "En respuesta a que tu oponente fuera a mirar tu mano o buscar cartas en un Castillo, puedes Desterrar una carta de tu mano para jugarlo sin pagar su coste. \nPrevén que tu oponente mire tu mano o busque cartas y tú Robas una carta."
+    },
+    {
+      "info": "#280 Transformación [Talismán C:1 F:None]",
+      "habilidad": "Puedes jugarlo en respuesta a que tu oponente juegue una carta o utilice una habilidad y Destiérralo. Elige un efecto: \n- Prevén que una carta que controles sea afectada y Roba una carta.\n- Prevén un efecto que fuera a afectarte, busca un Aliado en tu Castillo y ponlo en tu mano."
+    },
+    {
+      "info": "#291 Colapso Global [Talismán C:1 F:None]",
+      "habilidad": "En respuesta a que tu oponente fuera a mirar tu mano o buscar cartas en un Castillo, puedes Desterrar una carta de tu mano para jugarlo sin pagar su coste. \nPrevén que tu oponente mire tu mano o busque cartas y tú Robas una carta."
+    }
+  ],
+  "menu_efectos": [
+    {
+      "info": "#021 Gran Diluvio [Talismán C:3 F:None]",
+      "habilidad": "Descarta hasta dos cartas para reducir su coste en esa misma cantidad de Oros. Elige un efecto: \n - Anula una carta que no sea Aliado, Destierra esa carta y tres cartas del tope de un Castillo.\n - Tu oponente Descarta dos cartas de su mano.\n - Cada jugador elige uno de sus Aliados y Baraja el resto."
+    },
+    {
+      "info": "#040 Gran Diluvio [Talismán C:3 F:None]",
+      "habilidad": "Descarta hasta dos cartas para reducir su coste en esa misma cantidad de Oros. Elige un efecto: \n - Anula una carta que no sea Aliado, Destierra esa carta y tres cartas del tope de un Castillo.\n - Tu oponente Descarta dos cartas de su mano.\n - Cada jugador elige uno de sus Aliados y Baraja el resto."
+    },
+    {
+      "info": "#098 Clamor de los Justos [Talismán C:1 F:None]",
+      "habilidad": "Elige efectos según las Razas que controles:\n - Caballero: Genera un Oro para jugar Armas y/o Caballeros de coste 2 o más.\n - Guerrero: Tus Aliados ganan 2 de Fuerza.\n - Héroe: Los Talismanes cuestan un Oro adicional por el turno."
+    },
+    {
+      "info": "#099 Legión Demoniaca [Talismán C:1 F:None]",
+      "habilidad": "Elige efectos según las Razas que controles:\n - Bestia: Tus Aliados ganan Furia e Indestructible por el turno.\n - Dragón: Genera un Oro para jugar Aliados de coste 3 o más.\n - Sombra: Busca tres cartas de distinto nombre en el Castillo oponente y Destiérralas."
+    },
+    {
+      "info": "#100 Legión Celestial [Talismán C:1 F:None]",
+      "habilidad": "Elige efectos según las Razas que controles:\n - Eterno: Genera un Oro para jugar Tótem.\n - Faerie: Hasta dos Aliados pierden 3 de Fuerza por el turno.\n - Sacerdote: Baraja y/o Destierra hasta seis cartas de los Cementerios."
+    },
+    {
+      "info": "#138 Intervención Divina [Talismán C:0 F:None]",
+      "habilidad": "Puedes jugarla al comienzo de cualquier Fase. \nElige un efecto:\n - Una carta pierde su habilidad por el turno.\n - Baraja y/o Destierra hasta tres cartas de los Cementerios.\n - Mueve un Aliado a la Línea de Ataque."
+    },
+    {
+      "info": "#192 Amanecer Oscuro [Talismán C:1 F:0]",
+      "habilidad": "Cuando lo juegues, Destiérralo. Elige dos:\n- Prevén el próximo daño que fueras a recibir.\n- Busca un Aliado o Tótem en un Castillo y ponlo en la mano o Destierro, de su dueño.\n- Baraja una carta de coste 2 o menos."
+    },
+    {
+      "info": "#241 Ardor Celestial [Talismán C:1 F:None]",
+      "habilidad": "Exhumar. \nCuando lo juegues, elige hasta dos efectos:\n- Cancela el ataque de los Aliados oponentes.\n- Destierra una carta de coste 2 o menos.\n- Baraja y/o Destierra hasta cuatro cartas de los Cementerios y Roba una carta."
+    },
+    {
+      "info": "#242 Hijo Mortal [Talismán C:1 F:None]",
+      "habilidad": "Exhumar. \nCuando lo juegues, elige hasta dos efectos:\n- Una carta en juego pierde su habilidad hasta tu próximo turno.\n- Destruye una carta de coste 2 o menos.\n- Busca una carta en tu Castillo y ponla en tu mano."
+    },
+    {
+      "info": "#280 Transformación [Talismán C:1 F:None]",
+      "habilidad": "Puedes jugarlo en respuesta a que tu oponente juegue una carta o utilice una habilidad y Destiérralo. Elige un efecto: \n- Prevén que una carta que controles sea afectada y Roba una carta.\n- Prevén un efecto que fuera a afectarte, busca un Aliado en tu Castillo y ponlo en tu mano."
+    },
+    {
+      "info": "#302 Tentaciones Divinas [Talismán C:1 F:None]",
+      "habilidad": "Cuando lo juegues, Destiérralo. Elige dos efectos:\n- Hasta tres Aliados ganan 1 de Fuerza y hacen daño de combate al Destierro este turno.\n- Roba tres cartas y Descarta dos cartas.\n- Un Oro o carta de coste 2 o menos pierde su habilidad hasta tu próximo turno."
+    }
+  ],
+  "modifica_coste": [
+    {
+      "info": "#033 Enoc [Aliado C:3 F:5]",
+      "habilidad": "Si no controlas más de un Aliado, reduce su coste en un Oro.\nCuando entra en juego, Destruye todas las cartas en juego que no sean Oro.\nUna vez por turno, Roba dos cartas y un Aliado hace doble daño de combate por el turno.\nTus Aliados Héroe son Indestructibles."
+    },
+    {
+      "info": "#074 Caos [Aliado C:3 F:4]",
+      "habilidad": "Furia.\nReduce su coste en un Oro por cada Oro que controles más que tu oponente.\nUna vez en tu turno, un Oro gana la habilidad \"Cuando lo pagues, conviertelo en un Aliado de Fuerza 3. Cuando haga daño, convierte este Aliado en un Oro y ponlo a tu Oro Pagado.\""
+    },
+    {
+      "info": "#076 Metatrón [Aliado C:5 F:3]",
+      "habilidad": "Indestructible.\nReduce su coste en un Oro por cada otra carta que tengas en tu mano.\nEn tu Vigilia, una vez por turno, puedes buscar un Aliado o Tótem, de coste 3 o más en tu Castillo y ponerlo en tu mano.\nEste Aliado no puede atacar."
+    },
+    {
+      "info": "#080 Armaros [Aliado C:3 F:3]",
+      "habilidad": "Si jugaste Aliados de coste 1 o más este turno, reduce su coste en un Oro.\nCuando entra en juego, Baraja hasta tantas cartas oponentes de coste 2 o menos como Aliados de distinto coste controles y Roba dos cartas."
+    },
+    {
+      "info": "#109 Cetro Demoniaco [Arma C:3 F:None]",
+      "habilidad": "Reduce su coste en un Oro si controlas o jugaste este turno Armas o a Lucifer.\nEl portador gana 3 de Fuerza e Indesterrable.\nUna vez por turno, genera un Oro y Destierra cuatro cartas del tope de un Castillo.\nNo puedes recibir daño y tu oponente no puede Desterrar cartas de tu Castillo."
+    },
+    {
+      "info": "#121 Tanin [Aliado C:3 F:3]",
+      "habilidad": "Exhumar.\nNo puedes controlar más copias de esta carta. Reduce su coste en un Oro por cada carta que Botes al jugarlo, hasta un mínimo de 0.\nCuando entra en juego, Baraja y/o Destierra hasta tantas cartas de los Cementerios como Oros controles más que tu oponente."
+    },
+    {
+      "info": "#122 Valac [Aliado C:4 F:4]",
+      "habilidad": "Furia.\nReduce su coste en un Oro por cada Oro Azi que controles, hasta un mínimo de 1.\nCuando entra en juego, Destruye hasta tantas cartas oponentes de coste 2 o menos como Oros hayas pagado por este Aliado más uno."
+    },
+    {
+      "info": "#123 Ángel Raziel [Aliado C:2 F:3]",
+      "habilidad": "Indestructible.\nSi no controlas Aliados, reduce su coste en un Oro.\nUna vez por turno, puedes buscar un Tótem en tu Castillo y ponerlo en tu mano o generar un Oro para Tótem de coste 2 o más."
+    },
+    {
+      "info": "#139 Rito del Bandido [Talismán C:3 F:None]",
+      "habilidad": "Reduce su coste en un Oro por cada bandido que controles, hasta un mínimo de 1.\nA tu oponente le cuesta un Oro adicional jugar Talismanes y disparar habilidades este turno.\nPuedes Desterrarlo de tu Cementerio y pagar un Oro para Barajar un Aliado de coste 2 o menos."
+    },
+    {
+      "info": "#148 Demonios del Abismo [Aliado C:7 F:7]",
+      "habilidad": "Furia.\nReduce su coste en un Oro por cada Aliado que controles, hasta un mínimo de 1.\nSi controlas siete o más Aliados, este Aliado gana Imbloqueable.\nCuando haga daño de combate, Destiérralo."
+    },
+    {
+      "info": "#153 Sandalfón [Aliado C:5 F:5]",
+      "habilidad": "Reduce su coste en dos Oros por cada carta de coste 3 o más que controles.\nUna vez por turno, muestra cartas del tope de tu Castillo hasta mostrar una carta de coste 4 o más. Ponla en tu mano y Baraja el resto."
+    },
+    {
+      "info": "#155 Yehadiel [Aliado C:4 F:3]",
+      "habilidad": "Reduce su coste en un Oro por cada Aliado que controles, hasta un mínimo de 0.\nEn tu Fase Final, Baraja y/o Destierra hasta tantas cartas de los Cementerios como Talismanes y Aliados hayas jugado este turno."
+    },
+    {
+      "info": "#164 Titán Abismal [Aliado C:1 F:2]",
+      "habilidad": "Cuando entra en juego, si sólo controlas Aliados Titán o Ignis, juega una carta Titán de coste 1 o menos de tu Cementerio sin pagar su coste o Roba una carta. \nCuando entra en juego o ataca, una carta en juego aumenta o reduce su coste en un Oro."
+    },
+    {
+      "info": "#167 Rugido de Titán [Talismán C:3 F:None]",
+      "habilidad": "Reduce su coste en un Oro hasta un mínimo de 1 por cada Aliado que controles y/o muestres de tu mano de nombre Titán o Ignis.\nPrevén que una carta de nombre Ignis o Titán sea Anulada, cancelada o afectada por un efecto oponente."
+    },
+    {
+      "info": "#196 Manipular Destino [Talismán C:3 F:0]",
+      "habilidad": "Sólo puedes jugar un Manipular Destino por turno y reduce su coste en un Oro por cada carta de coste 2 o más que controles, hasta un mínimo de 1.\nBaraja una carta de coste 2 o menos y Roba dos cartas. Hasta tu próximo turno, afectar a tus Aliados cuesta un Oro adicional."
+    }
+  ],
+  "pierde_habilidad": [
+    {
+      "info": "#002 Ángel Gabriel [Aliado C:3 F:4]",
+      "habilidad": "Una vez por turno, puedes ganar el control de una carta en juego que no sea Oro. Al comienzo de tu próximo turno, esa carta pierde su habilidad y es Barajada. Una vez por turno, puedes Barajar una carta que no sea Oro o Robar hasta dos cartas o puedes pagar un Oro para Anular una carta."
+    },
+    {
+      "info": "#030 Ángel Gabriel [Aliado C:3 F:4]",
+      "habilidad": "Una vez por turno, puedes ganar el control de una carta en juego que no sea Oro. Al comienzo de tu próximo turno, esa carta pierde su habilidad y es Barajada. Una vez por turno, puedes Barajar una carta que no sea Oro o Robar hasta dos cartas o puedes pagar un Oro para Anular una carta."
+    },
+    {
+      "info": "#070 Danel [Aliado C:1 F:2]",
+      "habilidad": "Cuando entra en juego, cada jugador Descarta una carta. Si se Descarta un Arma, Roba una.\nSi controlas o jugaste Armas en tu anterior turno, tus Aliados ganan Furia y los Talismanes que sean puestos este turno en los Cementerios pierden su habilidad hasta tu próximo turno."
+    },
+    {
+      "info": "#134 Azrael [Aliado C:1 F:2]",
+      "habilidad": "Cuando entra en juego, un Aliado oponente pierde su habilidad y no puede salir del juego hasta tu próximo turno. Busca un Aliado en cada Castillo y ponlo en el Cementerio.\n Las cartas oponentes en juego reducen su coste en un Oro y pierden Imbloqueable."
+    },
+    {
+      "info": "#138 Intervención Divina [Talismán C:0 F:None]",
+      "habilidad": "Puedes jugarla al comienzo de cualquier Fase. \nElige un efecto:\n - Una carta pierde su habilidad por el turno.\n - Baraja y/o Destierra hasta tres cartas de los Cementerios.\n - Mueve un Aliado a la Línea de Ataque."
+    },
+    {
+      "info": "#181 Sibila Saint Germain [Aliado C:2 F:4]",
+      "habilidad": "Cuando entra en juego, convierte un Oro oponente en un Oro sin habilidad.\nUna vez por turno, elige un tipo de carta. Las cartas en juego de ese tipo pierden su habilidad hasta tu próximo turno y Roba dos cartas."
+    },
+    {
+      "info": "#191 Malleus Maleficarum [Oro C:0 F:0]",
+      "habilidad": "Cuando entra en juego, nombra una carta que no sea Malleus Maleficarum.\nSi está en tu Reserva, las cartas nombradas con este Oro pierden su habilidad.\nAl comienzo de tu Fase Final, si está en tu Cementerio, puedes Desterrar otra carta de tu Cementerio para subirlo a tu mano."
+    },
+    {
+      "info": "#202 Xanadú [Tótem C:1 F:0]",
+      "habilidad": "Los Aliados de Fuerza 0 pierden su habilidad.\nUna vez por turno, si controlas dos o más Tótem, puedes Robar una carta."
+    },
+    {
+      "info": "#232 Mano de Destrucción [Talismán C:1 F:None]",
+      "habilidad": "Convierte un Oro oponente en un Oro sin habilidad, o una carta de coste 4 o menos pierde su habilidad y es Desterrada. \nPuedes Desterrarlo de tu Cementerio para buscar un Oro en tu Castillo. Si es tu turno y no has puesto Oros en juego este turno, ponlo en tu Oro Pagado. Si no, ponlo en tu mano."
+    },
+    {
+      "info": "#242 Hijo Mortal [Talismán C:1 F:None]",
+      "habilidad": "Exhumar. \nCuando lo juegues, elige hasta dos efectos:\n- Una carta en juego pierde su habilidad hasta tu próximo turno.\n- Destruye una carta de coste 2 o menos.\n- Busca una carta en tu Castillo y ponla en tu mano."
+    },
+    {
+      "info": "#269 Jinete de la Muerte [Aliado C:2 F:4]",
+      "habilidad": "Exhumar. Indesterrable.\nUna vez por turno, si está en tu Destierro, puedes Barajarlo con hasta a otro Jinete de ahí.\nUna vez por turno, Destierra una carta que no sea Oro. Si controlas cuatro Aliados Jinete, en vez de eso, las cartas que no sean Jinete ni Oro pierden su habilidad y son Destruidas."
+    },
+    {
+      "info": "#300 Lucifer, el Caído [Aliado C:3 F:5]",
+      "habilidad": "Exhumar. Indesterrable.\nCuando entra en juego, Destierra todos los Aliados oponentes.\nCuando un Oro o una carta de un Cementerio entre en juego bajo tu control, dos veces por turno, una carta en juego o en el Cementerio pierde su habilidad hasta tu próximo turno."
+    },
+    {
+      "info": "#302 Tentaciones Divinas [Talismán C:1 F:None]",
+      "habilidad": "Cuando lo juegues, Destiérralo. Elige dos efectos:\n- Hasta tres Aliados ganan 1 de Fuerza y hacen daño de combate al Destierro este turno.\n- Roba tres cartas y Descarta dos cartas.\n- Un Oro o carta de coste 2 o menos pierde su habilidad hasta tu próximo turno."
+    }
+  ],
+  "convierte": [
+    {
+      "info": "#042 Septimo Sello [Talismán C:2 F:None]",
+      "habilidad": "No puede ser Anulado.\nConvierte un Oro y hasta una carta oponente de cada coste en cartas del mismo tipo, de Fuerza 0 y sin habilidad. Una carta que controles gana Indestructible e Indesterrable. Roba dos cartas o tu oponente Bota una carta por cada Sello en tu Cementerio, hasta siete."
+    },
+    {
+      "info": "#056 Marca de la Bestia [Talismán C:0 F:None]",
+      "habilidad": "Un Aliado de coste 2 o menos gana Furia, Indestructible, debe atacar este turno y no puede ser convertido ni cambiar de controlador, hasta tu próximo turno. \nPuedes Desterrarlo de tu Cementerio y pagar un Oro para Anular un Talismán de coste 1."
+    },
+    {
+      "info": "#074 Caos [Aliado C:3 F:4]",
+      "habilidad": "Furia.\nReduce su coste en un Oro por cada Oro que controles más que tu oponente.\nUna vez en tu turno, un Oro gana la habilidad \"Cuando lo pagues, conviertelo en un Aliado de Fuerza 3. Cuando haga daño, convierte este Aliado en un Oro y ponlo a tu Oro Pagado.\""
+    },
+    {
+      "info": "#087 Abel [Aliado C:1 F:2]",
+      "habilidad": "Indestructible.\nEn tu Vigilia, una vez por turno, un Aliado gana Fuerza igual a la cantidad de Aliados que controles o que controle tu oponente.\nConvertir cartas y Barajar Aliados Héroe que controles cuesta un Oro adicional."
+    },
+    {
+      "info": "#090 Juan de Patmos [Aliado C:1 F:3]",
+      "habilidad": "Cuando entra en juego, puedes Desterrar una carta de tu mano o Cementerio para convertir un Oro o carta de coste 2 o menos en una carta del mismo tipo, sin habilidad.\nEn tu Vigilia, una vez por turno, puedes buscar un Aliado en tu Castillo y Desterrarlo."
+    },
+    {
+      "info": "#097 Pacto Sangriento [Talismán C:2 F:None]",
+      "habilidad": "Tu oponente convierte Aliados y Oros que controle en Tótem sin habilidad, hasta tener la misma cantidad de Aliados y Oros que controlas. Roba dos cartas.\nSi se convierten 3 o menos cartas de esa manera, gana su control."
+    },
+    {
+      "info": "#114 Los Siete Sellos [Oro C:None F:None]",
+      "habilidad": "Oro Inicial. Única.\nNo puede ser convertido y no pagas costes adicionales mientras juegas o utilizas la habilidad de cartas Sello.\nHasta dos veces por turno, cuando se resuelva el efecto de uno de tus Talismanes Sello, tu oponente Bota dos cartas."
+    },
+    {
+      "info": "#115 Libro de las Obras [Oro C:None F:None]",
+      "habilidad": "No puedes controlar más copias de esta carta.\nCuando entra en juego Baraja hasta cuatro cartas de los Cementerios y Roba una carta.\nUna vez en tu turno, si tu oponente controla dos o más Oros que tú, puedes convertir este Oro en un Oro sin habilidad para subir a la mano de su dueño un Oro en el Oro Pagado."
+    },
+    {
+      "info": "#132 Jared [Aliado C:1 F:1]",
+      "habilidad": "Única.\nPuedes Desterrarlo de tu mano o Cementerio y un Aliado de coste 1 o menos que controles para convertir otro Aliado que controles en un Aliado sin habilidad y que no pueda salir del juego, hasta tu próximo turno."
+    },
+    {
+      "info": "#136 Fin de Travesía [Talismán C:2 F:None]",
+      "habilidad": "Si atacaste en tu anterior turno, este Talismán no puede ser Anulado ni prevenido.\nBaraja todas las cartas que no sean Oros, que estén convertidas en su mismo u otro tipo en el Castillo de su dueño."
+    },
+    {
+      "info": "#143 Puerta del Firmamento [Tótem C:1 F:None]",
+      "habilidad": "En tu Vigilia, una vez por turno, puedes buscar un Tótem en tu Castillo y ponerlo en tu mano o generar un Oro para Tótem de coste 2 o más.\nUna vez por turno, puedes convertir un Tótem en un Aliado de Fuerza igual a su coste y con la habilidad \"Furia\", por el turno."
+    },
+    {
+      "info": "#147 Marchosias [Aliado C:1 F:2]",
+      "habilidad": "En tu Vigilia, puedes Botar dos cartas para jugarlo desde tu Cementerio pagando su coste.\nCuando entra o sale del juego, puedes convertir hasta una carta de los Cementerios en un Aliado Bestia de Fuerza 2 con la habilidad \"Furia\"."
+    },
+    {
+      "info": "#151 Azi Demoniaco [Aliado C:0 F:1]",
+      "habilidad": "Única.\nUna vez en tu turno, convierte este Aliado hasta tu próximo turno en un Oro con la habilidad \"No puede salir del juego. En tu Fase Final, Baraja o Destierra una carta de un Cementerio.\" y ponlo en tu Oro Pagado."
+    },
+    {
+      "info": "#152 Azi del Abismo [Aliado C:1 F:3]",
+      "habilidad": "Una vez por turno, Descarta una carta de tu mano para convertir este Aliado hasta tu próximo turno en un Oro con la habilidad \"Reduce el daño recibido por tu Castillo en 1 por cada Oro Azi que controles.\"\nTus demás Aliados ganan 1 de Fuerza."
+    },
+    {
+      "info": "#180 Shango [Aliado C:3 F:3]",
+      "habilidad": "Indesterrable.\nEn tu Vigilia, una vez por turno, si sólo controlas Eternos, puedes convertir un Aliado en un Tótem sin habilidad.\nAl comienzo de tu Fase Final, tu oponente Bota dos cartas por cada Tótem en juego."
+    },
+    {
+      "info": "#181 Sibila Saint Germain [Aliado C:2 F:4]",
+      "habilidad": "Cuando entra en juego, convierte un Oro oponente en un Oro sin habilidad.\nUna vez por turno, elige un tipo de carta. Las cartas en juego de ese tipo pierden su habilidad hasta tu próximo turno y Roba dos cartas."
+    },
+    {
+      "info": "#232 Mano de Destrucción [Talismán C:1 F:None]",
+      "habilidad": "Convierte un Oro oponente en un Oro sin habilidad, o una carta de coste 4 o menos pierde su habilidad y es Desterrada. \nPuedes Desterrarlo de tu Cementerio para buscar un Oro en tu Castillo. Si es tu turno y no has puesto Oros en juego este turno, ponlo en tu Oro Pagado. Si no, ponlo en tu mano."
+    },
+    {
+      "info": "#238 Brujas de Belial [Talismán C:0 F:None]",
+      "habilidad": "Un Aliado de coste 2 o menos gana Indestructible, debe atacar este turno y no puede ser convertido ni cambiar de controlador, hasta tu próximo turno. \nPuedes Desterrarlo de tu Cementerio y pagar un Oro para Anular un Talismán de coste 1."
+    },
+    {
+      "info": "#239 Don de Belial [Oro C:None F:None]",
+      "habilidad": "Cuando entra en juego, busca un Oro en tu Castillo y ponlo en tu mano.\nPuedes pagarlo y convertirlo en un Oro sin habilidad para subir otro Oro que controles a la mano. Si lo haces, pon un Oro de tu mano en tu Oro Pagado."
+    },
+    {
+      "info": "#263 Serafurgia [Talismán C:1 F:None]",
+      "habilidad": "Destierra un Oro que controles. Si lo haces, convierte una carta oponente de coste 3 o menos en un Oro sin habilidad y muévelo a tu Oro Pagado.\nPuedes Desterrarlo de tu Cementerio para que una carta pierda su habilidad por el turno."
+    },
+    {
+      "info": "#277 Acabar la esperanza [Talismán C:1 F:None]",
+      "habilidad": "Exhumar. \nSi es Anulado, genera un Oro y Roba una carta. \nConvierte un Oro o carta de coste 3 o menos en una carta del mismo tipo, sin habilidad. Muestra cartas del tope de tu Castillo hasta mostrar hasta dos cartas de ese tipo, ponlas en tu mano y Baraja el resto. "
+    },
+    {
+      "info": "#284 Estrella de Kirin [Oro C:None F:None]",
+      "habilidad": "Cuando entra en juego, muestra cartas del tope de tu Castillo hasta mostrar un Oro y un Arma o Tótem y ponlos en tu mano.\nPuedes pagarlo y convertirlo en un Oro sin habilidad para convertir un Oro o carta de coste 2 o menos en una carta del mismo tipo sin habilidad."
+    },
+    {
+      "info": "#288 Lucha Celestial [Talismán C:2 F:None]",
+      "habilidad": "Convierte hasta dos cartas que controles en Tótem y ganan la habilidad \"Indesterrable. Una vez por turno, Baraja una carta de tu Cementerio por cada Tótem que controles y tu oponente Bota una carta\"\nSi está en tu Cementerio y controlas dos o más Tótem, los Aliados pierden 1 de Fuerza."
+    },
+    {
+      "info": "#289 Los Olvidados [Talismán C:1 F:None]",
+      "habilidad": "Convierte una carta oponente de coste 2 o menos en un Tótem con la habilidad \"Al comienzo de tu Vigilia, tu oponente Roba una carta\".\nCuando se resuelva, conviértelo en un Tótem sin habilidad y ponlo en tu Línea de Apoyo."
+    },
+    {
+      "info": "#293 Acabar la esperanza [Talismán C:1 F:None]",
+      "habilidad": "Exhumar. \nSi es Anulado, genera un Oro y Roba una carta. \nConvierte un Oro o carta de coste 3 o menos en una carta del mismo tipo, sin habilidad. Muestra cartas del tope de tu Castillo hasta mostrar hasta dos cartas de ese tipo, ponlas en tu mano y Baraja el resto. "
+    },
+    {
+      "info": "#301 Escritura Sagrada [Oro C:None F:None]",
+      "habilidad": "Cuando entra en juego, juega mostrando las primeras dos cartas de tu Castillo y puedes jugar cartas de coste 1 o más de ahí pagando su coste, por el turno. Si muestras Oros, puedes ponerlos en el fondo de tu Castillo.\nPuedes subirlo a tu mano o convertirlo en un Oro sin habilidad para prevenir recibir daño."
+    }
+  ],
+  "inmune_o_no_afectado": [
+    {
+      "info": "#174 Mar de Azufre [Tótem C:2 F:None]",
+      "habilidad": "Puedes jugarlo al comienzo de cualquier Fase. \nNo puede ser afectado por Oros ni cartas oponentes de coste 1 o menos.\nNo se puede generar Oros, reducir el coste de cartas ni jugar cartas sin pagar su coste."
+    },
+    {
+      "info": "#282 Guerrillero Rodriguez [Aliado C:1 F:2]",
+      "habilidad": "Indestructible.\nPuedes jugarlo al comienzo de la Vigilia. \nCuando entra en juego, Roba una carta.\nLas cartas sólo pueden ser puestas en juego desde la mano de su dueño.\nNo puede ser afectado por Oros oponentes."
+    }
+  ],
+  "no_anulable_o_no_cancelable": [
+    {
+      "info": "#001 Miguel [Aliado C:3 F:5]",
+      "habilidad": "Furia. Imbloqueable.\nCuando entra en juego, tu oponente Descarta dos cartas y tú Robas hasta dos cartas. Esta habilidad no puede ser cancelada.\nUna vez en tu turno, juega una carta de tu mano o de un Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0."
+    },
+    {
+      "info": "#015 Miguel [Aliado C:3 F:5]",
+      "habilidad": "Furia. Imbloqueable.\nCuando entra en juego, tu oponente Descarta dos cartas y tú Robas hasta dos cartas. Esta habilidad no puede ser cancelada.\nUna vez en tu turno, juega una carta de tu mano o de un Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0."
+    },
+    {
+      "info": "#028 Miguel [Aliado C:3 F:5]",
+      "habilidad": "Furia. Imbloqueable.\nCuando entra en juego, tu oponente Descarta dos cartas y tú Robas hasta dos cartas. Esta habilidad no puede ser cancelada.\nUna vez en tu turno, juega una carta de tu mano o de un Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0."
+    },
+    {
+      "info": "#042 Septimo Sello [Talismán C:2 F:None]",
+      "habilidad": "No puede ser Anulado.\nConvierte un Oro y hasta una carta oponente de cada coste en cartas del mismo tipo, de Fuerza 0 y sin habilidad. Una carta que controles gana Indestructible e Indesterrable. Roba dos cartas o tu oponente Bota una carta por cada Sello en tu Cementerio, hasta siete."
+    },
+    {
+      "info": "#058 El Dragón Emerge [Talismán C:1 F:None]",
+      "habilidad": "Busca un Aliado de coste 3 o más en tu Castillo y juegalo reduciendo su coste en un Oro. Ese Aliado no puede ser Anulado y sus habilidades no pueden ser canceladas este turno. \nSi está en tu Cementerio, tus Aliados de coste 3 o más ganan 1 de Fuerza."
+    },
+    {
+      "info": "#061 Sexto Sello [Talismán C:3 F:None]",
+      "habilidad": "No puede ser Anulado.\nBusca un Sello en tu Castillo y ponlo en tu mano.\nDestruye o Destierra todas las cartas que no sean Oro. Cada jugador Bota seis cartas y por cada Sello que se haya Botado de esta forma, tu oponente Bota una carta adicional."
+    },
+    {
+      "info": "#088 Matusalen [Aliado C:2 F:3]",
+      "habilidad": "Cuando entra en juego, elige Barajar todos los Aliados oponentes de coste 1 o menos o Barajarlos al comienzo del siguiente turno.\nPuedes Desterrar esta y otra carta de tu mano para prevenir el daño de hasta dos Aliados.\nEsta habilidad no puede ser cancelada."
+    },
+    {
+      "info": "#095 Orden Restaurado [Talismán C:1 F:None]",
+      "habilidad": "Busca en tu Castillo un Aliado de coste 1 y juégalo sin pagar su coste. Ese Aliado no puede ser Anulado y entra en juego con Furia. \nPuedes Desterrarla de tu Cementerio para que una carta no pueda ser afectada por efectos oponentes este turno y gane Indestructible."
+    },
+    {
+      "info": "#101 Juicio de Metatrón [Talismán C:2 F:None]",
+      "habilidad": "No puede ser Anulado.\nBaraja o Destierra una carta que no sea Oro. Tu oponente Destierra tantas cartas del tope de su Castillo como coste o Fuerza tenga esa carta y tú Robas tantas cartas como su coste. \nPuedes Desterrarlo del Cementerio para que los Aliados pierdan 1 de Fuerza por el turno."
+    },
+    {
+      "info": "#112 Diadema Angelical [Oro C:None F:None]",
+      "habilidad": "Cuando entra en juego, Roba una carta.\nPuedes Barajarlo de tu mano o en juego y pagar un Oro para jugar una carta reduciendo su coste en un Oro y no puede ser Anulada.\nSi Botas esta carta por daño, dejas de Botar cartas y Destierras este Oro."
+    },
+    {
+      "info": "#113 Corona de la Bestia [Oro C:None F:None]",
+      "habilidad": "Una vez por turno, puedes Robar una carta y Barajar una carta de tu mano.\nCuando sea usado para pagar el coste de una carta, no puede ser Anulada y si es un Aliado gana Furia por el turno. Sólo puedes utilizar esta habilidad si atacaste en tu turno anterior."
+    },
+    {
+      "info": "#135 Despertar de Behemot [Talismán C:1 F:None]",
+      "habilidad": "Exhumar.\nNo puede ser Anulada.\nBaraja una carta oponente de coste 3 o más o busca en tu Castillo una carta de coste 3 o más y ponla en tu mano. No puedes jugar cartas ni utilizar habilidades por el resto del turno."
+    },
+    {
+      "info": "#136 Fin de Travesía [Talismán C:2 F:None]",
+      "habilidad": "Si atacaste en tu anterior turno, este Talismán no puede ser Anulado ni prevenido.\nBaraja todas las cartas que no sean Oros, que estén convertidas en su mismo u otro tipo en el Castillo de su dueño."
+    },
+    {
+      "info": "#162 Antipas [Aliado C:2 F:3]",
+      "habilidad": "No puede ser Anulado ni su ataque cancelado.\nGana 1 de Fuerza por cada tipo de carta en tu Destierro. Si tienes cinco tipos de cartas en tu Destierro, gana Furia y hace daño al Destierro."
+    },
+    {
+      "info": "#230 Trono divino [Oro C:None F:None]",
+      "habilidad": "Al comienzo de tu Vigilia, si controlas dos o más Armas y/o Tótem, puedes mirar la primera carta de tu Castillo y elegir ponerla en tu mano o Cementerio.\nLa primera Arma o Tótem de coste 2 o más que juegues en tu turno no puede ser Anulado."
+    },
+    {
+      "info": "#275 Aniquilar Titanes [Talismán C:1 F:None]",
+      "habilidad": "No puede ser Anulado. \nDestruye una carta oponente de coste 2 o menos, o Baraja una carta sin habilidad que no sea Oro. \nCuando se resuelva, conviértelo en un Oro sin habilidad y ponlo en tu Oro Pagado. "
+    },
+    {
+      "info": "#287 Espada Divina [Arma C:1 F:None]",
+      "habilidad": "El portador gana 2 de Fuerza y Furia.\nCuando entra en juego o su portador ataque, Destruye una carta en juego que no sea Oro o hasta dos Tótem cuyos costes sumen hasta 3, Roba una carta y tu oponente Bota tres cartas.\nSi controlas dos o más Armas esta habilidad no puede ser cancelada."
+    }
+  ],
+  "prevenir": [
+    {
+      "info": "#008 Lucifer [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nUna vez por turno, puedes Descartar una carta para prevenir que una carta sea afectada por un efecto oponente o generar un Oro para Aliados.\nUna vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta."
+    },
+    {
+      "info": "#017 Lucifer [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nUna vez por turno, puedes Descartar una carta para prevenir que una carta sea afectada por un efecto oponente o generar un Oro para Aliados.\nUna vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta."
+    },
+    {
+      "info": "#022 El Arca [Tótem C:1 F:None]",
+      "habilidad": "Cuando entra en juego, puedes pagar un Oro para Robar tres cartas o buscar un Oro en tu Castillo y ponerlo en tu Oro Pagado.\nPuedes subirlo a tu mano para prevenir que una carta salga del juego o cambie de controlador.\nEn tu Fase Final, Baraja hasta dos cartas de los Cementerios por cada Tótem que controles."
+    },
+    {
+      "info": "#035 Lucifer [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nUna vez por turno, puedes Descartar una carta para prevenir que una carta sea afectada por un efecto oponente o generar un Oro para Aliados.\nUna vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta."
+    },
+    {
+      "info": "#044 El Arca [Tótem C:1 F:None]",
+      "habilidad": "Cuando entra en juego, puedes pagar un Oro para Robar tres cartas o buscar un Oro en tu Castillo y ponerlo en tu Oro Pagado.\n Puedes subirlo a tu mano para prevenir que una carta salga del juego o cambie de controlador.\n En tu Fase Final, Baraja hasta dos cartas de los Cementerios por cada Tótem que controles."
+    },
+    {
+      "info": "#088 Matusalen [Aliado C:2 F:3]",
+      "habilidad": "Cuando entra en juego, elige Barajar todos los Aliados oponentes de coste 1 o menos o Barajarlos al comienzo del siguiente turno.\nPuedes Desterrar esta y otra carta de tu mano para prevenir el daño de hasta dos Aliados.\nEsta habilidad no puede ser cancelada."
+    },
+    {
+      "info": "#102 Dos de cada uno [Talismán C:1 F:None]",
+      "habilidad": "Busca dos cartas del mismo nombre que no sean Talismán en tu Castillo y ponlas en tu mano.\n Puedes pagar un Oro y Desterrarlo de tu mano para prevenir que hasta dos cartas de coste 1 o menos de un mismo tipo sean afectadas por un efecto oponente."
+    },
+    {
+      "info": "#128 Hijo de la bestia [Aliado C:1 F:3]",
+      "habilidad": "Furia.\nPuedes Desterrar este Aliado en juego o pagar un Oro y Desterrarlo de tu mano para prevenir que un Aliado en juego sea afectado por un efecto oponente."
+    },
+    {
+      "info": "#131 Lamec [Aliado C:2 F:2]",
+      "habilidad": "Puedes pagar un Oro y Desterrarlo de tu mano o Cementerio para prevenir que un Oro sea puesto en juego por un efecto oponente.\n Cuando entra en juego, puedes hacer que cada jugador Destierre dos cartas de su mano."
+    },
+    {
+      "info": "#228 Serafín [Aliado C:1 F:3]",
+      "habilidad": "Cuando entra en juego, nombra una carta. Utilizar habilidades de la carta nombrada cuesta un Oro adicional hasta tu próximo turno.\nPuedes Desterrarlo para prevenir que un Aliado o Tótem sea Anulado o su habilidad cancelada."
+    },
+    {
+      "info": "#245 Custodios [Aliado C:3 F:5]",
+      "habilidad": "Furia. Imbloqueable.\nCuando entra en juego, puedes jugar un Arma de coste 2 o menos desde tu mano o Cementerio sin pagar su coste. \nUna vez por turno, puedes Barajar un Arma que controles o de tu mano para prevenir un efecto que fuera a afectar una de tus cartas."
+    },
+    {
+      "info": "#256 Cañón Helios [Arma C:1 F:None]",
+      "habilidad": "El portador gana 2 de Fuerza y Furia.\nCuando entra en juego, Roba dos cartas.\nCuando el portador ataca, puedes elegir un Aliado oponente para que lo bloquee.\nPuedes Desterrarlo para Anular un Talismán o prevenir que un Aliado sea afectado por un efecto oponente."
+    },
+    {
+      "info": "#268 Jinete del Hambre [Aliado C:1 F:3]",
+      "habilidad": "Exhumar. Indestructible.\nUna vez por turno, puedes Desterrar una carta de tu mano para prevenir que un Jinete salga del juego o Robar una carta. Si controlas otro Jinete, además tu oponente Descarta una carta.\nSi controlas cuatro Aliados Jinete, tu oponente puede utilizar hasta tres habilidades por turno."
+    },
+    {
+      "info": "#294 Cañón Helios [Arma C:1 F:None]",
+      "habilidad": "El portador gana 2 de Fuerza y Furia.\nCuando entra en juego, Roba dos cartas.\nCuando el portador ataca, puedes elegir un Aliado oponente para que lo bloquee.\nPuedes Desterrarlo para Anular un Talismán o prevenir que un Aliado sea afectado por un efecto oponente."
+    },
+    {
+      "info": "#301 Escritura Sagrada [Oro C:None F:None]",
+      "habilidad": "Cuando entra en juego, juega mostrando las primeras dos cartas de tu Castillo y puedes jugar cartas de coste 1 o más de ahí pagando su coste, por el turno. Si muestras Oros, puedes ponerlos en el fondo de tu Castillo.\nPuedes subirlo a tu mano o convertirlo en un Oro sin habilidad para prevenir recibir daño."
+    }
+  ],
+  "reemplazo": [
+    {
+      "info": "#057 Marca de los Justos [Talismán C:1 F:None]",
+      "habilidad": "Este turno, cada vez que un Aliado fuera a ganar Fuerza en vez de eso gana el doble, hasta un máximo de 4 de Fuerza por vez. No puede modificar su Fuerza de otra forma este turno.\nPuedes Desterrarlo de tu Cementerio para que un Aliado gane 1 de Fuerza por el turno."
+    },
+    {
+      "info": "#219 Directorium Inquisitorum [Oro C:0 F:0]",
+      "habilidad": "Puedes ponerlo en juego desde tu Cementerio como si estuviera en tu mano. \nCuando entra en juego, puedes buscar un Oro en tu Castillo y ponerlo en tu mano. Si entró en juego desde tu Cementerio, en vez de eso puedes Robar dos cartas."
+    },
+    {
+      "info": "#269 Jinete de la Muerte [Aliado C:2 F:4]",
+      "habilidad": "Exhumar. Indesterrable.\nUna vez por turno, si está en tu Destierro, puedes Barajarlo con hasta a otro Jinete de ahí.\nUna vez por turno, Destierra una carta que no sea Oro. Si controlas cuatro Aliados Jinete, en vez de eso, las cartas que no sean Jinete ni Oro pierden su habilidad y son Destruidas."
+    }
+  ],
+  "gana_control": [
+    {
+      "info": "#002 Ángel Gabriel [Aliado C:3 F:4]",
+      "habilidad": "Una vez por turno, puedes ganar el control de una carta en juego que no sea Oro. Al comienzo de tu próximo turno, esa carta pierde su habilidad y es Barajada. Una vez por turno, puedes Barajar una carta que no sea Oro o Robar hasta dos cartas o puedes pagar un Oro para Anular una carta."
+    },
+    {
+      "info": "#010 Belcebú [Aliado C:2 F:3]",
+      "habilidad": "Exhumar.\nUna vez por turno, Destierra tres cartas del fondo de un Castillo y gana el control de hasta una carta de coste 3 o menos. En la Fase Final, Ponla en el fondo del Castillo y Roba una carta.\nTus Aliados en juego aumentan su coste en un Oro y no pueden ser Barajados."
+    },
+    {
+      "info": "#011 Leviathan [Aliado C:4 F:6]",
+      "habilidad": "No puede ser Barajado.\nCuando entra en juego, Destierra hasta dos cartas que no sean Oro y Roba dos cartas.\nUna vez por turno, puedes Destruir un Oro que controles para ganar el control de un Oro oponente y en tu Fase Final, Barájalo.\nNo puedes recibir daño de combate."
+    },
+    {
+      "info": "#030 Ángel Gabriel [Aliado C:3 F:4]",
+      "habilidad": "Una vez por turno, puedes ganar el control de una carta en juego que no sea Oro. Al comienzo de tu próximo turno, esa carta pierde su habilidad y es Barajada. Una vez por turno, puedes Barajar una carta que no sea Oro o Robar hasta dos cartas o puedes pagar un Oro para Anular una carta."
+    },
+    {
+      "info": "#049 Leviathan [Aliado C:4 F:6]",
+      "habilidad": "No puede ser Barajado.\nCuando entra en juego, Destierra hasta dos cartas que no sean Oro y Roba dos cartas.\nUna vez por turno, puedes Destruir un Oro que controles para ganar el control de un Oro oponente y en tu Fase Final, Barájalo.\nNo puedes recibir daño de combate."
+    },
+    {
+      "info": "#055 Belcebú [Aliado C:2 F:3]",
+      "habilidad": "Exhumar.\nUna vez por turno, Destierra tres cartas del fondo de un Castillo y gana el control de hasta una carta de coste 3 o menos. En la Fase Final, Ponla en el fondo del Castillo y Roba una carta.\nTus Aliados en juego aumentan su coste en un Oro y no pueden ser Barajados."
+    },
+    {
+      "info": "#193 Expulsar del Edén [Talismán C:1 F:0]",
+      "habilidad": "Baraja una carta oponente de coste 2 o menos. El próximo Aliado o Tótem que entre en juego bajo el control de tu oponente, entra en juego sin habilidad hasta el comienzo de su próximo turno."
+    },
+    {
+      "info": "#224 Abu Simbel [Oro C:0 F:0]",
+      "habilidad": "Tus Aliados ganan 1 de Fuerza y no pueden perder su habilidad.\nCuando entra en juego, cada jugador gana el control de todas las cartas de las que sea dueño.\nLos jugadores no pueden ganar el control de cartas de las que no sean dueño."
+    },
+    {
+      "info": "#273 Pecado Original [Talismán C:2 F:None]",
+      "habilidad": "Baraja hasta dos cartas que no sean Oro. Busca dos cartas en tu Castillo y ponlas en tu mano.\nSi está en tu Cementerio, cuando un Aliado entra en juego bajo el control de tu oponente, Destierra una carta del tope de su Castillo. Puedes utilizar esta habilidad de Pecado Original hasta tres veces por turno."
+    }
+  ],
+  "obliga_atacar": [
+    {
+      "info": "#056 Marca de la Bestia [Talismán C:0 F:None]",
+      "habilidad": "Un Aliado de coste 2 o menos gana Furia, Indestructible, debe atacar este turno y no puede ser convertido ni cambiar de controlador, hasta tu próximo turno. \nPuedes Desterrarlo de tu Cementerio y pagar un Oro para Anular un Talismán de coste 1."
+    },
+    {
+      "info": "#077 Moloch [Aliado C:1 F:2]",
+      "habilidad": "Indestructible.\nEn tu Vigilia o Fase Final, puedes Barajar hasta tantas cartas de los Cementerios como Oros controle un jugador.\nTu oponente debe atacar cada turno si puede y sus Aliados bloqueados no hacen daño."
+    },
+    {
+      "info": "#238 Brujas de Belial [Talismán C:0 F:None]",
+      "habilidad": "Un Aliado de coste 2 o menos gana Indestructible, debe atacar este turno y no puede ser convertido ni cambiar de controlador, hasta tu próximo turno. \nPuedes Desterrarlo de tu Cementerio y pagar un Oro para Anular un Talismán de coste 1."
+    }
+  ],
+  "destierro_interaccion": [
+    {
+      "info": "#003 Rafael [Aliado C:2 F:3]",
+      "habilidad": "Si controlas Sacerdotes, puedes jugarlo de tu Destierro reduciendo su coste en un Oro y no puedes poner en juego más de un Rafael por turno.\nCuando entra en juego, Baraja hasta una carta que no sea Oro o Roba dos cartas.\nPuedes Barajarlo para cancelar una habilidad o Desterrar hasta tres cartas de los Cementerios."
+    },
+    {
+      "info": "#004 Uriel [Aliado C:1 F:2]",
+      "habilidad": "Puedes jugarlo de tu Destierro pagando su coste.\nUna vez por turno, Baraja y/o Destierra hasta tres cartas de los Cementerios, Roba una carta y Destierra una carta de tu mano.\nCuando sea Desterrado por un Aliado, Baraja un Aliado de coste 2 o más de tu Destierro."
+    },
+    {
+      "info": "#008 Lucifer [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nUna vez por turno, puedes Descartar una carta para prevenir que una carta sea afectada por un efecto oponente o generar un Oro para Aliados.\nUna vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta."
+    },
+    {
+      "info": "#017 Lucifer [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nUna vez por turno, puedes Descartar una carta para prevenir que una carta sea afectada por un efecto oponente o generar un Oro para Aliados.\nUna vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta."
+    },
+    {
+      "info": "#034 Rafael [Aliado C:2 F:3]",
+      "habilidad": "Si controlas Sacerdotes, puedes jugarlo de tu Destierro reduciendo su coste en un Oro y no puedes poner en juego más de un Rafael por turno.\nCuando entra en juego, Baraja hasta una carta que no sea Oro o Roba dos cartas.\nPuedes Barajarlo para cancelar una habilidad o Desterrar hasta tres cartas de los Cementerios."
+    },
+    {
+      "info": "#035 Lucifer [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nUna vez por turno, puedes Descartar una carta para prevenir que una carta sea afectada por un efecto oponente o generar un Oro para Aliados.\nUna vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta."
+    },
+    {
+      "info": "#045 Libro de Enoc [Oro C:None F:None]",
+      "habilidad": "Cuando entra en juego, Roba una carta.\nSi está en tu Reserva, los jugadores no pueden jugar cartas o utilizar habilidades de cartas que estén en su Cementerio o Destierro, a menos que Barajen una carta de su mano.\nSi está en tu Oro pagado, tus Aliados ganan 1 de Fuerza e Indestructible."
+    },
+    {
+      "info": "#054 Uriel [Aliado C:1 F:2]",
+      "habilidad": "Puedes jugarlo de tu Destierro pagando su coste.\nUna vez por turno, Baraja y/o Destierra hasta tres cartas de los Cementerios, Roba una carta y Destierra una carta de tu mano.\nCuando sea Desterrado por un Aliado, Baraja un Aliado de coste 2 o más de tu Destierro."
+    },
+    {
+      "info": "#140 Segundo Sello [Talismán C:1 F:None]",
+      "habilidad": "Busca un Sello en tu Castillo y ponlo en tu mano.\nHasta dos Aliados ganan 2 de Fuerza, su daño de combate y el daño directo de tus Sello es enviado al Destierro este turno.\nSi está en tu Cementerio, tus Sello no pueden ser Anulados."
+    },
+    {
+      "info": "#158 Cush [Aliado C:1 F:3]",
+      "habilidad": "Se considera Bandido en todas las Zonas.\nCuando un Aliado entre en juego, puedes subir este Aliado de tu Cementerio a tu mano.\nUna vez en tu turno, un Aliado Bandido gana Imbloqueable y hace daño al Destierro este turno."
+    },
+    {
+      "info": "#162 Antipas [Aliado C:2 F:3]",
+      "habilidad": "No puede ser Anulado ni su ataque cancelado.\nGana 1 de Fuerza por cada tipo de carta en tu Destierro. Si tienes cinco tipos de cartas en tu Destierro, gana Furia y hace daño al Destierro."
+    },
+    {
+      "info": "#186 Carro Egipcio [Arma C:1 F:0]",
+      "habilidad": "El portador gana 1 de Fuerza, Furia, es Imbloqueable y su daño de combate es enviado al Destierro. \nCuando entra en juego, busca en tu Castillo una carta que no sea Talismán y ponla en tu mano."
+    },
+    {
+      "info": "#188 Hacha de Seth [Arma C:2 F:0]",
+      "habilidad": "El portador gana 2 de Fuerza.\nEn tu Vigilia, una vez por turno, puedes Barajar una carta de coste 2 o menos.\nEn tu Vigilia, una vez por turno, puedes buscar en cada Castillo dos cartas. Pon una en el Cementerio y la otra en la mano o Destierro."
+    },
+    {
+      "info": "#192 Amanecer Oscuro [Talismán C:1 F:0]",
+      "habilidad": "Cuando lo juegues, Destiérralo. Elige dos:\n- Prevén el próximo daño que fueras a recibir.\n- Busca un Aliado o Tótem en un Castillo y ponlo en la mano o Destierro, de su dueño.\n- Baraja una carta de coste 2 o menos."
+    },
+    {
+      "info": "#203 Arco del Triunfo [Tótem C:3 F:0]",
+      "habilidad": "Cuando entra o sale del juego, muestra cartas de la parte superior de tu Castillo hasta mostrar un Aliado o Tótem de coste 2. Ponlo en juego o en tu mano y Baraja el resto.\nLos Aliados que controlas ganan 1 de Fuerza y su daño de combate es enviado al Destierro."
+    },
+    {
+      "info": "#205 Laboratorio siniestro [Tótem C:2 F:0]",
+      "habilidad": "En tu Vigilia, una vez por turno, puedes buscar en tu Castillo un Aliado y un Oro y ponerlos en tu mano.\nEn tu Vigilia, una vez por turno, un Aliado que controles gana Furia por el turno y su daño es enviado al Destierro este turno."
+    },
+    {
+      "info": "#247 Nefandos [Aliado C:3 F:4]",
+      "habilidad": "Furia. Exhumar.\nCuando entra en juego, puedes jugar un Aliado de coste 2 o menos desde tu mano o Cementerio sin pagar su coste.\nTus demás Aliados no pueden ser Desterrados y hacen daño de combate al Destierro."
+    },
+    {
+      "info": "#248 Paladín David [Aliado C:2 F:4]",
+      "habilidad": "Indestructible.\nUna vez por turno, puedes buscar un Aliado, Arma u Oro en tu Castillo y ponlo en tu mano. \nEn cada Fase Final, puedes Barajar y/o Desterrar hasta dos cartas de los Cementerios.\nTus Aliados ganan Imbloqueable y si portan Armas, hacen daño de combate al Destierro."
+    },
+    {
+      "info": "#267 Jinete de la Guerra [Aliado C:1 F:2]",
+      "habilidad": "Exhumar. Furia.\nUna vez en tu turno, puedes Destruir hasta una carta de coste 1 o menos. Si controlas otro Jinete, además busca en tu Castillo o Cementerio un Jinete y ponlo en tu mano.\nSi controlas cuatro Aliados Jinete, ganan Furia y su daño es enviado al Destierro."
+    },
+    {
+      "info": "#269 Jinete de la Muerte [Aliado C:2 F:4]",
+      "habilidad": "Exhumar. Indesterrable.\nUna vez por turno, si está en tu Destierro, puedes Barajarlo con hasta a otro Jinete de ahí.\nUna vez por turno, Destierra una carta que no sea Oro. Si controlas cuatro Aliados Jinete, en vez de eso, las cartas que no sean Jinete ni Oro pierden su habilidad y son Destruidas."
+    },
+    {
+      "info": "#297 Cambiar de Tamaño [Talismán C:1 F:None]",
+      "habilidad": "Durante este y el siguiente turno, los jugadores no reciben daño de combate. Tu oponente Destierra tantas cartas del tope de su Castillo como Fuerza tengan hasta dos Aliados que hayan atacado este turno y tú Barajas hasta dos Aliados de tu Destierro en tu Castillo."
+    },
+    {
+      "info": "#302 Tentaciones Divinas [Talismán C:1 F:None]",
+      "habilidad": "Cuando lo juegues, Destiérralo. Elige dos efectos:\n- Hasta tres Aliados ganan 1 de Fuerza y hacen daño de combate al Destierro este turno.\n- Roba tres cartas y Descarta dos cartas.\n- Un Oro o carta de coste 2 o menos pierde su habilidad hasta tu próximo turno."
+    }
+  ],
+  "genera_oro": [
+    {
+      "info": "#005 Chamuel [Aliado C:3 F:4]",
+      "habilidad": "En tu Vigilia, una vez por turno, puedes Barajar hasta dos cartas de coste 2 o menos, o Robar dos cartas y generar un Oro para jugar Tótem.\nUna vez por turno, tu oponente Bota tantas cartas como coste tenga una carta en juego.\nEn tu Fase Final, puedes Barajar y/o Desterrar hasta cuatro cartas de los Cementerios."
+    },
+    {
+      "info": "#008 Lucifer [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nUna vez por turno, puedes Descartar una carta para prevenir que una carta sea afectada por un efecto oponente o generar un Oro para Aliados.\nUna vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta."
+    },
+    {
+      "info": "#009 Satanás [Aliado C:2 F:4]",
+      "habilidad": "Exhumar. \n Cuando sea Descartado por un Aliado, cada jugador Bota tres cartas.\n Una vez en tu turno, sube un Aliado de tu Cementerio a tu mano y tu oponente Bota tantas cartas como su Fuerza. Roba dos cartas o genera un Oro para Aliados por el turno."
+    },
+    {
+      "info": "#013 Asmodeus [Aliado C:3 F:5]",
+      "habilidad": "Cuando entra en juego, tu oponente pone sus cartas de coste 2 o menos en el fondo del Castillo.\nUna vez en tu turno, genera un Oro y Destierra hasta dos cartas del fondo de un Castillo.\nTus cartas en juego aumentan su coste en un Oro."
+    },
+    {
+      "info": "#017 Lucifer [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nUna vez por turno, puedes Descartar una carta para prevenir que una carta sea afectada por un efecto oponente o generar un Oro para Aliados.\nUna vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta."
+    },
+    {
+      "info": "#027 Satanás [Aliado C:2 F:4]",
+      "habilidad": "Exhumar. \nCuando sea Descartado por un Aliado, cada jugador Bota tres cartas.\nUna vez en tu turno, sube un Aliado de tu Cementerio a tu mano y tu oponente Bota tantas cartas como su Fuerza. Roba dos cartas o genera un Oro para Aliados por el turno."
+    },
+    {
+      "info": "#035 Lucifer [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nUna vez por turno, puedes Descartar una carta para prevenir que una carta sea afectada por un efecto oponente o generar un Oro para Aliados.\nUna vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta."
+    },
+    {
+      "info": "#037 Juicio de Vigilantes [Talismán C:2 F:None]",
+      "habilidad": "Si es Anulado, genera dos Oros.\nBaraja hasta una carta que no sea Oro, busca una carta en tu Castillo, ponla en tu mano y tus Aliados ganan 2 de Fuerza permanentemente. Hasta tu próximo turno, a tu oponente le cuesta un Oro adicional afectar a tus Aliados."
+    },
+    {
+      "info": "#051 Sariel [Aliado C:2 F:2]",
+      "habilidad": "Una vez por turno, genera un Oro para jugar Aliados. Puedes usar ese Oro hasta el comienzo de tu próximo turno. \nLos Aliados oponentes no pueden portar Armas, pierden 1 de Fuerza y si tienen Fuerza 1 o menos no pueden utilizar su habilidad."
+    },
+    {
+      "info": "#078 Chamuel [Aliado C:3 F:4]",
+      "habilidad": "En tu Vigilia, una vez por turno, puedes Barajar hasta dos cartas de coste 2 o menos, o Robar dos cartas y generar un Oro para jugar Tótem.\nUna vez por turno, tu oponente Bota tantas cartas como coste tenga una carta en juego.\nEn tu Fase Final, puedes Barajar y/o Desterrar hasta cuatro cartas de los Cementerios."
+    },
+    {
+      "info": "#093 Asmodeus [Aliado C:3 F:5]",
+      "habilidad": "Cuando entra en juego, tu oponente pone sus cartas de coste 2 o menos en el fondo del Castillo.\nUna vez en tu turno, genera un Oro y Destierra hasta dos cartas del fondo de un Castillo.\nTus cartas en juego aumentan su coste en un Oro."
+    },
+    {
+      "info": "#098 Clamor de los Justos [Talismán C:1 F:None]",
+      "habilidad": "Elige efectos según las Razas que controles:\n - Caballero: Genera un Oro para jugar Armas y/o Caballeros de coste 2 o más.\n - Guerrero: Tus Aliados ganan 2 de Fuerza.\n - Héroe: Los Talismanes cuestan un Oro adicional por el turno."
+    },
+    {
+      "info": "#099 Legión Demoniaca [Talismán C:1 F:None]",
+      "habilidad": "Elige efectos según las Razas que controles:\n - Bestia: Tus Aliados ganan Furia e Indestructible por el turno.\n - Dragón: Genera un Oro para jugar Aliados de coste 3 o más.\n - Sombra: Busca tres cartas de distinto nombre en el Castillo oponente y Destiérralas."
+    },
+    {
+      "info": "#100 Legión Celestial [Talismán C:1 F:None]",
+      "habilidad": "Elige efectos según las Razas que controles:\n - Eterno: Genera un Oro para jugar Tótem.\n - Faerie: Hasta dos Aliados pierden 3 de Fuerza por el turno.\n - Sacerdote: Baraja y/o Destierra hasta seis cartas de los Cementerios."
+    },
+    {
+      "info": "#109 Cetro Demoniaco [Arma C:3 F:None]",
+      "habilidad": "Reduce su coste en un Oro si controlas o jugaste este turno Armas o a Lucifer.\nEl portador gana 3 de Fuerza e Indesterrable.\nUna vez por turno, genera un Oro y Destierra cuatro cartas del tope de un Castillo.\nNo puedes recibir daño y tu oponente no puede Desterrar cartas de tu Castillo."
+    },
+    {
+      "info": "#123 Ángel Raziel [Aliado C:2 F:3]",
+      "habilidad": "Indestructible.\nSi no controlas Aliados, reduce su coste en un Oro.\nUna vez por turno, puedes buscar un Tótem en tu Castillo y ponerlo en tu mano o generar un Oro para Tótem de coste 2 o más."
+    },
+    {
+      "info": "#143 Puerta del Firmamento [Tótem C:1 F:None]",
+      "habilidad": "En tu Vigilia, una vez por turno, puedes buscar un Tótem en tu Castillo y ponerlo en tu mano o generar un Oro para Tótem de coste 2 o más.\nUna vez por turno, puedes convertir un Tótem en un Aliado de Fuerza igual a su coste y con la habilidad \"Furia\", por el turno."
+    },
+    {
+      "info": "#174 Mar de Azufre [Tótem C:2 F:None]",
+      "habilidad": "Puedes jugarlo al comienzo de cualquier Fase. \nNo puede ser afectado por Oros ni cartas oponentes de coste 1 o menos.\nNo se puede generar Oros, reducir el coste de cartas ni jugar cartas sin pagar su coste."
+    },
+    {
+      "info": "#250 La Última Bestia [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nCuando entra en juego, si no lo jugaste desde tu mano, genera un Oro para jugar Aliados.\nUna vez por turno, puedes pagar un Oro para Anular una carta o jugar un Aliado de tu Cementerio reduciendo su coste en un Oro hasta un mínimo de 1."
+    },
+    {
+      "info": "#277 Acabar la esperanza [Talismán C:1 F:None]",
+      "habilidad": "Exhumar. \nSi es Anulado, genera un Oro y Roba una carta. \nConvierte un Oro o carta de coste 3 o menos en una carta del mismo tipo, sin habilidad. Muestra cartas del tope de tu Castillo hasta mostrar hasta dos cartas de ese tipo, ponlas en tu mano y Baraja el resto. "
+    },
+    {
+      "info": "#293 Acabar la esperanza [Talismán C:1 F:None]",
+      "habilidad": "Exhumar. \nSi es Anulado, genera un Oro y Roba una carta. \nConvierte un Oro o carta de coste 3 o menos en una carta del mismo tipo, sin habilidad. Muestra cartas del tope de tu Castillo hasta mostrar hasta dos cartas de ese tipo, ponlas en tu mano y Baraja el resto. "
+    }
+  ],
+  "exhumar": [
+    {
+      "info": "#008 Lucifer [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nUna vez por turno, puedes Descartar una carta para prevenir que una carta sea afectada por un efecto oponente o generar un Oro para Aliados.\nUna vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta."
+    },
+    {
+      "info": "#009 Satanás [Aliado C:2 F:4]",
+      "habilidad": "Exhumar. \n Cuando sea Descartado por un Aliado, cada jugador Bota tres cartas.\n Una vez en tu turno, sube un Aliado de tu Cementerio a tu mano y tu oponente Bota tantas cartas como su Fuerza. Roba dos cartas o genera un Oro para Aliados por el turno."
+    },
+    {
+      "info": "#010 Belcebú [Aliado C:2 F:3]",
+      "habilidad": "Exhumar.\nUna vez por turno, Destierra tres cartas del fondo de un Castillo y gana el control de hasta una carta de coste 3 o menos. En la Fase Final, Ponla en el fondo del Castillo y Roba una carta.\nTus Aliados en juego aumentan su coste en un Oro y no pueden ser Barajados."
+    },
+    {
+      "info": "#017 Lucifer [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nUna vez por turno, puedes Descartar una carta para prevenir que una carta sea afectada por un efecto oponente o generar un Oro para Aliados.\nUna vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta."
+    },
+    {
+      "info": "#027 Satanás [Aliado C:2 F:4]",
+      "habilidad": "Exhumar. \nCuando sea Descartado por un Aliado, cada jugador Bota tres cartas.\nUna vez en tu turno, sube un Aliado de tu Cementerio a tu mano y tu oponente Bota tantas cartas como su Fuerza. Roba dos cartas o genera un Oro para Aliados por el turno."
+    },
+    {
+      "info": "#035 Lucifer [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nUna vez por turno, puedes Descartar una carta para prevenir que una carta sea afectada por un efecto oponente o generar un Oro para Aliados.\nUna vez en tu turno, puedes jugar hasta un Aliado del Destierro oponente, Desterrar dos cartas del fondo de su Castillo y Robar una carta."
+    },
+    {
+      "info": "#055 Belcebú [Aliado C:2 F:3]",
+      "habilidad": "Exhumar.\nUna vez por turno, Destierra tres cartas del fondo de un Castillo y gana el control de hasta una carta de coste 3 o menos. En la Fase Final, Ponla en el fondo del Castillo y Roba una carta.\nTus Aliados en juego aumentan su coste en un Oro y no pueden ser Barajados."
+    },
+    {
+      "info": "#063 Trompeta del Apocalipsis [Arma C:1 F:None]",
+      "habilidad": "Exhumar.\nEl portador pierde su Fuerza y su habilidad.\nEn su Fase Final, tu opontente pone en juego hasta una carta de un Cementerio como un Aliado sin habilidad de Fuerza 3 y tú Botas tantas cartas como Aliados sin habilidad controle tu oponente más dos."
+    },
+    {
+      "info": "#068 Baphomet [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nPuedes Descartar una carta de tu mano para para reducir su coste en un Oro.\nCuando entra en juego, tu oponente Bota tantas cartas como Aliados controles o como Fuerza tenga un Aliado en juego."
+    },
+    {
+      "info": "#091 Lilith [Aliado C:1 F:2]",
+      "habilidad": "Exhumar.\nCuando entra en juego, Roba una carta.\nDos veces por turno, cuando se fuera a buscar cartas, Destierra dos cartas del fondo de un Castillo y hasta una carta de un Cementerio.\nTus cartas en juego aumentan su coste en un Oro."
+    },
+    {
+      "info": "#092 Samael [Aliado C:1 F:3]",
+      "habilidad": "Exhumar.\nCuando entra en juego, Destierra hasta una carta de coste 1 o menos, hasta dos cartas de un Cementerio y dos cartas del fondo de un Castillo.\nLas cartas oponentes en juego reducen su coste en un Oro."
+    },
+    {
+      "info": "#096 Expulsar el Mal [Talismán C:1 F:None]",
+      "habilidad": "Anula una carta con Exhumar y Destierra esa carta. Si tenía coste 3 o más Destierra una carta de tu mano."
+    },
+    {
+      "info": "#105 Conocimiento Prohibido [Talismán C:3 F:None]",
+      "habilidad": "Exhumar.\nBusca un Talismán en tu Castillo de coste 3 o menos y un Talismán en el Castillo oponente. Juega uno sin pagar su coste y Destierra el otro."
+    },
+    {
+      "info": "#121 Tanin [Aliado C:3 F:3]",
+      "habilidad": "Exhumar.\nNo puedes controlar más copias de esta carta. Reduce su coste en un Oro por cada carta que Botes al jugarlo, hasta un mínimo de 0.\nCuando entra en juego, Baraja y/o Destierra hasta tantas cartas de los Cementerios como Oros controles más que tu oponente."
+    },
+    {
+      "info": "#135 Despertar de Behemot [Talismán C:1 F:None]",
+      "habilidad": "Exhumar.\nNo puede ser Anulada.\nBaraja una carta oponente de coste 3 o más o busca en tu Castillo una carta de coste 3 o más y ponla en tu mano. No puedes jugar cartas ni utilizar habilidades por el resto del turno."
+    },
+    {
+      "info": "#163 Nephilim Titánico [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nUna vez en tu turno, Destierra tantas cartas del fondo del castillo oponente como Aliados Titán controles y Roba dos cartas.\nTus demás Aliados Titán ganan Indesterrable y aumentan su coste en un Oro en juego."
+    },
+    {
+      "info": "#178 Arturo de Bretaña [Aliado C:1 F:3]",
+      "habilidad": "Cuando entra en juego, puedes buscar en tu Castillo y/o Cementerio hasta dos Armas. Puedes jugarlas reduciendo su coste en un Oro, hasta un mínimo de 1, y/o ponerlas en tu mano.\nUna vez por turno, puedes hacer que un Arma en tu Cementerio gane Exhumar por el turno."
+    },
+    {
+      "info": "#185 Morgana [Aliado C:1 F:1]",
+      "habilidad": "Exhumar.\nCuando entra en juego, si sólo controlas Sombras, Roba dos cartas y Descarta una carta de tu mano.\nEn tu Vigilia, si sólo controlas Sombras, puedes hacer que tu oponente Destierre las dos primeras cartas de su Castillo."
+    },
+    {
+      "info": "#190 Laboratorio Maldito [Oro C:0 F:0]",
+      "habilidad": "En tu Vigilia, puedes pagar este Oro para buscar en tu Castillo un Aliado y ponerlo en tu mano.\nUna vez por turno, puedes hacer que un Aliado de tu Cementerio gane Exhumar por el turno."
+    },
+    {
+      "info": "#240 Pozo Impuro [Tótem C:1 F:None]",
+      "habilidad": "Exhumar. \nUna vez por turno, puedes Barajar una carta de coste 1 o menos o Desterrar una carta de tu mano para Barajar una carta de coste 2.\nLos Aliados pierden Furia e Imbloqueable."
+    },
+    {
+      "info": "#241 Ardor Celestial [Talismán C:1 F:None]",
+      "habilidad": "Exhumar. \nCuando lo juegues, elige hasta dos efectos:\n- Cancela el ataque de los Aliados oponentes.\n- Destierra una carta de coste 2 o menos.\n- Baraja y/o Destierra hasta cuatro cartas de los Cementerios y Roba una carta."
+    },
+    {
+      "info": "#242 Hijo Mortal [Talismán C:1 F:None]",
+      "habilidad": "Exhumar. \nCuando lo juegues, elige hasta dos efectos:\n- Una carta en juego pierde su habilidad hasta tu próximo turno.\n- Destruye una carta de coste 2 o menos.\n- Busca una carta en tu Castillo y ponla en tu mano."
+    },
+    {
+      "info": "#247 Nefandos [Aliado C:3 F:4]",
+      "habilidad": "Furia. Exhumar.\nCuando entra en juego, puedes jugar un Aliado de coste 2 o menos desde tu mano o Cementerio sin pagar su coste.\nTus demás Aliados no pueden ser Desterrados y hacen daño de combate al Destierro."
+    },
+    {
+      "info": "#250 La Última Bestia [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nCuando entra en juego, si no lo jugaste desde tu mano, genera un Oro para jugar Aliados.\nUna vez por turno, puedes pagar un Oro para Anular una carta o jugar un Aliado de tu Cementerio reduciendo su coste en un Oro hasta un mínimo de 1."
+    },
+    {
+      "info": "#252 Torre de Babel [Tótem C:2 F:None]",
+      "habilidad": "Exhumar.\nCuando entra en juego, elige cartas cuyos costes sumen 4 o menos para que pierdan su habilidad y sean Barajadas.\nUna vez por turno, puedes Barajar un carta de tu mano para Barajar y/o Desterrar hasta cinco cartas de los Cementerios y Robar dos cartas."
+    },
+    {
+      "info": "#264 Lanza de Exorcista [Arma C:2 F:None]",
+      "habilidad": "Exhumar.\nEl portador gana 3 de Fuerza, Furia e Imbloqueable.\nUna vez por turno, puedes Desterrar cartas oponentes cuyos costes sumen hasta 3.\nEn la Fase Final, Baraja y/o Destierra hasta tres cartas de los Cementerios y Roba una carta."
+    },
+    {
+      "info": "#266 Jinete de la Peste [Aliado C:1 F:1]",
+      "habilidad": "Exhumar. Imbloqueable.\nUna vez por turno, busca en un Castillo dos cartas de distinto nombre y Destiérralas. Si controlas otro Jinete, además Roba una carta.\nSi controlas cuatro Aliados Jinete, tu oponente no puede poner cartas en su mano por efectos."
+    },
+    {
+      "info": "#267 Jinete de la Guerra [Aliado C:1 F:2]",
+      "habilidad": "Exhumar. Furia.\nUna vez en tu turno, puedes Destruir hasta una carta de coste 1 o menos. Si controlas otro Jinete, además busca en tu Castillo o Cementerio un Jinete y ponlo en tu mano.\nSi controlas cuatro Aliados Jinete, ganan Furia y su daño es enviado al Destierro."
+    },
+    {
+      "info": "#268 Jinete del Hambre [Aliado C:1 F:3]",
+      "habilidad": "Exhumar. Indestructible.\nUna vez por turno, puedes Desterrar una carta de tu mano para prevenir que un Jinete salga del juego o Robar una carta. Si controlas otro Jinete, además tu oponente Descarta una carta.\nSi controlas cuatro Aliados Jinete, tu oponente puede utilizar hasta tres habilidades por turno."
+    },
+    {
+      "info": "#269 Jinete de la Muerte [Aliado C:2 F:4]",
+      "habilidad": "Exhumar. Indesterrable.\nUna vez por turno, si está en tu Destierro, puedes Barajarlo con hasta a otro Jinete de ahí.\nUna vez por turno, Destierra una carta que no sea Oro. Si controlas cuatro Aliados Jinete, en vez de eso, las cartas que no sean Jinete ni Oro pierden su habilidad y son Destruidas."
+    },
+    {
+      "info": "#277 Acabar la esperanza [Talismán C:1 F:None]",
+      "habilidad": "Exhumar. \nSi es Anulado, genera un Oro y Roba una carta. \nConvierte un Oro o carta de coste 3 o menos en una carta del mismo tipo, sin habilidad. Muestra cartas del tope de tu Castillo hasta mostrar hasta dos cartas de ese tipo, ponlas en tu mano y Baraja el resto. "
+    },
+    {
+      "info": "#293 Acabar la esperanza [Talismán C:1 F:None]",
+      "habilidad": "Exhumar. \nSi es Anulado, genera un Oro y Roba una carta. \nConvierte un Oro o carta de coste 3 o menos en una carta del mismo tipo, sin habilidad. Muestra cartas del tope de tu Castillo hasta mostrar hasta dos cartas de ese tipo, ponlas en tu mano y Baraja el resto. "
+    },
+    {
+      "info": "#300 Lucifer, el Caído [Aliado C:3 F:5]",
+      "habilidad": "Exhumar. Indesterrable.\nCuando entra en juego, Destierra todos los Aliados oponentes.\nCuando un Oro o una carta de un Cementerio entre en juego bajo tu control, dos veces por turno, una carta en juego o en el Cementerio pierde su habilidad hasta tu próximo turno."
+    }
+  ],
+  "furia": [
+    {
+      "info": "#001 Miguel [Aliado C:3 F:5]",
+      "habilidad": "Furia. Imbloqueable.\nCuando entra en juego, tu oponente Descarta dos cartas y tú Robas hasta dos cartas. Esta habilidad no puede ser cancelada.\nUna vez en tu turno, juega una carta de tu mano o de un Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0."
+    },
+    {
+      "info": "#007 Zadquiel [Aliado C:1 F:3]",
+      "habilidad": "Furia. Imbloqueable.\nCuando ataca, mira la mano de tu oponente y nombra una carta. Esa carta no puede ser jugada hasta tu próximo turno. \nUna vez por turno, puedes jugar un Arma sobre este Aliado o uno oponente, reduciendo su coste en un Oro, hasta un mínimo de 1."
+    },
+    {
+      "info": "#012 Mammon [Aliado C:3 F:5]",
+      "habilidad": "Furia. \nCuando entra en juego, Destruye todos los Aliados oponentes de coste 2 o menos.\nUna vez en tu turno, puedes jugar un Aliado Bestia de tu mano o Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0."
+    },
+    {
+      "info": "#014 Belfegor [Aliado C:1 F:3]",
+      "habilidad": "Puedes Botar tres cartas para jugarlo desde tu Cementerio pagando su coste. \nEn tu Vigilia, una vez por turno, busca una carta en tu Castillo, ponla en tu Cementerio y un Aliado gana Furia por el turno.\nTus demás Aliados ganan 1 de Fuerza."
+    },
+    {
+      "info": "#015 Miguel [Aliado C:3 F:5]",
+      "habilidad": "Furia. Imbloqueable.\nCuando entra en juego, tu oponente Descarta dos cartas y tú Robas hasta dos cartas. Esta habilidad no puede ser cancelada.\nUna vez en tu turno, juega una carta de tu mano o de un Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0."
+    },
+    {
+      "info": "#024 Estirpe Maldita [Talismán C:2 F:None]",
+      "habilidad": "Por cada Aliado que controles, pon una carta del tope de un Castillo en juego como un Aliado de Fuerza 2 sin habilidad. Roba dos cartas y tus Aliados ganan 2 de Fuerza permanentemente.\nPuedes Desterrarlo de tu Cementerio para que un Aliado de coste 2 o menos gane Furia."
+    },
+    {
+      "info": "#028 Miguel [Aliado C:3 F:5]",
+      "habilidad": "Furia. Imbloqueable.\nCuando entra en juego, tu oponente Descarta dos cartas y tú Robas hasta dos cartas. Esta habilidad no puede ser cancelada.\nUna vez en tu turno, juega una carta de tu mano o de un Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0."
+    },
+    {
+      "info": "#029 Gran Dragón [Aliado C:2 F:3]",
+      "habilidad": "Furia.\nCuando entra en juego o ataca, Baraja hasta dos cartas cuyos costes sumen 3 o menos.\nUna vez por turno, puedes mirar la mano de tu oponente y poner un Oro desde tu mano o Cementerio en tu Oro Pagado.\n Gana Fuerza igual a los Oros en tu Oro Pagado."
+    },
+    {
+      "info": "#032 Cain [Aliado C:2 F:4]",
+      "habilidad": "Furia. Imbloquable.\nCuando entra en juego, Baraja hasta una carta de coste 2 o menos o Roba dos cartas.\nCuando haga daño de combate, puedes Barajalo para buscar dos Aliados de coste 2 o menos en tu Castillo. Juega uno sin pagar su coste y pon el otro en tu mano."
+    },
+    {
+      "info": "#047 Belfegor [Aliado C:1 F:3]",
+      "habilidad": "Puedes Botar tres cartas para jugarlo desde tu Cementerio pagando su coste. \nEn tu Vigilia, una vez por turno, busca una carta en tu Castillo, ponla en tu Cementerio y un Aliado gana Furia por el turno.\nTus demás Aliados ganan 1 de Fuerza."
+    },
+    {
+      "info": "#048 Zadquiel [Aliado C:1 F:3]",
+      "habilidad": "Furia. Imbloqueable.\nCuando ataca, mira la mano de tu oponente y nombra una carta. Esa carta no puede ser jugada hasta tu próximo turno. \nUna vez por turno, puedes jugar un Arma sobre este Aliado o uno oponente, reduciendo su coste en un Oro, hasta un mínimo de 1."
+    },
+    {
+      "info": "#052 Beleth [Aliado C:1 F:3]",
+      "habilidad": "Furia. Imbloqueble.\nCuando haga daño, puedes Barajarlo en tu Castillo para buscar dos Aliados de coste 1 en tu Castillo que no sean Beleth. Juega uno sin pagar su coste y pon el otro en tu mano.\nTus demás Guerreros ganan 1 de Fuerza."
+    },
+    {
+      "info": "#053 Noé [Aliado C:1 F:3]",
+      "habilidad": "Indestructible.\nCuando entra en juego o bloquee, muestra cartas del tope de tu Castillo hasta mostras dos Aliados y ponlos en tu mano. Si tenían costes distintos, puedes jugar uno reduciendo su coste en un Oro, hasta un mínimo de 1.\nUna vez por turno, un Aliado gana Furia."
+    },
+    {
+      "info": "#056 Marca de la Bestia [Talismán C:0 F:None]",
+      "habilidad": "Un Aliado de coste 2 o menos gana Furia, Indestructible, debe atacar este turno y no puede ser convertido ni cambiar de controlador, hasta tu próximo turno. \nPuedes Desterrarlo de tu Cementerio y pagar un Oro para Anular un Talismán de coste 1."
+    },
+    {
+      "info": "#060 Estirpe Maldita [Talismán C:2 F:None]",
+      "habilidad": "Por cada Aliado que controles, pon una carta del tope de un Castillo en juego como un Aliado de Fuerza 2 sin habilidad. Roba dos cartas y tus Aliados ganan 2 de Fuerza permanentemente.\nPuedes Desterrarlo de tu Cementerio para que un Aliado de coste 2 o menos gane Furia."
+    },
+    {
+      "info": "#069 Mammon [Aliado C:3 F:5]",
+      "habilidad": "Furia. \nCuando entra en juego, Destruye todos los Aliados oponentes de coste 2 o menos.\nUna vez en tu turno, puedes jugar un Aliado Bestia de tu mano o Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0."
+    },
+    {
+      "info": "#070 Danel [Aliado C:1 F:2]",
+      "habilidad": "Cuando entra en juego, cada jugador Descarta una carta. Si se Descarta un Arma, Roba una.\nSi controlas o jugaste Armas en tu anterior turno, tus Aliados ganan Furia y los Talismanes que sean puestos este turno en los Cementerios pierden su habilidad hasta tu próximo turno."
+    },
+    {
+      "info": "#072 Remiel [Aliado C:2 F:3]",
+      "habilidad": "Furia. Imbloqueable.\nCuando ataca, tu oponente Descarta una carta de su mano.\nUna vez por turno, cuando una carta sea Descartada, busca en tu Castillo o Cementerio un Aliado o Arma y ponla en tu mano."
+    },
+    {
+      "info": "#073 Dagon [Aliado C:1 F:2]",
+      "habilidad": "Furia.\nSe considera Azi en todas las Zonas.\nCuando entra en juego, busca una carta Azi en tu Castillo y ponla en tu mano.\nGana 2 de Fuerza por cada Oro Azi que controles."
+    },
+    {
+      "info": "#074 Caos [Aliado C:3 F:4]",
+      "habilidad": "Furia.\nReduce su coste en un Oro por cada Oro que controles más que tu oponente.\nUna vez en tu turno, un Oro gana la habilidad \"Cuando lo pagues, conviertelo en un Aliado de Fuerza 3. Cuando haga daño, convierte este Aliado en un Oro y ponlo a tu Oro Pagado.\""
+    },
+    {
+      "info": "#075 Valefor [Aliado C:1 F:3]",
+      "habilidad": "Furia.\nCuando haga daño, conviértelo hasta tu próximo turno en un Oro Azi con la habilidad \"En tu Fase Final, Baraja una carta de un Cementerio\" y muévelo a tu Oro Pagado o mira cuatro cartas del tope de tu Castillo, pon una carta de ahí en tu mano y otra en tu Cementerio."
+    },
+    {
+      "info": "#082 Gog [Aliado C:2 F:4]",
+      "habilidad": "Furia.\nCuando entra en juego, hasta dos Aliados ganan 2 de Fuerza permanentemente.\nCuando haga daño, puedes Barajarlo para agrupar un Oro y buscar un Aliado y un Arma en tu Castillo y ponerlas en tu mano."
+    },
+    {
+      "info": "#083 Canaán [Aliado C:1 F:3]",
+      "habilidad": "Furia.\nSe considera Bandido en todas las Zonas.\nCuando entra en juego, puedes hacer que un Oro que controles gane las habilidades de un Oro oponente o buscar un Arma en tu Castillo y ponerla en tu mano.\nTus Bandido no pueden ser cancelados."
+    },
+    {
+      "info": "#084 Nimrod [Aliado C:1 F:3]",
+      "habilidad": "Furia. Imbloqueble.\nCuando haga daño, puedes Barajalo en tu Castillo para poner en tu Línea de Defensa una carta de un Cementerio como un Aliado de Fuerza 3 con la habilidad \"A los jugadores les cuesta un Oro adicional jugar Talismanes\"."
+    },
+    {
+      "info": "#095 Orden Restaurado [Talismán C:1 F:None]",
+      "habilidad": "Busca en tu Castillo un Aliado de coste 1 y juégalo sin pagar su coste. Ese Aliado no puede ser Anulado y entra en juego con Furia. \nPuedes Desterrarla de tu Cementerio para que una carta no pueda ser afectada por efectos oponentes este turno y gane Indestructible."
+    },
+    {
+      "info": "#099 Legión Demoniaca [Talismán C:1 F:None]",
+      "habilidad": "Elige efectos según las Razas que controles:\n - Bestia: Tus Aliados ganan Furia e Indestructible por el turno.\n - Dragón: Genera un Oro para jugar Aliados de coste 3 o más.\n - Sombra: Busca tres cartas de distinto nombre en el Castillo oponente y Destiérralas."
+    },
+    {
+      "info": "#108 Lanza del Juramento [Arma C:3 F:None]",
+      "habilidad": "El portador gana Furia y 4 de Fuerza.\nCuando entra en juego, un Oro oponente no puede ser agrupado y una carta no puede utilizar sus habilidades, el próximo turno.\nCuando el portador haga daño de combate, juega una carta de coste 2 o menos de tu mano o Cementerio sin pagar su coste."
+    },
+    {
+      "info": "#113 Corona de la Bestia [Oro C:None F:None]",
+      "habilidad": "Una vez por turno, puedes Robar una carta y Barajar una carta de tu mano.\nCuando sea usado para pagar el coste de una carta, no puede ser Anulada y si es un Aliado gana Furia por el turno. Sólo puedes utilizar esta habilidad si atacaste en tu turno anterior."
+    },
+    {
+      "info": "#117 La Bestia [Aliado C:2 F:3]",
+      "habilidad": "Furia. \nPuedes Descartar esta carta para que un Aliado gane Furia por el turno. \nSi está en tu Cementerio, tus Aliados no pueden perder su habilidad por habilidades o efectos oponentes."
+    },
+    {
+      "info": "#118 Furfur [Aliado C:0 F:2]",
+      "habilidad": "Furia. Indestructible.\nCuando entra en juego, Destierra hasta una carta de un Cementerio.\nSi hace daño de combate, Barájalo, Roba una carta y Descarta una carta."
+    },
+    {
+      "info": "#122 Valac [Aliado C:4 F:4]",
+      "habilidad": "Furia.\nReduce su coste en un Oro por cada Oro Azi que controles, hasta un mínimo de 1.\nCuando entra en juego, Destruye hasta tantas cartas oponentes de coste 2 o menos como Oros hayas pagado por este Aliado más uno."
+    },
+    {
+      "info": "#127 El Bandido Egipcio [Aliado C:1 F:3]",
+      "habilidad": "Furia.\nCuando entra en juego o ataque, busca dos Oros en el Castillo oponente y ponlos en su Cementerio.\nLos Oros no disparan sus habilidades al entrar en juego."
+    },
+    {
+      "info": "#128 Hijo de la bestia [Aliado C:1 F:3]",
+      "habilidad": "Furia.\nPuedes Desterrar este Aliado en juego o pagar un Oro y Desterrarlo de tu mano para prevenir que un Aliado en juego sea afectado por un efecto oponente."
+    },
+    {
+      "info": "#129 Los Señalados [Aliado C:0 F:1]",
+      "habilidad": "Furia. \nNo puede ser bloqueado el turno que entra en juego ni portar Armas.\nEn la Fase Final, si hizo daño al Castillo oponente, gana uno de Fuerza permanentemente."
+    },
+    {
+      "info": "#143 Puerta del Firmamento [Tótem C:1 F:None]",
+      "habilidad": "En tu Vigilia, una vez por turno, puedes buscar un Tótem en tu Castillo y ponerlo en tu mano o generar un Oro para Tótem de coste 2 o más.\nUna vez por turno, puedes convertir un Tótem en un Aliado de Fuerza igual a su coste y con la habilidad \"Furia\", por el turno."
+    },
+    {
+      "info": "#145 Llave del Abismo [Oro C:None F:None]",
+      "habilidad": "Cuando un Aliado con Furia entra en juego bajo tu control, tu oponente Bota una carta. Puedes utilizar esta habilidad más de una vez por turno.\nTus Aliados ganan 1 de Fuerza e Indestructible."
+    },
+    {
+      "info": "#147 Marchosias [Aliado C:1 F:2]",
+      "habilidad": "En tu Vigilia, puedes Botar dos cartas para jugarlo desde tu Cementerio pagando su coste.\nCuando entra o sale del juego, puedes convertir hasta una carta de los Cementerios en un Aliado Bestia de Fuerza 2 con la habilidad \"Furia\"."
+    },
+    {
+      "info": "#148 Demonios del Abismo [Aliado C:7 F:7]",
+      "habilidad": "Furia.\nReduce su coste en un Oro por cada Aliado que controles, hasta un mínimo de 1.\nSi controlas siete o más Aliados, este Aliado gana Imbloqueable.\nCuando haga daño de combate, Destiérralo."
+    },
+    {
+      "info": "#162 Antipas [Aliado C:2 F:3]",
+      "habilidad": "No puede ser Anulado ni su ataque cancelado.\nGana 1 de Fuerza por cada tipo de carta en tu Destierro. Si tienes cinco tipos de cartas en tu Destierro, gana Furia y hace daño al Destierro."
+    },
+    {
+      "info": "#177 Lahmu Inmortal [Aliado C:1 F:2]",
+      "habilidad": "Furia.\nCuando un Aliado entre en juego desde tu Cementerio, puedes jugar este Aliado desde tu Cementerio sin pagar su coste.\nCuando haga daño de combate, Destrúyelo y Destierra hasta una carta de un Cementerio."
+    },
+    {
+      "info": "#179 Wyrm de la Plaga [Aliado C:3 F:5]",
+      "habilidad": "Única. Furia. \nCuando entra en juego, si controlas siete o más Oros, tu oponente Bota una carta por cada Oro en juego. \nCuando un Oro entre en juego bajo tu control, tu oponente Bota dos cartas. Puedes utilizar esta habilidad más de una vez por turno."
+    },
+    {
+      "info": "#186 Carro Egipcio [Arma C:1 F:0]",
+      "habilidad": "El portador gana 1 de Fuerza, Furia, es Imbloqueable y su daño de combate es enviado al Destierro. \nCuando entra en juego, busca en tu Castillo una carta que no sea Talismán y ponla en tu mano."
+    },
+    {
+      "info": "#205 Laboratorio siniestro [Tótem C:2 F:0]",
+      "habilidad": "En tu Vigilia, una vez por turno, puedes buscar en tu Castillo un Aliado y un Oro y ponerlos en tu mano.\nEn tu Vigilia, una vez por turno, un Aliado que controles gana Furia por el turno y su daño es enviado al Destierro este turno."
+    },
+    {
+      "info": "#214 Carro de Sol [Oro C:0 F:0]",
+      "habilidad": "Una vez por turno, puedes hacer que un Aliado de coste 2 o menos gane Furia, Indestructible o Imbloqueable por el turno.\nSi está en tu Reserva, puedes Desterrarlo para Desterrar una carta de coste 2 o menos."
+    },
+    {
+      "info": "#240 Pozo Impuro [Tótem C:1 F:None]",
+      "habilidad": "Exhumar. \nUna vez por turno, puedes Barajar una carta de coste 1 o menos o Desterrar una carta de tu mano para Barajar una carta de coste 2.\nLos Aliados pierden Furia e Imbloqueable."
+    },
+    {
+      "info": "#245 Custodios [Aliado C:3 F:5]",
+      "habilidad": "Furia. Imbloqueable.\nCuando entra en juego, puedes jugar un Arma de coste 2 o menos desde tu mano o Cementerio sin pagar su coste. \nUna vez por turno, puedes Barajar un Arma que controles o de tu mano para prevenir un efecto que fuera a afectar una de tus cartas."
+    },
+    {
+      "info": "#247 Nefandos [Aliado C:3 F:4]",
+      "habilidad": "Furia. Exhumar.\nCuando entra en juego, puedes jugar un Aliado de coste 2 o menos desde tu mano o Cementerio sin pagar su coste.\nTus demás Aliados no pueden ser Desterrados y hacen daño de combate al Destierro."
+    },
+    {
+      "info": "#256 Cañón Helios [Arma C:1 F:None]",
+      "habilidad": "El portador gana 2 de Fuerza y Furia.\nCuando entra en juego, Roba dos cartas.\nCuando el portador ataca, puedes elegir un Aliado oponente para que lo bloquee.\nPuedes Desterrarlo para Anular un Talismán o prevenir que un Aliado sea afectado por un efecto oponente."
+    },
+    {
+      "info": "#264 Lanza de Exorcista [Arma C:2 F:None]",
+      "habilidad": "Exhumar.\nEl portador gana 3 de Fuerza, Furia e Imbloqueable.\nUna vez por turno, puedes Desterrar cartas oponentes cuyos costes sumen hasta 3.\nEn la Fase Final, Baraja y/o Destierra hasta tres cartas de los Cementerios y Roba una carta."
+    },
+    {
+      "info": "#267 Jinete de la Guerra [Aliado C:1 F:2]",
+      "habilidad": "Exhumar. Furia.\nUna vez en tu turno, puedes Destruir hasta una carta de coste 1 o menos. Si controlas otro Jinete, además busca en tu Castillo o Cementerio un Jinete y ponlo en tu mano.\nSi controlas cuatro Aliados Jinete, ganan Furia y su daño es enviado al Destierro."
+    },
+    {
+      "info": "#287 Espada Divina [Arma C:1 F:None]",
+      "habilidad": "El portador gana 2 de Fuerza y Furia.\nCuando entra en juego o su portador ataque, Destruye una carta en juego que no sea Oro o hasta dos Tótem cuyos costes sumen hasta 3, Roba una carta y tu oponente Bota tres cartas.\nSi controlas dos o más Armas esta habilidad no puede ser cancelada."
+    },
+    {
+      "info": "#294 Cañón Helios [Arma C:1 F:None]",
+      "habilidad": "El portador gana 2 de Fuerza y Furia.\nCuando entra en juego, Roba dos cartas.\nCuando el portador ataca, puedes elegir un Aliado oponente para que lo bloquee.\nPuedes Desterrarlo para Anular un Talismán o prevenir que un Aliado sea afectado por un efecto oponente."
+    },
+    {
+      "info": "#296 La Serpiente del Edén [Aliado C:1 F:3]",
+      "habilidad": "Furia.\nCuando entra en juego, busca una carta que no sea Talismán en tu Castillo y ponla en tu mano.\nEn tu Fase Final, Baraja y/o Destierra hasta dos cartas de los Cementerios y Roba una carta.\nCuando sea Destruido, tu oponente Bota tres cartas."
+    }
+  ],
+  "imbloqueable": [
+    {
+      "info": "#001 Miguel [Aliado C:3 F:5]",
+      "habilidad": "Furia. Imbloqueable.\nCuando entra en juego, tu oponente Descarta dos cartas y tú Robas hasta dos cartas. Esta habilidad no puede ser cancelada.\nUna vez en tu turno, juega una carta de tu mano o de un Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0."
+    },
+    {
+      "info": "#007 Zadquiel [Aliado C:1 F:3]",
+      "habilidad": "Furia. Imbloqueable.\nCuando ataca, mira la mano de tu oponente y nombra una carta. Esa carta no puede ser jugada hasta tu próximo turno. \nUna vez por turno, puedes jugar un Arma sobre este Aliado o uno oponente, reduciendo su coste en un Oro, hasta un mínimo de 1."
+    },
+    {
+      "info": "#015 Miguel [Aliado C:3 F:5]",
+      "habilidad": "Furia. Imbloqueable.\nCuando entra en juego, tu oponente Descarta dos cartas y tú Robas hasta dos cartas. Esta habilidad no puede ser cancelada.\nUna vez en tu turno, juega una carta de tu mano o de un Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0."
+    },
+    {
+      "info": "#028 Miguel [Aliado C:3 F:5]",
+      "habilidad": "Furia. Imbloqueable.\nCuando entra en juego, tu oponente Descarta dos cartas y tú Robas hasta dos cartas. Esta habilidad no puede ser cancelada.\nUna vez en tu turno, juega una carta de tu mano o de un Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0."
+    },
+    {
+      "info": "#043 Espada del Juicio [Arma C:1 F:None]",
+      "habilidad": "El portador gana 2 de Fuerza e Imbloqueable.\nCuando entra en juego y en tu Agrupación, Destierra tantas cartas del tope de un Castillo como Aliados controles y Roba una carta.\nPuedes Desterrarla de tu Cementerio para que un Aliado gane o pierda 2 de Fuerza permanentemente."
+    },
+    {
+      "info": "#048 Zadquiel [Aliado C:1 F:3]",
+      "habilidad": "Furia. Imbloqueable.\nCuando ataca, mira la mano de tu oponente y nombra una carta. Esa carta no puede ser jugada hasta tu próximo turno. \nUna vez por turno, puedes jugar un Arma sobre este Aliado o uno oponente, reduciendo su coste en un Oro, hasta un mínimo de 1."
+    },
+    {
+      "info": "#072 Remiel [Aliado C:2 F:3]",
+      "habilidad": "Furia. Imbloqueable.\nCuando ataca, tu oponente Descarta una carta de su mano.\nUna vez por turno, cuando una carta sea Descartada, busca en tu Castillo o Cementerio un Aliado o Arma y ponla en tu mano."
+    },
+    {
+      "info": "#134 Azrael [Aliado C:1 F:2]",
+      "habilidad": "Cuando entra en juego, un Aliado oponente pierde su habilidad y no puede salir del juego hasta tu próximo turno. Busca un Aliado en cada Castillo y ponlo en el Cementerio.\n Las cartas oponentes en juego reducen su coste en un Oro y pierden Imbloqueable."
+    },
+    {
+      "info": "#148 Demonios del Abismo [Aliado C:7 F:7]",
+      "habilidad": "Furia.\nReduce su coste en un Oro por cada Aliado que controles, hasta un mínimo de 1.\nSi controlas siete o más Aliados, este Aliado gana Imbloqueable.\nCuando haga daño de combate, Destiérralo."
+    },
+    {
+      "info": "#158 Cush [Aliado C:1 F:3]",
+      "habilidad": "Se considera Bandido en todas las Zonas.\nCuando un Aliado entre en juego, puedes subir este Aliado de tu Cementerio a tu mano.\nUna vez en tu turno, un Aliado Bandido gana Imbloqueable y hace daño al Destierro este turno."
+    },
+    {
+      "info": "#171 Alas de Angel [Arma C:1 F:None]",
+      "habilidad": "El Portador gana Imbloqueable y, si es un Ángel, gana Indestructible e Indesterrable.\nCuando entra en juego, Roba dos cartas.\nSi controlas Aliados Ángel, tu oponente sólo puede declarar ataque con un Aliado por turno."
+    },
+    {
+      "info": "#186 Carro Egipcio [Arma C:1 F:0]",
+      "habilidad": "El portador gana 1 de Fuerza, Furia, es Imbloqueable y su daño de combate es enviado al Destierro. \nCuando entra en juego, busca en tu Castillo una carta que no sea Talismán y ponla en tu mano."
+    },
+    {
+      "info": "#214 Carro de Sol [Oro C:0 F:0]",
+      "habilidad": "Una vez por turno, puedes hacer que un Aliado de coste 2 o menos gane Furia, Indestructible o Imbloqueable por el turno.\nSi está en tu Reserva, puedes Desterrarlo para Desterrar una carta de coste 2 o menos."
+    },
+    {
+      "info": "#240 Pozo Impuro [Tótem C:1 F:None]",
+      "habilidad": "Exhumar. \nUna vez por turno, puedes Barajar una carta de coste 1 o menos o Desterrar una carta de tu mano para Barajar una carta de coste 2.\nLos Aliados pierden Furia e Imbloqueable."
+    },
+    {
+      "info": "#245 Custodios [Aliado C:3 F:5]",
+      "habilidad": "Furia. Imbloqueable.\nCuando entra en juego, puedes jugar un Arma de coste 2 o menos desde tu mano o Cementerio sin pagar su coste. \nUna vez por turno, puedes Barajar un Arma que controles o de tu mano para prevenir un efecto que fuera a afectar una de tus cartas."
+    },
+    {
+      "info": "#248 Paladín David [Aliado C:2 F:4]",
+      "habilidad": "Indestructible.\nUna vez por turno, puedes buscar un Aliado, Arma u Oro en tu Castillo y ponlo en tu mano. \nEn cada Fase Final, puedes Barajar y/o Desterrar hasta dos cartas de los Cementerios.\nTus Aliados ganan Imbloqueable y si portan Armas, hacen daño de combate al Destierro."
+    },
+    {
+      "info": "#264 Lanza de Exorcista [Arma C:2 F:None]",
+      "habilidad": "Exhumar.\nEl portador gana 3 de Fuerza, Furia e Imbloqueable.\nUna vez por turno, puedes Desterrar cartas oponentes cuyos costes sumen hasta 3.\nEn la Fase Final, Baraja y/o Destierra hasta tres cartas de los Cementerios y Roba una carta."
+    },
+    {
+      "info": "#266 Jinete de la Peste [Aliado C:1 F:1]",
+      "habilidad": "Exhumar. Imbloqueable.\nUna vez por turno, busca en un Castillo dos cartas de distinto nombre y Destiérralas. Si controlas otro Jinete, además Roba una carta.\nSi controlas cuatro Aliados Jinete, tu oponente no puede poner cartas en su mano por efectos."
+    },
+    {
+      "info": "#274 Jugando con el Demonio [Talismán C:1 F:None]",
+      "habilidad": "Por el turno, tus Aliados ganan Imbloqueable, 1 de Fuerza y no se puede cancelar el ataque.\nSi en tu turno anterior atacaste con dos o más Aliados, puedes pagar un Oro y Desterrarla de tu mano o Cementerio para que no seas afectado por efectos oponentes este turno."
+    },
+    {
+      "info": "#281 Diadema Celestial [Oro C:None F:None]",
+      "habilidad": "Cuando entra en juego, muestra cartas del tope de tu Castillo hasta mostrar un Aliado y un Talismán y ponlos en tu mano.\nTus Aliados bloqueadores ganan 1 de Fuerza y los Aliados oponentes pierden Imbloqueable.\nSi Botas esta carta por daño, dejas de Botar cartas y Destierras este Oro."
+    }
+  ],
+  "indestructible": [
+    {
+      "info": "#033 Enoc [Aliado C:3 F:5]",
+      "habilidad": "Si no controlas más de un Aliado, reduce su coste en un Oro.\nCuando entra en juego, Destruye todas las cartas en juego que no sean Oro.\nUna vez por turno, Roba dos cartas y un Aliado hace doble daño de combate por el turno.\nTus Aliados Héroe son Indestructibles."
+    },
+    {
+      "info": "#042 Septimo Sello [Talismán C:2 F:None]",
+      "habilidad": "No puede ser Anulado.\nConvierte un Oro y hasta una carta oponente de cada coste en cartas del mismo tipo, de Fuerza 0 y sin habilidad. Una carta que controles gana Indestructible e Indesterrable. Roba dos cartas o tu oponente Bota una carta por cada Sello en tu Cementerio, hasta siete."
+    },
+    {
+      "info": "#045 Libro de Enoc [Oro C:None F:None]",
+      "habilidad": "Cuando entra en juego, Roba una carta.\nSi está en tu Reserva, los jugadores no pueden jugar cartas o utilizar habilidades de cartas que estén en su Cementerio o Destierro, a menos que Barajen una carta de su mano.\nSi está en tu Oro pagado, tus Aliados ganan 1 de Fuerza e Indestructible."
+    },
+    {
+      "info": "#053 Noé [Aliado C:1 F:3]",
+      "habilidad": "Indestructible.\nCuando entra en juego o bloquee, muestra cartas del tope de tu Castillo hasta mostras dos Aliados y ponlos en tu mano. Si tenían costes distintos, puedes jugar uno reduciendo su coste en un Oro, hasta un mínimo de 1.\nUna vez por turno, un Aliado gana Furia."
+    },
+    {
+      "info": "#056 Marca de la Bestia [Talismán C:0 F:None]",
+      "habilidad": "Un Aliado de coste 2 o menos gana Furia, Indestructible, debe atacar este turno y no puede ser convertido ni cambiar de controlador, hasta tu próximo turno. \nPuedes Desterrarlo de tu Cementerio y pagar un Oro para Anular un Talismán de coste 1."
+    },
+    {
+      "info": "#076 Metatrón [Aliado C:5 F:3]",
+      "habilidad": "Indestructible.\nReduce su coste en un Oro por cada otra carta que tengas en tu mano.\nEn tu Vigilia, una vez por turno, puedes buscar un Aliado o Tótem, de coste 3 o más en tu Castillo y ponerlo en tu mano.\nEste Aliado no puede atacar."
+    },
+    {
+      "info": "#077 Moloch [Aliado C:1 F:2]",
+      "habilidad": "Indestructible.\nEn tu Vigilia o Fase Final, puedes Barajar hasta tantas cartas de los Cementerios como Oros controle un jugador.\nTu oponente debe atacar cada turno si puede y sus Aliados bloqueados no hacen daño."
+    },
+    {
+      "info": "#085 Cam [Aliado C:1 F:2]",
+      "habilidad": "Puedes jugarlo al comienzo del Bloqueo.\nCuando entra en juego, un Aliado no puede salir del juego hasta tu proximo turno o hasta dos Aliados cambian su habilidad por \"Indestructible\" y tienen Fuerza 0, por el turno."
+    },
+    {
+      "info": "#086 Elías [Aliado C:1 F:3]",
+      "habilidad": "Indestructible.\nNo puede atacar, puede bloquear hasta dos Aliados y no recibes daño de Aliados bloqueados por este Aliado.\nCuando bloquee, puedes Robar una carta por cada Aliado al que bloquee."
+    },
+    {
+      "info": "#087 Abel [Aliado C:1 F:2]",
+      "habilidad": "Indestructible.\nEn tu Vigilia, una vez por turno, un Aliado gana Fuerza igual a la cantidad de Aliados que controles o que controle tu oponente.\nConvertir cartas y Barajar Aliados Héroe que controles cuesta un Oro adicional."
+    },
+    {
+      "info": "#095 Orden Restaurado [Talismán C:1 F:None]",
+      "habilidad": "Busca en tu Castillo un Aliado de coste 1 y juégalo sin pagar su coste. Ese Aliado no puede ser Anulado y entra en juego con Furia. \nPuedes Desterrarla de tu Cementerio para que una carta no pueda ser afectada por efectos oponentes este turno y gane Indestructible."
+    },
+    {
+      "info": "#099 Legión Demoniaca [Talismán C:1 F:None]",
+      "habilidad": "Elige efectos según las Razas que controles:\n - Bestia: Tus Aliados ganan Furia e Indestructible por el turno.\n - Dragón: Genera un Oro para jugar Aliados de coste 3 o más.\n - Sombra: Busca tres cartas de distinto nombre en el Castillo oponente y Destiérralas."
+    },
+    {
+      "info": "#111 Monte Meguido [Tótem C:1 F:None]",
+      "habilidad": "Cuando entra en juego, busca un Tótem Monte en tu Castillo y ponlo en tu mano.\nUna vez por turno, puedes Descartar una carta para jugar un Aliado de coste 3 o más de tu Cementerio reduciendo su coste en un Oro.\nTus Aliados ganan 1 de Fuerza e Indestructible."
+    },
+    {
+      "info": "#118 Furfur [Aliado C:0 F:2]",
+      "habilidad": "Furia. Indestructible.\nCuando entra en juego, Destierra hasta una carta de un Cementerio.\nSi hace daño de combate, Barájalo, Roba una carta y Descarta una carta."
+    },
+    {
+      "info": "#123 Ángel Raziel [Aliado C:2 F:3]",
+      "habilidad": "Indestructible.\nSi no controlas Aliados, reduce su coste en un Oro.\nUna vez por turno, puedes buscar un Tótem en tu Castillo y ponerlo en tu mano o generar un Oro para Tótem de coste 2 o más."
+    },
+    {
+      "info": "#124 Castiel [Aliado C:2 F:2]",
+      "habilidad": "Indestructible.\nCuando entra o sale del juego, puedes Barajar una carta oponente de coste 3 o menos.\nEn tu Fase Final, puedes Barajar una carta de tu mano para agrupar un Oro."
+    },
+    {
+      "info": "#130 Sem [Aliado C:2 F:4]",
+      "habilidad": "Indestructible.\nSi tu oponente controla cuatro o más Aliados puedes jugarlo al comienzo del Bloqueo reduciendo su coste en un Oro.\nDurante el turno en que este Aliado entra en juego, el daño de combate es cinco."
+    },
+    {
+      "info": "#145 Llave del Abismo [Oro C:None F:None]",
+      "habilidad": "Cuando un Aliado con Furia entra en juego bajo tu control, tu oponente Bota una carta. Puedes utilizar esta habilidad más de una vez por turno.\nTus Aliados ganan 1 de Fuerza e Indestructible."
+    },
+    {
+      "info": "#161 Cuatro Esposas [Aliado C:1 F:3]",
+      "habilidad": "Indestructible.\nNo puede atacar.\nEn tu Vigilia, una vez por turno, puedes Barajar hasta tantas cartas de tu Cementerio como Fuerza tenga este Aliado.\nEn tu Fase Final, si no Barajaste cartas este turno, tu oponente Bota tres cartas."
+    },
+    {
+      "info": "#171 Alas de Angel [Arma C:1 F:None]",
+      "habilidad": "El Portador gana Imbloqueable y, si es un Ángel, gana Indestructible e Indesterrable.\nCuando entra en juego, Roba dos cartas.\nSi controlas Aliados Ángel, tu oponente sólo puede declarar ataque con un Aliado por turno."
+    },
+    {
+      "info": "#214 Carro de Sol [Oro C:0 F:0]",
+      "habilidad": "Una vez por turno, puedes hacer que un Aliado de coste 2 o menos gane Furia, Indestructible o Imbloqueable por el turno.\nSi está en tu Reserva, puedes Desterrarlo para Desterrar una carta de coste 2 o menos."
+    },
+    {
+      "info": "#238 Brujas de Belial [Talismán C:0 F:None]",
+      "habilidad": "Un Aliado de coste 2 o menos gana Indestructible, debe atacar este turno y no puede ser convertido ni cambiar de controlador, hasta tu próximo turno. \nPuedes Desterrarlo de tu Cementerio y pagar un Oro para Anular un Talismán de coste 1."
+    },
+    {
+      "info": "#246 Arcanistas [Aliado C:3 F:3]",
+      "habilidad": "Indestructible. Indesterrable. \nCuando entra en juego, puedes buscar un Talismán o Tótem de coste 2 o menos en tu Castillo y jugarlo sin pagar su coste. \nUna vez por turno, puedes Descartar una carta para Barajar una carta que no sea Oro o buscar una carta en tu Castillo y ponerla en tu mano."
+    },
+    {
+      "info": "#248 Paladín David [Aliado C:2 F:4]",
+      "habilidad": "Indestructible.\nUna vez por turno, puedes buscar un Aliado, Arma u Oro en tu Castillo y ponlo en tu mano. \nEn cada Fase Final, puedes Barajar y/o Desterrar hasta dos cartas de los Cementerios.\nTus Aliados ganan Imbloqueable y si portan Armas, hacen daño de combate al Destierro."
+    },
+    {
+      "info": "#268 Jinete del Hambre [Aliado C:1 F:3]",
+      "habilidad": "Exhumar. Indestructible.\nUna vez por turno, puedes Desterrar una carta de tu mano para prevenir que un Jinete salga del juego o Robar una carta. Si controlas otro Jinete, además tu oponente Descarta una carta.\nSi controlas cuatro Aliados Jinete, tu oponente puede utilizar hasta tres habilidades por turno."
+    },
+    {
+      "info": "#282 Guerrillero Rodriguez [Aliado C:1 F:2]",
+      "habilidad": "Indestructible.\nPuedes jugarlo al comienzo de la Vigilia. \nCuando entra en juego, Roba una carta.\nLas cartas sólo pueden ser puestas en juego desde la mano de su dueño.\nNo puede ser afectado por Oros oponentes."
+    },
+    {
+      "info": "#299 Ángel Miguel, el Protector [Aliado C:2 F:3]",
+      "habilidad": "Indestructible.\nCuando entra en juego o bloquee, Baraja y/o Destierra hasta seis cartas de los Cementerios.\nSi controlas o jugaste Tótem en tu turno anterior, los Aliados oponentes de coste 2 o menos no disparan sus habilidades al entrar en juego."
+    }
+  ],
+  "indesterrable": [
+    {
+      "info": "#016 Semyazza [Aliado C:2 F:3]",
+      "habilidad": "Indesterrable.\nEn tu Vigilia, una vez por turno, puedes Barajar una carta que no sea Oro o buscar un Aliado en tu Castillo y ponerlo en tu mano. \nUna vez por turno, tu oponente muestra su mano. Baraja una carta de ahí que no sea Oro.\nLos Aliados oponentes pierden 2 de Fuerza."
+    },
+    {
+      "info": "#031 Semyazza [Aliado C:2 F:3]",
+      "habilidad": "Indesterrable.\nEn tu Vigilia, una vez por turno, puedes Barajar una carta que no sea Oro o buscar un Aliado en tu Castillo y ponerlo en tu mano. \nUna vez por turno, tu oponente muestra su mano. Baraja una carta de ahí que no sea Oro.\nLos Aliados oponentes pierden 2 de Fuerza."
+    },
+    {
+      "info": "#042 Septimo Sello [Talismán C:2 F:None]",
+      "habilidad": "No puede ser Anulado.\nConvierte un Oro y hasta una carta oponente de cada coste en cartas del mismo tipo, de Fuerza 0 y sin habilidad. Una carta que controles gana Indestructible e Indesterrable. Roba dos cartas o tu oponente Bota una carta por cada Sello en tu Cementerio, hasta siete."
+    },
+    {
+      "info": "#109 Cetro Demoniaco [Arma C:3 F:None]",
+      "habilidad": "Reduce su coste en un Oro si controlas o jugaste este turno Armas o a Lucifer.\nEl portador gana 3 de Fuerza e Indesterrable.\nUna vez por turno, genera un Oro y Destierra cuatro cartas del tope de un Castillo.\nNo puedes recibir daño y tu oponente no puede Desterrar cartas de tu Castillo."
+    },
+    {
+      "info": "#141 Armadura Celestial [Arma C:1 F:None]",
+      "habilidad": "El portador gana 1 de Fuerza e Indesterrable.\nCuando esta Arma salga del juego, puedes Descartar una carta para ponerla en tu mano.\nPuedes Destruir el portador para Anular un Talismán de coste 2 o menos o cancelar la habilidad de una carta que afecte a un Aliado."
+    },
+    {
+      "info": "#163 Nephilim Titánico [Aliado C:2 F:4]",
+      "habilidad": "Exhumar.\nUna vez en tu turno, Destierra tantas cartas del fondo del castillo oponente como Aliados Titán controles y Roba dos cartas.\nTus demás Aliados Titán ganan Indesterrable y aumentan su coste en un Oro en juego."
+    },
+    {
+      "info": "#171 Alas de Angel [Arma C:1 F:None]",
+      "habilidad": "El Portador gana Imbloqueable y, si es un Ángel, gana Indestructible e Indesterrable.\nCuando entra en juego, Roba dos cartas.\nSi controlas Aliados Ángel, tu oponente sólo puede declarar ataque con un Aliado por turno."
+    },
+    {
+      "info": "#175 Escamas de Azi [Oro C:None F:None]",
+      "habilidad": "Una vez por turno, Descarta una carta o Bota tres cartas para buscar una carta Azi en tu Castillo y ponerla en tu mano.\nEn tu Fase Final, Destierra y/o Baraja hasta dos cartas de los Cementerios.\nLos Aliados Azi y Oros ganan Indesterrable."
+    },
+    {
+      "info": "#180 Shango [Aliado C:3 F:3]",
+      "habilidad": "Indesterrable.\nEn tu Vigilia, una vez por turno, si sólo controlas Eternos, puedes convertir un Aliado en un Tótem sin habilidad.\nAl comienzo de tu Fase Final, tu oponente Bota dos cartas por cada Tótem en juego."
+    },
+    {
+      "info": "#231 Espada del Orden [Arma C:1 F:None]",
+      "habilidad": "Puedes jugarla en Guerra de Talismanes.\nEl portador gana 2 de Fuerza e Indesterrable.\nCuando entra en juego, puedes subir hasta dos cartas al azar de tu Cementerio y hasta un Aliado oponente de coste 2 o menos a la mano.\nCuando sea Destruida, puedes Descartar una carta para subirla a tu mano. "
+    },
+    {
+      "info": "#235 Lanza Argenta [Arma C:1 F:None]",
+      "habilidad": "El portador gana 2 de Fuerza e Indesterrable.\nPuedes Destruir esta Arma para cancelar una habilidad o Robar tres cartas.\nCuando sea puesta en tu Cementerio, Baraja esta carta y hasta otras dos cartas de un Cementerio en el Castillo de su dueño."
+    },
+    {
+      "info": "#246 Arcanistas [Aliado C:3 F:3]",
+      "habilidad": "Indestructible. Indesterrable. \nCuando entra en juego, puedes buscar un Talismán o Tótem de coste 2 o menos en tu Castillo y jugarlo sin pagar su coste. \nUna vez por turno, puedes Descartar una carta para Barajar una carta que no sea Oro o buscar una carta en tu Castillo y ponerla en tu mano."
+    },
+    {
+      "info": "#249 Ángel Samyaza [Aliado C:2 F:4]",
+      "habilidad": "Indesterrable.\nCuando entra o sale del juego, Destierra una carta oponente que no sea Oro.\nSi tienes cuatro o más cartas en tu mano, tu oponente no puede atacar. Si tienes seis o más cartas en mano, tus cartas no pueden ser Anuladas."
+    },
+    {
+      "info": "#269 Jinete de la Muerte [Aliado C:2 F:4]",
+      "habilidad": "Exhumar. Indesterrable.\nUna vez por turno, si está en tu Destierro, puedes Barajarlo con hasta a otro Jinete de ahí.\nUna vez por turno, Destierra una carta que no sea Oro. Si controlas cuatro Aliados Jinete, en vez de eso, las cartas que no sean Jinete ni Oro pierden su habilidad y son Destruidas."
+    },
+    {
+      "info": "#288 Lucha Celestial [Talismán C:2 F:None]",
+      "habilidad": "Convierte hasta dos cartas que controles en Tótem y ganan la habilidad \"Indesterrable. Una vez por turno, Baraja una carta de tu Cementerio por cada Tótem que controles y tu oponente Bota una carta\"\nSi está en tu Cementerio y controlas dos o más Tótem, los Aliados pierden 1 de Fuerza."
+    },
+    {
+      "info": "#300 Lucifer, el Caído [Aliado C:3 F:5]",
+      "habilidad": "Exhumar. Indesterrable.\nCuando entra en juego, Destierra todos los Aliados oponentes.\nCuando un Oro o una carta de un Cementerio entre en juego bajo tu control, dos veces por turno, una carta en juego o en el Cementerio pierde su habilidad hasta tu próximo turno."
+    }
+  ]
+}

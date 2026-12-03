@@ -1,0 +1,71 @@
+{
+ "_nota": "F4 D.COMBATE / D.MOMENTOS: #086 Elias (bloqueo multiple de un Aliado, prevencion del dano de los Aliados que bloquea y robo opcional por cada uno). AMB-127.",
+ "cartas": {
+  "0086": {
+   "nombre": "Elías",
+   "texto": "Indestructible. Puedes jugarlo al comienzo del Bloqueo. No puede atacar, puede bloquear hasta dos Aliados y no recibe daño de Aliados bloqueados por este Aliado. Cuando bloquee, puedes Robar una carta por cada Aliado al que bloquee.",
+   "momentos_jugar": [
+    "bloqueo_defensor"
+   ],
+   "continuas": [
+    {
+     "clave": "cont:elias_bloquea_dos",
+     "texto": "Puede bloquear hasta dos Aliados.",
+     "ambito": "solo_fuente",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "bloqueo_multiple",
+       "n": 2
+      }
+     ]
+    },
+    {
+     "clave": "cont:elias_no_recibe_dano_de_bloqueados",
+     "texto": "No recibe dano de Aliados bloqueados por este Aliado.",
+     "ambito": "solo_fuente",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "dano_de_bloqueados",
+       "modo": "anula"
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:elias_no_ataca",
+     "texto": "No puede atacar.",
+     "prohibe": "atacar",
+     "objetivo": "propia",
+     "condiciones": []
+    }
+   ],
+   "programa": [
+    {
+     "evento": "bloqueo",
+     "clave": "bloqueo:elias_roba_por_bloqueados",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "robar",
+       "params": {
+        "n": {
+         "tipo": "conteo",
+         "filtro": "aliado",
+         "zona": "aliados_bloqueados",
+         "por": "fuente"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 D.COMBATE/D.MOMENTOS, AMB-127; dictamen 2026-11-06): Indestructible (impresa); jugable al comienzo del Bloqueo por el DEFENSOR; No puede atacar; bloquea hasta dos Aliados, cada uno comparado por separado; el controlador NO recibe el dano de combate de los Aliados que Elias bloquea (no es inmunidad frente a sus demas habilidades); y cuando bloquea, Roba una carta opcional por cada Aliado bloqueado. NOTA DE TRANSCRIPCION: CardDb imprime «no recibe dano» y la FAQ oficial cita «no recibes dano»; se conserva el texto literal hasta cotejar la carta fisica o una fe de erratas, sin cambiar la semantica."
+  }
+ }
+}

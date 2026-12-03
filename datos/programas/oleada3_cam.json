@@ -1,0 +1,88 @@
+{
+ "_nota": "F4 oleada 3 / D.KWTEMP: #085 Cam.",
+ "cartas": {
+  "0085": {
+   "nombre": "Cam",
+   "texto": "Puedes jugarlo al comienzo del Bloqueo. Cuando entra en juego, un Aliado no puede salir del juego hasta tu próximo turno o hasta dos Aliados cuyos costes sumen 3 o menos cambian su habilidad por \"Indestructible\" y tienen Fuerza 0, por el turno.",
+   "momentos_jugar": [
+    "bloqueo"
+   ],
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:cam_modal",
+     "modos_declaracion": [
+      {
+       "id": "no_sale",
+       "objetivos_declaracion": [
+        {
+         "clave": "uno",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "pasos": [
+        {
+         "v": "conceder_estado",
+         "params": {
+          "carta": {
+           "ref": "uno"
+          },
+          "estado": "no_sale",
+          "duracion": "proximo_turno"
+         }
+        }
+       ]
+      },
+      {
+       "id": "indestructible",
+       "objetivos_declaracion": [
+        {
+         "clave": "dos",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "aliado",
+         "n": 2,
+         "minimo": 0,
+         "suma_coste_max": 3
+        }
+       ],
+       "pasos": [
+        {
+         "v": "convertir",
+         "params": {
+          "carta": {
+           "ref": "dos"
+          },
+          "a": "mismo_tipo",
+          "sin_habilidad": true,
+          "habilidad": {
+           "texto": "Indestructible",
+           "keywords": [
+            "Indestructible"
+           ]
+          },
+          "fuerza": 0,
+          "duracion": "fin_de_turno"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.KWTEMP/D.CANT; C.5A): jugable al comienzo del Bloqueo; al entrar elige: un Aliado no puede salir del juego hasta tu proximo turno, o hasta dos Aliados cuyos costes sumen <=3 cambian su habilidad por Indestructible y tienen Fuerza 0 por el turno (AMB-090). La sustitucion se resuelve atomicamente con `convertir(sin_habilidad=true, habilidad={keywords:[Indestructible]}, fuerza=0)`: si no puede adquirir Indestructible, no se silencia ni se fija la Fuerza (C2-D1)."
+  }
+ }
+}

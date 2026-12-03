@@ -1,0 +1,92 @@
+{
+ "_nota": "F4 oleada 3 / D.TRIGMOV: #231 Espada del Orden (jugable en Guerra, continua de portador y disparada de salida al ser Destruida).",
+ "cartas": {
+  "0231": {
+   "nombre": "Espada del Orden",
+   "texto": "Puedes jugarla en Guerra de Talismanes.\nEl portador gana 2 de Fuerza e Indesterrable.\nCuando entra en juego, puedes subir hasta dos cartas al azar de tu Cementerio y hasta un Aliado oponente de coste 2 o menos a la mano.\nCuando sea Destruida, puedes Descartar una carta para subirla a tu mano. ",
+   "momentos_jugar": [
+    "guerra"
+   ],
+   "continuas": [
+    {
+     "clave": "cont:espada_orden_portador_mas2_indesterrable",
+     "texto": "El portador gana 2 de Fuerza e Indesterrable.",
+     "ambito": "portador",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 2
+      },
+      {
+       "tipo": "keyword",
+       "keyword": "indesterrable"
+      }
+     ],
+     "requiere_tipo": "arma"
+    }
+   ],
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:espada_orden_sube_cartas",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "subir",
+       "params": {
+        "n": 2,
+        "origen": [
+         "cementerio"
+        ],
+        "a": "propio",
+        "al_azar": true
+       }
+      },
+      {
+       "v": "subir",
+       "params": {
+        "n": 1,
+        "origen": [
+         "en_juego"
+        ],
+        "a": "rival",
+        "hasta": true,
+        "filtro": "aliado_coste_2_o_menos"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "salida",
+     "clave": "salida:espada_orden_descarta_para_subir",
+     "cuando": {
+      "causa": "destruida"
+     },
+     "opcional": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "descartar",
+      "n": 1
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "pagar_coste_disparador"
+      },
+      {
+       "v": "subir",
+       "params": {
+        "fuente_propia": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.TRIGMOV/D.COSTE): jugable en la Guerra de Talismanes (`momentos_jugar: [guerra]`); el portador gana 2 de Fuerza e Indesterrable (continua de portador); al entrar sube hasta dos cartas al azar del Cementerio y hasta un Aliado oponente de coste 2 o menos a la mano; cuando sea Destruida, puedes Descartar una carta para subirla a tu mano (`salida` con `cuando: {causa: destruida}` y `subir` con `fuente_propia`)."
+  }
+ }
+}

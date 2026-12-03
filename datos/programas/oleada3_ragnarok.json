@@ -1,0 +1,59 @@
+{
+ "_nota": "F4 oleada 3 / D.FILTRO + D.MOSTRAR: #198 Ragnarok. Condicion de Raza compartida, barrido global de Aliados y reparto de dos Aliados de coste 2 o menos por jugador (uno al azar a la Mano y el otro jugado sin pagar su coste).",
+ "cartas": {
+  "0198": {
+   "nombre": "Ragnarok",
+   "texto": "Si todos los Aliados que controlas son de la misma Raza, Baraja todos los Aliados en juego. Cada jugador muestra cartas de la parte superior de su Castillo hasta mostrar dos Aliados de coste 2 o menos, pone uno al azar en su mano, juega el otro sin pagar su coste y Baraja el resto.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "op": "si",
+      "condicion": {
+       "tipo": "aliados_misma_raza"
+      },
+      "entonces": [
+       {
+        "v": "barajar",
+        "params": {
+         "objetivo": "en_juego",
+         "filtro": "aliado",
+         "todas": true
+        }
+       }
+      ]
+     },
+     {
+      "v": "revelar_repartir",
+      "params": {
+       "de": "propio",
+       "n": 2,
+       "filtro": "aliado_coste_2_o_menos",
+       "destino": "mano",
+       "jugar_resto_sin_coste": true,
+       "al_azar": true,
+       "barajar_resto": true,
+       "motivo": "ragnarok_reparto"
+      }
+     },
+     {
+      "v": "revelar_repartir",
+      "params": {
+       "de": "oponente",
+       "n": 2,
+       "filtro": "aliado_coste_2_o_menos",
+       "destino": "mano",
+       "jugar_resto_sin_coste": true,
+       "al_azar": true,
+       "barajar_resto": true,
+       "motivo": "ragnarok_reparto"
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.FILTRO + D.MOSTRAR): al resolver, si todos los Aliados que controlas comparten al menos una Raza (`aliados_misma_raza`; con cero Aliados no se cumple, AMB-125), se Barajan TODOS los Aliados en juego de ambos jugadores (`barajar` con `todas`). Despues cada jugador, primero el controlador y luego su rival, muestra de su Castillo hasta DOS Aliados de coste 2 o menos (`revelar_repartir`), pone uno elegido con el RNG determinista en su Mano, juega el otro sin pagar su coste impreso y Baraja el resto."
+  }
+ }
+}

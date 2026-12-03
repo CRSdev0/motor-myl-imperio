@@ -1,0 +1,92 @@
+{
+ "_nota": "F4 oleada 3 / D.MOMENTOS: #106 Cuarto Sello.",
+ "cartas": {
+  "0106": {
+   "nombre": "Cuarto Sello",
+   "texto": "Puedes jugarlo al comienzo de cualquier Fase.\nBusca un Sello en tu Castillo y ponlo en tu mano.\nDestruye hasta una carta de coste 4 o menos.\nPuedes pagar un Oro y Descartarlo para que un Aliado pierda su habilidad y 4 de Fuerza por el turno. Roba dos cartas.",
+   "resolucion_talisman": {
+    "momentos": [
+     "cualquier_fase"
+    ],
+    "programa": [
+     {
+      "v": "buscar",
+      "params": {
+       "n": 1,
+       "origen": "castillo_propio",
+       "destino": "mano",
+       "filtro": "nombre_sello"
+      }
+     },
+     {
+      "v": "destruir",
+      "params": {
+       "n": 1,
+       "hasta": true,
+       "filtro": "coste_4_o_menos",
+       "a": "todos"
+      }
+     }
+    ],
+    "objetivos_declaracion": []
+   },
+   "activadas": [
+    {
+     "clave": "activada:cuarto_sello_paga_y_descarta",
+     "texto": "Puedes pagar un Oro y Descartarlo para que un Aliado pierda su habilidad y 4 de Fuerza por el turno. Roba dos cartas.",
+     "zona": "mano",
+     "coste": {
+      "tipo": "accion",
+      "accion": "descartar",
+      "fuente": true,
+      "oro": 1
+     },
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "perder_habilidad",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "duracion": "fin_de_turno"
+       }
+      },
+      {
+       "v": "modificar_fuerza",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "n": 4,
+        "signo": "pierde",
+        "duracion": "turno"
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.MOMENTOS/D.RESP): jugable al comienzo de cualquier Fase (`momentos: cualquier_fase`); al resolver, busca un Sello en tu Castillo a la mano y Destruye hasta una carta de coste <=4; ademas, desde la Mano, puedes pagar 1 Oro y Descartarlo para que un Aliado pierda su habilidad y 4 de Fuerza por el turno y Robar dos (AMB-094)."
+  }
+ }
+}

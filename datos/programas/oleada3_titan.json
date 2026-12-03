@@ -1,0 +1,68 @@
+{
+ "_nota": "F4 oleada 3 / D.CANT: #164 Titan Abismal (jugar un Titan del Cementerio con descuento y aura de Fuerza/coste a los demas Titanes).",
+ "cartas": {
+  "0164": {
+   "nombre": "Titán Abismal",
+   "texto": "Furia. Cuando entra en juego, juega una carta Titán de tu Cementerio reduciendo su coste en un Oro, hasta un mínimo de 1. Tus demás Aliados Titán ganan 1 de Fuerza y aumentan su coste en un Oro en juego.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:titan_abismal_juega_titan_del_cementerio",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "jugar",
+        "origen": "cementerio_propio",
+        "filtro": "nombre_titan",
+        "autorizar_jugar_desde_origen": true,
+        "reduccion_coste": {
+         "cantidad": 1,
+         "minimo": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:titan_abismal_otros_titanes",
+     "texto": "Tus demas Aliados Titan ganan 1 de Fuerza y aumentan su coste en un Oro en juego.",
+     "ambito": "aliados_propios",
+     "excluye_fuente": true,
+     "filtro": {
+      "nombre": "titan"
+     },
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": 1
+      }
+     ]
+    }
+   ],
+   "modificadores_coste": [
+    {
+     "clave": "cont:titan_abismal_otros_titanes_coste",
+     "texto": "Tus demas Aliados Titan aumentan su coste en un Oro en juego.",
+     "aplica": "en_juego",
+     "efecto": "aumentar",
+     "n": 1,
+     "objetivo": {
+      "quien": "propias",
+      "tipo": "aliado",
+      "filtro": "nombre_titan",
+      "excluir_fuente": true
+     }
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CANT/D.COSTE): Furia (impresa); al entrar juega una carta Titan de tu Cementerio con -1 Oro (minimo 1) (`buscar` `destino: jugar` desde `cementerio_propio` con `reduccion_coste`); y tus DEMAS Aliados Titan ganan 1 de Fuerza (continua `aliados_propios` con filtro `nombre_titan` y `excluye_fuente`) y aumentan su coste en un Oro en juego (`modificadores_coste` con `aplica: en_juego`)."
+  }
+ }
+}

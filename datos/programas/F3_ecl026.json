@@ -1,0 +1,106 @@
+{
+ "cartas": {
+  "0151": {
+   "nombre": "Azi Demoniaco",
+   "texto": "Única. Una vez en tu turno, convierte este Aliado hasta tu próximo turno en un Oro con la habilidad “No puede salir del juego. En tu Fase Final, Baraja o Destierra una carta de un Cementerio.” y ponlo en tu Oro Pagado.",
+   "activadas": [
+    {
+     "clave": "activada:azi_demoniaco_convierte_en_oro",
+     "texto": "Una vez en tu turno, convierte este Aliado hasta tu próximo turno en un Oro con la habilidad «No puede salir del juego. En tu Fase Final, Baraja o Destierra una carta de un Cementerio.» y ponlo en tu Oro Pagado.",
+     "limite": "en_tu_turno",
+     "una_vez_por_turno": true,
+     "requiere_tipo": "aliado",
+     "programa": [
+      {
+       "v": "convertir",
+       "params": {
+        "carta": "fuente",
+        "a": "oro",
+        "duracion": "proximo_turno",
+        "habilidad": "no_sale_y_fase_final",
+        "zona": "oro_pagado"
+       }
+      }
+     ]
+    }
+   ],
+   "concedidas": {
+    "no_sale_y_fase_final": {
+     "texto": "No puede salir del juego. En tu Fase Final, Baraja o Destierra una carta de un Cementerio.",
+     "restricciones": [
+      {
+       "clave": "restr:azi_no_puede_salir",
+       "texto": "No puede salir del juego.",
+       "objetivo": "propia",
+       "prohibe": "salir_del_juego"
+      }
+     ],
+     "programa": [
+      {
+       "evento": "fase_final",
+       "turno": "propio",
+       "clave": "fase_final:azi_baraja_o_destierra",
+       "modos_declaracion": [
+        {
+         "id": "barajar",
+         "objetivos_declaracion": [
+          {
+           "clave": "carta_cementerio",
+           "clase": "carta",
+           "zonas": [
+            "cementerio"
+           ],
+           "de": "cualquiera",
+           "filtro": "todo",
+           "n": 1,
+           "minimo": 1
+          }
+         ],
+         "pasos": [
+          {
+           "v": "barajar",
+           "params": {
+            "carta": {
+             "ref": "carta_cementerio"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "id": "desterrar",
+         "objetivos_declaracion": [
+          {
+           "clave": "carta_cementerio",
+           "clase": "carta",
+           "zonas": [
+            "cementerio"
+           ],
+           "de": "cualquiera",
+           "filtro": "todo",
+           "n": 1,
+           "minimo": 1
+          }
+         ],
+         "pasos": [
+          {
+           "v": "desterrar",
+           "params": {
+            "carta": {
+             "ref": "carta_cementerio"
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (ECL-026): activada de conversión temporal en Oro Pagado (requiere_tipo aliado, P1) con la habilidad concedida «No puede salir del juego» (restricción propia, P2) y la disparada de tu Fase Final (Baraja o Destierra una carta de un Cementerio, modo elegido en el Paso A). Única es una palabra clave de texto_flags."
+  }
+ }
+}

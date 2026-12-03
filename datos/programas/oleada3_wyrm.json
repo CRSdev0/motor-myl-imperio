@@ -1,0 +1,59 @@
+{
+ "_nota": "F4 oleada 3 / D.TRIGMOV: #179 Wyrm de la Plaga (ETB condicionado a siete Oros y disparada por la entrada de Oros propios).",
+ "cartas": {
+  "0179": {
+   "nombre": "Wyrm de la Plaga",
+   "texto": "Única. Furia. \nCuando entra en juego, si controlas siete o más Oros, tu oponente Bota una carta por cada Oro en juego. \nCuando un Oro entre en juego bajo tu control, tu oponente Bota dos cartas. Puedes utilizar esta habilidad más de una vez por turno.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:wyrm_siete_oros_bota_por_oro_en_juego",
+     "op": "secuencia",
+     "condiciones": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "oro",
+       "n": 7
+      }
+     ],
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "a": "rival",
+        "n": {
+         "tipo": "conteo",
+         "filtro": "oro",
+         "a": "ambos"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "evento": "entrada",
+     "clave": "entrada:wyrm_oro_propio_bota_dos",
+     "cuando": {
+      "jugador": "propio",
+      "filtro": "oro"
+     },
+     "frecuencia_entrada": "por_carta",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "botar",
+       "params": {
+        "n": 2,
+        "a": "rival"
+       }
+      }
+     ],
+     "una_vez_por_turno": false
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.TRIGMOV/D.CANT): Unica y Furia (impresas); al entrar, si controlas siete o mas Oros, el oponente Bota una carta por cada Oro EN JUEGO de ambos jugadores (`conteo` con `a: ambos`); y cuando un Oro entra en juego bajo tu control, el oponente Bota dos cartas (`evento: entrada` con `cuando: {jugador: propio, tipos: [oro]}`, sin limite por turno)."
+  }
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "_nota": "F4 oleada 3 / D.COSTE: #139 Rito del Bandido (reduccion propia por Bandidos, recargo temporal al oponente y activada desde el Cementerio).",
+ "cartas": {
+  "0139": {
+   "nombre": "Rito del Bandido",
+   "texto": "Reduce su coste en un Oro por cada Bandido que controles, hasta un mínimo de 1. A tu oponente le cuesta un Oro adicional jugar Talismanes y disparar habilidades este turno. Puedes Desterrarlo de tu Cementerio y pagar un Oro para Barajar un Aliado de coste 2 o menos.",
+   "coste_propio": [
+    {
+     "clave": "coste:rito_bandido_por_bandido",
+     "efecto": "reducir",
+     "n": 1,
+     "minimo": 1,
+     "por_cada": {
+      "contar": "controladas_filtro",
+      "filtro": "nombre_bandido"
+     }
+    }
+   ],
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "modificar_coste",
+      "params": {
+       "tipo": "Talisman",
+       "n": 1,
+       "ambito": "rival",
+       "aplica": "jugar",
+       "duracion": "turno"
+      }
+     },
+     {
+      "v": "modificar_coste",
+      "params": {
+       "tipo": "cualquiera",
+       "n": 1,
+       "ambito": "rival",
+       "aplica": "disparar",
+       "duracion": "turno"
+      }
+     }
+    ]
+   },
+   "activadas": [
+    {
+     "clave": "activada:rito_bandido_barajar_aliado_2",
+     "texto": "Puedes Desterrarlo de tu Cementerio y pagar un Oro para Barajar un Aliado de coste 2 o menos.",
+     "zona": "cementerio",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true,
+      "oro": 1
+     },
+     "programa": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 1,
+        "objetivo": "en_juego",
+        "filtro": "aliado_coste_2_o_menos"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (dictamen 2026-11-07): reduce su coste por Bandido con minimo 1; el oponente paga +1 Oro al jugar Talismanes y +1 al DISPARAR habilidades (incluidas las gratuitas; no a las activadas). En una disparada obligatoria el pago se exige si es legal; si no puede pagarse, la habilidad no se utiliza. Ademas, desde el Cementerio puede desterrarse pagando un Oro para barajar un Aliado de coste 2 o menos."
+  }
+ }
+}

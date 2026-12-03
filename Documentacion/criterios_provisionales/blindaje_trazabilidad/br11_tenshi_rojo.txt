@@ -1,0 +1,59 @@
+FFFFFF
+======================================================================
+FAIL: test_br11_texto_279_destinos_mixtos_ambos_ordenes (__main__.BR11Diagnostico.test_br11_texto_279_destinos_mixtos_ambos_ordenes) (oro_primero=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 708, in test_br11_texto_279_destinos_mixtos_ambos_ordenes
+    self.assertIs(arma.zona, Zone.MANO)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <Zone.CASTILLO: 'Castillo'> is not <Zone.MANO: 'Mano'>
+
+======================================================================
+FAIL: test_br11_texto_279_destinos_mixtos_ambos_ordenes (__main__.BR11Diagnostico.test_br11_texto_279_destinos_mixtos_ambos_ordenes) (oro_primero=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 709, in test_br11_texto_279_destinos_mixtos_ambos_ordenes
+    self.assertEqual(len(eventos(game, "barajar_castillo")), 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_br11_tenshi_jugada_cierra_antes_de_etb (__main__.BR11Diagnostico.test_br11_tenshi_jugada_cierra_antes_de_etb) (actor=0, orden=(25, 43))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 750, in test_br11_tenshi_jugada_cierra_antes_de_etb
+    self.assertIs(arma.zona, Zone.MANO)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <Zone.CASTILLO: 'Castillo'> is not <Zone.MANO: 'Mano'>
+
+======================================================================
+FAIL: test_br11_tenshi_jugada_cierra_antes_de_etb (__main__.BR11Diagnostico.test_br11_tenshi_jugada_cierra_antes_de_etb) (actor=0, orden=(43, 25))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 751, in test_br11_tenshi_jugada_cierra_antes_de_etb
+    self.assertIs(fuente.zona, Zone.CEMENTERIO)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <Zone.DESTIERRO: 'Destierro'> is not <Zone.CEMENTERIO: 'Cementerio'>
+
+======================================================================
+FAIL: test_br11_tenshi_jugada_cierra_antes_de_etb (__main__.BR11Diagnostico.test_br11_tenshi_jugada_cierra_antes_de_etb) (actor=1, orden=(25, 43))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 750, in test_br11_tenshi_jugada_cierra_antes_de_etb
+    self.assertIs(arma.zona, Zone.MANO)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <Zone.CASTILLO: 'Castillo'> is not <Zone.MANO: 'Mano'>
+
+======================================================================
+FAIL: test_br11_tenshi_jugada_cierra_antes_de_etb (__main__.BR11Diagnostico.test_br11_tenshi_jugada_cierra_antes_de_etb) (actor=1, orden=(43, 25))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 751, in test_br11_tenshi_jugada_cierra_antes_de_etb
+    self.assertIs(fuente.zona, Zone.CEMENTERIO)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <Zone.DESTIERRO: 'Destierro'> is not <Zone.CEMENTERIO: 'Cementerio'>
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.024s
+
+FAILED (failures=6)

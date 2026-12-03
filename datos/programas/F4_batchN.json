@@ -1,0 +1,214 @@
+{
+ "_nota": "F4 lote N (2026-11-04): cierre de #188 Hacha de Seth y #204 Tunel de Madriguera. Extensiones: #188 completa la segunda activada «buscar en cada Castillo dos cartas» con dos busquedas (una por Castillo) y el reparto elegido en la resolucion; #204 anade la condicion de juego (controlar dos o mas Aliados y/o Totem) y la activada de Fase Final (Robar una carta o que el oponente Bote tres). #229 y #247 viven en sus fragmentos de origen (F4_miguel.json y oleada3_dano.json) porque ya tenian extension.",
+ "cartas": {},
+ "extensiones": {
+  "0188": {
+   "activadas": [
+    {
+     "clave": "activada:hacha_seth_barajar_coste_2_o_menos",
+     "texto": "En tu Vigilia, una vez por turno, puedes Barajar una carta de coste 2 o menos.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "carta_coste_2_o_menos",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "coste_2_o_menos",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": {
+         "ref": "carta_coste_2_o_menos"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "clave": "activada:hacha_seth_buscar_en_cada_castillo",
+     "texto": "En tu Vigilia, una vez por turno, puedes buscar en cada Castillo dos cartas. Pon una en el Cementerio y la otra en la mano o Destierro.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "op": "elegir_entre",
+       "clave": "hacha_seth_reparto",
+       "texto": "elige qué carta va al Cementerio y cuál a la mano o al Destierro",
+       "opciones": [
+        {
+         "clave": "propio_cementerio_rival_mano",
+         "pasos": [
+          {
+           "v": "buscar",
+           "params": {
+            "n": 1,
+            "castillo": "propio",
+            "destino": "cementerio"
+           }
+          },
+          {
+           "v": "buscar",
+           "params": {
+            "n": 1,
+            "castillo": "rival",
+            "destino": "mano",
+            "mano_de_su_dueno": true
+           }
+          }
+         ]
+        },
+        {
+         "clave": "propio_cementerio_rival_destierro",
+         "pasos": [
+          {
+           "v": "buscar",
+           "params": {
+            "n": 1,
+            "castillo": "propio",
+            "destino": "cementerio"
+           }
+          },
+          {
+           "v": "buscar",
+           "params": {
+            "n": 1,
+            "castillo": "rival",
+            "destino": "destierro"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "rival_cementerio_propio_mano",
+         "pasos": [
+          {
+           "v": "buscar",
+           "params": {
+            "n": 1,
+            "castillo": "rival",
+            "destino": "cementerio"
+           }
+          },
+          {
+           "v": "buscar",
+           "params": {
+            "n": 1,
+            "castillo": "propio",
+            "destino": "mano"
+           }
+          }
+         ]
+        },
+        {
+         "clave": "rival_cementerio_propio_destierro",
+         "pasos": [
+          {
+           "v": "buscar",
+           "params": {
+            "n": 1,
+            "castillo": "rival",
+            "destino": "cementerio"
+           }
+          },
+          {
+           "v": "buscar",
+           "params": {
+            "n": 1,
+            "castillo": "propio",
+            "destino": "destierro"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote N, AMB-185): continua del portador (+2 de Fuerza) y dos activadas de Vigilia, una vez por turno cada una. La primera Baraja una carta de coste 2 o menos EN JUEGO (ECL-012 Q1; coste en juego, CP-044). La segunda busca UNA carta en el Castillo propio y UNA en el del rival (dos en total, AMB-185) y reparte: una al Cementerio de su dueño y la otra a la mano de su dueño o al Destierro, con la asignación elegida al resolver (`elegir_entre`, cuatro repartos)."
+  },
+  "0204": {
+   "condicion_jugar": {
+    "tipo": "controlas_tipos",
+    "tipos": [
+     "aliado",
+     "totem"
+    ],
+    "n": 2
+   },
+   "activadas": [
+    {
+     "clave": "activada:tunel_buscar_arma_o_totem",
+     "texto": "En tu Vigilia, una vez por turno, puedes buscar un Arma o Tótem en tu Castillo y ponerlo en tu mano.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "programa": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "mano",
+        "filtro": "arma_o_totem"
+       }
+      }
+     ]
+    },
+    {
+     "clave": "activada:tunel_fase_final_robar_o_botar",
+     "texto": "En tu Fase Final, puedes Robar una carta o hacer que tu oponente Bote tres cartas.",
+     "momentos": [
+      "fase_final_propia"
+     ],
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "robar",
+       "texto": "Robar una carta",
+       "programa": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 1
+         }
+        }
+       ]
+      },
+      {
+       "id": "botar",
+       "texto": "El oponente Bota tres cartas",
+       "programa": [
+        {
+         "v": "botar",
+         "params": {
+          "n": 3,
+          "a": "rival"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (dictamen 2026-11-06): «Solo puedes jugarlo si controlas dos o mas Aliados y/o Totem» exige DOS cartas en total entre ambos tipos (2 Aliados, 2 Totems o 1 de cada uno) y se comprueba al ofrecer y al declarar la jugada; no se revalida al resolver. Las dos activadas (Vigilia y Fase Final) estan conectadas."
+  }
+ }
+}

@@ -1,0 +1,118 @@
+{
+ "_nota": "F4 oleada 3 / D.REST: #299 Angel Miguel, el Protector (reparto de Cementerios y supresion de ETB rivales condicionada a Totem).",
+ "cartas": {
+  "0299": {
+   "nombre": "Ángel Miguel, el Protector",
+   "texto": "Indestructible.\nCuando entra en juego o bloquee, Baraja y/o Destierra hasta seis cartas de los Cementerios.\nSi controlas o jugaste Tótem en tu turno anterior, los Aliados oponentes de coste 2 o menos no disparan sus habilidades al entrar en juego.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:miguel_reparte_cementerios",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "repartir",
+       "n": 6,
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "evento": "bloqueo",
+     "clave": "bloqueo:miguel_reparte_cementerios",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "repartir",
+       "n": 6,
+       "zonas": [
+        "cementerio"
+       ],
+       "verbos": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": 1,
+          "objetivo": "cementerio"
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 1,
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:miguel_sin_etb_totem_controlado",
+     "texto": "Si controlas un Totem, los Aliados oponentes de coste 2 o menos no disparan sus habilidades al entrar en juego.",
+     "objetivo": "aliado",
+     "prohibe": "disparar",
+     "alcance": "oponente",
+     "filtro": {
+      "coste_max": 2
+     },
+     "solo_evento": "etb",
+     "condiciones": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "totem",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "clave": "restr:miguel_sin_etb_totem_turno_anterior",
+     "texto": "Si jugaste un Totem en tu turno anterior, los Aliados oponentes de coste 2 o menos no disparan sus habilidades al entrar en juego.",
+     "objetivo": "aliado",
+     "prohibe": "disparar",
+     "alcance": "oponente",
+     "filtro": {
+      "coste_max": 2
+     },
+     "solo_evento": "etb",
+     "condiciones": [
+      {
+       "tipo": "historial",
+       "turno": "anterior_propio",
+       "evento": "jugada",
+       "tipo_carta": "totem",
+       "min": 1
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.REST/D.CANT): Indestructible (impresa); al entrar o bloquear, Baraja y/o Destierra hasta seis cartas de los Cementerios (`repartir`); y si controlas un Totem o jugaste uno en tu turno anterior, los Aliados oponentes de coste 2 o menos no disparan sus habilidades AL ENTRAR EN JUEGO (restricciones `prohibe: disparar` con `solo_evento: etb`, `alcance: oponente` y filtro de coste)."
+  }
+ }
+}

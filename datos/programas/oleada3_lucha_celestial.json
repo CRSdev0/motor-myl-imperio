@@ -1,0 +1,96 @@
+{
+ "_nota": "F4 oleada 3 / D.CONVERTIR: #288 Lucha Celestial (convierte hasta dos cartas propias en Totem con la habilidad concedida Indesterrable + activada de barajar por Totem; continua desde el Cementerio que resta 1 de Fuerza a los Aliados con 2+ Totems).",
+ "cartas": {
+  "0288": {
+   "nombre": "Lucha Celestial",
+   "texto": "Convierte hasta dos cartas que controles en Tótem y ganan la habilidad “Indesterrable. Una vez por turno, Baraja una carta de tu Cementerio por cada Tótem que controles y tu oponente Bota una carta”. Si está en tu Cementerio y controlas dos o más Tótem, los Aliados pierden 1 de Fuerza.",
+   "concedidas": {
+    "lucha_indesterrable": {
+     "texto": "Indesterrable. Una vez por turno, Baraja una carta de tu Cementerio por cada Tótem que controles y tu oponente Bota una carta.",
+     "keywords": [
+      "indesterrable"
+     ],
+     "activadas": [
+      {
+       "clave": "activada:lucha_barajar_por_totem",
+       "texto": "Una vez por turno, Baraja una carta de tu Cementerio por cada Tótem que controles y tu oponente Bota una carta.",
+       "una_vez_por_turno": true,
+       "programa": [
+        {
+         "v": "barajar",
+         "params": {
+          "n": {
+           "tipo": "conteo",
+           "zona": "en_juego",
+           "a": "propio",
+           "filtro": "totem"
+          },
+          "objetivo": "cementerio",
+          "de": "propio"
+         }
+        },
+        {
+         "v": "botar",
+         "params": {
+          "n": 1,
+          "a": "rival"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "resolucion_talisman": {
+    "objetivos_declaracion": [
+     {
+      "clave": "cartas",
+      "clase": "carta",
+      "zonas": [
+       "en_juego"
+      ],
+      "de": "propio",
+      "n": 2,
+      "minimo": 0
+     }
+    ],
+    "programa": [
+     {
+      "v": "convertir",
+      "params": {
+       "carta": {
+        "ref": "cartas"
+       },
+       "a": "totem",
+       "habilidad": "lucha_indesterrable"
+      }
+     }
+    ]
+   },
+   "continuas": [
+    {
+     "clave": "cont:lucha_celestial_cementerio_menos1",
+     "texto": "Si está en tu Cementerio y controlas dos o más Tótem, los Aliados pierden 1 de Fuerza.",
+     "ambito": "aliados_todos",
+     "zona": "cementerio",
+     "condiciones": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "totem",
+       "n": 2
+      }
+     ],
+     "efectos": [
+      {
+       "tipo": "fuerza",
+       "valor": -1
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.CONVERTIR/D.KWTEMP): al resolver, declaras hasta dos cartas propias en juego y se convierten en Totem con la habilidad CONCEDIDA `lucha_indesterrable` (Indesterrable + activada una vez por turno que Baraja una carta del Cementerio por cada Totem propio y hace Botar una al oponente). Si esta en tu Cementerio y controlas 2+ Totem, los Aliados pierden 1 de Fuerza (continua con `zona: cementerio`)."
+  }
+ }
+}

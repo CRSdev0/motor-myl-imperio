@@ -1,0 +1,297 @@
+{
+ "cartas": {
+  "0208": {
+   "nombre": "Camino del Inca",
+   "texto": "Sólo puedes controlar una copia de esta carta.\nMientras esté en tu Reserva, jugar cartas sin pagar su coste cuesta un Oro adicional.",
+   "programa": [],
+   "limites": [
+    {
+     "tipo": "controlar_copias"
+    }
+   ],
+   "modificadores_coste": [
+    {
+     "clave": "continua:camino_inca_recargo_sin_pagar",
+     "texto": "Mientras esté en tu Reserva, jugar cartas sin pagar su coste cuesta un Oro adicional.",
+     "aplica": "jugar",
+     "efecto": "aumentar",
+     "n": 1,
+     "jugada": "sin_pagar_coste",
+     "zonas": [
+      "reserva_oro"
+     ],
+     "objetivo": {
+      "quien": "todas"
+     }
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: «Sólo puedes controlar una copia» (limite controlar_copias) y el recargo de un Oro adicional (B2) a toda jugada que no paga su coste impreso (efecto o coste alternativo), mientras esté en la Reserva. Alcance «cada jugador» por el Glosario 08:230-232 (sin sujeto, afecta a cada jugador por separado); el recargo no «limpia» la jugada: sigue contando como jugada sin pagar su coste (#116, #211)."
+  },
+  "0211": {
+   "nombre": "Santa Diestra",
+   "texto": "Puedes Desterrar este Oro para Anular una carta jugada sin pagar su coste.",
+   "programa": [],
+   "activadas": [
+    {
+     "clave": "activada:santa_diestra_anula_sin_pagar",
+     "texto": "Puedes Desterrar este Oro para Anular una carta jugada sin pagar su coste.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "respuesta": {
+      "categoria": "anular",
+      "sin_pagar_coste": true
+     },
+     "programa": [
+      {
+       "v": "anular"
+      }
+     ],
+     "requiere_tipo": "oro"
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: activada de respuesta (Paso D) que anula la jugada de la ventana solo si no pagó su coste impreso (efecto «sin pagar su coste» o coste alternativo de Azazel, ECL-009 D7.4); el coste es Desterrar este Oro desde la Reserva."
+  },
+  "0247": {
+   "nombre": "Nefandos",
+   "texto": "Furia. Exhumar.\nCuando entra en juego, puedes jugar un Aliado de coste 2 o menos desde tu mano o Cementerio sin pagar su coste.\nTus demás Aliados no pueden ser Desterrados y hacen daño de combate al Destierro.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:nefandos_juega_aliado_coste_2",
+     "opcional": true,
+     "modos_declaracion": [
+      {
+       "id": "mano",
+       "pasos": [
+        {
+         "v": "jugar",
+         "params": {
+          "origen": "mano",
+          "filtro": "aliado_coste_2_o_menos",
+          "sin_coste": true
+         }
+        }
+       ]
+      },
+      {
+       "id": "cementerio",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "propio",
+         "filtro": "aliado_coste_2_o_menos",
+         "n": 1,
+         "jugable": {
+          "sin_coste": true
+         }
+        }
+       ],
+       "pasos": [
+        {
+         "v": "jugar",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          },
+          "sin_coste": true
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "restricciones": [
+    {
+     "clave": "restr:nefandos_demas_aliados_no_desterrados",
+     "texto": "Tus demás Aliados no pueden ser Desterrados.",
+     "objetivo": "aliado",
+     "prohibe": "ser_desterrado",
+     "alcance": "controlador",
+     "excluye_fuente": true,
+     "condiciones": []
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote N): Furia y Exhumar impresas; ETB opcional que juega un Aliado de coste 2 o menos desde la Mano o el Cementerio sin pagar su coste (dos modos declarados en el Paso A); «Tus demás Aliados no pueden ser Desterrados» (restricción `ser_desterrado` con `excluye_fuente`, alcance del controlador) y «hacen daño de combate al Destierro» (continua `dano_combate` con `destino: destierro`, `excluye_fuente`)."
+  },
+  "0245": {
+   "nombre": "Custodios",
+   "texto": "Furia. Imbloqueable.\nCuando entra en juego, puedes jugar un Arma de coste 2 o menos desde tu mano o Cementerio sin pagar su coste. \nUna vez por turno, puedes Barajar un Arma que controles o de tu mano para prevenir un efecto que fuera a afectar una de tus cartas.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:custodios_juega_arma_coste_2",
+     "opcional": true,
+     "modos_declaracion": [
+      {
+       "id": "mano",
+       "pasos": [
+        {
+         "v": "jugar",
+         "params": {
+          "origen": "mano",
+          "filtro": "arma_coste_2_o_menos",
+          "sin_coste": true
+         }
+        }
+       ]
+      },
+      {
+       "id": "cementerio",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "propio",
+         "filtro": "arma_coste_2_o_menos",
+         "n": 1,
+         "jugable": {
+          "sin_coste": true
+         }
+        }
+       ],
+       "pasos": [
+        {
+         "v": "jugar",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          },
+          "sin_coste": true
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Conectada solo la clausula ETB (jugar un Arma de coste 2 o menos desde la mano o el Cementerio sin pagar su coste; Furia e Imbloqueable son palabras clave). Falta «Una vez por turno, puedes Barajar un Arma… para prevenir un efecto» (Prevenir, F3 etapa 8)."
+  },
+  "0094": {
+   "nombre": "Juramento",
+   "texto": "Juega un Aliado de coste 2 o menos desde un Cementerio sin pagar su coste. Puedes Desterrarlo de tu Cementerio y pagar un Oro para buscar hasta dos cartas de distinto nombre en el Castillo oponente y Desterrarlas.",
+   "programa": [],
+   "resolucion_talisman": {
+    "objetivos_declaracion": [
+     {
+      "clave": "aliado",
+      "clase": "carta",
+      "zonas": [
+       "cementerio"
+      ],
+      "de": "cualquiera",
+      "filtro": "aliado_coste_2_o_menos",
+      "n": 1,
+      "jugable": {
+       "sin_coste": true
+      }
+     }
+    ],
+    "programa": [
+     {
+      "v": "jugar",
+      "params": {
+       "carta": {
+        "ref": "aliado"
+       },
+       "sin_coste": true
+      }
+     }
+    ]
+   },
+   "activadas": [
+    {
+     "clave": "activada:juramento_busca_y_destierra",
+     "zona": "cementerio",
+     "texto": "Puedes Desterrarlo de tu Cementerio y pagar un Oro para buscar hasta dos cartas de distinto nombre en el Castillo oponente y Desterrarlas.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true,
+      "oro": 1
+     },
+     "programa": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 2,
+        "castillo": "rival",
+        "destino": "destierro",
+        "hasta": true,
+        "filtro": "distinto_nombre_entre_ellas"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: Talisman que juega un Aliado de coste 2 o menos desde un Cementerio sin pagar su coste (el jugador elige cualquiera de los dos; no es Exhumar, CP-067), y activada desde el Cementerio propio (Desterrar esta carta + 1 Oro) que busca hasta dos cartas de distinto nombre en el Castillo oponente y las Destierra. «Desterrarlo» se lee como la propia carta (concuerda en genero con Juramento; DUDA registrada en F3_etapa_5)."
+  }
+ },
+ "extensiones": {
+  "0133": {
+   "limites": [
+    {
+     "tipo": "jugar_por_turno"
+    }
+   ],
+   "completo_carta": true,
+   "pendiente": "Carta completa: coste alternativo «Botar dos cartas» (datos/costes_alternativos.json; se ofrece como Action.jugar(sin_coste=True) y cuenta como jugada sin pagar su coste, ECL-009 D7.4), límite de un Azazel por turno (jugar_por_turno) y ETB que Destierra una carta del fondo del Castillo oponente."
+  },
+  "0116": {
+   "programa": [
+    {
+     "evento": "jugada_sin_coste",
+     "clave": "sg:segunda_jugada_gratis",
+     "minimo": 2,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "poner_en_oro_pagado",
+       "params": {
+        "carta": "fuente",
+        "n": 1,
+        "desde": "mano_o_cementerio"
+       }
+      }
+     ],
+     "desde_zonas": [
+      "Mano",
+      "Cementerio"
+     ],
+     "opcional": true,
+     "jugador_que_juega": "rival"
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: disparada opcional («puedes») en el Paso C de la segunda jugada del oponente sin pagar el coste impreso (solo cuentan las del rival: «tu oponente»), desde la Mano o el Cementerio, y las dos restricciones continuas (no reducir costes; no más de una jugada sin pagar su coste por turno), solo mientras está en la mesa."
+  },
+  "0174": {
+   "pendiente": "Completa (F4 D.MOMENTOS/D.CONTRA): se juega al comienzo de cualquier Fase mediante la ventana de fase; las tres prohibiciones (generar Oro, reducir costes, jugar sin pagar) y la inmunidad paraguas alcanzan a ambos jugadores, incluida la perdida de habilidad, anular y cancelar mientras esta en juego. AMB-137. AMB-138.",
+   "momentos_jugar": [
+    "cualquier_fase"
+   ],
+   "completo_carta": true
+  }
+ }
+}

@@ -1,0 +1,163 @@
+{
+ "_nota": "F4 oleada 3 / D.REST: #258 Ciudad de los Cesares (barajado y robo al entrar/salir y activada modal Anular/Desterrar).",
+ "cartas": {
+  "0258": {
+   "nombre": "Ciudad de los Césares",
+   "texto": "Cuando entra o sale del juego, Baraja hasta una carta oponente de coste 3 o menos y Roba dos cartas.\nUna vez por turno, puedes Barajar una carta de tu mano para Anular o Desterrar una carta de coste 1 o menos, o pagar un Oro para Anular una carta de coste 2 o más.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:cesares_baraja_y_roba",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 1,
+        "objetivo": "en_juego",
+        "hasta": true,
+        "filtro": "coste_3_o_menos",
+        "controlador": "oponente"
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    },
+    {
+     "evento": "salida",
+     "clave": "salida:cesares_baraja_y_roba",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 1,
+        "objetivo": "en_juego",
+        "hasta": true,
+        "filtro": "coste_3_o_menos",
+        "controlador": "oponente"
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:cesares_anular_o_desterrar",
+     "texto": "Una vez por turno, puedes Barajar una carta de tu mano para Anular o Desterrar una carta de coste 1 o menos, o pagar un Oro para Anular una carta de coste 2 o mas.",
+     "una_vez_por_turno": true,
+     "opciones": [
+      {
+       "id": "barajar_y_anular",
+       "coste": {
+        "tipo": "accion",
+        "accion": "barajar",
+        "n": 1,
+        "zona": "mano"
+       },
+       "respuesta": {
+        "categoria": "anular"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "jugada_en_curso",
+         "de": "cualquiera",
+         "filtro": "coste_1_o_menos",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "anular",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "barajar_y_desterrar",
+       "coste": {
+        "tipo": "accion",
+        "accion": "barajar",
+        "n": 1,
+        "zona": "mano"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "coste_1_o_menos",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "desterrar",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "oro_y_anular",
+       "coste": {
+        "tipo": "oro",
+        "n": 1
+       },
+       "respuesta": {
+        "categoria": "anular"
+       },
+       "objetivos_declaracion": [
+        {
+         "clave": "carta",
+         "clase": "jugada_en_curso",
+         "de": "cualquiera",
+         "filtro": "coste_2_o_mas",
+         "n": 1,
+         "minimo": 1
+        }
+       ],
+       "programa": [
+        {
+         "v": "anular",
+         "params": {
+          "carta": {
+           "ref": "carta"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.REST/D.COSTE): al entrar o salir, Baraja hasta una carta oponente de coste 3 o menos en juego y Roba dos; y activada 1/turno con tres opciones: barajar una carta de tu Mano para Anular (respuesta) o Desterrar una carta de coste 1 o menos, o pagar un Oro para Anular una de coste 2 o mas."
+  }
+ }
+}

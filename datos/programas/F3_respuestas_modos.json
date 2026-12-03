@@ -1,0 +1,162 @@
+{
+ "cartas": {
+  "0041": {
+   "nombre": "Visión de Enoc",
+   "texto": "Única. Cuando se resuelva, Barájalo en tu Castillo. Anula un Talismán de coste 2 o menos o prevén que un Aliado sea afectado por un efecto oponente. Cuando Botes esta carta por daño, puedes Barajar hasta cinco cartas de los Cementerios.",
+   "resolucion_talisman": {
+    "destino_final": "barajar_castillo",
+    "modos_declaracion": [
+     {
+      "id": "anular",
+      "respuesta": {
+       "categoria": "anular"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "j",
+        "clase": "jugada_en_curso",
+        "de": "cualquiera",
+        "filtro": "talisman_coste_2_o_menos"
+       }
+      ],
+      "programa": [
+       {
+        "v": "anular",
+        "params": {
+         "carta": {
+          "ref": "j"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "prevenir",
+      "respuesta": {
+       "categoria": "prevenir"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "objeto",
+        "clase": "accion_prevenible",
+        "de": "cualquiera",
+        "n": 1,
+        "filtro": "aliado"
+       }
+      ],
+      "programa": [
+       {
+        "v": "prevenir",
+        "params": {
+         "carta": {
+          "ref": "objeto"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Conectadas las dos primeras frases: «Única» (palabra clave de texto_flags), «Cuando se resuelva, Barájalo en tu Castillo» (destino_final barajar_castillo; anulado va al Cementerio, ECL-005 Q8.3) y los dos modos de respuesta elegidos en el Paso A (ECL-009 Q15, CP-081): Anular un Talismán de coste B1 2 o menos o prevenir que un Aliado sea afectado por un efecto oponente. FALTA «Cuando Botes esta carta por daño, puedes Barajar hasta cinco cartas de los Cementerios» (disparada por Botar, D.TRIGMOV, oleada 3)."
+  },
+  "0280": {
+   "nombre": "Transformación",
+   "texto": "Puedes jugarlo en respuesta a que tu oponente juegue una carta o utilice una habilidad y Destiérralo. Elige un efecto: \n- Prevén que una carta que controles sea afectada y Roba una carta.\n- Prevén un efecto que fuera a afectarte, busca un Aliado en tu Castillo y ponlo en tu mano.",
+   "resolucion_talisman": {
+    "destino_final": "destierro",
+    "destino_si_anulado": "destierro",
+    "modos_declaracion": [
+     {
+      "id": "carta",
+      "respuesta": {
+       "categoria": "prevenir"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "objeto",
+        "clase": "accion_prevenible",
+        "de": "propio",
+        "n": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "prevenir",
+        "params": {
+         "carta": {
+          "ref": "objeto"
+         }
+        }
+       },
+       {
+        "v": "robar",
+        "params": {
+         "n": 1
+        }
+       }
+      ]
+     },
+     {
+      "id": "jugador",
+      "respuesta": {
+       "categoria": "prevenir",
+       "evento": "afectar_jugador"
+      },
+      "programa": [
+       {
+        "v": "prevenir",
+        "params": {
+         "evento": "afectar_jugador"
+        }
+       },
+       {
+        "v": "buscar",
+        "params": {
+         "n": 1,
+         "destino": "mano",
+         "filtro": "aliado",
+         "origen": "castillo_propio"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (ECL-009 Q15, CP-081/CP-083): solo en el Paso D de un marco del oponente; «y Destiérralo» es condición de juego (destino final Destierro, también si se anula, ECL-005 Q8.2). Modo 1: prevé que una carta que controles sea afectada y Roba una carta (el Robar se resuelve aunque la prevención no actúe). Modo 2: prevé un efecto que fuera a afectarte (alcance mínimo, ECL-009 adopción punto 2: no te afecta ninguna parte que te afectaría; el resto se resuelve; pasos que afectan al jugador: Botar, Descartar o Robar a tu oponente o a cada jugador, y mirar su Mano), busca un Aliado en tu Castillo y ponlo en tu mano."
+  },
+  "0023": {
+   "nombre": "Fuego Purificador",
+   "texto": "En respuesta a que un Oro que controles fuera a ser afectado por un efecto oponente, puedes jugar este Talismán sin pagar su coste y Destiérralo. Prevén que una carta que controles sea afectada por un efecto oponente.",
+   "resolucion_talisman": {
+    "respuesta": {
+     "categoria": "prevenir"
+    },
+    "objetivos_declaracion": [
+     {
+      "clave": "objeto",
+      "clase": "accion_prevenible",
+      "de": "propio",
+      "n": 1
+     }
+    ],
+    "programa": [
+     {
+      "v": "prevenir",
+      "params": {
+       "carta": {
+        "ref": "objeto"
+       }
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (ECL-009 D7.6, CP-066/CP-082): «Prevén que una carta que controles sea afectada por un efecto oponente» (pagando su coste, 1 Oro, en cualquier D donde sea aplicable); la vía gratuita («En respuesta a que un Oro que controles fuera a ser afectado por un efecto oponente, puedes jugar este Talismán sin pagar su coste y Destiérralo») es un coste alternativo sin componentes en datos/costes_alternativos.json (condicion_ventana oro_propio_afectado, destino_via_gratuita destierro): jugada sin pagar su coste (cuenta para #116/#208/#211, vetada por #174) y solo por ella va al Destierro."
+  }
+ }
+}

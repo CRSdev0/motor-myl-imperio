@@ -1,0 +1,60 @@
+{
+ "_nota": "F4 oleada 3 / D.COSTE: #37 Juicio de Vigilantes (rama anulada, barajado/busqueda, +2 Fuerza permanente y recargo por afectar Aliados).",
+ "cartas": {
+  "0037": {
+   "nombre": "Juicio de Vigilantes",
+   "texto": "Si es Anulado, genera un Oro por el turno. Baraja hasta una carta que no sea Oro, busca una carta en tu Castillo, ponla en tu mano y tus Aliados ganan 2 de Fuerza permanentemente. Hasta tu próximo turno, a tu oponente le cuesta un Oro adicional afectar a tus Aliados.",
+   "al_ser_anulado": [
+    {
+     "v": "generar_oro",
+     "params": {
+      "n": 1,
+      "duracion": "fin_turno"
+     }
+    }
+   ],
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "barajar",
+      "params": {
+       "n": 1,
+       "objetivo": "en_juego",
+       "hasta": true,
+       "filtro": "no_oro"
+      }
+     },
+     {
+      "v": "buscar",
+      "params": {
+       "n": 1,
+       "origen": "castillo_propio",
+       "destino": "mano"
+      }
+     },
+     {
+      "v": "modificar_fuerza",
+      "params": {
+       "todas": true,
+       "de": "propio",
+       "n": 2,
+       "signo": "gana",
+       "duracion": "permanente"
+      }
+     },
+     {
+      "v": "recargo_afectar",
+      "params": {
+       "n": 1,
+       "duracion": "proximo_turno"
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.REST/D.COSTE): si es Anulado, genera un Oro por el turno; al resolver, Baraja hasta una carta que no sea Oro en juego, busca una carta de tu Castillo a la Mano, tus Aliados ganan 2 de Fuerza permanentemente y, hasta tu proximo turno, el oponente paga un Oro adicional por cada jugada o activacion (con o sin coste declarado) que haga objetivo a >=1 Aliado tuyo en el Paso A (AMB-078, resuelta)."
+  }
+ }
+}

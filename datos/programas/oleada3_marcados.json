@@ -1,0 +1,81 @@
+{
+ "_nota": "F4 oleada 3 / D.REST: #157 Los Marcados.",
+ "cartas": {
+  "0157": {
+   "nombre": "Los Marcados",
+   "texto": "Cuando entra en juego, puedes subir hasta un Aliado y un Arma de tu Cementerio a tu mano.\nPuedes Desterrarlo en juego o de tu Cementerio para que tu oponente no pueda declarar más de dos Aliados bloqueadores este turno.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:marcados_subir_aliado_y_arma",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "subir",
+       "params": {
+        "n": 1,
+        "origen": "cementerio",
+        "destino": "mano",
+        "filtro": "aliado",
+        "hasta": true
+       }
+      },
+      {
+       "v": "subir",
+       "params": {
+        "n": 1,
+        "origen": "cementerio",
+        "destino": "mano",
+        "filtro": "arma",
+        "hasta": true
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:marcados_desterrarse_limitar_bloqueadores",
+     "texto": "Puedes Desterrarlo en juego o de tu Cementerio para que tu oponente no pueda declarar mas de dos Aliados bloqueadores este turno.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "programa": [
+      {
+       "v": "limitar_bloqueadores",
+       "params": {
+        "n": 2,
+        "duracion": "turno"
+       }
+      }
+     ]
+    },
+    {
+     "clave": "activada:marcados_desterrarse_cementerio_limitar_bloqueadores",
+     "texto": "Puedes Desterrarlo en juego o de tu Cementerio para que tu oponente no pueda declarar mas de dos Aliados bloqueadores este turno.",
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "fuente": true
+     },
+     "programa": [
+      {
+       "v": "limitar_bloqueadores",
+       "params": {
+        "n": 2,
+        "duracion": "turno"
+       }
+      }
+     ],
+     "zona": "cementerio"
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.TRIGMOV/D.REST): al entrar, puedes subir hasta un Aliado y un Arma de tu Cementerio a tu mano; puedes Desterrarlo (en juego o de tu Cementerio) para que tu oponente no pueda declarar mas de dos Aliados bloqueadores este turno (`limitar_bloqueadores`, AMB-103)."
+  }
+ }
+}

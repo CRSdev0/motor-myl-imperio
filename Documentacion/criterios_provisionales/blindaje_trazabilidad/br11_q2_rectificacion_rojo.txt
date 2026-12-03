@@ -1,0 +1,41 @@
+FFFF
+======================================================================
+FAIL: test_q2_aplicacion_tiene_evento_unico (__main__.BR11Q2Correccion.test_q2_aplicacion_tiene_evento_unico) (actor=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1177, in test_q2_aplicacion_tiene_evento_unico
+    self.assertEqual(len(self.cp037(g)), 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_q2_aplicacion_tiene_evento_unico (__main__.BR11Q2Correccion.test_q2_aplicacion_tiene_evento_unico) (actor=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1177, in test_q2_aplicacion_tiene_evento_unico
+    self.assertEqual(len(self.cp037(g)), 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_q2_representacion_oro_ambos_actores (__main__.BR11Q2Correccion.test_q2_representacion_oro_ambos_actores) (actor=0, filtro={'tipo': 'Oro'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1169, in test_q2_representacion_oro_ambos_actores
+    self.assertIs(b.zona, Zone.MANO)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: <Zone.CASTILLO: 'Castillo'> is not <Zone.MANO: 'Mano'>
+
+======================================================================
+FAIL: test_q2_representacion_oro_ambos_actores (__main__.BR11Q2Correccion.test_q2_representacion_oro_ambos_actores) (actor=1, filtro={'tipo': 'Oro'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1169, in test_q2_representacion_oro_ambos_actores
+    self.assertIs(b.zona, Zone.MANO)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: <Zone.CASTILLO: 'Castillo'> is not <Zone.MANO: 'Mano'>
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.023s
+
+FAILED (failures=4)

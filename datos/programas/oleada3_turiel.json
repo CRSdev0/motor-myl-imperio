@@ -1,0 +1,76 @@
+{
+ "_nota": "F4 oleada 3 / D.FUERZA: #125 Turiel (ventana de cualquier Fase, Fuerza fijada a 0 con no_sale y activada de Fase Final).",
+ "cartas": {
+  "0125": {
+   "nombre": "Turiel",
+   "texto": "Puedes jugarlo al comienzo de cualquier Fase.\nCuando entra en juego, puedes hacer que un Aliado oponente tenga Fuerza 0 y no pueda salir del juego este turno.\nEn tu Fase Final, puedes Barajar una carta de un Cementerio.",
+   "momentos_jugar": [
+    "cualquier_fase"
+   ],
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:turiel_fuerza_0_no_sale",
+     "opcional": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "rival",
+       "filtro": "aliado",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "modificar_fuerza",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "signo": "fijar",
+        "n": 0,
+        "duracion": "turno"
+       }
+      },
+      {
+       "v": "conceder_estado",
+       "params": {
+        "carta": {
+         "ref": "aliado"
+        },
+        "estado": "no_sale",
+        "duracion": "turno"
+       }
+      }
+     ]
+    },
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:turiel_barajar_cementerio",
+     "opcional": true,
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "n": 1,
+        "objetivo": "cementerio",
+        "de": "elegir"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.FUERZA/D.KWTEMP): jugable al comienzo de cualquier Fase (`momentos_jugar`); al entrar, opcionalmente un Aliado OPONENTE queda con Fuerza 0 (`modificar_fuerza` signo `fijar`) y no puede salir del juego este turno (`conceder_estado` `no_sale`); y en tu Fase Final puedes Barajar una carta de un Cementerio (`barajar` de `elegir`)."
+  }
+ }
+}

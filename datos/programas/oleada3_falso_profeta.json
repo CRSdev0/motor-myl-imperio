@@ -1,0 +1,36 @@
+{
+ "_nota": "F4 D.MOSTRAR: #165 Falso Profeta (revela la primera del Castillo y repite mientras sea Aliado, maximo tres veces).",
+ "cartas": {
+  "0165": {
+   "nombre": "Falso Profeta",
+   "texto": "Muestra la primera carta de tu Castillo. Si es un Aliado, ponlo en tu Cementerio y tu oponente Bota dos cartas, de lo contrario, ponla en tu mano. Puedes repetir este efecto hasta que muestres una carta que no sea Aliado, hasta un máximo de tres veces.",
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "op": "revelar_hasta",
+      "n": 3,
+      "objetivo": "castillo",
+      "de": "propio",
+      "continuar": "aliado",
+      "destino": "cementerio",
+      "destino_final": "mano",
+      "motivo": "falso_profeta",
+      "pasos": [
+       {
+        "v": "botar",
+        "params": {
+         "n": 2,
+         "a": "rival"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.MOSTRAR): revela la primera carta del Castillo; si es Aliado va al Cementerio y el oponente Bota dos; si no, va a la mano y el efecto termina; maximo tres revelaciones (AMB-113)."
+  }
+ }
+}

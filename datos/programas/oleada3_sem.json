@@ -1,0 +1,60 @@
+{
+ "_nota": "F4 oleada 3 / D.DANO: #130 Sem (ventana de Bloqueo, descuento condicionado y dano de combate fijado).",
+ "cartas": {
+  "0130": {
+   "nombre": "Sem",
+   "texto": "Indestructible.\nSi tu oponente controla cuatro o más Aliados puedes jugarlo al comienzo del Bloqueo reduciendo su coste en un Oro.\nDurante el turno en que este Aliado entra en juego, el daño de combate es cinco.",
+   "momentos_jugar": [
+    "bloqueo"
+   ],
+   "coste_propio": [
+    {
+     "clave": "coste:sem_bloqueo_con_4_rivales",
+     "efecto": "reducir",
+     "n": 1,
+     "condicion": [
+      {
+       "tipo": "controlas_al_menos",
+       "de": "aliado",
+       "n": 4,
+       "de_quien": "rival"
+      },
+      {
+       "tipo": "en_ventana",
+       "ventana": "bloqueo"
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:sem_dano_combate_cinco",
+     "texto": "Durante el turno en que este Aliado entra en juego, cada instancia de dano de combate se reemplaza por cinco.",
+     "ambito": "solo_fuente",
+     "condiciones": [
+      {
+       "tipo": "fuente_entro_este_turno"
+      }
+     ],
+     "efectos": [
+      {
+       "tipo": "dano_combate_global",
+       "valor": 5
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (dictamen 2026-11-07): la ventana de Bloqueo exige 4+ Aliados rivales; cada INSTANCIA de dano de combate se reemplaza por 5 despues del calculo, para los dos jugadores y con la fuente atribuida a Sem (Sem + Enoc = 5, no 10); sin dano previo no crea cinco puntos.",
+   "condicion_momentos": [
+    {
+     "tipo": "controlas_al_menos",
+     "de": "aliado",
+     "n": 4,
+     "jugador": "rival"
+    }
+   ]
+  }
+ }
+}

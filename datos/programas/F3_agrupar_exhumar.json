@@ -1,0 +1,439 @@
+{
+ "cartas": {
+  "0124": {
+   "nombre": "Castiel",
+   "texto": "Indestructible.\nCuando entra o sale del juego, puedes Barajar una carta oponente de coste 3 o menos.\nEn tu Fase Final, puedes Barajar una carta de tu mano para agrupar un Oro.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:castiel_baraja_oponente_coste_3",
+     "opcional": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "carta_oponente_coste_3",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "rival",
+       "filtro": "coste_3_o_menos",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": {
+         "ref": "carta_oponente_coste_3"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "evento": "salida",
+     "clave": "salida:castiel_baraja_oponente_coste_3",
+     "opcional": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "carta_oponente_coste_3",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "rival",
+       "filtro": "coste_3_o_menos",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": {
+         "ref": "carta_oponente_coste_3"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:castiel_barajar_para_agrupar",
+     "opcional": true,
+     "condiciones": [
+      {
+       "tipo": "oro_agrupable"
+      }
+     ],
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "n": 1
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "pagar_coste_disparador"
+      },
+      {
+       "v": "agrupar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: Indestructible (texto_flags); ETB opcional y salida (Barajar una carta oponente en juego de coste 3 o menos; ECL-012 Q1: «carta» sin zona = en juego); Fase Final propia con coste Barajar una carta de la mano para agrupar un Oro (ECL-008 D11 y ECL-014 Q1: un Oro propio o rival del Oro Pagado que cambie de zona; sin candidato no se declara). La salida usa la declaración opcional común (ECL-014 Q3), igual que el ETB."
+  },
+  "0144": {
+   "nombre": "Magog",
+   "texto": "En tu Vigilia, una vez por turno, elige un Oro para que no pueda ser agrupado el próximo turno.\nUna vez por turno, puedes Destruir un Aliado de coste 3 o menos y Robar una carta.",
+   "activadas": [
+    {
+     "clave": "activada:magog_oro_no_agrupable",
+     "texto": "En tu Vigilia, una vez por turno, elige un Oro para que no pueda ser agrupado el próximo turno.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "una_vez_por_turno": true,
+     "condiciones": [
+      {
+       "tipo": "hay_oro_en_juego"
+      }
+     ],
+     "programa": [
+      {
+       "v": "no_agrupable",
+       "params": {
+        "n": 1,
+        "ventana": "proximo_turno"
+       }
+      }
+     ]
+    },
+    {
+     "clave": "activada:magog_destruir_aliado_y_roba",
+     "texto": "Una vez por turno, puedes Destruir un Aliado de coste 3 o menos y Robar una carta.",
+     "una_vez_por_turno": true,
+     "objetivos_declaracion": [
+      {
+       "clave": "aliado_coste_3_o_menos",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "aliado_coste_3_o_menos",
+       "n": 1,
+       "minimo": 1
+      }
+     ],
+     "programa": [
+      {
+       "v": "destruir",
+       "params": {
+        "carta": {
+         "ref": "aliado_coste_3_o_menos"
+        }
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: ambas activadas. «El próximo turno» = el turno ordinal siguiente completo (ECL-008 D11, CP-053). ECL-019 Q1: la segunda activada declara su objetivo (un Aliado de coste 3 o menos) en el Paso A y, sin Aliado legal, no se ofrece (Goetia, 08:642-645). La segunda activada, sin «En tu Vigilia», usa los momentos por defecto (Vigilia propia)."
+  },
+  "0190": {
+   "nombre": "Laboratorio Maldito",
+   "texto": "En tu Vigilia, puedes pagar este Oro para buscar en tu Castillo un Aliado y ponerlo en tu mano.\nUna vez por turno, puedes hacer que un Aliado de tu Cementerio gane Exhumar por el turno.",
+   "activadas": [
+    {
+     "clave": "activada:laboratorio_pagar_busca_aliado",
+     "texto": "En tu Vigilia, puedes pagar este Oro para buscar en tu Castillo un Aliado y ponerlo en tu mano.",
+     "momentos": [
+      "vigilia_propia"
+     ],
+     "coste": {
+      "tipo": "accion",
+      "accion": "pagar",
+      "fuente": true
+     },
+     "programa": [
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "mano",
+        "filtro": "aliado"
+       }
+      }
+     ],
+     "requiere_tipo": "oro"
+    },
+    {
+     "clave": "activada:laboratorio_aliado_gana_exhumar",
+     "texto": "Una vez por turno, puedes hacer que un Aliado de tu Cementerio gane Exhumar por el turno.",
+     "una_vez_por_turno": true,
+     "condiciones": [
+      {
+       "tipo": "carta_en_zona",
+       "zona": "cementerio",
+       "de": "aliado"
+      }
+     ],
+     "programa": [
+      {
+       "v": "conceder_keyword",
+       "params": {
+        "keyword": "exhumar",
+        "n": 1,
+        "zona": "cementerio",
+        "filtro": "aliado",
+        "duracion": "turno"
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa: ambas activadas. La primera, con autocoste «pagar este Oro» (D.AUTOCOSTE); la segunda concede Exhumar hasta la Fase Final (efecto temporal sobre la copia del Cementerio, ECL-009 D3)."
+  },
+  "0206": {
+   "nombre": "Tumba de la Esperanza",
+   "texto": "Una vez por turno, puedes Destruir o Anular una carta de coste 0.\nUna vez por turno, puedes Descartar una carta para Robar dos cartas.\nEn tu Fase Final, puedes Desterrar una carta de tu mano para agrupar un Oro.",
+   "programa": [
+    {
+     "evento": "fase_final",
+     "turno": "propio",
+     "clave": "fase_final:tumba_desterrar_para_agrupar",
+     "opcional": true,
+     "condiciones": [
+      {
+       "tipo": "oro_agrupable"
+      }
+     ],
+     "coste": {
+      "tipo": "accion",
+      "accion": "desterrar",
+      "n": 1
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "pagar_coste_disparador"
+      },
+      {
+       "v": "agrupar",
+       "params": {
+        "n": 1
+       }
+      }
+     ]
+    }
+   ],
+   "activadas": [
+    {
+     "clave": "activada:tumba_descartar_para_robar_dos",
+     "texto": "Una vez por turno, puedes Descartar una carta para Robar dos cartas.",
+     "una_vez_por_turno": true,
+     "coste": {
+      "tipo": "accion",
+      "accion": "descartar",
+      "n": 1
+     },
+     "programa": [
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Conectadas la activada de Descartar para Robar dos y la Fase Final (Desterrar para agrupar un Oro). FALTA «Destruir o Anular una carta de coste 0»: la mitad Anular solo existe como respuesta del Paso D y la mitad Destruir como activada libre; una activada mixta por modo no está modelada (ECL-004 Q3)."
+  },
+  "0096": {
+   "nombre": "Expulsar el Mal",
+   "texto": "Anula una carta con Exhumar y Destierra esa carta. Si tenía coste 2 o menos, puedes buscar un Aliado en cada Castillo y ponerlo en la mano o Destierro de su dueño.",
+   "resolucion_talisman": {
+    "modos_declaracion": [
+     {
+      "id": "mano",
+      "respuesta": {
+       "categoria": "anular"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "j",
+        "clase": "jugada_en_curso",
+        "de": "cualquiera",
+        "con_exhumar": true
+       }
+      ],
+      "programa": [
+       {
+        "v": "anular",
+        "params": {
+         "carta": {
+          "ref": "j"
+         },
+         "destino": "destierro"
+        }
+       },
+       {
+        "op": "si",
+        "condicion": {
+         "tipo": "carta_capturada_cumple",
+         "carta": {
+          "ref": "j"
+         },
+         "filtro": "coste_2_o_menos"
+        },
+        "entonces": [
+         {
+          "v": "buscar",
+          "params": {
+           "n": 1,
+           "origen": "castillo_propio",
+           "destino": "mano",
+           "filtro": "aliado",
+           "mano_de_su_dueno": true
+          }
+         },
+         {
+          "v": "buscar",
+          "params": {
+           "n": 1,
+           "origen": "castillo_rival",
+           "destino": "mano",
+           "filtro": "aliado",
+           "mano_de_su_dueno": true
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "destierro",
+      "respuesta": {
+       "categoria": "anular"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "j",
+        "clase": "jugada_en_curso",
+        "de": "cualquiera",
+        "con_exhumar": true
+       }
+      ],
+      "programa": [
+       {
+        "v": "anular",
+        "params": {
+         "carta": {
+          "ref": "j"
+         },
+         "destino": "destierro"
+        }
+       },
+       {
+        "op": "si",
+        "condicion": {
+         "tipo": "carta_capturada_cumple",
+         "carta": {
+          "ref": "j"
+         },
+         "filtro": "coste_2_o_menos"
+        },
+        "entonces": [
+         {
+          "v": "buscar",
+          "params": {
+           "n": 1,
+           "origen": "castillo_propio",
+           "destino": "destierro",
+           "filtro": "aliado"
+          }
+         },
+         {
+          "v": "buscar",
+          "params": {
+           "n": 1,
+           "origen": "castillo_rival",
+           "destino": "destierro",
+           "filtro": "aliado"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "no_buscar",
+      "respuesta": {
+       "categoria": "anular"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "j",
+        "clase": "jugada_en_curso",
+        "de": "cualquiera",
+        "con_exhumar": true
+       }
+      ],
+      "programa": [
+       {
+        "v": "anular",
+        "params": {
+         "carta": {
+          "ref": "j"
+         },
+         "destino": "destierro"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COND/D.BUSCAR): anula una carta con Exhumar (característica de la copia, ECL-009 D3, evaluada en A y revalidada en E) y la Destierra; si su coste impreso era 2 o menos, el modo elegido en el Paso A (mano / destierro / no buscar) busca un Aliado en cada Castillo y lo pone en la mano de su dueño (`mano_de_su_dueno`) o en su Destierro. La condición de coste se evalúa en el Paso E y se revalida con la captura del Paso A (AMB-147)."
+  }
+ },
+ "extensiones": {
+  "0121": {
+   "limites": [
+    {
+     "tipo": "controlar_copias"
+    }
+   ],
+   "reduccion_por_botar": {
+    "minimo": 1
+   },
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COSTE/D.LIMITE): Exhumar impreso (texto_flags) con el límite `controlar_copias` que también frena la vía del Cementerio; el ETB de Baraja y/o Destierra por diferencia de Oros (base.json); y reduce su coste en un Oro por cada carta que Botes al jugarlo, hasta un mínimo de 1 (`reduccion_por_botar`: el jugador elige 0..N cartas del tope, se paga como coste de Botar antes de declarar y la reducción es B1)."
+  }
+ }
+}

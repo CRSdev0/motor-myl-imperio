@@ -1,0 +1,56 @@
+{
+ "cartas": {
+  "0032": {
+   "nombre": "Cain",
+   "texto": "Furia. Imbloqueable. Cuando entra en juego, Baraja hasta una carta de coste 2 o menos o Roba dos cartas. Cuando haga daño de combate, puedes Barajarlo para buscar dos Aliados de coste 2 o menos en tu Castillo. Juega uno sin pagar su coste y pon el otro en tu mano.",
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:cain_baraja_o_roba",
+     "modos_declaracion": [
+      {
+       "id": "barajar_una",
+       "objetivos_declaracion": [
+        {
+         "clave": "carta_coste_2_o_menos",
+         "clase": "carta",
+         "zonas": [
+          "en_juego"
+         ],
+         "de": "cualquiera",
+         "filtro": "coste_2_o_menos",
+         "n": 1,
+         "minimo": 0
+        }
+       ],
+       "pasos": [
+        {
+         "v": "barajar",
+         "params": {
+          "carta": {
+           "ref": "carta_coste_2_o_menos"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "robar_dos",
+       "pasos": [
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": false,
+   "pendiente": "Solo la clausula ETB «Baraja hasta una carta de coste 2 o menos o Roba dos cartas» (sin zona = en juego de ambos, ECL-012 Q1). El modo (barajar o robar) y el objetivo «hasta una» (mínimo 0) se eligen en el Paso A (`modos_declaracion`, ECL-012 Q7 / ECL-019 b), públicos antes del Paso D. Faltan: la activada al hacer daño de combate (Barajarlo para buscar dos Aliados, jugar uno sin pagar). Furia e Imbloqueable son impresas."
+  }
+ }
+}

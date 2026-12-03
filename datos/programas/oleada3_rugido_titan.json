@@ -1,0 +1,47 @@
+{
+ "_nota": "F4 oleada 3 / D.COSTE + D.CONTCEM: #167 Rugido de Titán (reducción de coste por Aliados Titán controlados o mostrados de la Mano y prevención continua desde el Cementerio de una carta Titán frente a efectos oponentes).",
+ "cartas": {
+  "0167": {
+   "nombre": "Rugido de Titán",
+   "texto": "Reduce su coste en un Oro hasta un mínimo de 1 por cada Aliado que controles y/o muestres de tu mano de nombre Titán. Prevén que una carta Titán sea Anulada, cancelada o afectada por un efecto oponente.",
+   "reduccion_por_mostrar": {
+    "filtro": "nombre_titan",
+    "tipo": "aliado",
+    "motivo": "reduccion_coste_rugido_titan"
+   },
+   "resolucion_talisman": {
+    "objetivos_declaracion": [
+     {
+      "clave": "titan",
+      "clase": "carta",
+      "zonas": [
+       "en_juego"
+      ],
+      "de": "cualquiera",
+      "filtro": "nombre_titan",
+      "n": 1,
+      "minimo": 1
+     }
+    ],
+    "programa": [
+     {
+      "v": "prevenir_pendiente",
+      "params": {
+       "carta": {
+        "ref": "titan"
+       },
+       "eventos": [
+        "anular",
+        "cancelar",
+        "afectar"
+       ]
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (dictamen 2026-11-07): al jugarlo se elige UNA carta Titan y se registra una prevencion PENDIENTE de un solo uso contra el siguiente evento de Anular, Cancelar o afectar por un efecto oponente. No es una proteccion continua desde el Cementerio, no caduca en la Fase Final y no se traslada si la carta cambia de zona. Reduce su coste por Titanes controlados o mostrados de la mano."
+  }
+ }
+}

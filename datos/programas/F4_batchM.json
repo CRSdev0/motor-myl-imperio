@@ -1,0 +1,197 @@
+{
+ "_nota": "F4 lote M (subagente): completa Trono del Dragon #026/#066, Gran Dragon #029, Libro de Enoc #045 y Pacto Sangriento #097. Las entradas viven en base.json y se amplian aqui con 'extensiones' (cargar_catalogo fusiona los campos). AMB-181..184.",
+ "cartas": {},
+ "extensiones": {
+  "0026": {
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote M): ETB de Baraja dos cartas de la Mano y Roba tres, y continua de 3+ Aliados de la misma Raza con +1 de Fuerza y proteccion frente a habilidades de cartas fuera del juego mientras atacan. La proteccion ya se APLICA de forma efectiva en Game.puede_ser_afectado (D7.4): una habilidad cuya fuente esta en Mano, Castillo, Cementerio, Destierro o Reserva no alcanza al Aliado atacante protegido. El alcance «mientras atacan» es el default conservador de D7.2 (NO DETERMINADO POR EL DAR). AMB-181."
+  },
+  "0029": {
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:gran_dragon_baraja_dos_suma_3",
+     "objetivos_declaracion": [
+      {
+       "clave": "cartas",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "n": 2,
+       "minimo": 0,
+       "suma_coste_max": 3
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": {
+         "ref": "cartas"
+        }
+       }
+      },
+      {
+       "v": "mirar",
+       "params": {
+        "zona": "mano",
+        "de": "rival",
+        "todas": true
+       }
+      },
+      {
+       "v": "poner_en_oro_pagado",
+       "params": {
+        "n": 1,
+        "desde": "mano_o_cementerio",
+        "filtro": "oro",
+        "hasta": true
+       }
+      }
+     ]
+    },
+    {
+     "evento": "ataque",
+     "clave": "ataque:gran_dragon_baraja_dos_suma_3",
+     "objetivos_declaracion": [
+      {
+       "clave": "cartas",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "n": 2,
+       "minimo": 0,
+       "suma_coste_max": 3
+      }
+     ],
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "barajar",
+       "params": {
+        "carta": {
+         "ref": "cartas"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "continuas": [
+    {
+     "clave": "cont:gran_dragon_fuerza_oro_pagado",
+     "texto": "Gana Fuerza igual a los Oros en tu Oro Pagado.",
+     "ambito": "solo_fuente",
+     "condiciones": [],
+     "efectos": [
+      {
+       "tipo": "fuerza_por",
+       "valor": 1,
+       "contar": {
+        "tipo": "oros_en_zona",
+        "de": "propio",
+        "zonas": [
+         "Oro pagado"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote M): Furia impresa; al entrar en juego o atacar Baraja hasta dos cartas cuyos costes sumen 3 o menos; al entrar mira la Mano rival y puede poner un Oro de su Mano o Cementerio en el Oro Pagado (opcional, 0..1); y gana Fuerza igual a los Oros de su Oro Pagado (continua consultada al instante, solo los propios). AMB-182."
+  },
+  "0045": {
+   "restricciones": [
+    {
+     "clave": "restr:enoc_reserva_no_jugar_fuera_de_zona",
+     "texto": "Si esta en tu Reserva, los jugadores no pueden jugar cartas de su Cementerio o Destierro, a menos que Barajen una carta de su mano.",
+     "objetivo": "jugar_desde_zona",
+     "prohibe": "jugar_desde_zona",
+     "alcance": "ambos",
+     "zonas": [
+      "cementerio",
+      "destierro"
+     ],
+     "escape": {
+      "accion": "barajar",
+      "desde": "mano",
+      "n": 1
+     },
+     "condiciones": [
+      {
+       "tipo": "fuente_en_zona",
+       "zonas": [
+        "reserva_oro"
+       ]
+      }
+     ]
+    },
+    {
+     "clave": "restr:enoc_reserva_no_activar_fuera_de_zona",
+     "texto": "Si esta en tu Reserva, los jugadores no pueden utilizar habilidades de cartas que esten en su Cementerio o Destierro, a menos que Barajen una carta de su mano.",
+     "objetivo": "activar_desde_zona",
+     "prohibe": "activar_desde_zona",
+     "alcance": "ambos",
+     "zonas": [
+      "cementerio",
+      "destierro"
+     ],
+     "escape": {
+      "accion": "barajar",
+      "desde": "mano",
+      "n": 1
+     },
+     "condiciones": [
+      {
+       "tipo": "fuente_en_zona",
+       "zonas": [
+        "reserva_oro"
+       ]
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote M): ETB de Roba una; en la Reserva veta jugar cartas y activar habilidades de cartas que esten en el Cementerio o Destierro de cada jugador, salvo que barajen una carta de su Mano (el peaje se cobra en el Paso B); en el Oro Pagado da +1 de Fuerza e Indestructible a tus Aliados. AMB-183."
+  },
+  "0097": {
+   "resolucion_talisman": {
+    "objetivos_declaracion": [],
+    "programa": [
+     {
+      "v": "convertir",
+      "params": {
+       "a": "totem",
+       "sin_habilidad": true,
+       "duracion": "permanente",
+       "de": "rival",
+       "filtro": "aliado",
+       "n": {
+        "tipo": "diferencia_de_aliados"
+       },
+       "quien_elige": "rival",
+       "control_si_hasta": 3
+      }
+     },
+     {
+      "v": "robar",
+      "params": {
+       "n": 2
+      }
+     }
+    ]
+   },
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Carta completa (F4 lote M): el oponente convierte Aliados que controla en Totem sin habilidad hasta igualar la cantidad de Aliados del controlador (elige el propio oponente); Roba dos; si se convierten tres o menos de esa manera, el controlador gana su control. El control se aplica dentro del mismo paso de conversion, antes del robo, y queda documentado en AMB-184."
+  }
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "_nota": "F4 oleada 3 / D.COSTE: #122 Valac (descuento por Oros sin habilidad y destruccion proporcional a los Oros pagados por el Aliado).",
+ "cartas": {
+  "0122": {
+   "nombre": "Valac",
+   "texto": "Furia. Reduce su coste en un Oro por cada Oro sin habilidad que controles, hasta un mínimo de 1. Cuando entra en juego, Destruye hasta tantas cartas oponentes de coste 2 o menos como Oros hayas pagado por este Aliado más uno.",
+   "coste_propio": [
+    {
+     "clave": "coste:valac_oros_sin_habilidad",
+     "texto": "Reduce su coste en un Oro por cada Oro sin habilidad que controles, hasta un minimo de 1.",
+     "efecto": "reducir",
+     "n": 1,
+     "minimo": 1,
+     "por_cada": {
+      "contar": "controladas_filtro",
+      "filtro": "oro_sin_habilidad"
+     }
+    }
+   ],
+   "programa": [
+    {
+     "evento": "etb",
+     "clave": "etb:valac_destruye_por_oros_pagados",
+     "op": "secuencia",
+     "pasos": [
+      {
+       "v": "destruir",
+       "params": {
+        "n": {
+         "tipo": "oros_pagados",
+         "carta": "fuente",
+         "sumar": 1
+        },
+        "filtro": "coste_2_o_menos",
+        "a": "rival",
+        "hasta": true
+       }
+      }
+     ]
+    }
+   ],
+   "completo": true,
+   "completo_carta": true,
+   "pendiente": "Completa (F4 D.COSTE/D.CANT): Furia (impresa); reduce su coste en 1 por cada Oro SIN habilidad que controles, hasta un minimo de 1 (`coste_propio` con `controladas_filtro` y `oro_sin_habilidad`); y al entrar Destruye hasta tantas cartas oponentes de coste 2 o menos como Oros se hayan pagado por el (`destruir` con la formula `oros_pagados` sobre la fuente, mas uno)."
+  }
+ }
+}
