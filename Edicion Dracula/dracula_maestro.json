@@ -14,6 +14,7 @@
       "Furia",
       "Exhumar"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Reduce su coste en un Oro si controlas tres o más Aliados con distinta Fuerza. Cuando entra en juego, Roba hasta dos cartas y dos Aliados ganan 2 de Fuerza por el turno. A tu oponente le cuesta un Oro adicional afectar a tu Aliado de mayor Fuerza."
   },
   {
@@ -31,6 +32,7 @@
       "Furia",
       "Imbloqueable"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego o ataque, puedes nombrar una carta por cada Arma que controles, hasta un máximo de tres. Esas cartas no pueden ser jugadas hasta tu próximo turno. Una vez por turno, genera un Oro para Armas y Destierra hasta una carta de coste 3 o menos."
   },
   {
@@ -48,6 +50,7 @@
       "Furia",
       "Indestructible"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Cuando ataque, entre o salga del juego, pon un Oro de tu mano o Cementerio en tu Oro Pagado. Tu oponente no puede utilizar habilidades de cartas fuera del juego o de coste 0, ni jugar cartas de coste 0, a menos que pague un Oro. Hace daño de combate al Destierro."
   },
   {
@@ -64,6 +67,7 @@
     "habilidades_clave": [
       "Indestructible"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, tu oponente elige dos cartas de su mano. Conviértelas en Tótem sin habilidad y ponlos en tu Línea de Defensa. Una vez por turno, puedes Destruir un Tótem que controles para ganar el control de una carta oponente del mismo o menor coste."
   },
   {
@@ -78,6 +82,7 @@
     "codigo_coleccion": "DRAC 114 L",
     "ilustrador": "JP AGUIRRE",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Una vez por turno, juega un Aliado de coste 1 de tu mano o Cementerio sin pagar su coste y en la Fase Final puedes subirlo a tu mano. Una vez por turno, Roba hasta dos cartas y no puedes ser afectado por efectos oponentes hasta tu próximo turno. Los Aliados oponentes pierden 2 de Fuerza."
   },
   {
@@ -94,6 +99,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego o ataca, muestra cartas del tope de tu Castillo hasta mostrar un Aliado de coste 1 y juégalo sin pagar su coste. Una vez en tu turno, cuando este u otro de tus Aliados salga del juego, Baraja hasta una carta de coste 3 o menos y tu oponente Bota tres cartas."
   },
   {
@@ -108,6 +114,7 @@
     "codigo_coleccion": "DRAC 116 L",
     "ilustrador": "JP AGUIRRE",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra o sale del juego, busca una carta en tu Castillo y ponla en tu mano. Cuando ataques con un solo Aliado, puedes nombrar una carta que no sea Oro. Jugar y/o utilizar habilidades de esa carta cuesta un Oro adicional hasta tu próximo turno. Tu oponente juega con su mano descubierta."
   },
   {
@@ -122,6 +129,7 @@
     "codigo_coleccion": "DRAC 117 L",
     "ilustrador": "JP AGUIRRE",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego o bloquee, puedes jugar un Tótem de tu mano o Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0 y no puede ser Anulado. Cuando salga del juego, tu oponente Bota una carta por cada Tótem en juego y en tu Destierro. No puede perder su habilidad ni ser Destruido."
   },
   {
@@ -139,6 +147,7 @@
       "Exhumar",
       "Indestructible"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Una vez por turno, busca un Aliado de coste 1 en tu Castillo y juégalo sin pagar su coste. Una vez en tu turno, puedes Anular un Talismán, Robar dos cartas o hacer que un Aliado gane Furia por el turno. Destierra dos cartas del fondo de un Castillo."
   },
   {
@@ -155,6 +164,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Una vez por turno, Destierra cinco cartas del tope del Castillo oponente o hasta dos cartas en juego cuyos costes sumen hasta 3. Una vez por turno, juega una carta que no sea Talismán del Destierro oponente reduciendo su coste en un Oro, hasta un mínimo de 1."
   },
   {
@@ -169,6 +179,7 @@
     "codigo_coleccion": "DRAC 126 U",
     "ilustrador": "FRANCISCO SOMALO",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "En tu Vigilia, una vez por turno, puedes Barajar un Arma de coste 1 o más que controles para jugar un Arma de coste 1 o más de tu mano o Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0. Una vez por turno, puedes Destruir un Aliado que controles para Anular un Arma o Tótem."
   },
   {
@@ -183,6 +194,7 @@
     "codigo_coleccion": "DRAC 127 U",
     "ilustrador": "KISSA",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Mira tres cartas del tope de un Castillo y ponlas en la mano o Destierro de su dueño. Si tu oponente puso en juego más de un Oro en su último turno, puedes pagar un Oro y Desterrarlo de tu Cementerio para Barajar un Oro oponente."
   },
   {
@@ -197,6 +209,7 @@
     "codigo_coleccion": "DRAC 128 U",
     "ilustrador": "KISSA",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "No puedes controlar más copias de esta carta. El portador gana 1 de Fuerza y tu oponente no puede ganar su control. En tu Vigilia o al comienzo de tu Fase Final, puedes Desterrar una carta de un Cementerio. En la Fase Final oponente, él Bota dos cartas o tú Barajas hasta dos cartas de tu Cementerio."
   },
   {
@@ -211,6 +224,7 @@
     "codigo_coleccion": "DRAC 129 U",
     "ilustrador": "KISSA",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, Roba una carta. Una vez por turno, puedes Descartar una carta para Barajar hasta tres cartas de los Cementerios y subir hasta un Aliado de coste 2 o menos de tu Cementerio a tu mano. Tu oponente no puede Desterrar Aliados con Exhumar de tu Cementerio."
   },
   {
@@ -225,6 +239,7 @@
     "codigo_coleccion": "DRAC 130 M",
     "ilustrador": "PABLO SANTANDER",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando lo juegues, Destiérralo. Baraja o Destierra una carta de coste 2 o menos, busca una copia de esa carta en un Castillo y Destiérrala. Destierra una carta del fondo de un Castillo mas una carta adicional por cada otra Mordida de Vampiro en tu Destierro."
   },
   {
@@ -239,6 +254,7 @@
     "codigo_coleccion": "DRAC 131 M",
     "ilustrador": "JP AGUIRRE",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando lo juegues, Destiérralo. Elige un efecto: - Gana el control de un Aliado o Tótem del que seas dueño y Descarta tantas cartas de tu mano como su coste. - Al final del turno, un Aliado gana 2 de Fuerza permanentemente e Indesterrable."
   },
   {
@@ -255,6 +271,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Una vez por turno, Baraja o Destierra hasta cuatro cartas de los Cementerios. Una vez por turno, elige un tipo de carta que no sea Talismán ni Oro. Las cartas de ese tipo de coste 1 o más en tu Cementerio ganan Exhumar por el turno."
   },
   {
@@ -269,6 +286,7 @@
     "codigo_coleccion": "DRAC 133 M",
     "ilustrador": "JP AGUIRRE",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Puedes jugarla en Guerra de Talismanes. El portador gana 2 de Fuerza e Indestructible. Cuando entra en juego, un Aliado oponente tiene Fuerza 0 por el turno, tu oponente Bota tantas cartas como Fuerza haya perdido de esta forma y tú Robas dos cartas."
   },
   {
@@ -283,6 +301,7 @@
     "codigo_coleccion": "DRAC 134 M",
     "ilustrador": "ALEJANDRO CATALÁN",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "En tu Vigilia, una vez por turno, puedes Barajar un Oro de tu Reserva. Si lo haces, pon un Oro desde tu mano en tu Reserva. En tu Fase Final, puedes Barajar hasta dos cartas de tu Cementerio o Desterrar una carta de un Cementerio."
   },
   {
@@ -300,6 +319,7 @@
       "Furia",
       "Exhumar"
     ],
+    "texto_lore": "El vampiro se vuelve señor de los montes, avanza entre nieve y niebla con ojos de hambre antigua, pura y completamente animal.",
     "texto_habilidad": "Reduce su coste en un Oro si controlas tres o más Aliados con distinta Fuerza. Cuando entra en juego, Roba hasta dos cartas y dos Aliados ganan 2 de Fuerza por el turno. A tu oponente le cuesta un Oro adicional afectar a tu Aliado de mayor Fuerza."
   },
   {
@@ -317,6 +337,7 @@
       "Furia",
       "Imbloqueable"
     ],
+    "texto_lore": "Marcado por el castillo y la sombra, Jonathan alza su fe y su acero contra el Conde, jurando cerrar la herida abierta entre Inglaterra y la noche.",
     "texto_habilidad": "Cuando entra en juego o ataque, puedes nombrar una carta por cada Arma que controles, hasta un máximo de tres. Esas cartas no pueden ser jugadas hasta tu próximo turno. Una vez por turno, genera un Oro para Armas y Destierra hasta una carta de coste 3 o menos."
   },
   {
@@ -334,6 +355,7 @@
       "Furia",
       "Indestructible"
     ],
+    "texto_lore": "Serpiente coronada de furia, monstruo de muchas cabezas y hambre de poder. Donde repta el Balaur, la tierra recuerda el temor de los primeros hombres.",
     "texto_habilidad": "Cuando ataque, entre o salga del juego, pon un Oro de tu mano o Cementerio en tu Oro Pagado. Tu oponente no puede utilizar habilidades de cartas fuera del juego o de coste 0, ni jugar cartas de coste 0, a menos que pague un Oro. Hace daño de combate al Destierro."
   },
   {
@@ -350,6 +372,7 @@
     "habilidades_clave": [
       "Indestructible"
     ],
+    "texto_lore": "Portador de visiones y balances postreros, Jeremiel contempla las almas con piedad severa y muestra el verdadero camino del alma.",
     "texto_habilidad": "Cuando entra en juego, tu oponente elige dos cartas de su mano. Conviértelas en Tótem sin habilidad y ponlos en tu Línea de Defensa. Una vez por turno, puedes Destruir un Tótem que controles para ganar el control de una carta oponente del mismo o menor coste."
   },
   {
@@ -364,6 +387,7 @@
     "codigo_coleccion": "DRAC 005-109 U",
     "ilustrador": "DANIEL BERNAL",
     "habilidades_clave": [],
+    "texto_lore": "Madre torcida del bosque, anciana de garras y raíces, protege la espesura con ferocidad y castiga a quien entra creyendo que el monte no tiene memoria.",
     "texto_habilidad": "Una vez por turno, juega un Aliado de coste 1 de tu mano o Cementerio sin pagar su coste y en la Fase Final puedes subirlo a tu mano. Una vez por turno, Roba hasta dos cartas y no puedes ser afectado por efectos oponentes hasta tu próximo turno. Los Aliados oponentes pierden 2 de Fuerza."
   },
   {
@@ -380,6 +404,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Príncipe de hierro y sangre, alzó bosques de picas para enseñar al mundo que en Valaquia el terror también podía gobernar como ley.",
     "texto_habilidad": "Cuando entra en juego o ataca, muestra cartas del tope de tu Castillo hasta mostrar un Aliado de coste 1 y juégalo sin pagar su coste. Una vez en tu turno, cuando este u otro de tus Aliados salga del juego, Baraja hasta una carta de coste 3 o menos y tu oponente Bota tres cartas."
   },
   {
@@ -394,6 +419,7 @@
     "codigo_coleccion": "DRAC 007-109 U",
     "ilustrador": "NITROX",
     "habilidades_clave": [],
+    "texto_lore": "Luz serena entre sombras victorianas, Mina enfrenta al Conde con inteligencia, amor y voluntad, demostrando que la pureza también puede ser una forma de guerra.",
     "texto_habilidad": "Cuando entra o sale del juego, busca una carta en tu Castillo y ponla en tu mano. Cuando ataques con un solo Aliado, puedes nombrar una carta que no sea Oro. Jugar y/o utilizar habilidades de esa carta cuesta un Oro adicional hasta tu próximo turno. Tu oponente juega con su mano descubierta."
   },
   {
@@ -408,6 +434,7 @@
     "codigo_coleccion": "DRAC 008-109 U",
     "ilustrador": "JP AGUIRRE",
     "habilidades_clave": [],
+    "texto_lore": "Sabio, médico y cazador, reúne ciencia, fe y coraje para declarar la guerra sagrada contra aquello que se alimenta de sangre y blasfema eternidad.",
     "texto_habilidad": "Cuando entra en juego o bloquee, puedes jugar un Tótem de tu mano o Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0 y no puede ser Anulado. Cuando salga del juego, tu oponente Bota una carta por cada Tótem en juego y en tu Destierro. No puede perder su habilidad ni ser Destruido."
   },
   {
@@ -425,6 +452,7 @@
       "Exhumar",
       "Indestructible"
     ],
+    "texto_lore": "Demonio en la tierra, señor de la sombra y el miedo, cruza mares con cajas de tierra y deseo de conquista, en su sombra brota la enfermedad, la locura y la muerte.",
     "texto_habilidad": "Una vez por turno, busca un Aliado de coste 1 en tu Castillo y juégalo sin pagar su coste. Una vez en tu turno, puedes Anular un Talismán, Robar dos cartas o hacer que un Aliado gane Furia por el turno. Destierra dos cartas del fondo de un Castillo."
   },
   {
@@ -439,6 +467,7 @@
     "codigo_coleccion": "DRAC 010-109 U",
     "ilustrador": "SARA CONTRERAS",
     "habilidades_clave": [],
+    "texto_lore": "“Escucha a los hijos de la noche. ¡Qué música hacen!”. Bram Stoker.",
     "texto_habilidad": "Busca hasta un carta de cada tipo en el Castillo oponente y Destiérralas. Si Desterraste tres o menos cartas de esta forma, puedes poner un Oro de ahí en tu Oro Pagado y Robar dos cartas, o jugar una carta que no sea Talismán del Destierro oponente reduciendo su coste en un Oro, hasta un mínimo de 0."
   },
   {
@@ -453,6 +482,7 @@
     "codigo_coleccion": "DRAC 011-109 U",
     "ilustrador": "SARA CONTRERAS",
     "habilidades_clave": [],
+    "texto_lore": "Golpe de justicia terrible, fija al no muerto en su derrota y devuelve a la tumba la paz que la corrupción había profanado. Descansa Lucy.",
     "texto_habilidad": "No puede ser Anulado y no puedes jugar más Estaca en el Corazón este turno. Utiliza una habilidad activada de una carta de coste 2 o menos en un Cementerio o Destierro como si la controlaras. Los jugadores ganan el control de las cartas en juego que no sean Oro de las que sean dueños."
   },
   {
@@ -467,6 +497,7 @@
     "codigo_coleccion": "DRAC 012-109 U",
     "ilustrador": "SARA CONTRERAS",
     "habilidades_clave": [],
+    "texto_lore": "Inicio de una cadena viva, quien bebe o es bebido carga en sus venas la voluntad ajena y el eco de una condena.",
     "texto_habilidad": "Cuando lo juegues, Destiérralo. Elige dos cartas que controles que no sean Oro. Para afectarlas tu oponente debe pagar un Oro adicional, mientras la otra esté en juego. Baraja hasta tres cartas de los Cementerios y Roba hasta dos cartas."
   },
   {
@@ -481,6 +512,7 @@
     "codigo_coleccion": "DRAC 013-109 U",
     "ilustrador": "SNOOP",
     "habilidades_clave": [],
+    "texto_lore": "Hierro y madera, mano y sentencia; con ellos los vivos fuerzan al vampiro a aceptar la inmovilidad que rechazó en la tumba.",
     "texto_habilidad": "Puedes jugarla al comienzo de cualquier Fase o en Guerra de Talismanes. El portador gana 2 de Fuerza y no puede ser afectado por Aliados oponentes. Una vez por turno, puedes Barajar un Aliado de coste 2 o menos o buscar una carta que no sea Talismán en tu Castillo y ponerla en tu mano."
   },
   {
@@ -495,6 +527,7 @@
     "codigo_coleccion": "DRAC 014-109 U",
     "ilustrador": "JP AGUIRRE",
     "habilidades_clave": [],
+    "texto_lore": "Fortaleza encaramada sobre precipicios, sin luz ni misericordia; en sus muros el viento reza, y cada piedra parece conocer el nombre del miedo.",
     "texto_habilidad": "Cuando entra en juego, Baraja y/o Destierra hasta dos cartas cuyos costes sumen 3 o menos y Roba dos cartas. Una vez por turno, puedes pagar un Oro para que hasta tu próximo turno no recibas daño de combate o no puedas ser afectado por efectos oponentes, o para que él Bote cinco cartas."
   },
   {
@@ -509,6 +542,7 @@
     "codigo_coleccion": "DRAC 015-109 U",
     "ilustrador": "EL KALKU",
     "habilidades_clave": [],
+    "texto_lore": "Caja de tierra maldita y descanso del no muerto; donde otros hallan sepultura, Drácula encuentra fuerza, refugio y promesa de regreso.",
     "texto_habilidad": "Cuando entra en juego, mira cuatro cartas del fondo de tu Castillo, pon una carta de ahí en tu mano, otra en tu Cementerio y ordena el resto. Una vez por turno, un Aliado gana Indestructible, Indesterrable o “No puede ser Barajado”, hasta tu próximo turno. Los Aliados oponentes pierden 1 de Fuerza."
   },
   {
@@ -525,6 +559,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "Ala de tiniebla y diente mínimo, atraviesa la noche como presagio. En su vuelo leve ya se oye la corrupción del Conde.",
     "texto_habilidad": "Cuando entra en juego, un Aliado oponente pierde tanta Fuerza como Aliados controles y distribuye esa misma cantidad de Fuerza entre tus Aliados permanentemente. Roba dos cartas. Una vez por turno, un jugador Bota cartas igual a los Aliados de distinta Fuerza en juego."
   },
   {
@@ -539,6 +574,7 @@
     "codigo_coleccion": "DRAC 017-109 M",
     "ilustrador": "JOSÉ MUÑOZ",
     "habilidades_clave": [],
+    "texto_lore": "Médico del manicomio, hombre de ciencia herido por el amor y el horror, aprende que no toda locura nace del cerebro ni toda enfermedad del cuerpo.",
     "texto_habilidad": "Cuando entra en juego, si controlas Armas o jugaste Armas en tu turno anterior, los Aliados oponentes pierden su habilidad y Destrúyelos. Una vez por turno, genera un Oro para jugar Armas, o Baraja y/o Destierra hasta cuatro cartas de los Cementerios y Roba una carta."
   },
   {
@@ -555,6 +591,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Mujer hermosa, que realmente es una serpiente pálida de cueva y tumba, se arrastra como un nervio del subsuelo y deja tras de sí un rastro de muerte húmeda.",
     "texto_habilidad": "Una vez en tu turno, puedes convertir una carta que no sea Oro en un Oro sin habilidad y moverlo a tu Oro Pagado. Si era de coste 3 o más, Baraja un Oro que controles. Una vez por turno, Baraja y/o Destierra hasta tres cartas de los Cementerios y Roba una carta."
   },
   {
@@ -569,6 +606,7 @@
     "codigo_coleccion": "DRAC 019-109 M",
     "ilustrador": "IKKITOUCH",
     "habilidades_clave": [],
+    "texto_lore": "Aunque dominen las sombras, él extiende su paz sobre los justos y deja caer consuelo allí donde la noche amenaza con romper la esperanza.",
     "texto_habilidad": "Reduce su coste en un Oro si controlas Tótem de coste 1 o más y no controlas Aliados. Cuando entra en juego, convierte la primera carta de un Castillo en un Oro sin habilidad y ponlo en tu Oro Pagado. Una vez por turno, puedes Descartar un Tótem para Robar una carta."
   },
   {
@@ -583,6 +621,7 @@
     "codigo_coleccion": "DRAC 020-109 M",
     "ilustrador": "PAULINA RUIZ",
     "habilidades_clave": [],
+    "texto_lore": "Monarca oscuro de linaje olvidado, gobierna espectros y bestias del umbral. Lleva una corona maldita, la amenaza velada de antiguas supersticiones.",
     "texto_habilidad": "Puedes jugarlo al comienzo de cualquier Fase. Cuando entra en juego, el próximo Talismán que juegues este turno reduce su coste en un Oro, hasta un mínimo de 1 y no puede ser Anulado. Roba una carta y los jugadores Barajan una carta de su mano. Los Aliados oponentes pierden 1 de Fuerza."
   },
   {
@@ -599,6 +638,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Látigo negro y una mirada sin alma. Conduce entre niebla y desfiladeros a los viajeros condenados.",
     "texto_habilidad": "Cuando ataca, elige hasta un Aliado para que bloquee y a qué Aliado bloquea este turno. Cuando haga daño, puedes Barajarlo para Destruir una carta de coste 2 o menos o jugar un Aliado o Arma de coste 1 de tu mano o Cementerio, sin pagar su coste."
   },
   {
@@ -613,6 +653,7 @@
     "codigo_coleccion": "DRAC 022-109 M",
     "ilustrador": "JP AGUIRRE",
     "habilidades_clave": [],
+    "texto_lore": "Viejo león de la fe y la razón, marcha contra la noche empuñando crucifijo, ciencia y una voluntad tan férrea que ni el horror logra doblegarla.",
     "texto_habilidad": "Cuando entra en juego, busca un Aliado y un Arma en tu Castillo y ponlos en tu mano. Una vez por turno, un Aliado gana 1 de Fuerza e Indestructible por el turno. Puedes Barajarlo para prevenir que otro Aliado que controles salga del juego."
   },
   {
@@ -627,6 +668,7 @@
     "codigo_coleccion": "DRAC 023-109 M",
     "ilustrador": "IKKITOUCH",
     "habilidades_clave": [],
+    "texto_lore": "En las cumbres donde el granizo aprende su oficio, los Solomonari guardan libros prohibidos y juran al cielo enfermo. Desde allí llaman tormentas, dragones de nube y castigos antiguos contra aldeas, reyes y pecadores.",
     "texto_habilidad": "Cuando entra en juego, genera un Oro para jugar o utilizar habilidades de Aliados o Tótem. Cuando salga del juego, busca un Tótem en tu Castillo y ponlo en tu mano o Destierro. Tus demás Aliados y Tótem no pueden ser convertidos ni cambiar de controlador."
   },
   {
@@ -641,6 +683,7 @@
     "codigo_coleccion": "DRAC 024-109 M",
     "ilustrador": "JP AGUIRRE",
     "habilidades_clave": [],
+    "texto_lore": "No descansa bajo tierra ni acepta la misericordia del responso. El strigoi vuelve con la sangre de la familia en la memoria, y cada visita nocturna deja una casa más fría, una cuna más pálida.",
     "texto_habilidad": "Cuando entra en juego o salga del juego por un efecto oponente, puedes Desterrar una carta de coste 3 o menos. Una vez por turno, Descarta o Destruye otra de tus cartas para buscar dos cartas de distinto nombre en un Castillo y Desterrarlas."
   },
   {
@@ -655,6 +698,7 @@
     "codigo_coleccion": "DRAC 025-109 M",
     "ilustrador": "PAULINA RUIZ",
     "habilidades_clave": [],
+    "texto_lore": "Harker descubre demasiado tarde que el castillo no hospeda viajeros, sino presas. Entre corredores helados y precipicios sin salida, la cortesía del Conde se revela como la primera forma del encierro.",
     "texto_habilidad": "Convierte un Aliado de coste 3 o menos en un Tótem sin habilidad, gana su control y Roba dos cartas. Si está en tu Cementerio, las cartas sin habilidad de las que seas dueño no pueden ser Barajadas ni cambiar de controlador."
   },
   {
@@ -669,6 +713,7 @@
     "codigo_coleccion": "DRAC 026-109 M",
     "ilustrador": "PAULINA RUIZ",
     "habilidades_clave": [],
+    "texto_lore": "Al borde del ocaso, los hombres cercan al monstruo con acero, fe y cansancio. Cuando por fin lo hieren, no matan solo un cuerpo: desgarran siglos de hambre, blasfemia y dominio nocturno.",
     "texto_habilidad": "Hasta tres cartas cuyos costes sumen 4 o menos pierden su habilidad y son Destruidas. Si está en tu Cementerio, los Aliados pierden 1 de Fuerza y para Desterrar esta carta de tu Cementerio tu oponente debe Barajar una carta de su mano."
   },
   {
@@ -685,6 +730,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "El Conde abandona su carne y se vuelve niebla pensante. Cruza rendijas, umbrales y sueños con la paciencia del moho y el sigilo del sepulcro, hasta envolver al vivo en una asfixia sin manos.",
     "texto_habilidad": "Puedes jugarla al comienzo de cualquier Fase. Nombra una carta. No se pueden utilizar habilidades de cartas con ese nombre por el turno. Muestra cartas del tope de tu Castillo hasta mostrar una carta del mismo tipo que la carta nombrada y ponla en tu mano."
   },
   {
@@ -701,6 +747,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "Acero británico, seco y preciso, late en la mano del cazador como una certeza moderna. Frente al no muerto, su estruendo no ofrece redención, pero sí la dignidad amarga de resistir.",
     "texto_habilidad": "El portador gana 2 de Fuerza y Furia. Cuando entra en juego, puedes jugar una carta de tu mano o Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0 y el portador no puede ser afectado por efectos oponentes hasta tu próximo turno."
   },
   {
@@ -715,6 +762,7 @@
     "codigo_coleccion": "DRAC 029-109 M",
     "ilustrador": "EL KALKU",
     "habilidades_clave": [],
+    "texto_lore": "Ruina sagrada, húmeda y corrompida, Carfax respira ratas, tierra extranjera y silencio profanado. Sus muros no protegen ya a Dios ni a los hombres, sino el avance paciente de una invasión vampírica.",
     "texto_habilidad": "Cuando entra o sale del juego, Roba dos cartas y Baraja o Destierra una carta de tu mano. No puede ser afectado por cartas de coste 1, tus Aliados ganan 1 de Fuerza y si no tienes Oros en tu Reserva, a tu oponente le cuesta un Oro adicional mirar tu mano o Castillo."
   },
   {
@@ -729,6 +777,7 @@
     "codigo_coleccion": "DRAC 030-109 M",
     "ilustrador": "SARA CONTRERAS",
     "habilidades_clave": [],
+    "texto_lore": "Llega sin tripulación, con la tormenta pegada al casco y el terror clavado al timón. Cada tabla del Demeter cuenta una historia de desaparición, y ninguna se atreve a pronunciar el nombre del pasajero.",
     "texto_habilidad": "Cuando entra en juego, muestra cartas del tope de tu Castillo hasta mostrar un Aliado de coste 2 o menos y ponlo en tu mano. Una vez por turno, puedes elegir un Aliado para que bloquee este turno si puede. Si está en tu Reserva, el ataque de tus Aliados no puede ser cancelado."
   },
   {
@@ -745,6 +794,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Aúllan en las laderas como si el bosque rezara con colmillos. No sirven al hombre ni al invierno, sino a una voluntad más antigua, aquella que escucha en su música el verdadero idioma de la noche.",
     "texto_habilidad": "Cuando entra en juego, puedes Descartar o Destruir una carta que controles para Robar dos cartas y este Aliado gana 1 de Fuerza permanentemente. Los jugadores sólo pueden Barajar hasta tres cartas de los Cementerios por turno."
   },
   {
@@ -759,6 +809,7 @@
     "codigo_coleccion": "DRAC 032-109 R",
     "ilustrador": "MARCOS VILLARROEL",
     "habilidades_clave": [],
+    "texto_lore": "Mitad revenant, mitad bestia de los montes, el pricolici regresa con hambre de sangre y de reconocimiento. No persigue solo cuerpos: busca puertas antiguas, voces familiares y el temblor de quienes lo amaron.",
     "texto_habilidad": "Cuando entra en juego, puedes jugar un Aliado de tu Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0. Las cartas en el Cementerio oponente pierden su habilidad y no pueden ser Barajadas."
   },
   {
@@ -776,6 +827,7 @@
       "Furia",
       "Exhumar"
     ],
+    "texto_lore": "Lejos del mundo airado, los Blajini viven como una memoria pura al borde de lo invisible. Su mansedumbre no es debilidad, sino un resplandor remoto que las tinieblas apenas alcanzan a comprender.",
     "texto_habilidad": "Furia. Exhumar. Cuando entre en juego desde el Cementerio, Roba dos cartas y Descarta hasta una carta. Cuando entre o salga del juego, un jugador Bota tres cartas y tu sube una carta que no sea Talismán de tu Cementerio a tu mano."
   },
   {
@@ -790,6 +842,7 @@
     "codigo_coleccion": "DRAC 034-109 R",
     "ilustrador": "PICTOR",
     "habilidades_clave": [],
+    "texto_lore": "Jinete de sable y oración torcida, persigue monstruos por caminos de barro, nieve y cadáver. Cuando desmonta, el caballo tiembla primero, pues sabe que su amo ha reconocido algo peor que hombres.",
     "texto_habilidad": "Cuando entra en juego o ataque, cada jugador Descarta una carta de su mano. Una vez por turno, puedes jugar un Arma de tu Cementerio pagando su coste. Puede portar un Arma adicional."
   },
   {
@@ -806,6 +859,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Atado al timón con rosario y deber, el capitán elige morir mirando al puerto antes que ceder el rumbo al horror. Su cuerpo entra primero al muelle; su relato, nunca del todo.",
     "texto_habilidad": "Furia. Reduce su coste en un Oro si controlas o jugaste Armas desde tu turno anterior. Cuando entra en juego o ataca, tu oponente muestra dos cartas al azar de su mano y no puede jugarlas hasta tu próximo turno."
   },
   {
@@ -820,6 +874,7 @@
     "codigo_coleccion": "DRAC 036-109 R",
     "ilustrador": "PICTOR",
     "habilidades_clave": [],
+    "texto_lore": "Amó a Lucy con la ternura de los vivos y la liberó con la violencia de los justos. En su brazo tembló la estaca, pero también la certeza de que el amor a veces hiere para salvar.",
     "texto_habilidad": "Cuando entra en juego, tu oponente muestra una carta al azar de su mano y no la puede jugar hasta tu próximo turno. Si está en juego o en tu Cementerio, hasta dos veces por turno, cuando una de tus Armas sea Destruida puedes subirla a tu mano."
   },
   {
@@ -836,6 +891,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Desde cuevas donde el agua negra no refleja la luna, el Zmeu Abismal emerge con hambre de novias, reinos y niños. Su voz promete tesoros; sus alas, en cambio, anuncian cosechas malditas y sepulcros abiertos.",
     "texto_habilidad": "Furia. Sólo puede ser puesto en juego si se pagó su coste impreso. Cuando entra en juego, puedes convertir un Oro en un Oro sin habilidad y ganar su control. Cuando ataca, hasta una carta que no sea Oro pierde su habilidad y es Destruida."
   },
   {
@@ -850,6 +906,7 @@
     "codigo_coleccion": "DRAC 038-109 R",
     "ilustrador": "GENZO",
     "habilidades_clave": [],
+    "texto_lore": "Reina monstruosa de las honduras, peina su cabello con dedos de veneno mientras cría horrores bajo la montaña. No ruge: persuade, maldice y devora con la paciencia impecable de las antiguas depredadoras.",
     "texto_habilidad": "No puedes controlar más copias de esta carta. Cuando entra en juego, muestra un Aliado de coste 3 de tu mano para Robar dos cartas. Tus Aliados de coste 3 o más reducen su coste en un Oro al jugarlos y no pueden ser Desterrados en juego."
   },
   {
@@ -866,6 +923,7 @@
     "habilidades_clave": [
       "Indestructible"
     ],
+    "texto_lore": "Espíritus sombríos de riquezas, minas y lugares vedados, se mueven donde la ambición huele más fuerte. Su favor enriquece una generación; su ira condena la sangre de una familia entera.",
     "texto_habilidad": "Indestructible. En tu Vigilia, una vez por turno, puedes Descartar dos cartas para que tu oponente Descarte una carta de su mano. Los Aliados bloqueados no hacen daño de combate."
   },
   {
@@ -880,6 +938,7 @@
     "codigo_coleccion": "DRAC 040-109 R",
     "ilustrador": "HERALDO ORTEGA",
     "habilidades_clave": [],
+    "texto_lore": "Pálidas guardianas de fuentes, campos y destinos ocultos, se aparecen cuando la pureza ha sido ofendida. Quien las ve no sabe si ha recibido una bendición postrera o una advertencia que ya llegó tarde.",
     "texto_habilidad": "Reduce su coste en tres Oros por cada uno de tus Tótem de coste 1 o más que Destruyas al jugarlo, hasta un mínimo de 1. Cuando entra en juego, tu oponente Descarta una carta por cada Tótem que haya salido de tu Línea de Apoyo este turno, máximo dos."
   },
   {
@@ -896,6 +955,7 @@
     "habilidades_clave": [
       "Indestructible"
     ],
+    "texto_lore": "Baila entre flores de verano con una belleza que sana y extravía. Su corona promete amor, fecundidad y dicha, pero todo hombre que la sigue demasiado lejos termina hallando un claro del que no vuelve.",
     "texto_habilidad": "Indestructible. Cuando entra en juego, Roba una carta y Baraja hasta una carta de tu mano. Los Aliados oponentes pierden 1 de Fuerza y deben atacar si pueden."
   },
   {
@@ -910,6 +970,7 @@
     "codigo_coleccion": "DRAC 042-109 R",
     "ilustrador": "PAULINA RUIZ",
     "habilidades_clave": [],
+    "texto_lore": "Tras los cortinajes de palacio, la Reina Ana escucha conspiraciones, rezos y cuchillos. Sobre su frente la corona brilla como una herida: no sabe si reina sobre Inglaterra o sobre un escenario de sombras.",
     "texto_habilidad": "Cuando sea Barajado de tu mano, puedes jugarlo reduciendo su coste en un Oro. Cuando entre o salga del juego, Roba una carta, los jugadores Barajan una carta de su mano y un Aliado no hace daño este turno. Los Aliados oponentes pierden 1 de Fuerza."
   },
   {
@@ -926,6 +987,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Carreteros de barro, cuchillo y silencio, arrastran cajas malditas por desfiladeros donde ni los lobos preguntan. Su lealtad no es virtud, sino supervivencia bajo la mirada de un amo que no perdona.",
     "texto_habilidad": "Furia. Cuando ataca, elige un Aliado para que bloquee y a qué Aliado bloquea este turno. Una vez por turno, cuando uno de tus Aliados salga del juego, puedes hacer que tu oponente Bote tres cartas."
   },
   {
@@ -940,6 +1002,7 @@
     "codigo_coleccion": "DRAC 044-109 R",
     "ilustrador": "OXUL",
     "habilidades_clave": [],
+    "texto_lore": "En las entrañas del castillo, cada llave suya pesa como una condena. No necesita alzar la voz: el arrastre del hierro basta para enseñar a los prisioneros que la esperanza también puede ser encadenada.",
     "texto_habilidad": "No puedes controlar más copias de esta carta. Cuando busques un Aliado, puedes jugar este Aliado desde tu mano, sin pagar su coste. Cuando ataca, puedes elegir un Aliado oponente para que lo bloquee si puede. No puede portar Armas."
   },
   {
@@ -956,6 +1019,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Nombre de fidelidad llevado hasta el sacrificio, Urias camina como quien desconoce la emboscada del destino. En los relatos oscuros, su nobleza no lo salva: solo vuelve más insoportable la traición que lo cerca.",
     "texto_habilidad": "Furia. Cuando uno de tus Aliado haga daño, puedes Barajar un Aliado que controles para convertir hasta una carta de coste 2 o menos y hasta una carta de un Cementerio en Aliados de Fuerza 2 sin habilidad y gana su control."
   },
   {
@@ -972,6 +1036,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Partió con papeles, cortesía y educación inglesa; regresó con los ojos marcados por el castillo. En el camino aprendió que algunas posadas son umbrales y que ciertos anfitriones cobran la hospitalidad con sangre.",
     "texto_habilidad": "Furia. En tu Vigilia, una vez por turno, puedes jugar un Arma desde tu mano reduciendo su coste en un Oro, hasta un mínimo de 0. Al comienzo del bloqueo, puedes jugar un Aliado pagando su coste o coste alternativo."
   },
   {
@@ -988,6 +1053,7 @@
     "habilidades_clave": [
       "Indestructible"
     ],
+    "texto_lore": "Texano de cuchillo ancho y valentía limpia, cabalga hacia el horror sin la elegancia de los sabios, pero con algo más raro: la disposición sencilla de morir si con ello cae la bestia.",
     "texto_habilidad": "Indestructible. Puedes jugarlo al comienzo del bloqueo. No puedes controlar más copias de este Aliado. Cuando entra en juego, genera un Oro para jugar o utilizar habilidades de Aliados por el turno, Roba una carta y Descarta una carta."
   },
   {
@@ -1004,6 +1070,7 @@
     "habilidades_clave": [
       "Indestructible"
     ],
+    "texto_lore": "Leñador de montaña, judío piadoso y perseguidor de no muertos, corta fresno de día y abre tumbas de noche. Sus salmos no consuelan: fijan, atan y devuelven a la tierra lo impuro.",
     "texto_habilidad": "Indestructible. Puedes jugarlo al comienzo del Bloqueo. Cuando entra en juego, puedes Robar una carta y un Aliado gana 2 de Fuerza este turno. Puede bloquear Aliados Imbloqueables y tu oponente debe atacar cada turno si puede."
   },
   {
@@ -1018,6 +1085,7 @@
     "codigo_coleccion": "DRAC 049-109 R",
     "ilustrador": "NITROX",
     "habilidades_clave": [],
+    "texto_lore": "Antes de ser Harker ya poseía la fuerza necesaria para no rendirse. Allí donde otros ven niebla, Mina encuentra patrones, rutas y heridas; por eso la noche la desea tanto como la teme.",
     "texto_habilidad": "No puedes controlar más copias de esta carta. Cuando entra o salga del juego, un Aliado o Tótem gana Indestructible o Indesterrable, mientras esté en juego. El daño directo de tus Tótem aumenta en 2."
   },
   {
@@ -1032,6 +1100,7 @@
     "codigo_coleccion": "DRAC 050-109 R",
     "ilustrador": "GUSTAINE",
     "habilidades_clave": [],
+    "texto_lore": "Entre campanas, cera e íconos ennegrecidos, guardan monasterios donde la nieve parece rezar. Sus plegarias no adornan el miedo: lo enfrentan, sabiendo que a veces el mal necesita incienso, cruz y vigilia.",
     "texto_habilidad": "Cuando entra en juego, puedes utilizar la habilidad de un Tótem de coste 2 o menos como si estuviera entrando en juego o generar un Oro para jugar Tótem por el turno. Una vez por turno, hasta un Tótem de tu Cementerio gana Exhumar y Roba dos cartas."
   },
   {
@@ -1046,6 +1115,7 @@
     "codigo_coleccion": "DRAC 051-109 R",
     "ilustrador": "KABIAZ",
     "habilidades_clave": [],
+    "texto_lore": "Lee cenizas, sangre y huesos con la misma naturalidad con que otros miran el cielo. Fue ella quien selló con Drácula un pacto de rutas, oro y servidumbre que aún pesa sobre caravanas enteras.",
     "texto_habilidad": "Cuando entra en juego, muestra cartas del tope de tu Castillo hasta mostrar dos Tótem de distinto nombre. Juega uno reduciendo su coste en un Oro, hasta un mínimo de 1 y Baraja el resto o pon los dos en tu mano. Puedes jugar Tótem en Guerra de Talismanes."
   },
   {
@@ -1060,6 +1130,7 @@
     "codigo_coleccion": "DRAC 052-109 R",
     "ilustrador": "ISIDORA IGNACIO",
     "habilidades_clave": [],
+    "texto_lore": "Tres beldades de tumba y deseo, avanzan con labios de carmesí y hambre cuidadosamente perfumada. Prometen un beso, una noche, una ternura oscura; entregan en cambio una eternidad sin alma ni amanecer.",
     "texto_habilidad": "Cuando entra en juego o ataca, Destierra una carta del fondo de un Castillo. Cuando entra en juego, busca en tu Castillo una carta Drácula y ponla en tu mano. Si es Las Novias de Drácula, juégala sin pagar su coste."
   },
   {
@@ -1076,6 +1147,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Come moscas, ruega por arañas y oye pasos donde nadie más oye nada. Parece un loco del sanatorio, hasta que la noche responde a su balbuceo con una reverencia de horror.",
     "texto_habilidad": "Furia. Cuando entra en juego o haga daño, busca en tu Castillo o Cementerio una carta Drácula y ponla en tu mano. Tu Aliado de menor Fuerza hace daño de combate al Destierro."
   },
   {
@@ -1092,6 +1164,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "Era dulzura, jardín y promesa victoriana. Luego la fiebre, el trance y la visita nocturna la convirtieron en otra cosa: una rosa abierta por la mano del vampiro hasta volverse tumba florecida.",
     "texto_habilidad": "Exhumar. Cuando entra en juego, puedes convertir una carta de coste 1 o menos en un Aliado Sombra de Fuerza 0 y sin habilidad. Gana su control. Los Aliados oponentes en juego pierden Indesterrable."
   },
   {
@@ -1106,6 +1179,7 @@
     "codigo_coleccion": "DRAC 055-109 R",
     "ilustrador": "KISSA",
     "habilidades_clave": [],
+    "texto_lore": "No vuelve la muchacha amada, sino una dama blanca que arrulla niños en el cementerio. Su sonrisa conserva la belleza del retrato y añade algo peor: la dulzura antinatural del depredador.",
     "texto_habilidad": "Puedes jugarlo al comienzo de cualquier Fase. Elige un efecto: - Elige uno o más Aliados para que ataquen o bloqueen este turno si pueden y a qué Aliados bloquean. - Destruye una carta de coste 2 o menos."
   },
   {
@@ -1122,6 +1196,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "Renfield devora vidas pequeñas para acercarse a una grandeza que nunca será suya. En cada mosca, araña y pájaro late la caricatura miserable del vampirismo: hambre sin corona, sed sin poder, servidumbre sin gloria.",
     "texto_habilidad": "Exhumar. Destruye hasta dos cartas con habilidad de coste 1 o más que controles. Tus Aliados ganan tanta Fuerza como cartas hayas Destruido de esta forma y su daño no puede ser prevenido."
   },
   {
@@ -1136,6 +1211,7 @@
     "codigo_coleccion": "DRAC 057-109 R",
     "ilustrador": "SARA CONTRERAS",
     "habilidades_clave": [],
+    "texto_lore": "Uno a uno desaparecen entre rezos, sospechas y mareas negras. La bitácora del Demeter no cuenta una tormenta cualquiera, sino el descenso metódico de hombres vivos hacia un barco gobernado por el miedo.",
     "texto_habilidad": "Sólo puede ser jugado si hay siete o más cartas en el Cementerio oponente. Nombra una carta. Tu oponente toma una carta al azar de su Cementerio y si es esa carta, juégala reduciendo su coste en dos Oros hasta un mínimo de 0. De lo contrario, Roba dos cartas."
   },
   {
@@ -1152,6 +1228,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "Consagrar la tierra, sellar la caja, volver impura para el no muerto la misma materia de su descanso: así se asedia al vampiro, privándolo no de sangre, sino de la posibilidad de huir.",
     "texto_habilidad": "Exhumar. Cuando lo juegues, Destiérralo. Los Tótem de coste 2 o menos pierden su habilidad y son Destruidos."
   },
   {
@@ -1166,6 +1243,7 @@
     "codigo_coleccion": "DRAC 059-109 R",
     "ilustrador": "KISSA",
     "habilidades_clave": [],
+    "texto_lore": "No se oye con los oídos, sino con la herida. Viaja por sueños, fiebre y sangre compartida, hasta que el alma marcada comprende que una voz remota la nombra desde la noche.",
     "texto_habilidad": "Sólo puedes jugarla si controlas tres o más Oros. Busca un Arma de coste 1 en un Castillo y juégala sin pagar su coste. Cuando la habilidad de un Arma de coste 1 se resuelva, puedes pagar un Oro y Desterrar esta carta de tu Cementerio para repetir ese efecto."
   },
   {
@@ -1180,6 +1258,7 @@
     "codigo_coleccion": "DRAC 060-109 R",
     "ilustrador": "MARCOS VILLARROEL",
     "habilidades_clave": [],
+    "texto_lore": "Primero fue la tormenta. Luego el barco sin tripulación, el perro negro, la niebla y la languidez de Lucy. Whitby aprende entonces que el mar no solo trae comercio y sal, sino también maldiciones.",
     "texto_habilidad": "Tu oponente muestra cartas del tope de su Castillo hasta mostrar dos Aliados de distinto coste. Tu oponente Bota tantas cartas como el mayor coste entre los dos y tú Robas tantas cartas como el menor coste entre los dos."
   },
   {
@@ -1194,6 +1273,7 @@
     "codigo_coleccion": "DRAC 061-109 R",
     "ilustrador": "SNOOP",
     "habilidades_clave": [],
+    "texto_lore": "Curvo, feroz y sin nobleza teatral, el kukri sirve para la proximidad del espanto. En la mano justa no es arma exótica, sino la decisión final de abrirle la garganta al siglo de horror.",
     "texto_habilidad": "Puedes jugarla en Guerra de Talismanes o en la Fase Final oponente. El portador gana 2 de Fuerza e Indestructible. Cuando entra en juego, tu oponente Baraja una carta de su mano. Si es el turno oponente, además tú Robas dos cartas."
   },
   {
@@ -1208,6 +1288,7 @@
     "codigo_coleccion": "DRAC 062-109 R",
     "ilustrador": "SNOOP",
     "habilidades_clave": [],
+    "texto_lore": "Vestido de negro hasta en el pensamiento, conjura nombres que deberían seguir enterrados. Cada rito suyo no invoca poder: lo suplica, lo mendiga, y a cambio entrega un pedazo más del mundo.",
     "texto_habilidad": "Puedes jugarla en Guerra de Talismanes o en la Fase Final oponente. El portador gana 2 de Fuerza e Indesterrable. Cuando entra en juego, tu oponente elige un Aliado que controle para que pierda su habilidad y sea Destruido. Si es el turno oponente, además él Bota cuatro cartas."
   },
   {
@@ -1222,6 +1303,7 @@
     "codigo_coleccion": "DRAC 063-109 R",
     "ilustrador": "SNOOP",
     "habilidades_clave": [],
+    "texto_lore": "En la persecución final ladra con lógica de frontera contra carros, jinetes y siervos de la sombra. No hiere al Conde directamente, pero abre el claro donde otros aceros podrán terminar la tarea.",
     "texto_habilidad": "El portador gana 2 de Fuerza e Indestructible. Cuando entra en juego o el portador ataque, busca un Aliado en tu Castillo y ponlo en tu mano. Cuando salga del juego, tu oponente Bota tres cartas."
   },
   {
@@ -1236,6 +1318,7 @@
     "codigo_coleccion": "DRAC 064-109 R",
     "ilustrador": "GUSTAINE",
     "habilidades_clave": [],
+    "texto_lore": "Última ciudad hospitalaria antes del verdadero dominio del Conde. Tras sus posadas, campanas y vino, comienza un territorio donde los caminos se estrechan, los lobos cantan y el viajero deja de ser huésped.",
     "texto_habilidad": "Cuando entra en juego, Roba hasta tres cartas. Una vez por turno, puedes convertir la primera carta de un Castillo en un Aliado con la habilidad “Furia” de Fuerza 4. Los Aliados oponentes pierden 1 de Fuerza."
   },
   {
@@ -1252,6 +1335,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "Allí la tierra aprendió a mentir. Entre cruces, mármol y velos londinenses, Lucy dejó de ser difunta para volverse prueba viviente de que la tumba puede albergar una belleza más terrible que la corrupción.",
     "texto_habilidad": "Exhumar. Cuando entra en juego, puedes convertir una carta en una del mismo tipo sin habilidad, hasta tu próximo turno. Al comienzo de tu turno, puedes Destruirlo para que tu oponente Bote tres cartas."
   },
   {
@@ -1266,6 +1350,7 @@
     "codigo_coleccion": "DRAC 066-109 R",
     "ilustrador": "JOSÉ MUÑOZ",
     "habilidades_clave": [],
+    "texto_lore": "Seward creyó gobernarlo con llave, diagnóstico y disciplina. Pero el manicomio no encierra solo hombres rotos: escucha también el rumor del castillo distante, la jaula de Renfield y la risa de lo inexplicable.",
     "texto_habilidad": "Una vez en tu turno, muestra cartas del tope de tu Castillo hasta mostrar un Aliado de coste 2 o menos y ponlo en tu mano. Para jugar un Aliado de coste 2 o menos, debe lanzarse un dado de seis caras. Si sale impar, no dispara sus habilidades al entrar en juego."
   },
   {
@@ -1282,6 +1367,7 @@
     "habilidades_clave": [
       "Oro Inicial"
     ],
+    "texto_lore": "Pequeñas, blancas, silenciosas, bastan sin embargo para arruinar refugios, sellar umbrales y denunciar contaminaciones del alma. Donde la espada falla, ellas recuerdan al vampiro que aún existe una frontera sagrada.",
     "texto_habilidad": "Oro Inicial. No puede perder su habilidad. Para jugar cartas, los jugadores deben Barajar una carta de su mano si ya jugó dos o más cartas del mismo tipo en el turno. Si controlas Eternos, Faeries o Sacerdotes, los Aliados oponentes deben atacar si pueden."
   },
   {
@@ -1298,6 +1384,7 @@
     "habilidades_clave": [
       "Oro Inicial"
     ],
+    "texto_lore": "Flor humilde del huerto y del miedo campesino, cuelga en cuellos, ventanas y ataúdes. No mata al monstruo, pero amarga el aire hasta que la noche misma se vuelve incómoda para el depredador.",
     "texto_habilidad": "Oro Inicial. Una vez por turno, puedes Barajar tu Castillo y Botar una carta. Si esa carta tiene coste 1 o más, Bota tantas cartas como su coste. Si controlas Bestias, Dragones o Sombras, las cartas en tu Cementerio no pierden su habilidad."
   },
   {
@@ -1314,6 +1401,7 @@
     "habilidades_clave": [
       "Oro Inicial"
     ],
+    "texto_lore": "Cruje sobre nieve, barro y roca con la paciencia de una procesión maldita. No transporta cosechas ni bodas, sino ataúdes, tierra de tumba y la posibilidad entera de que el Conde escape.",
     "texto_habilidad": "Oro Inicial. En tu Fase Final, Destierra hasta dos cartas de un Cementerio, mira tantas cartas del tope de tu Castillo como Aliados controles y ordénalas. Si controlas Caballeros, Guerreros o Héroes, tu Aliado de mayor coste puede portar un Arma adicional."
   },
   {
@@ -1328,6 +1416,7 @@
     "codigo_coleccion": "DRAC 070-109 C",
     "ilustrador": "IKKITOUCH",
     "habilidades_clave": [],
+    "texto_lore": "Moscas negras, aire corrompido y palidez de enfermería anuncian su paso. No mata de golpe: consume, suda, adelgaza y tose, como si la tuberculosis hubiese aprendido a caminar bajo las órdenes del Conde.",
     "texto_habilidad": "Cuando entra en juego, puedes poner bajo tu control hasta dos cartas de tu Cementerio como Aliados sin habilidad de Fuerza 1. Por cada efecto oponente, sólo pueden salir del juego hasta dos Aliados que controles."
   },
   {
@@ -1344,6 +1433,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Viejo procurador de Exeter, bondadoso y casi paternal, envía a Jonathan hacia un negocio inmobiliario sin sospechar que firma, sin quererlo, la primera página de una pesadilla transilvana.",
     "texto_habilidad": "Furia. Cuando entra en juego, Roba dos cartas y Descarta una carta, o busca un Arma en tu Castillo y ponla en tu mano. Puedes jugar Armas en Guerra de Talismanes."
   },
   {
@@ -1360,6 +1450,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Nombre de dragón y diablo, de linaje y amenaza. Bajo esa sombra heráldica, la guerra deja de ser solo asunto de hombres y empieza a parecer un pacto firmado con colmillos invisibles.",
     "texto_habilidad": "Furia. Cuando entra en juego, puedes mostrar cartas de tu Castillo hasta mostrar un Oro y un Aliado. Ponlos en tu mano y Baraja el resto."
   },
   {
@@ -1374,6 +1465,7 @@
     "codigo_coleccion": "DRAC 073-109 C",
     "ilustrador": "HERALDO ORTEGA",
     "habilidades_clave": [],
+    "texto_lore": "Espíritu de pozos, ríos y corrientes subterráneas, vigila las aguas como quien guarda una memoria. A veces bendice al sediento; otras, devuelve reflejos donde el rostro del vivo ya parece un muerto.",
     "texto_habilidad": "Una vez por turno, si controlas dos o más Tótem, convierte una carta de coste 2 o menos en un Tótem sin habilidad y gana su control. Cuando salga del juego, cada jugador recupera el control de las cartas de las que sea dueño que no sean Oro."
   },
   {
@@ -1388,6 +1480,7 @@
     "codigo_coleccion": "DRAC 074-109 C",
     "ilustrador": "KAROL FUENTEALBA",
     "habilidades_clave": [],
+    "texto_lore": "Hada rumana de luz dudosa, aparece en prados, fuentes y umbrales con la belleza precisa para extraviar. Su don puede curar, enamorar o condenar, según la pureza —o la soberbia— del testigo.",
     "texto_habilidad": "Una vez por turno, cuando esta u otra carta de coste 1 o más entre en juego, puedes hacer que los jugadores Roben una carta y Barajen una carta de su mano. Baraja hasta dos cartas de tu Cementerio. Los Aliados oponentes pierden 1 de Fuerza."
   },
   {
@@ -1404,6 +1497,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Van envueltos en pieles, pólvora y caminos sin ley. Custodian cargamentos impíos con la eficiencia del hambre vieja, como si cada emboscada fuese una forma más de servir al castillo.",
     "texto_habilidad": "Furia. Cuando entra en juego o ataca, tu oponente Bota tres cartas. Cuando tu oponente fuera a Botar sólo una carta, en vez de eso Bota dos cartas. Tus Aliados Bandido ganan 1 de Fuerza."
   },
   {
@@ -1418,6 +1512,7 @@
     "codigo_coleccion": "DRAC 076-109 C",
     "ilustrador": "KAROL FUENTEALBA",
     "habilidades_clave": [],
+    "texto_lore": "Hereda no un título, sino una obligación: mantener la estirpe frente al monstruo. Cada generación de Valerious nace con menos esperanza y más conocimiento sobre cuánto cuesta sostener una guerra contra la noche.",
     "texto_habilidad": "Cuando entra en juego, si pagaste su coste, Baraja las cartas oponentes que no sean Oro. Cuando tu oponente juegue una carta, puedes Desterrar este Aliado de tu mano o en juego para que un Aliado oponente deba atacar este turno si puede."
   },
   {
@@ -1432,6 +1527,7 @@
     "codigo_coleccion": "DRAC 077-109 C",
     "ilustrador": "JOSÉ MUÑOZ",
     "habilidades_clave": [],
+    "texto_lore": "Canta al revenant con una devoción febril que ya parece contagio. Sus versos no invocan a la musa, sino a la tumba, hasta que la palabra misma adquiere olor a tierra removida.",
     "texto_habilidad": "Cuando entra en juego, Baraja una carta de coste 2 o menos. Si controlas dos o más Tótems, Baraja una adicional y Roba una carta. En tu Vigilia, puedes Desterrarlo de tu mano o Cementerio para subir un Tótem de tu Cementerio a tu mano."
   },
   {
@@ -1448,6 +1544,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Pequeño vampiro rural, muerto incompleto y hambriento, vuelve por las noches para enfermar niños, ganado y hogares. No posee castillo ni séquito: le basta una aldea cansada y una tumba mal sellada.",
     "texto_habilidad": "Furia. Cuando entra en juego, puedes buscar un Aliado de coste 2 en tu Castillo y jugarlo sin pagar su coste. Tus Aliados ganan 1 de Fuerza e Imbloqueable."
   },
   {
@@ -1462,6 +1559,7 @@
     "codigo_coleccion": "DRAC 079-109 C",
     "ilustrador": "DRACO",
     "habilidades_clave": [],
+    "texto_lore": "No deja herida visible, solo una franja de frío que avanza por la carne hasta el alma. Quien lo recibe no olvida la sensación de haber sido rozado por algo ya muerto.",
     "texto_habilidad": "Elige hasta dos efectos: - Un Aliado pierde su habilidad y no puede atacar ni bloquear mientras esté en juego. - Nombra una carta para que no pueda ser jugada hasta tu próximo turno. - No se puede atacar hasta tu próximo turno."
   },
   {
@@ -1476,6 +1574,7 @@
     "codigo_coleccion": "DRAC 080-109 C",
     "ilustrador": "WOLF",
     "habilidades_clave": [],
+    "texto_lore": "Marca en la piel, en el sueño o en la sangre, la Señal no siempre duele al principio. Peor aún: a veces late con una familiaridad espantosa, como si hubiese estado esperando.",
     "texto_habilidad": "Cuando lo juegues, elige un efecto: - Un Aliado pierde 3 de Fuerza, debe bloquear este turno y Robas una carta. - Tus Aliados ganan Furia y no se puede Botar ni Desterrar más de diez cartas de cada Castillo este turno."
   },
   {
@@ -1490,6 +1589,7 @@
     "codigo_coleccion": "DRAC 081-109 C",
     "ilustrador": "JOYCE MAUREIRA",
     "habilidades_clave": [],
+    "texto_lore": "Tela última del cuerpo, la mortaja guarda más que carne inmóvil. En historias de revenants, se mueve, se humedece y a veces aparece desordenada, como si el muerto hubiese ensayado levantarse.",
     "texto_habilidad": "Baraja todos los Aliados en juego. Si está en tu mano, puedes pagar un Oro y ponerla en el fondo de tu Castillo para subir hasta dos cartas que no sean Talismán de tu Cementerio a tu mano."
   },
   {
@@ -1504,6 +1604,7 @@
     "codigo_coleccion": "DRAC 082-109 C",
     "ilustrador": "JOYCE MAUREIRA",
     "habilidades_clave": [],
+    "texto_lore": "Espíritu del invierno sin misericordia, cubre caminos, pozos y campanarios con una blancura que parece santa. Pero bajo su manto se esconden cadáveres erguidos, lobos hambrientos y aldeas enteras calladas por el hielo.",
     "texto_habilidad": "No puede ser Anulado. Lanza tres dados de seis caras, por cada resultado par, tu oponente Bota tres cartas. Si el resultado de uno o más dados es 1, genera un Oro para jugar Aliados o Talismanes por el turno."
   },
   {
@@ -1518,6 +1619,7 @@
     "codigo_coleccion": "DRAC 083-109 C",
     "ilustrador": "THOR ODENSON",
     "habilidades_clave": [],
+    "texto_lore": "Nacida no de vientre, sino de ruina, avanza con la calma de quien no teme al juicio. Donde posa la mano, la sangre se desordena y hasta los símbolos sagrados titubean.",
     "texto_habilidad": "Baraja tu Castillo, muestra la primera carta y ponla en tu mano. Si es de coste 2 o menos, Roba tantas cartas como su coste. Si es de coste 3 o más, tu oponente Destierra tantas cartas del tope de su Castillo como su coste. Si es un Oro, ponlo en tu Oro Pagado."
   },
   {
@@ -1535,6 +1637,7 @@
       "Exhumar",
       "Indestructible"
     ],
+    "texto_lore": "No es un arma noble, sino una herramienta elevada a rito. En la mano del justo, cada golpe contra la estaca suena como una sentencia proferida directamente sobre la corrupción del no muerto.",
     "texto_habilidad": "Exhumar. El portador gana 1 de Fuerza e Indestructible. En tu Vigilia, una vez por turno, Destruye un Aliado oponente de coste 2 o menos. Si tiene Exhumar, en vez de eso, Destiérralo."
   },
   {
@@ -1551,6 +1654,7 @@
     "habilidades_clave": [
       "Indestructible"
     ],
+    "texto_lore": "Pequeña pistola de chispa y muñeca firme, nace para el duelo y el viaje. En relatos oscuros, su fogonazo parece demasiado humano frente a criaturas que ya dejaron atrás el miedo al plomo.",
     "texto_habilidad": "El portador gana 2 de Fuerza e Indestructible. Cuando el portador fuera a ser afectado por un efecto oponente, puedes Descartar una carta para cambiar esta Arma de portador y Robar una carta."
   },
   {
@@ -1565,6 +1669,7 @@
     "codigo_coleccion": "DRAC 086-109 C",
     "ilustrador": "HANYO",
     "habilidades_clave": [],
+    "texto_lore": "Lugar de piedra, eco y presencia antigua, conserva incienso, ruina y terror bajo la misma bóveda. En él, la plegaria puede alzar protección... o despertar algo que aguardaba siglos en silencio.",
     "texto_habilidad": "Cuando entra en juego, Baraja hasta dos cartas cuyos costes sumen 4 o menos o busca dos cartas en tu Castillo y ponlas en tu mano. En tu Vigilia o en tu Fase Final, Baraja hasta tantas cartas de los Cementerios como Oros controles."
   },
   {
@@ -1579,6 +1684,7 @@
     "codigo_coleccion": "DRAC 087-109 C",
     "ilustrador": "MARCOS VILLARROEL",
     "habilidades_clave": [],
+    "texto_lore": "Entre canales y niebla, Poveglia acumula peste, encierro y abandono. No es solo isla: es una herida cercada por agua, donde cada ladrillo parece recordar cuerpos, fuego y delirios sin absolución.",
     "texto_habilidad": "Puedes Botar tres cartas para jugarlo desde tu Cementerio pagando su coste. Cuando entra o sale del juego, puedes convertir la primera carta de un Castillo en un Aliado de Fuerza 2 sin habilidad y ponla bajo tu control."
   },
   {
@@ -1593,6 +1699,7 @@
     "codigo_coleccion": "DRAC 088-109 C",
     "ilustrador": "CRISTIANAC",
     "habilidades_clave": [],
+    "texto_lore": "Bendecida contra la corrupción, quema sin llama, limpia sin caricia y denuncia sin palabras. Allí donde toca al no muerto, la materia misma parece recordar que fue creada para otra obediencia.",
     "texto_habilidad": "Cuando entre o salga del juego, Baraja hasta tres cartas de los Cementerios. Una vez por turno, puedes pagar un Oro para buscar un Oro, Arma o Tótem en tu Castillo o Cementerio y ponerlo en tu mano."
   },
   {
@@ -1607,6 +1714,7 @@
     "codigo_coleccion": "DRAC 089-109 C",
     "ilustrador": "JOSÉ MUÑOZ",
     "habilidades_clave": [],
+    "texto_lore": "Pequeño cofre de hueso, plata y fe, guarda una presencia capaz de volver insoportable la cercanía del mal. No protege por ornamento, sino por la dura insistencia de la santidad.",
     "texto_habilidad": "Cuando entra en juego, mira cuatro cartas del tope de tu Castillo, pon una en tu mano y otra en tu Cementerio o Destierro. Al comienzo de la Vigilia oponente, puedes mirar tres cartas del fondo de un Castillo y Desterrar una de ellas."
   },
   {
@@ -1621,6 +1729,7 @@
     "codigo_coleccion": "DRAC 090-109 V",
     "ilustrador": "MARCOS VILLARROEL",
     "habilidades_clave": [],
+    "texto_lore": "De sótanos, ruinas y grietas sale una marea de ojos rojos y dientes sucios. Allí donde llegan, la casa deja de pertenecer a los vivos y empieza a oler a invasión.",
     "texto_habilidad": "Cuando entra en juego, puedes buscar un Plaga de Ratas en tu Castillo o Cementerio y juégalo sin pagar su coste. Puedes Destruirlo para Barajar hasta dos cartas de los Cementerios o que un Aliado gane 1 de Fuerza permanentemente."
   },
   {
@@ -1637,6 +1746,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Bajo faroles de gas y neblina industrial, recorren Londres buscando crímenes que los informes oficiales no sabrían nombrar. Algunos creen servir a la ley; otros ya sospechan que custodian un umbral.",
     "texto_habilidad": "Furia. Cuando entra en juego o ataque, puedes buscar en tu Castillo o Cementerio un Arma y ponerla en tu mano. Tus Aliados pueden portar un Arma adicional y ganan 1 de Fuerza."
   },
   {
@@ -1654,6 +1764,7 @@
       "Furia",
       "Imbloqueable"
     ],
+    "texto_lore": "Draco menor de cueva y sangre, duerme enrollado entre huesos chupados y charcos oscuros. No ruge como un gran monstruo: silba, se abalanza y deja solo cuerpos vaciados.",
     "texto_habilidad": "Furia. Imbloqueable. Sólo puedes ponerlo en juego si pagaste su coste impreso. Una vez por turno, busca un Oro en un Castillo y ponlo en tu Oro Pagado. Este Aliado hace daño de combate al Destierro."
   },
   {
@@ -1670,6 +1781,7 @@
     "habilidades_clave": [
       "Indestructible"
     ],
+    "texto_lore": "Guardián de aguas termales y baños sagrados, conoce la frontera entre curación y castigo. En su vapor se alivian los justos; los profanadores, en cambio, hallan fiebre, visiones y ruina.",
     "texto_habilidad": "Indestructible. Cuando entra en juego convierte hasta dos cartas de coste 2 o menos y/o cartas de los Cementerios en Tótem sin habilidad de coste 5 y ponlos en tu Línea de Apoyo."
   },
   {
@@ -1684,6 +1796,7 @@
     "codigo_coleccion": "DRAC 094-109 V",
     "ilustrador": "ISADORA IGNACIO",
     "habilidades_clave": [],
+    "texto_lore": "Hadas de bosque remoto y magia tejida, caminan por claros donde el tiempo se afloja. No atacan siempre de frente: a menudo basta un canto suyo para perderse definitivamente.",
     "texto_habilidad": "Hasta dos veces por turno, cuando juegues un Talismán, Roba un carta, Baraja una carta de tu mano, y tu oponente Bota tres cartas. En la Fase Final, si jugaste otro Aliado, puedes Desterrar hasta tres cartas del Cementerio. Los Aliados oponentes pierden 1 de Fuerza."
   },
   {
@@ -1700,6 +1813,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Humano sostenido por sangre ajena, vive más fuerte y más degradado con cada dosis. Sirve al amo con obediencia química, sabiendo que la próxima negativa lo dejaría viejo, roto o muerto.",
     "texto_habilidad": "Furia. Hasta tres veces por turno, cuando un Aliado que controles salga del juego, tu oponente Bota una carta. Tus Aliados con Furia no pueden ser convertidos ni cambiar de controlador."
   },
   {
@@ -1716,6 +1830,7 @@
     "habilidades_clave": [
       "Indestructible"
     ],
+    "texto_lore": "Sanadora del pueblo, recoge hierbas al alba y reconoce males que ningún médico nombraría. Cuando la llaman de noche, lleva infusiones, rezos y la certeza de que algo ha cruzado el umbral.",
     "texto_habilidad": "Indestructible. En Guerra de Talismanes, una vez por turno, tu oponente Bota una carta por cada Aliado en tu Línea de Defensa. En tu Fase Final, puedes Desterrar hasta dos cartas de los Cementerios."
   },
   {
@@ -1730,6 +1845,7 @@
     "codigo_coleccion": "DRAC 097-109 V",
     "ilustrador": "KAROL FUENTEALBA",
     "habilidades_clave": [],
+    "texto_lore": "Guardan conventos de piedra, reliquias y silencios disciplinados. Bajo su aparente mansedumbre, esconden archivos, agua bendita y una memoria feroz de todo lo que la noche intentó reclamar.",
     "texto_habilidad": "Cuando entra en juego, juega hasta dos Tótem de tu Cementerio, cuyos costes sumen 3 o menos, sin pagar su coste. En tu Vigilia, una vez por turno, Baraja y/o Destierra hasta tres cartas de los Cementerios."
   },
   {
@@ -1746,6 +1862,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "Llora con la voz exacta para despertar ternura en la oscuridad. Quien lo alza cree salvar a un niño perdido; quien lo acerca demasiado descubre que también la cuna puede tener colmillos.",
     "texto_habilidad": "Reduce su coste en un Oro por cada carta con Exhumar que controles, hasta un mínimo de 1. En tu Fase Final, Destierra una carta del fondo de un Castillo y hasta una carta de un Cementerio."
   },
   {
@@ -1760,6 +1877,7 @@
     "codigo_coleccion": "DRAC 099-109 V",
     "ilustrador": "CAMILO PALMA",
     "habilidades_clave": [],
+    "texto_lore": "No vuelan en bandadas, sino como un derrame de sombra con alas. Donde giran, la orientación se pierde, la magia se ensucia y hasta las campanas dudan del aire que golpean.",
     "texto_habilidad": "Reduce su coste en un Oro por cada Aliado de Fuerza 4 o más que controles, hasta un mínimo de 1. Mira las primeras seis cartas de tu Castillo, pon dos cartas de ahí en tu mano y ordena el resto."
   },
   {
@@ -1774,6 +1892,7 @@
     "codigo_coleccion": "DRAC 100-109 V",
     "ilustrador": "CRISTIÁN HUERTA",
     "habilidades_clave": [],
+    "texto_lore": "Pronunciada a tiempo, la frase corta hechizos, círculos y llamados como un cuchillo sobre tendones. Pero cada negación deja un precio: el mundo se enfría, como si algo hubiese sido exiliado.",
     "texto_habilidad": "Sólo puede ser jugado desde tu mano y pagando su coste impreso. Cuando lo juegues, Destiérralo. Por el resto del juego, jugar Talismanes y cartas sin pagar su coste cuesta un Oro adicional."
   },
   {
@@ -1790,6 +1909,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "Figura de cera, madera o trapo que guarda un nombre, una intención y a veces un alma mal atada. Quemarla no siempre basta; romperla puede ser, incluso, exactamente lo que quería.",
     "texto_habilidad": "Exhumar. Destierra un Aliado oponente de coste 2 o menos. Un Aliado de coste 1 o más que controles gana su habilidad por el resto del juego."
   },
   {
@@ -1804,6 +1924,7 @@
     "codigo_coleccion": "DRAC 102-109 V",
     "ilustrador": "CAMILO PALMA",
     "habilidades_clave": [],
+    "texto_lore": "Serpiente subterránea de apetito obsceno, se alimenta no del músculo, sino del líquido vital. Deja a sus presas blancas, hundidas y sin explicación, como si la enfermedad hubiese mordido.",
     "texto_habilidad": "Destierra dos cartas del fondo o del tope del Castillo oponente. Si está en tu Cementerio, los Aliados de coste 1 o menos con Furia pierden 1 de Fuerza."
   },
   {
@@ -1818,6 +1939,7 @@
     "codigo_coleccion": "DRAC 103-109 V",
     "ilustrador": "JOYCE MAUREIRA",
     "habilidades_clave": [],
+    "texto_lore": "Tramo de camino donde ningún ave canta, ningún perro sigue y hasta las ruedas crujen distinto. Quien atraviesa la Legua Muerta siente que ha entrado en un lugar donde la sepultura manda.",
     "texto_habilidad": "Solo puedes jugarlo pagando su coste. Reduce su coste en un Oro por cada Oro con habilidad que controles, hasta un mínimo de 1. Baraja todos los Aliados en juego. Por cada Aliado oponente Barajado, tu oponente Bota una carta de su Castillo."
   },
   {
@@ -1834,6 +1956,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Espadón de guerra hecho para partir hombres, puertas y esperanzas. En manos de un cazador de horrores, su peso no parece heroico, sino funerario, como si cortara a favor de la tumba.",
     "texto_habilidad": "Reduce su coste en un Oro por cada Aliado que controles, hasta un mínimo de 1. El portador gana 2 de Fuerza, Furia y afectarlo cuesta un Oro adicional mientras esté en la Línea de Ataque."
   },
   {
@@ -1848,6 +1971,7 @@
     "codigo_coleccion": "DRAC 105-109 V",
     "ilustrador": "JP AGUIRRE",
     "habilidades_clave": [],
+    "texto_lore": "Arma de chispa, herrumbre y memoria, aún escupe fuego cuando la mano sabe tratarla. Su disparo llega tarde para la modernidad, pero justo a tiempo para ciertos espectros rurales.",
     "texto_habilidad": "No cuenta para el Límite de Armas. El portador gana 1 de Fuerza y no puede cambiar de controlador. Cuando entra en juego, un Oro o carta de coste 2 o menos pierde su habilidad por este turno y el próximo y tú Robas una carta."
   },
   {
@@ -1862,6 +1986,7 @@
     "codigo_coleccion": "DRAC 106-109 V",
     "ilustrador": "RELAJAVO",
     "habilidades_clave": [],
+    "texto_lore": "Bajo tejados, campanas y callejones de Praga, la Ama del Tyn gobierna un dominio de velas, rumores y sombras. Quien la busca por ayuda rara vez vuelve sin deuda.",
     "texto_habilidad": "Sólo puedes jugarlo pagando su coste impreso. Cuando entra en juego, busca en tu Castillo un Tótem de coste 3 o menos y juégalo sin pagar su coste. Los Aliados de coste 1 o menos no disparan sus habilidades al entrar en juego."
   },
   {
@@ -1876,6 +2001,7 @@
     "codigo_coleccion": "DRAC 107-109 V",
     "ilustrador": "SARA CONTRERAS",
     "habilidades_clave": [],
+    "texto_lore": "Ciudad de piedra roja y callejones que recuerdan pasos monásticos, Perugia guarda bajo sus plazas una respiración antigua. Allí la belleza italiana convive con criptas, reliquias y pactos de tinta oscura.",
     "texto_habilidad": "Cuando entra en juego, durante los próximos dos turnos, los jugadores sólo pueden jugar una carta de cada tipo por turno. Cuando sea Desterrado por un Aliado, puedes pagar un Oro para buscar un Aliado en cada Castillo, Desterrarlos y Robar una carta."
   },
   {
@@ -1892,6 +2018,7 @@
     "habilidades_clave": [
       "Oro Inicial"
     ],
+    "texto_lore": "Transparente y mudo, refleja la luz como si pensara. Quien lo contempla demasiado tiempo cree ver memorias ajenas, y luego comprende que quizá el objeto también lo ha estado mirando.",
     "texto_habilidad": "Oro Inicial. En tu Fase Final, si no pusiste Oros en juego este turno, pon un Oro de tu mano o Cementerio en tu Reserva. Ese Oro entra en juego sin habilidad hasta tu próximo turno. Tu oponente debe atacar cada turno si puede y los Aliados en juego pierden 1 de Fuerza."
   },
   {
@@ -1906,6 +2033,7 @@
     "codigo_coleccion": "DRAC 109-109 V",
     "ilustrador": "DAVID ARAVENA",
     "habilidades_clave": [],
+    "texto_lore": "Artefacto de sombras, números y ruedas secretas, mezcla mística y mecanismo para leer la noche. En manos impuras no revela el cosmos: abre combinaciones que deberían permanecer cerradas para siempre.",
     "texto_habilidad": "Cuando entra en juego, muestra cartas del tope de tu Castillo hasta mostrar un Oro, un Aliado y un Tótem. Pon una carta de ahí en tu mano o paga un Oro para poner las tres cartas en tu mano y Baraja el resto."
   },
   {
@@ -1920,6 +2048,7 @@
     "codigo_coleccion": "INMDRAC-001",
     "ilustrador": "SARA CONTRERAS",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Sólo puedes controlar una copia de esta carta. Si está en tu Reserva, puedes Barajarlo para cancelar una habilidad. Esa habilidad no puede volver a utilizarse este turno."
   },
   {
@@ -1934,6 +2063,7 @@
     "codigo_coleccion": "INMDRAC-002",
     "ilustrador": "JAVIER BAHAMONDE",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Sólo puedes controlar una copia de esta carta. Mientras esté en tu Reserva, jugar cartas sin pagar su coste cuesta un Oro adicional."
   },
   {
@@ -1950,6 +2080,7 @@
     "habilidades_clave": [
       "Única"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Única. Cuando este Oro entra en juego desde tu mano, puedes intercambiar su control con un Oro que controle tu oponente."
   },
   {
@@ -1964,6 +2095,7 @@
     "codigo_coleccion": "INMDRAC-004",
     "ilustrador": "MATÍAS CABEZAS",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando este Oro entra en juego, nombra una carta. Tu oponente no puede jugar cartas con ese nombre durante su próximo turno. Al comienzo de tu Vigilia, si este Oro está en tu Cementerio, puedes Desterrar otra carta de tu Cementerio para ponerlo en tu mano."
   },
   {
@@ -1978,6 +2110,7 @@
     "codigo_coleccion": "INMDRAC-005",
     "ilustrador": "RELAJAVO",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Puedes Desterrar este Oro para Anular una carta jugada sin pagar su coste."
   },
   {
@@ -1992,6 +2125,7 @@
     "codigo_coleccion": "INMDRAC-006",
     "ilustrador": "GONZALO LOTITO",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, Roba una carta. Una vez en tu turno, puedes Desterrar una carta de tu Cementerio para que una carta que no sea Oro y todas sus copias pierdan su habilidad hasta la Fase Final."
   },
   {
@@ -2008,6 +2142,7 @@
     "habilidades_clave": [
       "Oro Inicial"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Oro Inicial. No puede salir del juego por efectos de Talismanes. Al comienzo del juego, si tienes menos de ocho cartas en tu mano, Roba una carta. Al comienzo de tu Vigilia, Roba hasta tener dos cartas en tu mano."
   },
   {
@@ -2022,6 +2157,7 @@
     "codigo_coleccion": "INMDRAC-008",
     "ilustrador": "GOTA",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Una vez por turno, puedes hacer que un Aliado de coste 2 o menos gane Furia, Indestructible o Imbloqueable por el turno. Si está en tu Reserva, puedes Desterrarlo para Desterrar una carta de coste 2 o menos."
   },
   {
@@ -2036,6 +2172,7 @@
     "codigo_coleccion": "INMDRAC-009",
     "ilustrador": "GUSTAINE",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Una vez por turno, puedes Descartar una carta para mostrar cartas de la parte superior de tu Castillo hasta mostrar una carta del mismo tipo. Ponla en tu mano y Baraja el resto. Puedes Desterrarlo para Barajar dos cartas de tu Cementerio y Robar dos cartas."
   },
   {
@@ -2050,6 +2187,7 @@
     "codigo_coleccion": "INMDRAC-010",
     "ilustrador": "FRANCISCO GUERRA",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "En tu Vigilia, una vez por turno, puedes pagarlo para mover un Oro oponente a su Oro Pagado. Si está en tu Reserva, los Aliados que controlas ganan 1 de Fuerza."
   },
   {
@@ -2064,6 +2202,7 @@
     "codigo_coleccion": "INMDRAC-011",
     "ilustrador": "OXUL",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, muestra cartas del tope de tu Castillo hasta mostrar un Oro. Pon esa carta en tu mano y Baraja el resto. Puedes Descartar un Oro para cancelar el ataque de hasta dos Aliados de coste 2 o menos."
   },
   {
@@ -2078,6 +2217,7 @@
     "codigo_coleccion": "INMDRAC-012",
     "ilustrador": "BRANDON PEREZ",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Puedes Destruir este Oro para reducir a 0 todo el Daño que fueras a recibir este turno. Puedes Desterrar esta carta de tu Cementerio para Barajar hasta tres cartas de tu Cementerio."
   },
   {
@@ -2092,6 +2232,7 @@
     "codigo_coleccion": "INMDRAC-013",
     "ilustrador": "GUZ",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Puedes ponerlo en juego desde tu Cementerio como si estuviera en tu mano. Cuando entra en juego, puedes buscar un Oro en tu Castillo y ponerlo en tu mano. Si entró en juego desde tu Cementerio, en vez de eso puedes Robar dos cartas."
   },
   {
@@ -2106,6 +2247,7 @@
     "codigo_coleccion": "INMDRAC-014",
     "ilustrador": "FRANXO",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Puedes pagar este Oro y Barajar una carta de tu mano para buscar en el Castillo oponente una carta del mismo tipo. Destierra esa carta y todas sus copias del Castillo oponente."
   },
   {
@@ -2120,6 +2262,7 @@
     "codigo_coleccion": "INMDRAC-015",
     "ilustrador": "JP AGUIRRE",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, muestra cartas del tope de tu Castillo hasta mostrar dos cartas que no sean Talismán y ponlas en tu mano. En tu Fase Final, si controlas tres o más Aliados, puedes Desterrar dos cartas de los Cementerios. Esta habilidad no se puede cancelar."
   },
   {
@@ -2134,6 +2277,7 @@
     "codigo_coleccion": "INMDRAC-016",
     "ilustrador": "JP AGUIRRE",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Una vez por turno, dos Aliados ganan y/o pierden 1 de Fuerza por el turno o Baraja una carta de tu mano para Robar una carta. En tu Fase Final, puedes Desterrar una carta de tu Cementerio para Desterrar hasta dos cartas del Cementerio oponente."
   },
   {
@@ -2148,6 +2292,7 @@
     "codigo_coleccion": "INMDRAC-017",
     "ilustrador": "RODO ALARCÓN",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Una vez por turno, puedes hacer que un Aliado no haga daño de combate este turno. Puedes subir este Oro a tu mano para Robar dos cartas y hacer que un Aliado gane 2 de Fuerza por el turno."
   },
   {
@@ -2162,6 +2307,7 @@
     "codigo_coleccion": "INMDRAC-018",
     "ilustrador": "GUSTAINE",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Tus Aliados ganan 1 de Fuerza y no pueden perder su habilidad. Cuando entra en juego, cada jugador gana el control de todas las cartas de las que sea dueño. Los jugadores no pueden ganar el control de cartas de las que no sean dueño."
   },
   {
@@ -2176,6 +2322,7 @@
     "codigo_coleccion": "INMDRAC-019",
     "ilustrador": "GENZO",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, busca en tu Castillo una carta que no sea Aliado ni Talismán y ponla en tu mano. Puedes Destruirlo para Barajar y/o Desterrar hasta cinco cartas de los Cementerios."
   },
   {
@@ -2190,6 +2337,7 @@
     "codigo_coleccion": "INMDRAC-020",
     "ilustrador": "MARCOS RUIZ",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, Baraja hasta tres cartas de un Cementerio y Roba dos cartas."
   },
   {
@@ -2204,6 +2352,7 @@
     "codigo_coleccion": "INMDRAC-021",
     "ilustrador": "MATÍAS HABERT",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, Baraja un Aliado oponente en juego."
   },
   {
@@ -2218,6 +2367,7 @@
     "codigo_coleccion": "INMDRAC-022",
     "ilustrador": "MATÍAS CABEZAS",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Puede atacar cuando entra en juego, si lo hace, busca dos Talismanes en el Castillo oponente y envíalos al Cementerio de tu oponente."
   },
   {
@@ -2232,6 +2382,7 @@
     "codigo_coleccion": "INMDRAC-023",
     "ilustrador": "FEIG",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Puede atacar cuando entra en juego. Cuando hace daño al Castillo oponente, Descarta una carta de la mano de tu oponente al azar."
   },
   {
@@ -2246,6 +2397,7 @@
     "codigo_coleccion": "INMDRAC-024",
     "ilustrador": "KOI",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Mientras este Aliado esté en juego, tus Aliados de raza Caballero ganan 1 de Fuerza."
   },
   {
@@ -2260,6 +2412,7 @@
     "codigo_coleccion": "INMDRAC-025",
     "ilustrador": "WOLF",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Puede atacar cuando entra en juego. En tu Fase Final, si no fue declarado atacante este turno, destrúyelo."
   },
   {
@@ -2274,6 +2427,7 @@
     "codigo_coleccion": "INMDRAC-026",
     "ilustrador": "MAURICIO HERRERA",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, Destruye un Aliado oponente en juego."
   },
   {
@@ -2288,6 +2442,7 @@
     "codigo_coleccion": "INMDRAC-027",
     "ilustrador": "VALENTINA PAZ",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, puedes Robar una carta. Si este Aliado es Destruido o Barajado desde el juego y sólo controlabas Aliados de raza Dragón, puedes buscar un Oro en tu Castillo y ponerlo en tu Oro pagado."
   },
   {
@@ -2302,6 +2457,7 @@
     "codigo_coleccion": "INMDRAC-028",
     "ilustrador": "DRACO",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, puedes Barajar dos cartas de tu Cementerio en tu Castillo. Los Aliados oponentes pierden 1 de Fuerza mientras sólo controles Aliados de raza Dragón."
   },
   {
@@ -2316,6 +2472,7 @@
     "codigo_coleccion": "INMDRAC-029",
     "ilustrador": "DRACO",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, Destruye todos los Aliados en juego de Fuerza 2 o menos."
   },
   {
@@ -2330,6 +2487,7 @@
     "codigo_coleccion": "INMDRAC-030",
     "ilustrador": "MARCOS VILLARROEL",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, puedes buscar un Oro en tu Castillo y ponerlo en tu Mano."
   },
   {
@@ -2344,6 +2502,7 @@
     "codigo_coleccion": "INMDRAC-031",
     "ilustrador": "BADILLAFLOYD",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Destruye una carta en juego que no sea un Oro."
   },
   {
@@ -2358,6 +2517,7 @@
     "codigo_coleccion": "INMDRAC-032",
     "ilustrador": "GENZO",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Destruye un Aliado oponente de Fuerza 2 o menos. Luego, Roba una carta."
   },
   {
@@ -2372,6 +2532,7 @@
     "codigo_coleccion": "INMDRAC-033",
     "ilustrador": "NITROX",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Sube una carta oponente en juego que no sea Oro a la Mano de su dueño."
   },
   {
@@ -2386,6 +2547,7 @@
     "codigo_coleccion": "INMDRAC-034",
     "ilustrador": "GONZALO LOTITO",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "El portador gana 1 de Fuerza. Cuando entra en juego, Roba dos cartas de tu Castillo."
   },
   {
@@ -2400,6 +2562,7 @@
     "codigo_coleccion": "INMDRAC-035",
     "ilustrador": "GONZO SNOW",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, un Aliado oponente pierde su habilidad y es Destruido. Puedes Destruir este Tótem para Barajar una carta de tu Cementerio en tu Castillo."
   },
   {
@@ -2416,6 +2579,7 @@
     "habilidades_clave": [
       "Única"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Única. Roba tres cartas de tu Castillo."
   },
   {
@@ -2432,6 +2596,7 @@
     "habilidades_clave": [
       "Única"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Única. Busca una carta en tu Castillo y ponla en tu mano."
   },
   {
@@ -2446,6 +2611,7 @@
     "codigo_coleccion": "INMDRAC-038",
     "ilustrador": "CRISTIANAC",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando juegues este Talismán, Destiérralo. Anula un Talismán oponente."
   },
   {
@@ -2462,6 +2628,7 @@
     "habilidades_clave": [
       "Única"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Única. Cuando juegues este Talismán, Destiérralo. Roba cartas hasta tener la misma cantidad de cartas en la mano que tu oponente."
   },
   {
@@ -2476,6 +2643,7 @@
     "codigo_coleccion": "INMDRAC-040",
     "ilustrador": "FEIG",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Reduce su coste en un Oro por cada Aliado en juego, hasta un mínimo de 1. Destruye todos los Aliados en juego."
   },
   {
@@ -2492,6 +2660,7 @@
     "habilidades_clave": [
       "Única"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Única. Para jugar este Talismán, Baraja una carta de tu mano. Anula una carta de coste 2 o menos."
   },
   {
@@ -2508,6 +2677,7 @@
     "habilidades_clave": [
       "Única"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Única. Mira la mano de tu oponente, elige una carta de ahí que no sea Oro y Destiérrala."
   },
   {
@@ -2522,6 +2692,7 @@
     "codigo_coleccion": "INMDRAC-043",
     "ilustrador": "NITROX",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando juegues este Talismán, Destiérralo. Anula una carta de coste 1 o menos o mira la mano de tu oponente y Descarta una carta de coste 1 o menos de ahí."
   },
   {
@@ -2538,6 +2709,7 @@
     "habilidades_clave": [
       "Única"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Única. Puedes Desterrar este Aliado para Anular un Talismán oponente."
   },
   {
@@ -2552,6 +2724,7 @@
     "codigo_coleccion": "INMDRAC-045",
     "ilustrador": "SARA CONTRERAS",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "El portador gana 1 de Fuerza, Furia es Imbloqueable, y su daño de combate es enviado al Destierro. Cuando entra en juego, busca en tu Castillo una carta que no sea Talismán y ponla en tu mano."
   },
   {
@@ -2566,6 +2739,7 @@
     "codigo_coleccion": "INMDRAC-046",
     "ilustrador": "SNOOP",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "El portador gana 2 de Fuerza. En tu Vigilia, una vez por turno, puedes Barajar un Aliado oponente de coste 2 o menos y Roba una carta. No puede perder su habilidad y tus Aliados no pueden cambiar de controlador."
   },
   {
@@ -2580,6 +2754,7 @@
     "codigo_coleccion": "INMDRAC-047",
     "ilustrador": "RODO ALARCÓN",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "El portador gana 2 de Fuerza. En tu Vigilia, una vez por turno, puedes Barajar una carta de coste 2 o menos. En tu Vigilia, una vez por turno, puedes buscar en cada Castillo dos cartas. Pon una en el Cementerio y la otra en el mano o Destierro."
   },
   {
@@ -2594,6 +2769,7 @@
     "codigo_coleccion": "INMDRAC-048",
     "ilustrador": "GONZALO LOTITO",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "En tu Vigilia, una vez por turno, tu oponente Bota una carta por cada Tótem en juego. Luego, Destierra hasta tres cartas de un Cementerio. Una vez por turno, Destierra una carta de tu mano para Anular un Talismán o Tótem."
   },
   {
@@ -2608,6 +2784,7 @@
     "codigo_coleccion": "INMDRAC-049",
     "ilustrador": "EVAKENKAOTI",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Una vez por turno, puedes mirar tantas cartas del tope de tu Castillo como Aliados controles, pon dos cartas de ahí en tu mano y Baraja el resto. Tus Aliados ganan 1 de Fuerza."
   },
   {
@@ -2622,6 +2799,7 @@
     "codigo_coleccion": "INMDRAC-050",
     "ilustrador": "SARA CONTRERAS",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Los Aliados de Fuerza 0 pierden su habilidad. Una vez por turno, si controlas dos o más Tótem, puedes Robar una carta."
   },
   {
@@ -2638,6 +2816,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Caballero de rostro luminoso y juramento fiel, Frumos avanza donde la noche devora caminos. Su espada no busca gloria, sino justicia; y ante su paso, los monstruos recuerdan el miedo a la virtud.",
     "texto_habilidad": "Cuando entra en juego, si controlas Armas, puedes Barajar hasta tres cartas de tu mano en tu Castillo y Robar esa misma cantidad de cartas. Los Aliados que porten Arma, ganan Imbloqueable y 1 de Fuerza."
   },
   {
@@ -2652,6 +2831,7 @@
     "codigo_coleccion": "DRAC 003 P",
     "ilustrador": "NITROX",
     "habilidades_clave": [],
+    "texto_lore": "Dios guerrero de muchas cabezas, mira todos los frentes de la batalla. En sus manos arde la violencia sagrada de los pueblos antiguos, y su templo tiembla con juramentos, sangre y hierro.",
     "texto_habilidad": "Cuando entra en juego, tu oponente convierte una carta que controle que no sea Oro en un Tótem sin habilidad y tú ganas su control. Si está en tu Cementerio, puedes Destruir un Tótem que controles para subirlo a tu mano. Sólo puedes utilizar esta habilidad de Rugiaevit una vez por turno."
   },
   {
@@ -2668,6 +2848,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Hijo de la frontera entre la vida y la tumba, el dhampir huele la sangre maldita en la oscuridad. No teme al vampiro, porque lleva parte de su sombra ardiendo dentro del pecho.",
     "texto_habilidad": "Cuando entra o sale del juego, Roba dos cartas y tu oponente Bota tres cartas. Cuando ataca, hasta dos Aliados no pueden ser afectados por efectos oponentes durante la Batalla Mitológica."
   },
   {
@@ -2684,6 +2865,7 @@
     "habilidades_clave": [
       "Indestructible"
     ],
+    "texto_lore": "Viaja sin reino, sin murallas y sin amo, siguiendo huellas que otros no ven. Con plata, cuchillo y canciones viejas, persigue criaturas nocturnas por caminos donde la luna parece vigilarlo.",
     "texto_habilidad": "Cuando entra en juego o ataca, Destruye una carta oponente que no sea Oro. En tu Fase Final, Baraja hasta dos cartas de tu Cementerio y Destierra hasta dos cartas del Cementerio oponente. Roba una carta."
   },
   {
@@ -2700,6 +2882,7 @@
     "habilidades_clave": [
       "Imbloqueable"
     ],
+    "texto_lore": "Juez de demonios, rostro terrible y corazón recto, marcha entre espíritus impuros con su espada vengadora. Los fantasmas tiemblan ante él, pues su furia pertenece al orden del cielo.",
     "texto_habilidad": "Cuando entra en juego, busca en tu Castillo un Arma o Tótem y juégalo reduciendo su coste en un Oro, hasta un mínimo de 0. Cuando entra en juego, hasta tu próximo turno, cuesta un Oro adicional jugar cartas sin pagar su coste, de coste 0 y Talismanes."
   },
   {
@@ -2716,6 +2899,7 @@
     "habilidades_clave": [
       "Indestructible"
     ],
+    "texto_lore": "Milena guarda una belleza triste, nacida entre campanas, bosques y funerales. No es una doncella indefensa, sino que una llamarada secreta, quien intente quebrarla descubrirá que también las flores pueden ocultar espinas.",
     "texto_habilidad": "Una vez por turno, puedes jugar un Arma de tu mano o Cementerio, reduciendo su coste en un Oro, hasta un mínimo de 0. Tus Aliados que porten Armas ganan Furia. Si ya tenía Furia, en vez de eso gana Imbloqueable."
   },
   {
@@ -2730,6 +2914,7 @@
     "codigo_coleccion": "DRAC 008 P",
     "ilustrador": "ALEJANDRO CATALÁN",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Muestra cartas del tope de tu Castillo hasta mostrar un Oro y un Arma o Tótem. Pon el Oro en tu Oro Pagado, la otra carta en tu mano y Baraja el resto. Puedes Desterrarlo de tu Cementerio para que una carta pierda su habilidad por el turno."
   },
   {
@@ -2744,6 +2929,7 @@
     "codigo_coleccion": "DRAC 009 P",
     "ilustrador": "JP AGUIRRE",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Elige un efecto. Si pagaste dos Oros por este Talismán, no se pueden jugar cartas ni utilizar habilidades en respuesta a esta carta. - Una carta de coste 2 o menos pierde su habilidad, es Desterrada y Roba una carta. - Paga un Oro para que un Aliado pierda su habilidad, sea Desterrado y Roba dos cartas."
   },
   {
@@ -2758,6 +2944,7 @@
     "codigo_coleccion": "DRAC 010 P",
     "ilustrador": "JP AGUIRRE",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Al comienzo de la Vigilia, si no tienes Oros en Reserva, Destierra dos cartas del tope de un Castillo y hasta una carta de un Cementerio. Puedes convertirlo en un Oro sin habilidad para prevenir que un Aliado sea Destruido, cambie de controlador o sea convertido, por un efecto oponente."
   },
   {
@@ -2772,6 +2959,7 @@
     "codigo_coleccion": "DRAC 011 P",
     "ilustrador": "OXUL",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, Roba dos cartas. Una vez por turno, Descarta o Destruye una carta que controles para que hasta dos Aliados de coste 2 o menos ganen 1 de Fuerza y Furia. En tu Vígilia o Fase Final, Destierra hasta tres cartas del Cementerio oponente."
   },
   {
@@ -2786,6 +2974,7 @@
     "codigo_coleccion": "DRAC 012 P",
     "ilustrador": "MARCOS VILLARROEL",
     "habilidades_clave": [],
+    "texto_lore": "Bajo la luna sangrienta, el vukodlak despierta entre tumba y bosque. No es solo lobo ni solo muerto: es hambre antigua, piel maldita y alma incapaz de descansar.",
     "texto_habilidad": "Cuando entra en juego y al comienzo de cada turno, elige un efecto que no hayas elegido en el turno anterior: -Gana 2 de Fuerza, Furia e Imbloqueable por el turno. Descarta una carta de tu mano. -Pierde 1 de Fuerza y gana Indestructible e Indesterrable por el turno."
   },
   {
@@ -2802,6 +2991,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Alas de pesadilla, acechan desde riscos, ruinas y campos de batalla. Su sombra cruza el cielo como una lanza negra, y donde cae su veneno, la tierra aprende a morir.",
     "texto_habilidad": "Cuando entra en juego, busca un Oro o un Aliado que no sea Dracu en tu Castillo o Cementerio y ponlo en tu mano. Hace daño de combate al Destierro."
   },
   {
@@ -2818,6 +3008,7 @@
     "habilidades_clave": [
       "Indesterrable"
     ],
+    "texto_lore": "Tres destinos se inclinan sobre la cuna y murmuran la vida del recién nacido. Las Ursitoare no bendicen ni condenan por capricho: tejen con voz baja aquello que nadie podrá evitar.",
     "texto_habilidad": "Cuando entra en juego, puedes Barajar un Aliado que controles y una carta oponente de igual o menor coste. Roba dos cartas y los jugadores Barajan una carta de su mano. Los Aliados oponentes pierden 1 de Fuerza."
   },
   {
@@ -2832,6 +3023,7 @@
     "codigo_coleccion": "DRAC 015 P",
     "ilustrador": "NITROX",
     "habilidades_clave": [],
+    "texto_lore": "Antes de que el vampiro tuviera castillos y colmillos nobles, el upir ya rondaba aldeas, cementerios y caminos helados. Regresa de la muerte con sed oscura y odio contra los vivos.",
     "texto_habilidad": "Una vez en tu turno, puedes Botar tres cartas de tu Castillo. Si Botas Aliados de esta manera, Destierra dos cartas del fondo de un Castillo y Baraja hasta una carta de los Cementerios. Tus Aliados con Exhumar ganan 1 de Fuerza."
   },
   {
@@ -2848,6 +3040,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "Con palabras viejas, sal, humo y cruces torcidas, combate males que no obedecen al acero. Sus conjuros atan fiebres, espantan brujas y cierran puertas abiertas al infierno.",
     "texto_habilidad": "Una vez por turno, busca un Talismán en tu Castillo y ponlo en tu Cementerio. Ese Talismán gana Exhumar y reduce su coste en un Oro hasta un mínimo de 1, por el turno. Los Aliados oponentes pierden 2 de Fuerza."
   },
   {
@@ -2864,6 +3057,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Condesa de sangre y espejo, Bathory reina en salones donde la belleza se volvió crimen. Su leyenda gotea sobre la piedra fría: juventud comprada con horror, nobleza manchada para siempre.",
     "texto_habilidad": "Cuando este Aliado sea afectado por un efecto oponente, si atacó este turno o el anterior, Destierra un Aliado que lo haya bloqueado este turno o el anterior y dos cartas del fondo de un Castillo."
   },
   {
@@ -2878,6 +3072,7 @@
     "codigo_coleccion": "DRAC 018 P",
     "ilustrador": "MATÍAS NOVOA",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Busca una carta en un Castillo o Cementerio y ponlo en tu Oro Pagado como un Oro sin habilidad. Este efecto no puede ser prevenido. En tu Cementerio, no puede ser Desterrado y gana la habilidad “En tu Vigilia, puedes Robar una carta. Sólo puedes utilizar esta habilidad de Duelo Espacial una vez por turno”."
   },
   {
@@ -2892,6 +3087,7 @@
     "codigo_coleccion": "DRAC 019 P",
     "ilustrador": "IKKITOUCH",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "No puede ser Anulado. Elige un efecto: - En respuesta a que se juegue una carta sin pagar su coste o que no pueda ser Anulada, esa carta entra en juego sin habilidad por el turno. Si es Talismán, se resuelve sin efecto. - Baraja una carta de coste 2 o menos y Roba dos cartas."
   },
   {
@@ -2906,6 +3102,7 @@
     "codigo_coleccion": "DRAC 020 P",
     "ilustrador": "HERALDO ORTEGA",
     "habilidades_clave": [],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, muestra cartas del tope de tu Castillo hasta mostrar un Aliado y un Talismán y ponlos en tu mano. Tus Aliados bloqueadores ganan 1 de Fuerza y los Aliados oponentes pierden Imbloqueable. Si Botas esta carta por daño, dejas de Botar cartas y Destierras este Oro."
   },
   {
@@ -2922,6 +3119,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": null,
     "texto_habilidad": "Cuando entra en juego, Baraja las cartas oponentes que no sean Oro y por cada Oro que controle tu oponente, el Destierra la primera carta del tope de su Castillo. Las cartas en el Cementerio y Destierro oponente pierden su habilidad."
   },
   {
@@ -2938,6 +3136,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Investigador y sabio atento. Uno combate con furia, sino con el saber de mil leyendas. En sus palabras pesa la historia de un mal que adopta belleza antes de mostrar los colmillos.",
     "texto_habilidad": "Cuando entra en juego, tu oponente Bota tantas cartas como Fuerza tenga un Aliado que controles y por cada Arma que controles. Tus Aliados hacen daño de combate al Destierro y su ataque no puede ser cancelado."
   },
   {
@@ -2954,6 +3153,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "Bella como un sueño y terrible como una fiebre del alma, Carmilla avanza entre suspiros, sombras y miradas demasiado largas. No seduce solo el cuerpo: invade el corazón, debilita la voluntad y deja la muerte envuelta en ternura.",
     "texto_habilidad": "Cuando entra en juego, puedes Destruir una carta de coste 3 o menos y Robar una carta. Una vez en tu turno, nombra una carta que no sea Oro. Busca en la mano o Castillo oponente una copia de esa carta y Destiérrala."
   },
   {
@@ -2968,6 +3168,7 @@
     "codigo_coleccion": "DRAC 024 P",
     "ilustrador": "FRANCISCO GUERRA",
     "habilidades_clave": [],
+    "texto_lore": "Espíritu vampírico de las tierras célticas, danza con gracia fatal bajo la noche. Su hermosura atrae a los incautos, pero en su abrazo late la misma hambre antigua que en toda novia de la oscuridad.",
     "texto_habilidad": "Cuando entra en juego, nombra un tipo de carta que no sea Aliado. Hasta tu próximo turno, para jugar una carta de ese tipo se debe Desterrar una carta de la mano. Los Aliados oponentes de Fuerza menor a este Aliado no pueden utilizar habilidades activadas."
   },
   {
@@ -2982,6 +3183,7 @@
     "codigo_coleccion": "DRAC 025 P",
     "ilustrador": "FRANCISCO GUERRA",
     "habilidades_clave": [],
+    "texto_lore": "Hay sangres que no heredan solo tierras y apellidos, sino pactos, ruinas y pecados que nunca fueron absueltos. El linaje maldito atraviesa generaciones como una herida secreta que vuelve a abrirse.",
     "texto_habilidad": "Lanza una dado de seis caras. Si sale par, no puedes recibir daño de combate hasta tu próximo turno y tu oponente Destierra cuatro cartas del tope de su Castillo. Si sale impar, no recibes daño directo hasta tu próximo turno y hasta dos Aliados ganan 2 de Fuerza y Furia."
   },
   {
@@ -2996,6 +3198,7 @@
     "codigo_coleccion": "DRAC 026 P",
     "ilustrador": "FRANCISCO GUERRA",
     "habilidades_clave": [],
+    "texto_lore": "No llega con violencia, sino con voz baja, cercanía y temblor. La seducción en el mundo de Carmilla es un hechizo lento: convierte el deseo en rendición y la dulzura en antesala del espanto.",
     "texto_habilidad": "Cuando lo juegues, elige un efecto y Destiérralo. - Cada jugador Roba hasta tres cartas. Por cada carta que Robe tu oponente de esta forma, Destierra dos cartas del tope de su Castillo. - Cada jugador pone un Oro de su mano en su Oro Pagado. El Oro oponente entra en juego sin habilidad por el turno."
   },
   {
@@ -3012,6 +3215,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "Herramienta brutal, hacha de decisión final, rompe la ilusión de la elegancia vampírica. Donde el encanto parecía invencible, el hierro cae para recordar que incluso la noche puede ser desgarrada.",
     "texto_habilidad": "Exhumar. El portador gana 2 de Fuerza y no puede ser Barajado ni cambiar de controlador. Una vez en tu turno, un Oro y hasta una carta oponente pierden su habilidad hasta tu próximo turno y tú Robas dos cartas."
   },
   {
@@ -3028,6 +3232,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "Entre ruinas, árboles inmóviles y piedras cargadas de memoria, Karnstein se alza como el nido de una nobleza corrompida. Sus muros guardan ecos de belleza, decadencia y muerte que jamás abandonaron el valle.",
     "texto_habilidad": "Exhumar. Una vez por turno, cuando este u otro Tótem entre en juego bajo tu control, Destierra hasta una carta que no sea Oro y Roba dos cartas. Puedes Destruir esta carta para Anular una carta jugada durante tu turno."
   },
   {
@@ -3042,6 +3247,7 @@
     "codigo_coleccion": "DRAC 029 P",
     "ilustrador": "SOL DEVIA",
     "habilidades_clave": [],
+    "texto_lore": "Pintada con gracia inmóvil y ojos que parecen recordar demasiado, la condesa observa desde el lienzo como si el tiempo no hubiese podido tocarla. En su imagen duerme la prueba de que la belleza puede sobrevivir a la tumba.",
     "texto_habilidad": "Cuando entra en juego, busca un Oro en tu Castillo y ponlo en tu mano. Los jugadores no pueden ganar el control de cartas de las que no sean dueño y para afectarte tu oponente debe Desterrar una carta del tope de su Castillo."
   },
   {
@@ -3056,6 +3262,7 @@
     "codigo_coleccion": "DRAC 030 P",
     "ilustrador": "SARA CONTRERAS",
     "habilidades_clave": [],
+    "texto_lore": "No fue solo un juicio contra ángeles caídos, sino contra un conocimiento que corrompió la carne y el espíritu. Desde entonces, su memoria quedó unida a la idea de seres antiguos que, al desafiar el orden divino, sembraron linajes malditos y hambres que nunca descansan.",
     "texto_habilidad": "Si es Anulado, genera un Oro por el turno. Baraja hasta una carta que no sea Oro, busca una carta en tu Castillo, ponla en tu mano y tus Aliados ganan 2 de Fuerza permanentemente. Hasta tu próximo turno, a tu oponente le cuesta un Oro adicional afectar a tus Aliados."
   },
   {
@@ -3072,6 +3279,7 @@
     "habilidades_clave": [
       "Única"
     ],
+    "texto_lore": "En criptas, colinas y cámaras selladas, algunos no adoraron a la muerte como final, sino como poder. Su culto no buscaba descanso, sino dominio sobre la tumba, la sangre y el regreso de aquello que no debía alzarse otra vez.",
     "texto_habilidad": "Única. Elige un efecto: - Anula una carta de coste 2 o menos que no sea Aliado y Destierra esa carta. - Cancela la habilidad de una carta y tu oponente no puede utilizar más habilidades de cartas con ese nombre este turno."
   },
   {
@@ -3088,6 +3296,7 @@
     "habilidades_clave": [
       "Única"
     ],
+    "texto_lore": "Ofrenda hecha al astro que da vida, pero también combate la sombra. En clave tenebrosa, el sacrificio solar parece una barrera desesperada: la sangre derramada para sostener la luz contra criaturas que solo prosperan lejos del amanecer.",
     "texto_habilidad": "Única. Anula o cancela la habilidad de una carta de coste 0 o jugada sin pagar su coste este turno. Puedes pagar un Oro y Barajar esta carta desde tu mano para Desterrar o Barajar una carta de coste 2 o menos y Robar una carta."
   },
   {
@@ -3104,6 +3313,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "No es un arma de guerra, sino de consagración oscura. Su hoja abre la carne en ceremonias antiguas, y cada gota derramada parece sellar un pacto entre los vivos y fuerzas nocturnas que exigen tributo de sangre.",
     "texto_habilidad": "Exhumar. El portador gana 2 de Fuerza, Furia y hace daño de combate al Destierro. Cuando el portador haga daño de combate, pon un Oro del Destierro oponente en tu Oro Pagado o busca un Aliado y un Arma en tu Castillo y ponlos en tu mano."
   },
   {
@@ -3118,6 +3328,7 @@
     "codigo_coleccion": "DRAC 034 P",
     "ilustrador": "IKKITOUCH",
     "habilidades_clave": [],
+    "texto_lore": "No es solo profundidad o vacío: es la región donde caen los desterrados, los monstruos y las verdades prohibidas. Desde allí parecen ascender ecos de una sed antigua, como si el abismo fuera la cuna de toda corrupción inmortal.",
     "texto_habilidad": "Una vez por turno, tu oponente Destierra una carta del tope de su Castillo por cada Tótem que controles y tú Robas dos cartas. Una vez en tu turno, puedes mirar la mano de tu oponente y Barajar una carta de coste 2 o menos de ahí que no sea Aliado. Tus Tótem no pueden perder su habilidad."
   },
   {
@@ -3132,6 +3343,7 @@
     "codigo_coleccion": "DRAC 035 P",
     "ilustrador": "IKKITOUCH",
     "habilidades_clave": [],
+    "texto_lore": "Nacido del recuerdo y la ofrenda, el pan de muerto conserva su sentido sagrado, pero en un registro más sombrío parece alimento para quienes aún rondan la casa desde la tumba. No sacia el hambre del cuerpo, sino la nostalgia de los que no se han ido del todo.",
     "texto_habilidad": "En tu Vigilia, una vez por turno, puedes pagarlo para buscar un Talismán o Tótem de coste 2 o más en tu Castillo y jugarlo reduciendo su coste en un Oro. Sólo se puede Botar y/o Desterrar hasta quince cartas de cada Castillo por turno y tus Aliados son Indestructibles mientras bloquean."
   },
   {
@@ -3146,6 +3358,7 @@
     "codigo_coleccion": "DRAC 036 P",
     "ilustrador": "HERALDO ORTEGA",
     "habilidades_clave": [],
+    "texto_lore": "Texto de visiones, caídas y castigos, el Libro de Enoc roza el territorio de lo vampírico al hablar de seres que traspasan límites prohibidos. En sus páginas se siente el temblor de un mundo donde la corrupción espiritual puede engendrar horrores que sobreviven a la muerte.",
     "texto_habilidad": "Cuando entra en juego, Roba una carta. Si está en tu Reserva, los jugadores no pueden jugar cartas o utilizar habilidades de cartas que estén en su Cementerio o Destierro, a menos que Barajen una carta de su mano. Si está en tu Oro Pagado, tus Aliados ganan 1 de Fuerza e Indestructible."
   },
   {
@@ -3162,6 +3375,7 @@
     "habilidades_clave": [
       "Furia"
     ],
+    "texto_lore": "Joven de espíritu noble y mirada inocente, Aubrey entra en el mundo elegante de los salones sin sospechar que bajo la cortesía puede latir la muerte. Su destino es descubrir demasiado tarde el verdadero rostro del mal.",
     "texto_habilidad": "Furia. Cuando ataques con un sólo Aliado, busca en tu Castillo un Aliado o Arma de coste 2 o menos y juégalo sin pagar su coste. Si es un Aliado, entra en juego atacando. En Guerra de Talismanes, puedes jugar Armas y afectar a tus Aliados cuesta un Oro adicional."
   },
   {
@@ -3178,6 +3392,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "Bello, frío y enigmático, Lord Ruthven camina entre la alta sociedad como una sombra vestida de nobleza. Su encanto corrompe, su silencio inquieta, y allí donde posa los ojos, la desgracia comienza a crecer.",
     "texto_habilidad": "Exhumar. Cuando entra en juego o haga daño, puedes poner un Oro de tu mano en tu Oro Pagado. Una vez por turno, busca hasta dos cartas de distinto tipo en cada Castillo, ponlas en el Cementerio y/o Destierro de su dueño."
   },
   {
@@ -3192,6 +3407,7 @@
     "codigo_coleccion": "DRAC 039 P",
     "ilustrador": "JOSÉ CANALES",
     "habilidades_clave": [],
+    "texto_lore": "Hija luminosa de un mundo más puro, Ianthe encarna la gracia, la juventud y la inocencia amenazada. Su voz habla de supersticiones antiguas, pero su destino confirma que los viejos terrores nunca dormían del todo.",
     "texto_habilidad": "Una vez por turno, puedes mirar tres cartas del tope de tu Castillo, pon una carta de ahí en tu mano y ordena el resto. Los Aliados oponentes pierden 2 de Fuerza, Indestructible e Indesterrable. Este Aliado no puede ser Barajado ni convertido."
   },
   {
@@ -3208,6 +3424,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "No basta el valor para alzarse contra la criatura nocturna. Atacar al vampiro es desafiar la sed inmortal, el hechizo del miedo y la fascinación del abismo, sabiendo que un error puede costar el alma.",
     "texto_habilidad": "Exhumar. Convierte una carta en juego en una carta del mismo tipo sin habilidad y gana el control de una carta de coste 2 o menos."
   },
   {
@@ -3225,6 +3442,7 @@
       "Única",
       "Exhumar"
     ],
+    "texto_lore": "No envejece, no olvida y no abandona su presa. El vampiro eterno atraviesa generaciones como una maldición refinada, alimentándose no solo de sangre, sino también de deseo, ruina y desesperación.",
     "texto_habilidad": "Única. Exhumar. Sólo puede ser jugado pagando su coste impreso. No puede ser Anulado. Tu oponente Bota la mitad de su Castillo, redondeado hacia arriba. Si Bota menos de diez cartas, genera un Oro por el turno."
   },
   {
@@ -3239,6 +3457,7 @@
     "codigo_coleccion": "DRAC 042 P",
     "ilustrador": "RAY OF SAND",
     "habilidades_clave": [],
+    "texto_lore": "Hoja delgada y oscura, parece susurrar cuando prueba la carne. No hiere solamente: absorbe el vigor del caído, como si cada gota derramada alimentara una voluntad escondida en el acero.",
     "texto_habilidad": "El portador gana 1 de Fuerza e Imbloqueable. Cuando entra en juego, puedes Desterrar dos cartas del tope de tu Castillo para buscar en tu Castillo una copia de esta carta y jugarla sin pagar su coste."
   },
   {
@@ -3255,6 +3474,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "Antigua colina de voces y juramentos, la Pnyx guarda la memoria de discursos, ambiciones y destinos sellados bajo el cielo griego. Entre sus piedras, incluso la razón parece vulnerable a lo sobrenatural.",
     "texto_habilidad": "Exhumar. Cuando entra en juego, Baraja una carta de coste 2 o menos y Roba una carta. Una vez por turno, hasta una carta en juego y hasta una carta de un Cementerio o Destierro pierden su habilidad hasta tu próximo turno."
   },
   {
@@ -3269,6 +3489,7 @@
     "codigo_coleccion": "DRAC 044 P",
     "ilustrador": "RAY OF SAND",
     "habilidades_clave": [],
+    "texto_lore": "Tallado para una mano perversa, este bastón no sostiene al débil: anuncia al depredador. Donde golpea el suelo, deja un eco de amenaza, como si la bestia que lo porta jamás estuviera del todo oculta bajo su forma humana.",
     "texto_habilidad": "Una vez por turno, puedes pagar un Oro para subir un Aliado o Tótem de tu Cementerio a tu mano. En Guerra de Talismanes, si no tienes Oros en Reserva, puedes Descartar una carta para cancelar el ataque de un Aliado o que hasta tres Aliados ganen 1 de Fuerza por el turno."
   },
   {
@@ -3285,6 +3506,7 @@
     "habilidades_clave": [
       "Única"
     ],
+    "texto_lore": "Enoc no vio solo cielos abiertos, sino también prisiones de sombra, ángeles caídos y abismos donde lo inmortal se pudre sin morir. Su visión revela un mundo en que la luz juzga, pero la oscuridad aprende a esconderse entre los hombres.",
     "texto_habilidad": "Única. Cuando se resuelva, Barájalo en tu Castillo. Anula un Talismán de coste 2 o menos o prevén que un Aliado sea afectado por un efecto oponente. Cuando Botes esta carta por daño, puedes Barajar hasta cinco cartas de los Cementerios."
   },
   {
@@ -3299,6 +3521,7 @@
     "codigo_coleccion": "DRAC 046 P",
     "ilustrador": "IKKITOUCH",
     "habilidades_clave": [],
+    "texto_lore": "No todo fuego destruye: algunos arden para limpiar la sangre, cerrar tumbas y expulsar la corrupción de la carne. Contra los no-muertos, el fuego purificador es sentencia sagrada, amanecer hecho llama.",
     "texto_habilidad": "En respuesta a que un Oro que controles fuera a ser afectado por un efecto oponente, puedes jugar este Talismán sin pagar su coste y Destiérralo. Prevén que una carta que controles sea afectada por un efecto oponente."
   },
   {
@@ -3315,6 +3538,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "El vampiro no mata de inmediato: primero apaga la fe. Entra en los sueños, marchita las promesas y vuelve inútil toda oración, hasta que la víctima comprende que la noche no terminará con el alba.",
     "texto_habilidad": "Exhumar. Si es Anulado, genera un Oro y Roba una carta. Convierte un Oro o carta de coste 3 o menos en una carta del mismo tipo, sin habilidad. Muestra cartas del tope de tu Castillo hasta mostrar hasta dos cartas de ese tipo, ponlas en tu mano y Baraja el resto."
   },
   {
@@ -3329,6 +3553,7 @@
     "codigo_coleccion": "DRAC 048 P",
     "ilustrador": "HERALDO ORTEGA",
     "habilidades_clave": [],
+    "texto_lore": "Forjada para separar lo santo de lo impuro, esta espada no busca gloria, sino condena. Su filo cae sobre ángeles caídos, bestias nocturnas y reyes corruptos, como una palabra divina escrita en acero.",
     "texto_habilidad": "El portador gana 2 de Fuerza e Imbloqueable. Cuando entra en juego y en tu Agrupación, Destierra tres cartas del tope de un Castillo y Roba una carta. Puedes Desterrarla de tu Cementerio para que un Aliado gane o pierda 2 de Fuerza permanentemente."
   },
   {
@@ -3345,6 +3570,7 @@
     "habilidades_clave": [
       "Única"
     ],
+    "texto_lore": "Bajo estrellas frías y montañas negras, la Fortaleza Hoshi vigila los pasos entre el mundo vivo y los dominios del espíritu. Sus muros guardan reliquias, juramentos y criaturas que solo despiertan cuando la luna sangra.",
     "texto_habilidad": "Única. Cuando entra en juego, muestra cartas del tope de tu Castillo hasta mostrar dos Tótem de coste 2 o menos de distinto nombre y juégalos sin pagar su coste. Una vez por turno, Destierra tantas cartas del tope de un Castillo como Tótem controles."
   },
   {
@@ -3359,6 +3585,7 @@
     "codigo_coleccion": "DRAC 050 P",
     "ilustrador": "KABIAZ",
     "habilidades_clave": [],
+    "texto_lore": "Pequeño cuerpo de tela, hilo y secreto, el muñeco vudú no hiere por fuerza, sino por vínculo. En manos oscuras, puede llevar fiebre, sueño, deseo o muerte a quien jamás verá la aguja acercarse.",
     "texto_habilidad": "En tu Vigilia, si controlas Aliados con Furia, puedes pagarlo para mirar la mano de tu oponente. Elige un Talismán o Tótem de ahí y Barájalo. Esta habilidad no puede ser cancelada ni prevenida. En tu Vigilia, una vez por turno, un Aliado gana 2 de Fuerza permanentemente."
   },
   {
@@ -3373,6 +3600,7 @@
     "codigo_coleccion": "DRAC 051 P",
     "ilustrador": "HERALDO ORTEGA",
     "habilidades_clave": [],
+    "texto_lore": "Sus páginas no anuncian una noche cualquiera, sino el fin de todas las noches. Bestias, copas, sellos y jinetes descienden como señales de un mundo donde los muertos ya no descansan y la sangre clama juicio.",
     "texto_habilidad": "Solo puedes controlar una copia de esta carta. Cuando entra en juego, mira las primeras tres cartas de tu Castillo, pon una carta de ahí en tu mano y Baraja el resto. Si está en tu Reserva, no puede perder su habilidad y los demás Oros no pueden ser convertidos."
   },
   {
@@ -3389,6 +3617,7 @@
     "habilidades_clave": [
       "Oro Inicial"
     ],
+    "texto_lore": "Envueltos con paciencia y memoria, los tamales pueden ser alimento de fiesta, familia y ofrenda. Pero en la mesa nocturna de los difuntos, parecen guardar el calor de una casa visitada por almas que aún conocen el camino.",
     "texto_habilidad": "Oro Inicial. No puede ser afectado por Aliados. Tu oponente sólo puede utilizar las habilidades de Oros y cartas de coste 2 o más si no controla otra copia de esa carta. En tu Fase Final, puedes Barajar hasta tres cartas de los Cementerios."
   },
   {
@@ -3403,6 +3632,7 @@
     "codigo_coleccion": "DRAC 053 P",
     "ilustrador": "GENZO",
     "habilidades_clave": [],
+    "texto_lore": "No es miedo, sino recuerdo: flores, comida, luz y nombres pronunciados con respeto. Sin embargo, cuando la noche se espesa, la ofrenda también protege la casa, pues no todos los muertos que vuelven son amados.",
     "texto_habilidad": "En respuesta a que tu oponente fuera a buscar cartas en tu Castillo o por segunda vez en su Castillo este turno, juégalo sin pagar su coste. Busca hasta dos cartas con distinto nombre en un Castillo y Destiérralas o prevén que tu oponente busque cartas en tu Castillo."
   },
   {
@@ -3417,6 +3647,7 @@
     "codigo_coleccion": "DRAC 054 P",
     "ilustrador": "KABIAZ",
     "habilidades_clave": [],
+    "texto_lore": "No siega trigo ni reinos, sino destinos. En manos de la Santa Muerte, la guadaña corta pactos, enfermedades, maldiciones y vidas marcadas, recordando que incluso el vampiro debe temer a una señora más antigua que la tumba.",
     "texto_habilidad": "No puede portarse en Aliados de Fuerza 2 o 3. El portador gana 2 de Fuerza e Indestructible. Cuando entra en juego, puedes Destruir un Aliado. En tu Fase Final, si no controlas Aliados con Furia o Imbloqueable, agrupa un Oro y muestra cartas del tope de tu Castillo hasta mostrar un Talismán y ponlo en tu mano."
   },
   {
@@ -3431,6 +3662,7 @@
     "codigo_coleccion": "DRAC 055 P",
     "ilustrador": "KABIAZ",
     "habilidades_clave": [],
+    "texto_lore": "Nace en palabras bajas, humo denso y voluntad clavada como espina. La maldición vudú no siempre mata: a veces llama a la sombra, seca la sangre, tuerce los sueños y deja al condenado oyendo pasos detrás de su propia alma.",
     "texto_habilidad": "Sólo puedes jugarlo durante tu turno. Cancela una habilidad o una carta en juego pierde su habilidad por el turno. En tu Fase Final mueve tus Oros a tu Oro Pagado. Puedes Desterrarlo de tu Cementerio para Barajar o Desterrar una carta de un Cementerio."
   },
   {
@@ -3445,6 +3677,7 @@
     "codigo_coleccion": "DRAC 056 P",
     "ilustrador": "MARCOS VILLARROEL",
     "habilidades_clave": [],
+    "texto_lore": "En la colina silenciosa, entre lápidas húmedas y hierba fría, descansa un nombre que el miedo volvió leyenda. Allí la muerte no fue paz, sino sospecha: una tumba abierta por manos desesperadas.",
     "texto_habilidad": "Cuando una carta que controles fuera a salir del juego por un efecto oponente, hasta dos veces por turno, puedes lanzar un dado de seis caras. Si sale par, prevén que esa carta salga del juego. Si sale impar, tu oponente Destierra las primeras dos cartas de su Castillo."
   },
   {
@@ -3459,6 +3692,7 @@
     "codigo_coleccion": "DRAC 057 P",
     "ilustrador": "MARCOS VILLARROEL",
     "habilidades_clave": [],
+    "texto_lore": "Desciende al anochecer como un sudario sin cuerpo. Entra por las ventanas, cubre los caminos y borra los rostros, anunciando que la enfermedad y la superstición han vuelto a caminar juntas.",
     "texto_habilidad": "Las cartas que sean puestas en el Cementerio este turno pierden su habilidad por el turno. Destruye hasta una carta de coste 3 o menos y tu oponente Bota siete cartas de su Castillo. Si es Descartada por un efecto oponente, puedes pagar un Oro para jugarla sin pagar su coste."
   },
   {
@@ -3473,6 +3707,7 @@
     "codigo_coleccion": "DRAC 058 P",
     "ilustrador": "MARCOS VILLARROEL",
     "habilidades_clave": [],
+    "texto_lore": "En la oscuridad de los osarios, los cráneos abren sus cuencas vacías y recuerdan. No tienen lengua, pero murmuran nombres perdidos, culpas enterradas y secretos que la tierra no pudo devorar.",
     "texto_habilidad": "Cuando entra en juego, un jugador muestra cartas del tope de su Castillo hasta mostrar dos cartas de distinto tipo y las Destierra. Puedes pagarlo y convertirlo en un Oro sin habilidad para que tu oponente Bote tantas cartas como cartas de distinto tipo haya en los Destierros."
   },
   {
@@ -3489,6 +3724,7 @@
     "habilidades_clave": [
       "Exhumar"
     ],
+    "texto_lore": "Joven arrebatado por la consunción y devuelto por el miedo al tribunal de los vivos. Su cuerpo fue acusado después de muerto, como si la tumba no bastara para detener el hambre de la noche.",
     "texto_habilidad": "Exhumar. En tu Vigilia, una vez por turno, si no controlas más Aliados que tu oponente, pon bajo tu control la primera carta de un Castillo como un Aliado de Fuerza 2 sin habilidad. Ese Aliado puede atacar el turno que entra en juego."
   },
   {
@@ -3503,6 +3739,7 @@
     "codigo_coleccion": "DRAC 060 P",
     "ilustrador": "PAULINA RUIZ",
     "habilidades_clave": [],
+    "texto_lore": "Marcado por guerra, sangre y nobleza feroz, el escudo de Vlad no protege a un santo, sino a un príncipe temido. Sobre su hierro pesa la memoria de empalizadas, fronteras y enemigos clavados al horror.",
     "texto_habilidad": "Cuando entra en juego, muestra cartas del tope de tu Castillo hasta mostrar un Aliado y un Oro. Pon uno en tu mano y Baraja el resto. Una vez por turno, cuando una carta sea puesta en un Cementerio, puedes Desterrarla. Los Aliados en juego pierden 1 de Fuerza."
   },
   {
@@ -3517,6 +3754,7 @@
     "codigo_coleccion": "DRAC 061 P",
     "ilustrador": "PAULINA RUIZ",
     "habilidades_clave": [],
+    "texto_lore": "Juramento de caballeros y príncipes bajo el signo de la bestia sagrada. La Orden del Dragón prometía defender la fe, pero su emblema terminó ardiendo en la imaginación como sello de sangre y oscuridad.",
     "texto_habilidad": "Cuando entra en juego, convierte hasta una carta de coste 2 o menos en una del mismo tipo sin habilidad por el turno y nombra Arma o Tótem. Muestra cartas del tope de tu Castillo hasta mostrar una carta del tipo nombrado, ponla en tu mano y Baraja el resto."
   },
   {
@@ -3531,6 +3769,7 @@
     "codigo_coleccion": "DRAC 062 P",
     "ilustrador": "PAULINA RUIZ",
     "habilidades_clave": [],
+    "texto_lore": "Monasterio entre aguas quietas y rumores antiguos, Snagov guarda la sombra de Vlad como una oración incompleta. Allí, la historia y la leyenda se inclinan sobre una tumba que nunca termina de responder.",
     "texto_habilidad": "Cuando entra en juego, hasta dos Aliados ganan 2 de Fuerza permanentemente. Una vez por turno, puedes pagar un Oro para que una carta pierda su habilidad por el turno. En tu Fase Final, si no tienes Oros en Reserva, sube un Aliado de tu Cementerio a tu mano."
   },
   {
@@ -3545,6 +3784,7 @@
     "codigo_coleccion": "DRAC 063 P",
     "ilustrador": "PAULINA RUIZ",
     "habilidades_clave": [],
+    "texto_lore": "No fue forjada solo para matar, sino para consagrar poder. Su filo brilla en coronaciones, pactos y ejecuciones solemnes, recordando que todo reino nace entre símbolos, acero y sangre.",
     "texto_habilidad": "Cuando entra en juego, Baraja hasta dos cartas de tu Cementerio y Roba una carta. Si no tienes Oros en tu Reserva, tus Aliados pueden bloquear Aliados Imbloqueables y ganan 1 de Fuerza cuando bloquean."
   }
 ]

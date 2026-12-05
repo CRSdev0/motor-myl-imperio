@@ -154,6 +154,9 @@ class MarcoJugada(Marco):
     #: F5 lote 131 (#1196): UID del portador elegido al declarar un Arma. Lo
     #: usa la entrada en juego de una jugada anulada/convertida.
     portador: int | None = None
+    #: Controlador con el que la carta entra en juego cuando difiere del
+    #: pagador («juega ... bajo el control de tu oponente»). ``None`` = pagador.
+    controlador_entrada: int | None = None
     #: Id del marco al que esta jugada responde (Paso D), si es una respuesta.
     responde_a: int | None = None
     #: La jugada se declaro por la habilidad Exhumar, desde el Cementerio

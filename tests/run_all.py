@@ -4,6 +4,7 @@
     python tests/run_all.py --perfil lote --jobs 6
     python tests/run_all.py --perfil nuevo --jobs 6   # solo Dracula
     python tests/run_all.py --perfil libertadores --jobs 6   # solo Libertadores
+    python tests/run_all.py --perfil onyria --jobs 6   # solo Onyria
     python tests/run_all.py --perfil smoke
     python tests/run_all.py --suite costes --suite combate_eventos
 
@@ -149,6 +150,7 @@ SUITES = [
     ("modificadores_coste", "test_modificadores_coste.py", 120),
     ("cartas_oleada1_costes", "test_cartas_oleada1_costes.py", 120),
     ("continuas_ampliadas", "test_continuas_ampliadas.py", 120),
+    ("permite_jugar_ventanas", "test_permite_jugar_ventanas.py", 120),
     ("condiciones_declarativas", "test_condiciones_declarativas.py", 120),
     ("cartas_oleada1_continuas", "test_cartas_oleada1_continuas.py", 120),
     ("ventanas_turno", "test_ventanas_turno.py", 120),
@@ -428,6 +430,8 @@ SUITES = [
     ("reduccion_coste_carta", "test_reduccion_coste_carta.py", 120),
     ("dracula_lote_103", "test_lote_dracula_103.py", 120),
     ("refs_en_si_activadas", "test_refs_en_si_activadas.py", 120),
+    ("respuesta_aliado_destruido", "test_respuesta_aliado_destruido.py", 120),
+    ("pagar_hasta_dinamico", "test_pagar_hasta_dinamico.py", 120),
     ("dracula_lote_104", "test_lote_dracula_104.py", 120),
     ("dracula_lote_105", "test_lote_dracula_105.py", 120),
     ("dracula_lote_106", "test_lote_dracula_106.py", 120),
@@ -584,6 +588,42 @@ SUITES = [
     ("libertadores_lote_121", "test_lote_libertadores_121.py", 120),
     ("libertadores_lote_122", "test_lote_libertadores_122.py", 120),
     ("libertadores_faq", "test_libertadores_faq.py", 120),
+    ("onyria_terreno", "test_onyria_terreno.py", 120),
+    ("onyria_cobertura", "test_onyria_cobertura.py", 120),
+    ("onyria_lote_01", "test_lote_onyria_01.py", 120),
+    ("onyria_lote_02", "test_lote_onyria_02.py", 120),
+    ("onyria_lote_03", "test_lote_onyria_03.py", 120),
+    ("onyria_lote_04", "test_lote_onyria_04.py", 120),
+    ("onyria_lote_05", "test_lote_onyria_05.py", 120),
+    ("onyria_lote_06", "test_lote_onyria_06.py", 120),
+    ("onyria_lote_07", "test_lote_onyria_07.py", 120),
+    ("onyria_lote_08", "test_lote_onyria_08.py", 120),
+    ("onyria_lote_09", "test_lote_onyria_09.py", 120),
+    ("onyria_lote_10", "test_lote_onyria_10.py", 120),
+    ("onyria_lote_11", "test_lote_onyria_11.py", 120),
+    ("onyria_lote_12", "test_lote_onyria_12.py", 120),
+    ("onyria_lote_13", "test_lote_onyria_13.py", 120),
+    ("onyria_lote_14", "test_lote_onyria_14.py", 120),
+    ("onyria_lote_15", "test_lote_onyria_15.py", 120),
+    ("onyria_lote_16", "test_lote_onyria_16.py", 120),
+    ("onyria_lote_17", "test_lote_onyria_17.py", 120),
+    ("onyria_lote_18", "test_lote_onyria_18.py", 120),
+    ("onyria_lote_19", "test_lote_onyria_19.py", 120),
+    ("onyria_lote_20", "test_lote_onyria_20.py", 120),
+    ("onyria_lote_21", "test_lote_onyria_21.py", 120),
+    ("onyria_lote_22", "test_lote_onyria_22.py", 120),
+    ("onyria_sublote_f3a", "test_sublote_onyria_f3a.py", 120),
+    ("onyria_sublote_f3b", "test_sublote_onyria_f3b.py", 120),
+    ("onyria_sublote_f3c", "test_sublote_onyria_f3c.py", 120),
+    ("onyria_sublote_f3d", "test_sublote_onyria_f3d.py", 120),
+    ("onyria_sublote_f3e", "test_sublote_onyria_f3e.py", 120),
+    ("onyria_sublote_f3f", "test_sublote_onyria_f3f.py", 120),
+    ("onyria_sublote_f3g", "test_sublote_onyria_f3g.py", 120),
+    ("onyria_sublote_f4a", "test_sublote_onyria_f4a.py", 120),
+    ("onyria_sublote_f4b", "test_sublote_onyria_f4b.py", 120),
+    ("onyria_sublote_f4c", "test_sublote_onyria_f4c.py", 120),
+    ("onyria_sublote_f4d", "test_sublote_onyria_f4d.py", 120),
+    ("onyria_regresiones_4h", "test_regresiones_onyria_4h.py", 120),
     ("nucleo_131", "test_nucleo_131_respuestas_anular.py", 180),
     ("nucleo_135", "test_nucleo_135_replay.py", 180),
     ("nucleo_pesados_det", "test_nucleo_pesados_determinismo.py", 240),
@@ -635,7 +675,7 @@ SUITES = [
 ]
 
 
-PERFILES = ("smoke", "lote", "completo", "nuevo", "libertadores")
+PERFILES = ("smoke", "lote", "completo", "nuevo", "libertadores", "onyria")
 SUITES_SMOKE = ("programas", "filtros")
 SUITES_LOTE_SALTAR = ("determinismo_hashseed",)
 
@@ -667,6 +707,10 @@ def _es_dracula(nombre: str, archivo: str) -> bool:
 
 def _es_libertadores(nombre: str, archivo: str) -> bool:
     return "libertadores" in nombre.lower() or "libertadores" in archivo.lower()
+
+
+def _es_onyria(nombre: str, archivo: str) -> bool:
+    return "onyria" in nombre.lower() or "onyria" in archivo.lower()
 
 
 def _n_shards(nombre: str, args) -> int:
@@ -803,7 +847,7 @@ def _ejecutar_grupo(tarea, args) -> dict:
 def _planificar(suites, args, tmpdir: str) -> list[dict]:
     tareas: list[dict] = []
     agrupables: dict[str, list[tuple[str, str, int]]] = {
-        "ayd": [], "dracula": [], "libertadores": [],
+        "ayd": [], "dracula": [], "libertadores": [], "onyria": [],
     }
     for nombre, archivo, limite in suites:
         n = _n_shards(nombre, args)
@@ -822,6 +866,8 @@ def _planificar(suites, args, tmpdir: str) -> list[dict]:
                 clave = "dracula"
             elif _es_libertadores(nombre, archivo):
                 clave = "libertadores"
+            elif _es_onyria(nombre, archivo):
+                clave = "onyria"
             else:
                 clave = "ayd"
             agrupables[clave].append((nombre, archivo, limite))
@@ -1077,7 +1123,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     args.jobs = max(1, args.jobs)
     if args.agrupar is None:
-        args.agrupar = args.perfil in ("lote", "nuevo", "libertadores")
+        args.agrupar = args.perfil in ("lote", "nuevo", "libertadores", "onyria")
 
     suites = list(SUITES)
     if args.suite:
@@ -1100,6 +1146,11 @@ def main(argv=None) -> int:
         suites = [s for s in suites if _es_libertadores(s[0], s[1])]
         if not suites:
             print("No hay suites de Libertadores registradas en SUITES.")
+            return 2
+    elif args.perfil == "onyria":
+        suites = [s for s in suites if _es_onyria(s[0], s[1])]
+        if not suites:
+            print("No hay suites de Onyria registradas en SUITES.")
             return 2
 
     print(f"PERFIL {args.perfil} | {len(suites)} suites | jobs={args.jobs} | "

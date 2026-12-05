@@ -910,6 +910,34 @@ class TestSelectorSubir(unittest.TestCase):
         self.assertEqual(llamadas, [candidata.uid])
         self.assertIs(candidata.zona, Zone.LINEA_DEFENSA)
 
+    def test_26_permitir_destierro_e_incluir_fuente_optativos(self) -> None:
+        """Destierro solo se habilita con permitir_destierro=True e incluir_fuente añade la fuente."""
+        g = nueva()
+        des = en_zona(g, 0, Zone.DESTIERRO, tipo=CardType.ARMA)
+        with self.assertRaises(ValueError):
+            subir(g, 0, n=1, origen="destierro", a="propio", filtro="arma")
+
+        res_d = subir(
+            g, 0, n=1, origen="destierro", permitir_destierro=True,
+            a="propio", filtro="arma",
+        )
+        self.assertEqual(res_d.subidas, [des.uid])
+        self.assertIs(des.zona, Zone.MANO)
+
+        g2 = nueva()
+        fuente_oro = en_zona(g2, 0, Zone.RESERVA_ORO, tipo=CardType.ORO)
+        otro_oro_cem = en_zona(g2, 0, Zone.CEMENTERIO, tipo=CardType.ORO)
+        res_f = subir(
+            g2, 0, n=1, origen="cementerio", filtro="oro", a="propio",
+            fuente=fuente_oro, incluir_fuente=True,
+        )
+        self.assertEqual(res_f.subidas, [])
+        self.assertEqual(len(g2.elecciones), 1)
+        self.assertEqual(set(g2.elecciones[0].candidatos), {otro_oro_cem.uid, fuente_oro.uid})
+        g2.aplicar(Action.elegir_cartas([fuente_oro.uid]))
+        self.assertIs(fuente_oro.zona, Zone.MANO)
+        self.assertIs(otro_oro_cem.zona, Zone.CEMENTERIO)
+
 
 if __name__ == "__main__":
     unittest.main()

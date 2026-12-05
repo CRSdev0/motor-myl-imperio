@@ -642,6 +642,7 @@ def planificar_consumo_oro_virtual(
     opciones = _primeras_asignaciones_oro_virtual(
         creditos, cantidad, tipo_carta=tipo_carta,
         coste_impreso=coste_impreso, razas_carta=razas, limite=2,
+        accion=accion,
     )
     if len(opciones) > 1:
         return PlanConsumoOroVirtual(

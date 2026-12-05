@@ -72,6 +72,36 @@ class RefsEnSiActivadas(unittest.TestCase):
         self.assertFalse(puede)
         self.assertIn("referencias de objetivo", motivo)
 
+    def test_acepta_ref_en_condicion_pura_de_si(self):
+        # F2 Onyria: «luego, si ese Aliado tiene Fuerza 0…» consulta la copia
+        # capturada sin moverla; el ref de la condicion cuenta como uso de la
+        # ranura.
+        programa = [
+            {"v": "modificar_fuerza", "params": {
+                "carta": {"ref": "c"}, "n": 2, "signo": "pierde",
+                "duracion": "turno"}},
+            {"op": "si",
+             "condicion": {"tipo": "carta_capturada_cumple",
+                           "carta": {"ref": "c"}, "filtro": "fuerza_0"},
+             "entonces": [{"v": "robar", "params": {"n": 1}}]},
+        ]
+        g, inst = montar(1049103, programa)
+        g.registrar_habilidades_de(inst)
+        self.assertTrue([a for a in activaciones_dracula(g, inst)
+                         if a.objetivo is None])
+
+    def test_rechaza_ref_en_condicion_no_pura(self):
+        programa = [{
+            "op": "si",
+            "condicion": {"tipo": "turno_propio", "carta": {"ref": "c"}},
+            "entonces": [{"v": "robar", "params": {"n": 1}}],
+        }]
+        g, inst = montar(1049104, programa)
+        g.registrar_habilidades_de(inst)
+        puede, motivo = g.puede_activar_habilidad(inst, "t:ref_si")
+        self.assertFalse(puede)
+        self.assertIn("ref", motivo)
+
 
 if __name__ == "__main__":
     unittest.main()

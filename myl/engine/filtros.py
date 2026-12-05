@@ -163,6 +163,9 @@ class Contexto:
     #: que Buscar JUEGA la carta buscada («reduciendo su coste en un Oro, hasta
     #: un minimo de 0»): reduccion B1 (ECL-026 P3), no «sin pagar su coste».
     reduccion_coste_jugar: tuple | None = None
+    #: Controlador con el que entra en juego la carta jugada por Buscar cuando
+    #: difiere del pagador («bajo el control de tu oponente»).
+    controlador_entrada_jugar: int | None = None
     #: F4 oleada 3 (D.KWTEMP, #095): Buscar JUEGA la carta buscada con
     #: «no puede ser Anulada» (inmunidad fijada en el Paso A) y/o «entra en
     #: juego con [keywords]» (bitmask de ``keywords.KW_*``).
@@ -550,6 +553,51 @@ def ataco_este_turno() -> Filtro:
     return f
 
 
+def atacando_ahora() -> Filtro:
+    """«Aliados atacantes» durante el combate en curso (no los que atacaron
+    antes en el turno). Se apoya en ``Game.atacantes``, que solo existe
+    mientras dura la batalla. PURA."""
+    def f(d: CardDef, c: Contexto) -> bool:
+        inst = getattr(c, "instancia", None)
+        game = getattr(c, "game", None)
+        if inst is None or game is None:
+            return False
+        return inst.uid in getattr(game, "atacantes", ())
+    return f
+
+
+def _aliado_en_linea_ataque(d: CardDef, c: Contexto) -> bool:
+    """«Aliado en su Línea de Ataque»: tipo Aliado y zona exacta. PURA.
+
+    No depende de la fase de Batalla (a diferencia de ``atacando_ahora``): el
+    texto puede contar los Aliados que estan en la Linea de Ataque ahora.
+    """
+    from .cards import Zone
+
+    inst = getattr(c, "instancia", None)
+    return (d.tipo is CardType.ALIADO and inst is not None
+            and inst.zona is Zone.LINEA_ATAQUE)
+
+
+def _aliado_puede_declarar_ataque(d: CardDef, c: Contexto) -> bool:
+    """«Aliado que pueda declarar ataque» (en Defensa, sin mareo ni veto). PURA."""
+    from .cards import Zone, puede_interactuar
+
+    inst = getattr(c, "instancia", None)
+    game = getattr(c, "game", None)
+    if d.tipo is not CardType.ALIADO or inst is None or game is None:
+        return False
+    if inst.zona is not Zone.LINEA_DEFENSA or not puede_interactuar(inst):
+        return False
+    if (inst.turno_entrada_juego >= game.state.turno
+            and not (game.es_con_furia(inst)
+                     or game.es_ataque_al_entrar(inst))):
+        return False
+    if game.es_no_atacable(inst):
+        return False
+    return bool(game.puede_atacar_aliado(inst)[0])
+
+
 def distinto_tipo_de_las_elegidas() -> Filtro:
     """"tres cartas de distinto tipo" (el ejemplo del DAR, Glosario "Hasta")."""
     def f(d: CardDef, c: Contexto) -> bool:
@@ -622,6 +670,8 @@ def filtro_por_nombre(nombre: str) -> Filtro:
 
 # cobertura de las 55 cartas, por nombre de filtro. Se registra al importar
 registrar_filtro("todo", TODO)
+registrar_filtro("aliado_en_linea_ataque", _aliado_en_linea_ataque)
+registrar_filtro("aliado_puede_declarar_ataque", _aliado_puede_declarar_ataque)
 registrar_filtro("aliado", tipo("Aliado"))
 registrar_filtro("arma", tipo("Arma"))
 registrar_filtro("totem", tipo("Tótem"))
@@ -693,6 +743,23 @@ def _caballero_guerrero_o_heroe(d: CardDef, c: Contexto) -> bool:
 
 
 registrar_filtro("caballero_guerrero_o_heroe", _caballero_guerrero_o_heroe)
+
+
+def _guerrero_con_coste_maximo(n: int) -> Filtro:
+    """«un Aliado Guerrero de coste N o menos» (raza impresa)."""
+    maximo = coste_max(n)
+
+    def _f(d: CardDef, c: Contexto) -> bool:
+        return (d.tipo is CardType.ALIADO and "guerrero" in razas_de(d)
+                and maximo(d, c))
+
+    return _f
+
+
+registrar_filtro("guerrero_coste_1_o_menos", _guerrero_con_coste_maximo(1))
+registrar_filtro("guerrero_coste_2_o_menos", _guerrero_con_coste_maximo(2))
+registrar_filtro("aliado_o_totem_coste_1_o_menos",
+                 y(tipo("Aliado", "Tótem"), coste_max(1)))
 registrar_filtro("oro_o_talisman", tipo("Oro", "Talismán"))
 # F5 (#1040 Cochero de Sombras): ?un Aliado o Arma de coste 1?.
 registrar_filtro(
@@ -746,6 +813,39 @@ registrar_filtro("totem_coste_3_o_menos", y(tipo("Tótem"), coste_max(3)))
 registrar_filtro("coste_2_o_mas", coste_min(2))
 registrar_filtro("coste_1_o_menos", coste_max(1))
 registrar_filtro("coste_3_o_menos", coste_max(3))
+registrar_filtro("aliado_dragon", y(tipo("Aliado"), de_raza("dragon")))
+registrar_filtro("aliado_dragon_coste_3_o_mas",
+                 y(tipo("Aliado"), de_raza("dragon"), coste_min(3)))
+
+
+def _no_aliado_nombre_en_cementerio_o_destierro(d: CardDef,
+                                                c: Contexto) -> bool:
+    """Carta BLOQUEADA por «no jugar el nombre que ya está en tus zonas».
+
+    Devuelve ``True`` cuando la candidata debe quedar prohibida: no es Aliado
+    y su nombre ya está en el Cementerio o Destierro de su dueño. PURA.
+    """
+    if d.tipo is CardType.ALIADO:
+        return False
+    game = getattr(c, "game", None)
+    inst = getattr(c, "instancia", None)
+    if game is None or inst is None:
+        return False
+    dueno = inst.controller if inst.controller is not None else inst.owner
+    if dueno is None:
+        return False
+    from .cards import Zone
+
+    nombre = game.state.nombre_de(inst)
+    for zona in (Zone.CEMENTERIO, Zone.DESTIERRO):
+        for carta in game.state.jugadores[dueno].zona(zona):
+            if game.state.nombre_de(carta) == nombre:
+                return True
+    return False
+
+
+registrar_filtro("no_aliado_nombre_en_cementerio_o_destierro",
+                 _no_aliado_nombre_en_cementerio_o_destierro)
 registrar_filtro("coste_4_o_menos", coste_max(4))
 registrar_filtro("coste_1_o_mas", coste_min(1))      # ECL-027 P4 (#005)
 registrar_filtro("coste_3_o_mas", coste_min(3))
@@ -855,7 +955,9 @@ registrar_filtro("jinete",
 # F4 lote O (#297 Cambiar de Tamaño): «un Aliado que haya atacado este turno».
 registrar_filtro("ataco_este_turno", ataco_este_turno())
 registrar_filtro("faerie", de_raza("faerie"))
+registrar_filtro("aliado_faerie", y(tipo("Aliado"), de_raza("faerie")))
 registrar_filtro("hero", de_raza("heroe"))
+registrar_filtro("aliado_heroe", y(tipo("Aliado"), de_raza("heroe")))
 registrar_filtro("guerrero", de_raza("guerrero"))
 registrar_filtro("sacerdote", de_raza("sacerdote"))
 # F4 edicion 168 (#2066 Huenchur): «un Aliado Sacerdote de tu mano».
@@ -912,6 +1014,8 @@ registrar_filtro("nombre_bandido", de_nombre("bandido"))
 # F4 edicion 168 (#2102 Rosa Pincheira): «busca un Pincheira».
 registrar_filtro("nombre_pincheira", _nombre_contiene("Pincheira"))
 registrar_filtro("nombre_dinosaurio", _nombre_contiene("Dinosaurio"))
+registrar_filtro("aliado_holmes", y(tipo("Aliado"), _nombre_contiene("Holmes")))
+registrar_filtro("atacando_ahora", atacando_ahora())
 registrar_filtro("aliado_no_dinosaurio",
                  y(tipo("Aliado"), no(_nombre_contiene("Dinosaurio"))))
 registrar_filtro("aliado_pincheira",
@@ -1044,7 +1148,7 @@ def _con_imbloqueable(d, c):
     inst = getattr(c, "instancia", None)
     game = getattr(c, "game", None)
     if inst is None or game is None:
-        return False
+        return bool(getattr(d, "texto_flags", 0) & KW_IMBLOQUEABLE)
     clave = id(game)
     if clave in _EVALUANDO_CON_IMBLOQUEABLE:
         from .cards import keywords_efectivas
@@ -1296,6 +1400,7 @@ def _aliado_coste_1_no_rey_de_los_pajaros(
 registrar_filtro("aliado_coste_1_no_rey_de_los_pajaros",
                  _aliado_coste_1_no_rey_de_los_pajaros)
 registrar_filtro("aliado_coste_3", y(tipo("Aliado"), coste_exacto(3)))
+registrar_filtro("aliado_coste_2", y(tipo("Aliado"), coste_exacto(2)))
 registrar_filtro("aliado_coste_1", y(tipo("Aliado"), coste_exacto(1)))
 registrar_filtro("arma_coste_2_o_menos", y(tipo("Arma"), coste_max(2)))
 registrar_filtro("arma_coste_1", y(tipo("Arma"), coste_exacto(1)))
@@ -1438,6 +1543,96 @@ def _aliado_portador_libre(d: CardDef, c: Contexto) -> bool:
 
 
 registrar_filtro("aliado_portador_libre", _aliado_portador_libre)
+
+
+def _aliado_caballero_portador_libre(d: CardDef, c: Contexto) -> bool:
+    """Aliado Caballero en juego con cupo libre para portar un Arma. PURA."""
+    return de_raza("caballero")(d, c) and _aliado_portador_libre(d, c)
+
+
+registrar_filtro("aliado_caballero_portador_libre",
+                 _aliado_caballero_portador_libre)
+
+
+def _con_exhumar_o_sin_habilidad(d: CardDef, c: Contexto) -> bool:
+    """Carta con Exhumar o sin habilidad vigente. PURA."""
+    return _con_exhumar(d, c) or _sin_habilidad_ahora(d, c)
+
+
+registrar_filtro("con_exhumar_o_sin_habilidad", _con_exhumar_o_sin_habilidad)
+
+
+def _arma_distinto_nombre_entre_ellas(d: CardDef, c: Contexto) -> bool:
+    """Armas de distinto nombre entre sí en la misma búsqueda. PURA."""
+    if d.tipo is not CardType.ARMA:
+        return False
+    return all(d.nombre != e.nombre for e in c.elegidas)
+
+
+_arma_distinto_nombre_entre_ellas._relacion_buscar = "distinto_nombre"  # type: ignore[attr-defined]
+registrar_filtro("arma_distinto_nombre_entre_ellas",
+                 _arma_distinto_nombre_entre_ellas)
+
+
+def _aliado_imbloqueable_o_caballero_o_arma_coste_2_o_menos(
+    d: CardDef, c: Contexto,
+) -> bool:
+    """Aliado Imbloqueable o de raza Caballero, o Arma de coste <= 2. PURA."""
+    if d.tipo is CardType.ALIADO:
+        return _con_imbloqueable(d, c) or de_raza("caballero")(d, c)
+    if d.tipo is CardType.ARMA:
+        return d.coste_oro is not None and d.coste_oro <= 2
+    return False
+
+
+registrar_filtro(
+    "aliado_imbloqueable_o_caballero_o_arma_coste_2_o_menos",
+    _aliado_imbloqueable_o_caballero_o_arma_coste_2_o_menos,
+)
+
+
+def _arma_con_portador_alternativo(d: CardDef, c: Contexto) -> bool:
+    """Arma en juego con al menos un portador propio legal distinto del actual. PURA."""
+    if d.tipo is not CardType.ARMA:
+        return False
+    game = getattr(c, "game", None)
+    inst = getattr(c, "instancia", None)
+    if game is None or inst is None:
+        return True
+    if not inst.zona.en_juego:
+        return False
+    controlador = inst.controller if inst.controller is not None else inst.owner
+    actual = game._portador_de_arma(inst)
+    for candidato in game._portadores_legales_arma(
+            controlador, inst, portadores="propios"):
+        if candidato.uid != actual:
+            return True
+    return False
+
+
+registrar_filtro("arma_con_portador_alternativo",
+                 _arma_con_portador_alternativo)
+
+
+def _no_dueno(d: CardDef, c: Contexto) -> bool:
+    """Carta en juego controlada por un jugador que no es su dueño. PURA."""
+    inst = getattr(c, "instancia", None)
+    if inst is None or not inst.zona.en_juego:
+        return False
+    return inst.controller is not None and inst.owner != inst.controller
+
+
+registrar_filtro("no_dueno", _no_dueno)
+
+
+def _aliado_o_totem_no_dueno(d: CardDef, c: Contexto) -> bool:
+    """Aliado o Tótem en juego controlado por un jugador que no es su dueño. PURA."""
+    if d.tipo not in (CardType.ALIADO, CardType.TOTEM):
+        return False
+    return _no_dueno(d, c)
+
+
+registrar_filtro("aliado_o_totem_no_dueno", _aliado_o_totem_no_dueno)
 
 
 # ---------------------------------------------------------------------------

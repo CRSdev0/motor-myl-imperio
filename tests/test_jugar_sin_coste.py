@@ -186,8 +186,12 @@ con_alternativo = CA.alternativas()
 # ECL-024 / ECL-010 E.COLAPSO: #276/#291 Colapso Global (Desterrar una carta de
 # tu mano, solo como respuesta) se anaden a #133 Azazel.
 # F3 etapa 8C-1: #023/#059 Fuego Purificador (vía gratuita sin componentes).
-chk("y el JSON declara exactamente 5: Azazel, Colapso Global y Fuego Purificador",
-    sorted(con_alternativo) == ["0023", "0059", "0133", "0276", "0291"],
+# F2 Onyria: #3175 Espectro del Padre (vía gratuita al Destruirse un Aliado
+# propio) usa el mismo registro global por número impreso; #3343 Puertas
+# Grandes y Pequeñas añade la ventana de daño directo.
+chk("y el JSON declara exactamente 7: Azazel, Colapso Global, Fuego Purificador, Espectro del Padre y Puertas Grandes y Pequeñas",
+    sorted(con_alternativo) == ["0023", "0059", "0133", "0276", "0291",
+                                "3175", "3343"],
     str(list(con_alternativo)))
 # Y el identificador aguanta los ceros a la izquierda, que fue el primer fallo
 chk("el JSON usa claves con ceros y la base sin ceros, y aun asi encuentra",

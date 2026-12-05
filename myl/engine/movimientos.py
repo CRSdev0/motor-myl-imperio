@@ -48,7 +48,10 @@ from typing import Any, Mapping
 EVENTOS_CON_CUANDO = (
     "jugada", "salida", "salida_aliado", "entrada", "movida",
     "talisman_resuelto", "buscar", "ataque_declarado", "dano_aliado",
-    "carta_a_cementerio", "robo",
+    "control_ganado", "gana_fuerza", "afectado", "pago_oro",
+    "jugada_anulada", "habilidad_usada",
+    "carta_a_cementerio", "robo", "carta_mostrada",
+    "antes_mover_cementerio",
 )
 
 CAUSAS = ("destruida", "desterrada", "barajada", "botada")
@@ -82,6 +85,21 @@ CLAVES_CUANDO: dict[str, frozenset] = {
     # hecho lleva el tipo de la carta que hizo el dano (siempre Aliado en este
     # evento) y el jugador que la controla (``jugador`` relativo al observador).
     "dano_aliado": frozenset({"jugador", "tipos"}),
+    # «Cuando un Aliado que controles gane Fuerza»: el hecho identifica al
+    # Aliado que gano la Fuerza y a su controlador (relativo al observador).
+    "gana_fuerza": frozenset({"jugador", "tipos", "fuente_nombre_no"}),
+    # «Cuando tu oponente afecte a Aliados que controlas»: el hecho identifica
+    # la carta afectada, su tipo y su controlador (relativo al observador).
+    "afectado": frozenset({"jugador", "tipos"}),
+    # «Cuando pagues este Oro para jugar un Aliado»: el hecho identifica la
+    # carta jugada (tipo, controlador y coste impreso).
+    "pago_oro": frozenset({"jugador", "tipos", "coste_min", "coste_max"}),
+    # «Cuando una de tus cartas que no sea Talismán sea Anulada»: el hecho
+    # identifica la carta anulada por su tipo y al jugador que la jugó.
+    "jugada_anulada": frozenset({"jugador", "tipos", "coste_min", "coste_max"}),
+    # «Cuando tu oponente … utilice su habilidad»: tipo de la carta activada y
+    # controlador que la usó (relativo al observador).
+    "habilidad_usada": frozenset({"jugador", "tipos"}),
     "carta_a_cementerio": frozenset({
         "dueno", "tipos", "causa", "propia", "causante", "solo_efecto",
     }),
@@ -92,6 +110,9 @@ CLAVES_CUANDO: dict[str, frozenset] = {
     # F5 (#1006/#1062/#1114): observador de la salida de OTRO Aliado.
     "salida_aliado": frozenset({"jugador", "tipos", "excluir_fuente",
                                 "causa"}),
+    "control_ganado": frozenset({"jugador"}),
+    "carta_mostrada": frozenset({"tipo_fuente", "fuente_tipo", "raza_fuente", "jugador"}),
+    "antes_mover_cementerio": frozenset({"jugador", "causa"}),
 }
 _CLAVES_ALTERNATIVA: dict[str, frozenset] = {
     "salida": frozenset((_COMUNES_MOVIMIENTO - {"alternativas"})
@@ -165,10 +186,13 @@ def _validar_campos(evento: str, cuando: Mapping, error, *, alt: bool) -> None:
         _validar_valores("tipos", cuando["tipos"], TIPOS, error)
     if "fuente_tipo" in cuando:
         _validar_valores("fuente_tipo", cuando["fuente_tipo"], TIPOS, error)
-    if "fuente_raza" in cuando:
-        vals_r = _lista(cuando["fuente_raza"])
-        if not vals_r or any(type(v) is not str or not v.strip() for v in vals_r):
-            raise error("cuando.fuente_raza debe ser texto no vacío o lista de textos")
+    if "tipo_fuente" in cuando:
+        _validar_valores("tipo_fuente", cuando["tipo_fuente"], TIPOS, error)
+    for clave_raza in ("fuente_raza", "raza_fuente"):
+        if clave_raza in cuando:
+            vals_r = _lista(cuando[clave_raza])
+            if not vals_r or any(type(v) is not str or not v.strip() for v in vals_r):
+                raise error(f"cuando.{clave_raza} debe ser texto no vacío o lista de textos")
     if "zona_de" in cuando and cuando["zona_de"] != "controlador_previo":
         raise error("cuando.zona_de solo admite controlador_previo")
     if "posicion" in cuando and cuando["posicion"] != "tope":
@@ -251,6 +275,12 @@ def _coincide_campos(cuando: Mapping, hecho: Mapping) -> bool:
             return False
     if "tipos" in cuando and not _incluye(cuando["tipos"], hecho.get("tipo")):
         return False
+    if "fuente_nombre_no" in cuando:
+        nombre = str(hecho.get("fuente_nombre") or "").strip().casefold()
+        excluidos = {str(x).strip().casefold()
+                     for x in _lista(cuando["fuente_nombre_no"])}
+        if nombre and nombre in excluidos:
+            return False
     if "causante" in cuando and cuando["causante"] != "cualquiera":
         if hecho.get("causante") != cuando["causante"]:
             return False

@@ -1,5 +1,5 @@
 {
- "_nota": "Costes ALTERNATIVOS: cartas cuyo texto ofrece una segunda forma de pagar, distinta de su coste impreso. Aqui hay TRES entradas: #133 Azazel (Botar dos cartas) y #276/#291 Colapso Global (Desterrar una carta de tu mano, solo como respuesta; ECL-010 E.COLAPSO, ECL-024). Las otras cartas con 'puedes Botar' NO son esto: #014/#047 Belfegor y #147 Marchosias cobran el botar como coste de JUGAR DESDE EL CEMENTERIO pagando ademas su coste, y #237 Belial lo cobra como coste de un efecto. Lo que si aparece mucho mas es 'sin pagar su coste' como EFECTO de otra carta (~17 cartas), que no es un coste alternativo: es una jugada gratis concedida por un efecto, y no se modela aqui.",
+ "_nota": "Costes ALTERNATIVOS: cartas cuyo texto ofrece una segunda forma de pagar, distinta de su coste impreso. Aqui hay SIETE entradas: #133 Azazel (Botar dos cartas); #276/#291 Colapso Global (Desterrar una carta de tu mano, solo como respuesta; ECL-010 E.COLAPSO, ECL-024); #023/#059 Fuego Purificador (via gratuita sin componentes en respuesta a un Oro propio afectado); #3175 Espectro del Padre (via gratuita en respuesta a la Destruccion de un Aliado propio) y #3343 Puertas Grandes y Pequeñas (via gratuita en respuesta a dano directo). Las otras cartas con 'puedes Botar' NO son esto: #014/#047 Belfegor y #147 Marchosias cobran el botar como coste de JUGAR DESDE EL CEMENTERIO pagando ademas su coste, y #237 Belial lo cobra como coste de un efecto. Lo que si aparece mucho mas es 'sin pagar su coste' como EFECTO de otra carta (~17 cartas), que no es un coste alternativo: es una jugada gratis concedida por un efecto, y no se modela aqui.",
  "_reglas": "Paquetes CERRADOS e indivisibles (dictamen, punto 5). No existe pago hibrido ni fraccionado: o el 100% del coste impreso, o el 100% del alternativo. El modo por defecto es SIEMPRE el impreso.",
  "_legalidad": "Un coste alternativo solo se puede elegir si la jugada es LEGAL. Con Mar de Azufre #174 en juego esta prohibido jugar sin pagar su coste, con lo cual la opcion alternativa no se puede ni declarar: no es 'se cobra lo que falte'.",
  "cartas": {
@@ -73,6 +73,33 @@
    ],
    "destino_via_gratuita": "destierro",
    "nota_ventana": "ECL-009 D7.6 / F3 etapa 8C-1 (CP-066, CP-082): la via gratuita solo existe si el efecto OPONENTE respondido va a afectar a un Oro que controlas; es una jugada sin pagar su coste (cuenta para #116/#208/#211 y la veta #174) y solo por ella la carta va al Destierro. Pagando su coste (1 Oro) se juega en cualquier Paso D donde su prevencion sea aplicable y va al Cementerio.",
+   "completo": true
+  },
+  "3175": {
+   "nombre": "Espectro del Padre",
+   "texto": "En respuesta a que un Aliado que controles sea Destruido, puedes jugar este Talismán sin pagar su coste. Destruye un Aliado oponente.",
+   "alternativo": {
+    "oro": 0,
+    "texto": "Sin pagar su coste (sin componentes)"
+   },
+   "condicion_ventana": [
+    "aliado_propio_destruido"
+   ],
+   "nota_ventana": "F2 Onyria: la vía gratuita existe en el Paso D de un efecto que va a Destruir un Aliado que controlas (propio o de cualquier procedencia). Pagando su coste impreso se juega como Talismán normal; solo la vía gratuita queda condicionada a esa ventana.",
+   "completo": true
+  },
+  "3343": {
+   "nombre": "Puertas Grandes y Pequeñas",
+   "texto": "Puedes jugarlo sin pagar su coste en respuesta a que fueras a recibir daño directo.",
+   "alternativo": {
+    "oro": 0,
+    "texto": "Sin pagar su coste (sin componentes)"
+   },
+   "condicion_ventana": [
+    "dano_directo"
+   ],
+   "destino_via_gratuita": "destierro",
+   "nota_ventana": "La vía gratuita existe en el Paso D de un efecto OPONENTE cuyo Paso E va a Botar cartas a un jugador (daño directo): el evento previsto es `afectar_jugador` y el verbo del paso es `botar`, lo que la distingue de mirar la Mano o buscar en un Castillo (que también producen `afectar_jugador`). Fuera de esa ventana se juega pagando su coste.",
    "completo": true
   }
  }

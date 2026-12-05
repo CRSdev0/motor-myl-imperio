@@ -3,7 +3,7 @@
 Esta carpeta archiva documentos de fases, lotes, traspasos, auditorías e investigaciones iniciales que **ya fueron cerradas** o superadas por la evolución del motor. Se conservan para trazabilidad y memoria técnica del proyecto.
 
 Para la documentación vigente, consulta en la raíz del repositorio [README.md](../../README.md), [AGENTS.md](../../AGENTS.md) y en `Documentacion/` ([índice maestro](../README.md)):
-- [reglas_oficiales/README.md](../reglas_oficiales/README.md) — enlaces oficiales al DAR, Fe de Erratas y FAQ.
+- [reglas_oficiales/](../reglas_oficiales/) — DAR oficial, Fe de Erratas y FAQ oficial.
 - [CONTEXTO_AGENTES.md](../CONTEXTO_AGENTES.md) — referencia técnica compacta del motor y sus reglas de trabajo.
 - [01_arquitectura.md](../01_arquitectura.md) — arquitectura base y avisos de criterios provisionales.
 - [criterios_provisionales/](../criterios_provisionales/README.md) — fichas `CP-NNN`, dictámenes (`ECL`, `EIM`, `EDE`) y matriz de trazabilidad.

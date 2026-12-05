@@ -1026,6 +1026,214 @@ chk("desterrar_castillo: sin tres en el fondo no es pagable",
     not ok_corto, motivo_corto)
 
 # ==================================================================
+hdr("C-MOSTRAR  Mostrar como coste admite Mano y Cementerio")
+g = nueva(95)
+p = g.st.jugadores[0]
+coste_mostrar = coste_activacion_declarado({
+    "tipo": "accion", "accion": "mostrar", "n": 1,
+    "zona": ["mano", "cementerio"],
+})
+chk("mostrar con dos zonas se normaliza a Mano+Cementerio",
+    set(coste_mostrar.zona) == {Zone.MANO, Zone.CEMENTERIO},
+    str(coste_mostrar.zona))
+en_mano = p.mano[-1]
+en_cementerio = p.mano[0]
+g.st.mover(en_cementerio, Zone.CEMENTERIO, razon="prueba_mostrar")
+ok_mostrar, motivo_mostrar = puede_pagar_accion(g, 0, coste_mostrar)
+chk("mostrar es pagable con una carta en Mano o Cementerio",
+    ok_mostrar, motivo_mostrar)
+coste_cementerio = coste_activacion_declarado({
+    "tipo": "accion", "accion": "mostrar", "n": 1,
+    "zona": ["mano", "cementerio"],
+}, seleccion=(en_cementerio.uid,))
+res_mostrar = pagar_accion(g, 0, coste_cementerio)
+chk("mostrar una carta del Cementerio no la mueve",
+    en_cementerio.zona is Zone.CEMENTERIO,
+    en_cementerio.zona.value)
+chk("mostrar deja registrada la carta mostrada",
+    list(res_mostrar.cartas) == [en_cementerio.uid],
+    str(res_mostrar.cartas))
+chk("la carta de la Mano sigue en la Mano",
+    en_mano.zona is Zone.MANO, en_mano.zona.value)
+try:
+    coste_malo = coste_activacion_declarado({
+        "tipo": "accion", "accion": "mostrar", "n": 1,
+        "zona": ["reserva_oro"],
+    })
+    zona_mala = False
+except CosteNoPagable:
+    zona_mala = True
+chk("mostrar no admite zonas fuera de Mano/Cementerio", zona_mala)
+
+# ==================================================================
+hdr("C-COMPUESTO  Atomicidad de costes compuestos (AGENTS 2.2)")
+decl_comp = {
+    "tipo": "compuesto",
+    "seleccion_en": 1,
+    "acciones": [
+        {"tipo": "accion", "accion": "botar", "n": 3},
+        {"tipo": "accion", "accion": "desterrar", "n": 1, "o_en_juego": True},
+    ],
+}
+
+# 1) Selección ausente con 2 candidatas en Mano -> rechaza sin mover Castillo ni log
+g = nueva(96)
+p = g.st.jugadores[0]
+p.reserva_oro.clear()
+while len(p.mano) < 2:
+    p.mano.append(p.castillo.popleft())
+castillo_0 = list(p.castillo)
+cementerio_0 = list(p.cementerio)
+mano_0 = list(p.mano)
+destierro_0 = list(p.destierro)
+log_0 = len(g.st.log.events)
+coste_sin_sel = coste_activacion_declarado(decl_comp, seleccion=None)
+try:
+    pagar_accion(g, 0, coste_sin_sel)
+    sin_sel_rechazado = False
+except CosteNoPagable:
+    sin_sel_rechazado = True
+chk("compuesto sin seleccion (2 candidatas) lanza CosteNoPagable", sin_sel_rechazado)
+chk("compuesto sin seleccion deja Castillo intacto",
+    list(p.castillo) == castillo_0, f"{len(castillo_0)} vs {len(p.castillo)}")
+chk("compuesto sin seleccion deja Cementerio/Mano/Destierro intactos",
+    list(p.cementerio) == cementerio_0 and list(p.mano) == mano_0
+    and list(p.destierro) == destierro_0)
+chk("compuesto sin seleccion no emite eventos en log",
+    len(g.st.log.events) == log_0, f"{log_0} vs {len(g.st.log.events)}")
+
+# 2) Selecciones inválidas (UID inexistente, str, bool) -> rechaza sin mutar
+for bad_sel, etiqueta in (((999999,), "inexistente"), (("101",), "str"), ((True,), "bool")):
+    g_b = nueva(97)
+    p_b = g_b.st.jugadores[0]
+    while len(p_b.mano) < 2:
+        p_b.mano.append(p_b.castillo.popleft())
+    cast_b = list(p_b.castillo)
+    log_b = len(g_b.st.log.events)
+    try:
+        pagar_accion(g_b, 0, coste_activacion_declarado(decl_comp, seleccion=bad_sel))
+        bad_ok = False
+    except CosteNoPagable:
+        bad_ok = True
+    chk(f"compuesto seleccion {etiqueta} rechaza CosteNoPagable", bad_ok)
+    chk(f"compuesto seleccion {etiqueta} deja Castillo y log intactos",
+        list(p_b.castillo) == cast_b and len(g_b.st.log.events) == log_b)
+
+# 3) Castillo insuficiente (2 cartas) -> rechaza sin mutar Mano ni log
+g_c = nueva(98)
+p_c = g_c.st.jugadores[0]
+while len(p_c.castillo) > 2:
+    p_c.cementerio.append(p_c.castillo.pop())
+if not p_c.mano:
+    p_c.mano.append(p_c.cementerio.pop())
+mano_c = list(p_c.mano)
+cast_c = list(p_c.castillo)
+log_c = len(g_c.st.log.events)
+try:
+    pagar_accion(g_c, 0, coste_activacion_declarado(decl_comp, seleccion=(mano_c[0].uid,)))
+    corto_ok = False
+except CosteNoPagable:
+    corto_ok = True
+chk("compuesto con Castillo insuficiente rechaza", corto_ok)
+chk("compuesto insuficiente deja Mano, Castillo y log intactos",
+    list(p_c.mano) == mano_c and list(p_c.castillo) == cast_c
+    and len(g_c.st.log.events) == log_c)
+
+# 4) Pago compuesto válido -> bota 3 del Castillo y destierra elegida
+g_ok = nueva(99)
+p_ok = g_ok.st.jugadores[0]
+if not p_ok.mano:
+    p_ok.mano.append(p_ok.castillo.pop())
+elegida = p_ok.mano[0]
+tope_3 = list(p_ok.castillo)[:3]
+res_comp = pagar_accion(g_ok, 0, coste_activacion_declarado(decl_comp, seleccion=(elegida.uid,)))
+chk("compuesto valido destierra la elegida y bota 3 del Castillo",
+    elegida.zona is Zone.DESTIERRO
+    and all(c.zona is Zone.CEMENTERIO for c in tope_3)
+    and len(res_comp.cartas) == 4, str(len(res_comp.cartas)))
+
+# ==================================================================
+# Mostrar propia fuente desde Mano + Oro (#3088 Duque Glauru)
+# ==================================================================
+g_m = nueva(100)
+p_m = g_m.st.jugadores[0]
+for z in Zone:
+    p_m.zona(z).clear()
+fuente_m = CardInst(uid=g_m.st.nuevo_uid(), def_id=d_aliado.id, owner=0, controller=None, zona=Zone.MANO)
+otra_m = CardInst(uid=g_m.st.nuevo_uid(), def_id=d_aliado.id, owner=0, controller=None, zona=Zone.MANO)
+p_m.mano.extend([fuente_m, otra_m])
+coste_mf = Coste(oro=1, accion="mostrar", n=1, fuente_propia=True)
+
+# Sin Oro suficiente -> rechazo atomico sin revelar ni alterar log
+ev_pre = len(g_m.st.log.events)
+chk("mostrar fuente + 1 Oro sin Oro no es pagable", not puede_pagar_accion(g_m, 0, coste_mf, fuente=fuente_m)[0])
+try:
+    pagar_accion(g_m, 0, coste_mf, fuente=fuente_m)
+    mf_fallo = False
+except CosteNoPagable:
+    mf_fallo = True
+chk("mostrar fuente sin Oro lanza CosteNoPagable sin revelar ni loguear",
+    mf_fallo and len(g_m.st.log.events) == ev_pre)
+
+# Fuente fuera de la Mano -> rechazado
+oro_m = g_m.st.oro_de_prueba(0)
+fuente_mesa = CardInst(uid=g_m.st.nuevo_uid(), def_id=d_aliado.id, owner=0, controller=0, zona=Zone.LINEA_DEFENSA)
+p_m.linea_defensa.append(fuente_mesa)
+chk("mostrar fuente en mesa no es pagable", not puede_pagar_accion(g_m, 0, coste_mf, fuente=fuente_mesa)[0])
+try:
+    pagar_accion(g_m, 0, coste_mf, fuente=fuente_mesa)
+    mf_mesa_fallo = False
+except CosteNoPagable:
+    mf_mesa_fallo = True
+chk("mostrar fuente en mesa rechaza CosteNoPagable y no debita Oro",
+    mf_mesa_fallo and oro_m.zona is Zone.RESERVA_ORO)
+
+# Pago valido desde Mano -> revela fuente y cobra 1 Oro
+chk("mostrar fuente en Mano con 1 Oro es pagable", puede_pagar_accion(g_m, 0, coste_mf, fuente=fuente_m)[0])
+res_mf = pagar_accion(g_m, 0, coste_mf, fuente=fuente_m)
+mostradas_mf = [e.datos.get("uid") for e in g_m.st.log.events if e.tipo == "mostrar_carta"]
+chk("mostrar fuente revela solo la fuente, cobra 1 Oro y deja otra_m oculta",
+    res_mf.cartas == [fuente_m.uid]
+    and fuente_m.zona is Zone.MANO
+    and mostradas_mf == [fuente_m.uid]
+    and oro_m.zona is Zone.ORO_PAGADO)
+
+# 5) Compuesto cuya primera parte vacía el Castillo (D17) -> corta sin RuntimeError
+g_d17 = nueva(101)
+p_d17 = g_d17.st.jugadores[0]
+while len(p_d17.castillo) > 3:
+    p_d17.cementerio.append(p_d17.castillo.pop())
+if not p_d17.mano:
+    p_d17.mano.append(p_d17.cementerio.pop())
+elegida_d17 = p_d17.mano[0]
+res_d17 = pagar_accion(
+    g_d17, 0, coste_activacion_declarado(decl_comp, seleccion=(elegida_d17.uid,)),
+)
+chk("compuesto D17 termina en pagado_derrota sin RuntimeError",
+    g_d17.st.ganador == 1
+    and res_d17.estado == "pagado_derrota"
+    and len(p_d17.castillo) == 0
+    and elegida_d17.zona is Zone.MANO)
+
+# 6) puede_pagar_accion compuesto con sub-acción 1 o 2 insuficiente -> False
+g_ins = nueva(102)
+p_ins = g_ins.st.jugadores[0]
+while len(p_ins.castillo) > 2:
+    p_ins.cementerio.append(p_ins.castillo.pop())
+if not p_ins.mano:
+    p_ins.mano.append(p_ins.cementerio.pop())
+chk("puede_pagar_accion compuesto con botar 3 e 2 en Castillo -> False",
+    not puede_pagar_accion(g_ins, 0, coste_activacion_declarado(decl_comp))[0])
+
+g_sin_des = nueva(103)
+p_sd = g_sin_des.st.jugadores[0]
+for z in (Zone.MANO, Zone.LINEA_DEFENSA, Zone.LINEA_ATAQUE, Zone.LINEA_APOYO,
+          Zone.RESERVA_ORO, Zone.ORO_PAGADO):
+    p_sd.zona(z).clear()
+chk("puede_pagar_accion compuesto sin cartas para desterrar -> False",
+    not puede_pagar_accion(g_sin_des, 0, coste_activacion_declarado(decl_comp))[0])
+
+# ==================================================================
 print("\n" + "=" * 70)
 print(f"{TOTAL} aserciones, {len(FALLOS)} fallos")
 if FALLOS:

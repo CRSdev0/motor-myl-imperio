@@ -20,7 +20,7 @@ from dataclasses import dataclass, field, replace
 
 from .cards import (
     CardDb, CardDef, CardInst, CardType, EFECTO_CONVERSION, EFECTO_NO_AGRUPABLE,
-    EFECTO_KEYWORDS, EFECTO_SILENCIO, EFECTO_SILENCIO_NOMBRE, EFECTO_TIPO,
+    EFECTO_FUERZA, EFECTO_KEYWORDS, EFECTO_SILENCIO, EFECTO_SILENCIO_NOMBRE, EFECTO_TIPO,
     EXPIRACIONES, estado_temporal,
     EXP_FIN_TURNO, EXP_PERMANENTE, EXP_PROXIMO_TURNO, EXP_TURNO_ORDINAL,
     EfectoTemporal, HABILIDAD_CONSERVA, HABILIDAD_SIN, Zone,
@@ -142,6 +142,11 @@ class GameState:
     #: "hasta_turno", "jugador", "ambos", "fuente"}``; ``hasta_turno`` None =
     #: permanente. Se consulta en ``Game.jugada_prohibida_por_nombre``.
     prohibiciones_jugar_por_nombre: list = field(default_factory=list)
+    #: Nombres de carta que pierden su habilidad en todas las Zonas aunque la
+    #: fuente haya salido del juego. Cada entrada es ``{"nombre",
+    #: "hasta_turno", "fuente"}``; ``hasta_turno`` None = permanente. Se
+    #: consulta en ``continuas._estado_silencio_calc`` y caduca al avanzar turno.
+    nombres_sin_habilidad: list = field(default_factory=list)
     #: F5 lote 130 (#1230 Ofrenda a los Abuelos): busquedas por efecto del
     #: turno, en orden de produccion. Cada entrada es ``{"jugador",
     #: "castillo", "numero"}``: ``castillo`` es el PROPIETARIO del Castillo
@@ -185,6 +190,9 @@ class GameState:
     #: F5 (#1098 Toque Helado): topes TEMPORALES de atacantes por jugador;
     #: cada entrada es {"jugador", "n", "hasta_turno"}.
     limites_atacantes: list = field(default_factory=list)
+    #: Topes TEMPORALES de robos por efectos por turno; cada entrada es
+    #: {"jugador", "n", "hasta_turno"}.
+    limites_robos_efectos: list = field(default_factory=list)
     #: F5 lote 124 (#1099 Senal de la Bestia): tope TEMPORAL GLOBAL de cartas
     #: que pueden salir de CADA Castillo por Botar/Desterrar en el turno. Cada
     #: entrada es {"n", "hasta_turno"}; no lleva jugador porque el texto no
@@ -199,11 +207,29 @@ class GameState:
     #: un tipo nombrado. Cada entrada es {"tipo", "hasta_turno", "escape",
     #: "fuente"}; el peaje lo paga quien intenta jugar y alcanza a los dos.
     peajes_jugar_por_tipo: list = field(default_factory=list)
+    #: Manos descubiertas por un efecto temporal: {"jugador", "hasta_turno",
+    #: "fuente"}. Se consulta en ``Game.mano_publica_de``; no oculta Manos.
+    manos_publicas_temporales: list = field(default_factory=list)
+    #: Entradas en juego que NO son Oro, por turno global. Lo consulta el
+    #: limite temporal de entradas no Oro.
+    entradas_no_oro_por_turno: dict = field(default_factory=dict)
+    #: Entradas en juego que NO son Oro, por ``(turno, jugador)``. Lo
+    #: consulta la restriccion continua ``prohibe: "poner_en_juego_no_oro"``.
+    entradas_no_oro_por_jugador_turno: dict = field(default_factory=dict)
+    #: Limites temporales de entradas no Oro: {"n", "base", "turno_base",
+    #: "hasta_turno"}. ``base`` descuenta lo ya entrado al aplicar el limite.
+    limites_entradas_no_oro: list = field(default_factory=list)
+    #: Acciones de Oro por efecto realizadas en el turno: clave
+    #: ``(turno, jugador, "generar"|"agrupar")`` -> veces.
+    acciones_oro_turno: dict = field(default_factory=dict)
     #: F4 edicion 168 (#2072 Animas de Cucao): tipos nombrados cuyas cartas
     #: pierden su habilidad hasta un turno limite.
     tipos_sin_habilidad: list = field(default_factory=list)
     #: F4 edicion 168 (#2072): jugadores que no pueden Botar hasta un turno.
     prohibiciones_botar: list = field(default_factory=list)
+    #: Prohibiciones temporales globales de Botar o Desterrar cartas de los
+    #: Castillos por efectos (no afecta daño de combate ni costes).
+    prohibiciones_botar_desterrar_castillos: list = field(default_factory=list)
     #: F4 edicion 168 (#2184 Plaza de Armas - SP): tipos nombrados cuyas cartas
     #: cuestan un Oro adicional MIENTRAS la fuente siga en juego. Cada entrada
     #: es ``{"tipo", "n", "fuente"}``; la vigencia se comprueba al consultar.
@@ -212,6 +238,16 @@ class GameState:
     #: pueden ser Anuladas por ser la N-esima del turno. Cada entrada es
     #: ``{"jugador", "tipo", "indice", "hasta_turno", "fuente"}``.
     jugadas_no_anulables: list = field(default_factory=list)
+    #: Disparadores TEMPORALES concedidos por un efecto. Cada entrada es
+    #: ``{"uid", "evento", "clave", "hasta_turno", "fuente"}``; un disparador
+    #: declarado con ``temporal: true`` solo se despacha mientras exista una
+    #: entrada vigente para su copia, evento y clave.
+    disparadores_temporales: list = field(default_factory=list)
+    #: Turnos extra programados para el final del turno actual. Cada entrada es
+    #: ``{"jugador", "suprimir_dano_rival", "fuente"}``; ``_avanzar_turno`` la
+    #: consume conservando el turno del jugador y, si procede, suprime el daño
+    #: que recibiría su rival durante ese turno extra.
+    turnos_extra: list = field(default_factory=list)
     #: F4 edicion 168 (#2092 Ambrosio O'Higgins): Aliados que no pueden ser
     #: declarados atacantes hasta un turno limite. Cada entrada es
     #: ``{"uid", "hasta_turno", "fuente"}``. Se consulta en
@@ -326,6 +362,9 @@ class GameState:
     #: entrar la copia, ANTES de capturar su ETB; cualquier otro cambio de zona
     #: de esa UID (jugada anulada, etc.) lo descarta.
     keywords_al_entrar: dict = field(default_factory=dict, repr=False)
+    #: ``uid -> (delta_fuerza, fuente)`` para cartas que entran en juego
+    #: con modificador permanente de Fuerza. Se consume en ``mover`` al entrar.
+    fuerza_al_entrar: dict = field(default_factory=dict, repr=False)
     #: F4 edicion 168 (#2237 Behemot): cartas jugadas con «en la Fase Final,
     #: Barajalo». Se consume al entrar en juego (o se descarta si es Anulada).
     barajar_ff_al_entrar: dict = field(default_factory=dict, repr=False)
@@ -350,6 +389,14 @@ class GameState:
     #: Mitológica actual y contador de Batallas Mitológicas adicionales este turno.
     efectos_fin_batalla: list = field(default_factory=list, repr=False, compare=False)
     batallas_extra_pendientes: int = field(default=0, repr=False, compare=False)
+    #: Marcas temporales por turno para jugar sin coste la primera carta
+    #: botada con un nombre determinado (dict: turno, beneficiario, objetivo,
+    #: nombre, usada, fuente).
+    jugar_primera_botada_nombre: list = field(
+        default_factory=list, repr=False, compare=False)
+    #: Ultima carta efectivamente movida al Castillo por ``barajar`` en este
+    #: turno: ``(turno, uid, nombre_norm)`` o ``None``.
+    _ultima_barajada_efecto: Any = field(default=None, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if self.turno_de == -1:
@@ -767,10 +814,30 @@ class GameState:
             raise ErrorDeInvariante("registro de keywords al entrar no valido")
         self.keywords_al_entrar[uid] = (flags, fuente)
 
+    def registrar_fuerza_al_entrar(
+        self, uid: int, delta: int, *, fuente: int | None = None,
+    ) -> None:
+        """Registra un bono/penalización permanente de Fuerza al entrar en juego."""
+        if type(uid) is not int or type(delta) is not int or delta == 0:
+            raise ErrorDeInvariante("registro de fuerza al entrar no valido")
+        prev_delta, _prev_f = self.fuerza_al_entrar.get(uid, (0, None))
+        self.fuerza_al_entrar[uid] = (prev_delta + delta, fuente)
+
     def _aplicar_keywords_al_entrar(self, inst: CardInst, entra: bool) -> None:
         pend_ff = self.barajar_ff_al_entrar.pop(inst.uid, None)
         if pend_ff is not None and entra and self._cb_barajar_ff is not None:
             self._cb_barajar_ff(inst, pend_ff)
+        pend_f = self.fuerza_al_entrar.pop(inst.uid, None)
+        if pend_f is not None and entra:
+            delta_f, fuente_f = pend_f
+            if delta_f:
+                self.agregar_efecto_temporal(
+                    inst, EFECTO_FUERZA, fuente=fuente_f,
+                    expiracion=EXP_PERMANENTE, delta=delta_f,
+                )
+                self.log.add("fuerza_al_entrar", inst.controller,
+                             carta=inst.uid, nombre=self.nombre_de(inst),
+                             delta=delta_f, fuente=fuente_f)
         pend = self.keywords_al_entrar.pop(inst.uid, None)
         if pend is None or not entra:
             return
@@ -1305,7 +1372,8 @@ class GameState:
         return None
 
     def _anotar_movimiento(self, inst: CardInst, origen: Zone, destino: Zone,
-                           razon: str = "") -> None:
+                           razon: str = "",
+                           controlador_origen: int | None = None) -> None:
         """Avisa a Game de un cambio de zona (registros de paso, D.CANT).
 
         Lo llama `mover` y las rutas que cambian de zona sin pasar por el
@@ -1314,7 +1382,11 @@ class GameState:
         """
         cb = getattr(self, "_callback_movimiento", None)
         if cb is not None:
-            cb(inst, origen, destino, razon)
+            try:
+                cb(inst, origen, destino, razon,
+                   controlador_origen=controlador_origen)
+            except TypeError:
+                cb(inst, origen, destino, razon)
 
     def mover(
         self,
@@ -1563,7 +1635,8 @@ class GameState:
         # El ordenamiento en sitio del Castillo no pasa por este punto.
         self._renovar_identidad_copia(inst)
 
-        if self.keywords_al_entrar or self.barajar_ff_al_entrar:
+        if (self.keywords_al_entrar or self.barajar_ff_al_entrar
+                or self.fuerza_al_entrar):
             # D.KWTEMP: «entra en juego con Furia» (antes de capturar el ETB).
             self._aplicar_keywords_al_entrar(
                 inst, destino.en_juego and not origen.en_juego)
@@ -1624,7 +1697,8 @@ class GameState:
             )
         # F4 D.CANT: registro de movimientos de un paso previo (Game lo
         # instala; sin Game no hay nadie a quien avisar).
-        self._anotar_movimiento(inst, origen, destino, razon)
+        self._anotar_movimiento(inst, origen, destino, razon,
+                                controlador_origen=tenedor.indice)
         # Mostrar/Revelar no vacía el Castillo; este chequeo se ejecuta solo
         # cuando la carta ya fue retirada físicamente de esa zona. El estado de
         # derrota es inmediato y debe quedar fijado antes de disparar ETB u otras
@@ -2049,18 +2123,44 @@ class GameState:
                 continue
             if con_reemplazo_salida and arma.zona.en_juego:
                 entrada_arma = getattr(juego, "habilidades", {}).get(arma.def_id) or {}
-                if (entrada_arma.get("al_salir_portador") == "subir_o_cambiar_portador"
+                modo_salir = entrada_arma.get("al_salir_portador")
+                if (modo_salir in ("subir_o_cambiar_portador",
+                                   "cambiar_portador_opcional")
                         and self.tipo_efectivo(arma) is CardType.ARMA):
                     from . import continuas as _C
 
                     if not _C.silenciada(juego, arma):
-                        if arma.uid in portador.armas:
-                            portador.armas.remove(arma.uid)
-                        self._armas_version += 1
-                        juego._resolver_al_salir_portador_arma(
-                            arma, arma.controller, portador.uid,
-                        )
-                        continue
+                        if modo_salir == "cambiar_portador_opcional":
+                            jug_arma = (arma.owner if arma.controller is None
+                                        else arma.controller)
+                            otros = [
+                                c for c in juego._portadores_legales_arma(
+                                    jug_arma, arma, portadores="propios")
+                                if c.uid != portador.uid
+                            ]
+                            if not otros:
+                                # Sin otro portador legal, sale con el portador.
+                                pass
+                            else:
+                                if arma.uid in portador.armas:
+                                    portador.armas.remove(arma.uid)
+                                self._armas_version += 1
+                                juego._resolver_al_salir_portador_arma(
+                                    arma, arma.controller, portador.uid,
+                                    modo=modo_salir,
+                                    destino=destino, razon=razon,
+                                )
+                                continue
+                        else:
+                            if arma.uid in portador.armas:
+                                portador.armas.remove(arma.uid)
+                            self._armas_version += 1
+                            juego._resolver_al_salir_portador_arma(
+                                arma, arma.controller, portador.uid,
+                                modo=modo_salir,
+                                destino=destino, razon=razon,
+                            )
+                            continue
             # Se usa `mover()` para conservar la zona, el dueño y el registro
             # normal del cambio. `mover()` resuelve por dueño las zonas fuera
             # del juego, incluido el Castillo; la mezcla del Castillo la hace
@@ -2688,6 +2788,15 @@ class GameState:
         respuesta). ``via``: ``directo`` (Botar de un efecto) o ``combate``."""
         j = self.jugadores[dueno]
         if cantidad <= 0 or not j.escudos_dano:
+            return False
+        # Un escudo con duracion «este turno» caduca sin usarse al cambiar el
+        # turno; se poda aqui para que nunca prevenga dano de un turno futuro.
+        j.escudos_dano[:] = [
+            e for e in j.escudos_dano
+            if e.get("hasta_turno") is None
+            or int(e["hasta_turno"]) >= self.turno
+        ]
+        if not j.escudos_dano:
             return False
         escudo = j.escudos_dano.pop(0)
         self.log.add(

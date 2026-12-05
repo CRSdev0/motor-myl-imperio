@@ -32,7 +32,15 @@ desktop.ini
 # Logs and simulation outputs
 *.log
 Documentacion/jugabilidad/SIMULACION_LIBERTADORES*_RESULTADO.json
+Documentacion/jugabilidad/PRUEBA_ONYRIA*_RESULTADO.json
 
 # Local card images (kept outside git) and agent worktrees
 imagenes_vigilantes/
 .claude/worktrees/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.bmp
+*.ico

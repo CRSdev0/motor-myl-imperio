@@ -45,6 +45,11 @@ EVENTOS_HISTORIAL = (
     # oponente generó […] más de un Oro». El Oro VIRTUAL no entra en juego (no
     # es una carta), así que necesita su propio hecho: «entrada» no lo cubre.
     "genero",
+    # Habilidades resueltas (activadas y disparadas) en el turno.
+    "habilidad",
+    # Cartas que salieron del juego por un efecto en el turno (registradas
+    # sobre el controlador del efecto causante).
+    "salida_efecto",
 )
 #: Avisos de criterio provisional del historial y de Raguel (ECL-028): solo
 #: auditoria, una vez por aplicacion efectiva y nunca desde consultas.
@@ -118,6 +123,12 @@ class PlayerState:
     #: podras poner un Oro de tu mano durante el resto del turno").
     ha_hecho_accion_en_vigilia: bool = False
     oro_puesto_este_turno: bool = False
+    #: Cartas agrupadas por este jugador en el turno (tope declarado por una
+    #: restriccion global, p. ej. «solo se pueden agrupar hasta cinco»).
+    agrupadas_este_turno: int = 0
+    #: Cartas robadas por efectos en el turno (tope temporal global).
+    robos_efecto_este_turno: int = 0
+    descartes_prevencion_dano_este_turno: int = 0
     #: Regla de cuota de Oro en Vigilia: ordinal del turno en
     #: que este jugador ya puso un Oro «como si fuera su Vigilia» (impide
     #: resolver dos Escarapelas en la misma Vigilia oponente).
@@ -181,6 +192,7 @@ class PlayerState:
     #: consumen solos (sin respuesta ni ventana) en el primer daño al Castillo
     #: (``GameState.botar_castillo``/``danar_castillo`` con ``es_dano``).
     escudos_dano: list = field(default_factory=list)
+    prevenciones_dano_por_descarte: list = field(default_factory=list)
     #: F4 D.CONTCEM (#140): ?el dano directo de tus Sello aumenta en 1 este
     #: turno?. Se guarda el incremento y el turno en que se concedio; la
     #: consulta solo lo aplica en ese mismo turno y el paso c lo limpia.

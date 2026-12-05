@@ -173,9 +173,10 @@ RUTA_PROGRAMAS = catalogo.DIR_PROGRAMAS
 def validar_destino_final(destino) -> None:
     """Valida un ``destino_final`` de Talismán (F3 etapa 7C, CP-077).
 
-    ``cementerio`` o ``destierro``; o ``{"convertir": {...}}`` («Cuando se
-    resuelva, conviértelo en un [tipo]…»), con los parámetros de
-    ``efectos._params_destino_convertir``. Lanza ``GameError`` si no es válido.
+    ``cementerio``, ``destierro`` o ``barajar_castillo``; ``{"convertir": {...}}``
+    («Cuando se resuelva, conviértelo en un [tipo]…»); o
+    ``{"por_origen": {"mano": ..., "destierro": ...}}`` (destino según la zona
+    de origen de la jugada). Lanza ``GameError`` si no es válido.
     """
     if isinstance(destino, str) and destino in (
             "cementerio", "destierro", "barajar_castillo"):
@@ -188,9 +189,37 @@ def validar_destino_final(destino) -> None:
         except ErrorDeEfecto as e:
             raise GameError(f"destino_final convertir no válido: {e}") from None
         return
+    if isinstance(destino, dict) and set(destino) == {"por_origen"}:
+        mapa = destino["por_origen"]
+        if not isinstance(mapa, dict) or not mapa:
+            raise GameError(
+                "destino_final por_origen debe ser un mapa no vacío")
+        for origen_k, dest_v in mapa.items():
+            if (not isinstance(origen_k, str)
+                    or origen_k.strip().casefold() not in (
+                        "mano", "destierro", "cementerio", "castillo")):
+                raise GameError(
+                    f"origen no válido en destino_final por_origen: {origen_k!r}")
+            if (not isinstance(dest_v, str)
+                    or dest_v not in ("cementerio", "destierro", "barajar_castillo")):
+                raise GameError(
+                    f"destino no válido en destino_final por_origen: {dest_v!r}")
+        return
     raise GameError(
-        "destino_final debe ser cementerio, destierro, barajar_castillo o "
-        "{'convertir': {...}}")
+        "destino_final debe ser cementerio, destierro, barajar_castillo, "
+        "{'convertir': {...}} o {'por_origen': {...}}")
+
+
+def _resolver_destino_por_origen(destino, origen: Zone | None):
+    """Resuelve ``destino_final: {'por_origen': {...}}`` según la zona de origen."""
+    if isinstance(destino, dict) and "por_origen" in destino:
+        clave = origen.value.strip().casefold() if isinstance(origen, Zone) else ""
+        mapa = destino["por_origen"]
+        for k, v in mapa.items():
+            if str(k).strip().casefold() == clave:
+                return v
+        return "cementerio"
+    return destino
 
 
 def _objetivos_obligatorios(declaracion: dict) -> bool:
@@ -559,7 +588,19 @@ EVENTOS_CONOCIDOS = (
     "jugada", "movida", "talisman_resuelto",
     # F4 oleada 3 / D.COMBATE: "cuando bloquee" (declaracion del bloqueo, C2) y
     # "cuando haga dano de combate" (C4.c/C4.d). El segundo exige aportacion > 0.
-    "bloqueo", "dano_combate",
+    "bloqueo", "dano_combate", "control_ganado", "gana_fuerza",
+    # Observador global «cuando tu oponente afecte a Aliados que controlas»:
+    # se despacha desde el unico punto de aplicacion con objetivo capturado.
+    "afectado",
+    # «Cuando una de tus cartas que no sea Talisman sea Anulada»: se despacha
+    # al cerrar una jugada anulada, con la copia ya en su destino.
+    "jugada_anulada",
+    # «Cuando tu oponente … utilice su habilidad»: se despacha al activar.
+    "habilidad_usada",
+    # «Cuando Destierres cartas por la habilidad de un Aliado»: observador
+    # global despachado desde el punto unico de destierro cuando la fuente es
+    # un Aliado.
+    "destierro_por_aliado",
     # F5 lote 130 (#1064 Urias): "cuando uno de tus Aliados haga dano". Es un
     # observador GLOBAL del evento de dano: cubre el dano de combate (C4, un
     # solo evento) y el Botar de un efecto cuyo origen sea un Aliado en juego.
@@ -587,6 +628,8 @@ EVENTOS_CONOCIDOS = (
     # F4 edicion 168 (#2060 Santos Pincheira): la habilidad de una carta
     # en juego queda cancelada.
     "habilidad_cancelada",
+    "carta_mostrada",
+    "antes_mover_cementerio",
 )
 
 #: D.TRIGMOV: eventos nuevos que despacha el coordinador APNAP y que llevan
@@ -614,8 +657,11 @@ TURNOS_VENTANA = ("propio", "oponente", "ambos")
 EVENTOS_CON_LIMITE = (
     "etb", "entrada", "ataque", "descarte", "salida_aliado",
     "jugada_sin_coste", "bloqueo", "dano_combate", "dano_aliado", "pago_oro",
+    "gana_fuerza", "afectado", "jugada_anulada", "habilidad_usada",
+    "destierro_por_aliado",
     "buscar", "ataque_declarado", "carta_a_cementerio", "cambio_portador",
-    "habilidad_cancelada",
+    "habilidad_cancelada", "control_ganado", "carta_mostrada",
+    "antes_mover_cementerio",
 ) + EVENTOS_TRIGMOV + EVENTOS_VENTANA
 
 #: Eventos que despacha el coordinador APNAP de entradas (declaracion de
@@ -624,6 +670,9 @@ EVENTOS_COORDINADOS = (
     "etb", "entrada", "ataque", "jugada_sin_coste", "descarte",
     "pago_oro", "buscar", "ataque_declarado", "carta_a_cementerio",
     "dano_aliado", "robo", "cambio_portador", "habilidad_cancelada",
+    "gana_fuerza", "afectado", "jugada_anulada", "habilidad_usada",
+    "destierro_por_aliado", "carta_mostrada",
+    "antes_mover_cementerio",
 ) + EVENTOS_TRIGMOV + EVENTOS_VENTANA
 
 #: Eventos coordinados (ECL-015 Q1) cuya tarea descartada por el limite de usos
@@ -970,6 +1019,8 @@ def _declaraciones_restricciones(entrada: dict) -> list:
             costes_adicionales=list(r.get("costes_adicionales") or ()),
             filtro=dict(r.get("filtro") or {}),
             n=r.get("n"),
+            max_por_turno=r.get("max_por_turno"),
+            contar=str(r.get("contar", "") or ""),
             primera_jugada=_validar_primera_jugada(
                 r.get("primera_jugada"), f"restriccion {r['clave']!r}: "),
             requiere_tipo=validar_requiere_tipo(
@@ -1227,7 +1278,7 @@ class Game:
         #: (jugador, nombre de la carta, clave). El límite «una vez por turno»
         #: de la habilidad que NOMBRA a la carta se comparte entre todas las
         #: copias de ese nombre (08:93-95), también tras salir y volver.
-        self._usos_por_nombre: dict[tuple[int, str, str], int] = {}
+        self._usos_por_nombre: dict[tuple[int, str, str], tuple[int, int]] = {}
         #: def_id -> (lista bruta, lista expandida) de activadas con `opciones`
         #: (declaraciones virtuales estables: se comparan por identidad).
         self._activadas_expandidas: dict[int, tuple[list, list]] = {}
@@ -1309,6 +1360,24 @@ class Game:
                    for paso in (entrada.get("programa") or ())
                    if isinstance(paso, dict))
         )
+        #: Definiciones con un disparador GLOBAL `afectado` (con `cuando`, que
+        #: observa a OTRAS cartas). Se usa para saber si hay que capturar el
+        #: controlador previo de todas las cartas en juego.
+        self._defs_con_afectado_global: frozenset[int] = frozenset(
+            def_id for def_id, entrada in self.habilidades.items()
+            if any(isinstance(p, dict) and p.get("evento") == "afectado"
+                   and p.get("cuando")
+                   for p in (entrada.get("programa") or ()))
+        )
+        #: Observadores de «cuando un Aliado que controles gane Fuerza». Se
+        #: despacha desde el unico punto que aplica Fuerza por efecto
+        #: (``efectos._aplicar_modificar_fuerza``).
+        self._defs_con_disparador_gana_fuerza: frozenset[int] = frozenset(
+            def_id for def_id, entrada in self.habilidades.items()
+            if any(paso.get("evento") == "gana_fuerza"
+                   for paso in (entrada.get("programa") or ())
+                   if isinstance(paso, dict))
+        )
         #: F5 lote 135 (#1078 Llamada Sombria): def_id de las cartas que
         #: observan la resolucion de una habilidad de un Arma de coste 1.
         self._defs_con_disparador_arma1 = frozenset(
@@ -1323,6 +1392,7 @@ class Game:
         #: ``mover``: la carta aun no ha terminado su recorrido y abrir una
         #: eleccion ahi dejaria al llamador con el movimiento a medias.
         self._cementerio_pendientes: list[dict] = []
+        self._mostradas_pendientes: list[dict] = []
         # F3 etapa 7B: `concedidas` (habilidades con texto propio que la carta
         # concede al convertir) se validan al cargar, no al usarlas.
         from .efectos import ErrorDeEfecto, _validar_habilidad_concedida
@@ -1547,6 +1617,12 @@ class Game:
                         and self._diferidas_pago is None
                         and self.state.ganador is None):
                     self.despachar_cementerio_pendientes()
+                if (self._mostradas_pendientes and not self.elecciones
+                        and getattr(self, "_mostrar_diferido_actual", None)
+                        is None
+                        and self._diferidas_pago is None
+                        and self.state.ganador is None):
+                    self.despachar_mostradas_pendientes()
                 # Cubre elecciones creadas por rutas de acción que no pasan por
                 # aplicar_programa. Las elecciones que ya capturaron una
                 # resolución propia conservan esa identidad.
@@ -1560,7 +1636,12 @@ class Game:
             # Invariante de la etapa 4: un marco solo sobrevive entre acciones
             # si una elección (p. ej. una ventana de respuesta) guarda su
             # continuación. Sin elecciones pendientes no quedan marcos.
-            if ((self.en_curso or self._saltar_disparada is not None)
+            if self.state.ganador is not None:
+                if self.elecciones:
+                    self.elecciones.clear()
+                if self.en_curso or self._saltar_disparada is not None:
+                    self._descartar_marcos_huerfanos()
+            elif ((self.en_curso or self._saltar_disparada is not None)
                     and not self.elecciones):
                 self._descartar_marcos_huerfanos()
 
@@ -1806,6 +1887,9 @@ class Game:
         if accion.tipo is ActionType.ACTIVAR_HABILIDAD:
             en_guerra = st.tp is TP.GUERRA_TALISMANES
             self._activar_habilidad(actor, accion)
+            inst_usada = self._buscar_instancia(accion.uid)
+            if inst_usada is not None and st.ganador is None:
+                self.disparar_habilidad_usada(inst_usada, actor)
             if en_guerra:
                 self._abrir_cesion_guerra(actor)
             return
@@ -1909,7 +1993,12 @@ class Game:
             # Misma red de seguridad que `aplicar`: un avance automático
             # (p. ej. el daño de combate) puede terminar la partida en mitad
             # de una disparada con Paso D; sin elecciones no quedan marcos.
-            if ((self.en_curso or self._saltar_disparada is not None)
+            if self.state.ganador is not None:
+                if self.elecciones:
+                    self.elecciones.clear()
+                if self.en_curso or self._saltar_disparada is not None:
+                    self._descartar_marcos_huerfanos()
+            elif ((self.en_curso or self._saltar_disparada is not None)
                     and not self.elecciones):
                 self._descartar_marcos_huerfanos()
 
@@ -2011,8 +2100,15 @@ class Game:
             st.pases_consecutivos = 0
             # La prioridad inicial es del jugador DEFENSOR. `activo`/`inactivo`
             # siguen siendo el dueno del turno y su rival (ECL-004 Q2): la
-            # prioridad vive aparte, en `st.prioridad`.
-            st.prioridad = self.rival(st.turno_de)
+            # prioridad vive aparte, en `st.prioridad`. Una fuente con
+            # `prioridad_guerra` («tú tienes la prioridad») puede dársela al
+            # atacante.
+            from . import continuas as _C_prio
+
+            if _C_prio.prioridad_guerra_de(self, st.turno_de):
+                st.prioridad = st.turno_de
+            else:
+                st.prioridad = self.rival(st.turno_de)
             self._cesion_guerra = None
             st.tp = TP.GUERRA_TALISMANES
             return
@@ -2103,6 +2199,14 @@ class Game:
             for _j in st.jugadores:
                 _j.oro_puesto_este_turno = False
                 _j.ha_hecho_accion_en_vigilia = False
+                _j.agrupadas_este_turno = 0
+                _j.robos_efecto_este_turno = 0
+                _j.descartes_prevencion_dano_este_turno = 0
+                _j.prevenciones_dano_por_descarte[:] = [
+                    e for e in _j.prevenciones_dano_por_descarte
+                    if e.get("hasta_turno") is not None
+                    and int(e["hasta_turno"]) >= st.turno
+                ]
             st.tp = TP.AGRUPACION
             return
 
@@ -2238,7 +2342,8 @@ class Game:
                        cartas_mostradas: tuple[int, ...] | list[int] = (),
                        jugador: int | None = None,
                        reduccion_efecto: "tuple[int, int] | None" = None,
-                       objetivos: tuple[int, ...] = ()) -> int:
+                       objetivos: tuple[int, ...] = (),
+                       reduccion_propia_elegida: int | None = None) -> int:
         """Coste de Oro que cuesta jugar esta carta ahora (DAR 8.8).
 
         Son DOS pasos, y separarlos es la regla entera:
@@ -2281,7 +2386,21 @@ class Game:
         adicional = self.coste_adicional_total(
             inst, jugador_calculo, objetivos=objetivos)
         # D.COSTE: «Reduce su coste…» declarado por la propia carta (B1).
-        ajuste = modcoste.ajuste_propio(self, inst, jugador_calculo)
+        if reduccion_propia_elegida is not None:
+            ajuste = modcoste.ajuste_propio(
+                self, inst, jugador_calculo, incluir_opcional=False)
+            if reduccion_propia_elegida > 0:
+                _max_o, min_o = modcoste.reduccion_opcional_propia(
+                    self, inst, jugador_calculo)
+                suelo_o = (min_o if ajuste.suelo is None
+                           else min(ajuste.suelo, min_o))
+                ajuste = modcoste.AjusteCoste(
+                    ajuste.aumento,
+                    ajuste.reduccion + reduccion_propia_elegida,
+                    suelo_o,
+                )
+        else:
+            ajuste = modcoste.ajuste_propio(self, inst, jugador_calculo)
         if self._exige_coste_impreso(inst):
             # F5 (#1111/#1056/#1125): «Solo puede ponerse en juego si se pago
             # su coste impreso». Las reducciones (propias, continuas o de
@@ -2339,9 +2458,11 @@ class Game:
 
         b1 = max(0, base + inst.coste_mod + ajuste.aumento
                  - reduccion_mostrar - ajuste.reduccion - extra)
+        minimo_mostrar = (self._minimo_reduccion_por_mostrar(inst)
+                          if reduccion_mostrar else 1)
         suelo = getattr(inst, "coste_suelo", 0) or 0
         if reduccion_mostrar:
-            suelo = max(suelo, 1)
+            suelo = max(suelo, minimo_mostrar)
         if extra:
             # ECL-026 P3: la reduccion que un EFECTO impone a la jugada
             # («reduciendo su coste en un Oro, hasta un minimo de 0», #001) es
@@ -2353,7 +2474,7 @@ class Game:
                        - reduccion_mostrar)
             suelos = [min(minimo_extra, tope)]
             if reduccion_mostrar:
-                suelos.append(1)
+                suelos.append(min(minimo_mostrar, tope))
             if ajuste.reduccion and ajuste.suelo is not None:
                 suelos.append(min(ajuste.suelo, tope))
             elif ajuste.reduccion:
@@ -2398,13 +2519,13 @@ class Game:
             raise GameError(f"reduccion_por_mostrar no válido: {cfg!r}")
         extra = set(cfg) - {
             "filtro", "tipo", "motivo", "zonas", "contar_en_juego",
-            "n_exacto", "descuento",
+            "n_exacto", "descuento", "condicion", "minimo",
         }
         if extra:
             raise GameError(
                 "reduccion_por_mostrar solo admite {filtro, tipo, motivo, "
-                "zonas, contar_en_juego, n_exacto, descuento}: "
-                f"sobran {sorted(extra)}")
+                "zonas, contar_en_juego, n_exacto, descuento, condicion, "
+                f"minimo}}: sobran {sorted(extra)}")
         filtro = cfg.get("filtro")
         motivo = cfg.get("motivo")
         tipo = cfg.get("tipo", "") or ""
@@ -2436,11 +2557,28 @@ class Game:
         if descuento is not None and (type(descuento) is not int or descuento < 1):
             raise GameError(
                 "reduccion_por_mostrar: `descuento` debe ser entero >= 1")
+        condicion = cfg.get("condicion")
+        if condicion is not None and not isinstance(condicion, dict):
+            raise GameError(
+                "reduccion_por_mostrar: `condicion` debe ser un objeto")
+        minimo = cfg.get("minimo", 1)
+        if type(minimo) is not int or minimo < 0:
+            raise GameError(
+                "reduccion_por_mostrar: `minimo` debe ser entero >= 0")
         return {
             "filtro": filtro, "tipo": tipo, "motivo": motivo,
             "zonas": zonas, "contar_en_juego": contar_en_juego,
             "n_exacto": n_exacto, "descuento": descuento,
+            "condicion": condicion, "minimo": minimo,
         }
+
+    def _minimo_reduccion_por_mostrar(self, inst: CardInst) -> int:
+        """Suelo mínimo declarado por ``reduccion_por_mostrar`` (defecto 1)."""
+        cfg = (self.habilidades.get(inst.def_id) or {}).get(
+            "reduccion_por_mostrar")
+        if not cfg:
+            return 1
+        return self._config_reduccion_por_mostrar(cfg)["minimo"]
 
     def _reduccion_por_mostrar_actual(
         self, inst: CardInst, jugador: int,
@@ -2455,6 +2593,12 @@ class Game:
         if not cfg:
             return 0
         norm = self._config_reduccion_por_mostrar(cfg)
+        condicion = norm["condicion"]
+        if condicion is not None:
+            from . import condiciones as COND
+
+            if not COND.evaluar(self, jugador, condicion, fuente=inst):
+                return 0
         filtro = norm["filtro"]
         tipo = norm["tipo"]
         motivo = norm["motivo"]
@@ -2527,13 +2671,16 @@ class Game:
         from . import filtros as F
         from .cards import puede_interactuar
 
-        if coste <= 1 or self.prohibe_reducir_costes(jugador)[0]:
+        if self.prohibe_reducir_costes(jugador)[0]:
             return 0
         cfg = (self.habilidades.get(inst.def_id) or {}).get(
             "reduccion_por_mostrar")
         if not cfg:
             return 0
         norm = self._config_reduccion_por_mostrar(cfg)
+        minimo_cfg = norm["minimo"]
+        if coste <= minimo_cfg:
+            return 0
         try:
             predicado = F.filtro_por_nombre(norm["filtro"])
         except KeyError:
@@ -2562,8 +2709,8 @@ class Game:
             if n_cand < n_exacto:
                 return 0
             desc = norm["descuento"] if norm["descuento"] is not None else n_exacto
-            return min(desc, coste - 1)
-        return min(n_cand, coste - 1)
+            return min(desc, coste - minimo_cfg)
+        return min(n_cand, coste - minimo_cfg)
 
     def exime_costes_adicionales(
         self, jugador: int, inst: CardInst,
@@ -3373,6 +3520,141 @@ class Game:
             )
         return None
 
+    def _coste_jugada_declarado(
+        self, c: CardInst, seleccion: Sequence[int] = (),
+    ):
+        """Coste de ACCIÓN adicional para jugar ``c`` (``coste_jugada``).
+
+        Declaración general y opcional: ``{"tipo": "accion", "accion":
+        "barajar", "n": 1, "zona": "mano"}``. Se cobra en el Paso B junto al
+        Oro, antes del Paso D, de modo que se paga aunque la jugada sea
+        Anulada. Devuelve ``None`` si la carta no declara coste adicional.
+        PURA: solo lee la declaración y construye el ``Coste``.
+        """
+        decl = (self.habilidades.get(c.def_id) or {}).get("coste_jugada")
+        if not decl:
+            return None
+        from .costes import CosteNoPagable, coste_activacion_declarado
+
+        try:
+            coste = coste_activacion_declarado(
+                decl, seleccion=tuple(seleccion) or None)
+        except CosteNoPagable as exc:
+            raise GameError(
+                f"coste_jugada no válido en {c.def_id}: {exc}") from exc
+        # La carta que se juega no puede pagar su propio coste adicional
+        # («Baraja una carta de tu Mano» exige otra carta).
+        coste.excluye_fuente = True
+        return coste
+
+    _ACCIONES_COSTE_JUGADA_SELECCION = (
+        "desterrar", "descartar", "barajar", "destruir", "subir",
+        "poner_en_castillo",
+    )
+
+    def _selecciones_coste_jugada(
+        self, jugador: int, c: CardInst,
+    ) -> "list[tuple[int, ...]]":
+        """Selecciones posibles de cartas para ``coste_jugada`` de ``c``.
+
+        Devuelve ``[()]`` si la carta no tiene ``coste_jugada`` o si su coste
+        es de tope/n=0; ``[]`` si es impagable; o una tupla ordenada por cada
+        combinacion legal de ``coste.n`` cartas (AGENTS.md §2.1). PURA.
+        """
+        from itertools import combinations
+        from .costes import candidatas_de_coste, puede_pagar_accion
+
+        coste = self._coste_jugada_declarado(c)
+        if coste is None:
+            return [()]
+        if not puede_pagar_accion(
+                self, jugador, replace(coste, oro=0), fuente=c)[0]:
+            return []
+        if coste.n == 0 or coste.accion not in self._ACCIONES_COSTE_JUGADA_SELECCION:
+            return [()]
+        candidatas = candidatas_de_coste(self, jugador, coste, c)
+        if len(candidatas) < coste.n:
+            return []
+        return [
+            tuple(sorted(x.uid for x in combo))
+            for combo in combinations(candidatas, coste.n)
+        ]
+
+    def _validar_seleccion_coste_jugada(
+        self, jugador: int, c: CardInst, coste_jugada, *,
+        filtro_oro: str = "", coste_impreso: int | None = None,
+        razas_carta=None,
+    ) -> None:
+        """Valida ``coste_jugada`` y su seleccion ANTES de abrir marco o cobrar.
+
+        Aplica AGENTS.md §2.2-2.3: UIDs ``int`` estrictas, sin duplicados,
+        cantidad exacta ``n``, sin la propia carta y todas elegibles. Si la
+        validacion falla lanza ``GameError`` sin mutar estado ni log.
+        """
+        if coste_jugada is None:
+            return
+        from .costes import candidatas_de_coste, puede_pagar_accion
+
+        ok, motivo = puede_pagar_accion(
+            self, jugador, replace(coste_jugada, oro=0),
+            fuente=c, filtro_oro=filtro_oro,
+            coste_impreso=coste_impreso, razas_carta=razas_carta,
+        )
+        if not ok:
+            raise GameError(f"coste de jugada no pagable: {motivo}")
+        if coste_jugada.accion not in self._ACCIONES_COSTE_JUGADA_SELECCION:
+            return
+        candidatas = candidatas_de_coste(self, jugador, coste_jugada, c)
+        n = coste_jugada.n
+        sel = coste_jugada.seleccion
+        if n == 0:
+            if sel:
+                raise GameError("coste de jugada con n=0 no admite selección")
+            return
+        if not sel:
+            if len(candidatas) != n:
+                raise GameError(
+                    f"coste de jugada exige seleccionar {n} carta(s) "
+                    f"({len(candidatas)} elegibles)"
+                )
+            return
+        if (any(type(u) is not int for u in sel) or len(sel) != n
+                or len(set(sel)) != n):
+            raise GameError(
+                f"la selección del coste de jugada debe ser de {n} UID "
+                "enteras distintas"
+            )
+        if c.uid in sel:
+            raise GameError(
+                "la carta que se juega no puede pagar su propio coste"
+            )
+        if not set(sel) <= {x.uid for x in candidatas}:
+            raise GameError(
+                "la selección del coste de jugada contiene cartas no elegibles"
+            )
+
+    def _pagar_coste_jugada_solo(
+        self, jugador: int, c: CardInst, coste_jugada, *,
+        filtro_oro: str = "", coste_impreso: int | None = None,
+        razas_carta=None,
+    ) -> None:
+        """Cobra la parte de ACCIÓN de ``coste_jugada`` (sin Oro).
+
+        Se usa en las vías que ya no cobran el coste impreso (jugada gratuita
+        o Exhumar): el coste adicional de jugar sigue vigente (DAR 6.B2)."""
+        if coste_jugada is None:
+            return
+        from .costes import CosteNoPagable, pagar_accion
+
+        try:
+            pagar_accion(
+                self, jugador, replace(coste_jugada, oro=0), fuente=c,
+                filtro_oro=filtro_oro, coste_impreso=coste_impreso,
+                razas_carta=razas_carta)
+        except CosteNoPagable as exc:
+            raise GameError(
+                f"no se pudo pagar el coste de jugada: {exc}") from exc
+
     def _pagar_coste(
         self,
         jugador: int,
@@ -3536,7 +3818,7 @@ class Game:
             for uid in usados:
                 pagado = self._buscar_instancia(uid)
                 if pagado is not None and pagado.def_id >= 0:
-                    self.disparar_oro_pagado(pagado)
+                    self.disparar_oro_pagado(pagado, carta_uid)
         return True
 
     # -- oro ---------------------------------------------------------
@@ -3609,11 +3891,26 @@ class Game:
         veto_oro = self.veto_entrada_oro(jugador)          # ECL-028 H1
         if veto_oro is not None:
             raise GameError(f"no se puede poner ese Oro: {veto_oro[1]}")
+        from . import continuas as C
+
+        tasa_oro = C.tasas_poner_oro(self, jugador)
+        if tasa_oro:
+            pagable_oro, motivo_oro = self.estado_pago_oro(jugador, tasa_oro)
+            if not pagable_oro:
+                raise GameError(
+                    f"poner el Oro cuesta {tasa_oro} Oro adicional: "
+                    f"{motivo_oro}")
+            self._pagar_coste(
+                jugador, tasa_oro, c.uid,
+                motivo="poner un Oro en juego",
+                razon_movimiento="coste_poner_oro",
+            )
         # Un Oro con "Cuando entra en juego" dispara su ETB al PONERLO en
         # juego, que es un camino de entrada distinto al de jugar un Aliado.
         # El movimiento va antes del disparo para que la habilidad vea el Oro
         # ya en la Reserva, igual que un Aliado lo ve en la Linea de Defensa.
-        st.mover(c, Zone.RESERVA_ORO, razon="oro_turno")
+        st.mover(c, Zone.RESERVA_ORO, razon="oro_turno",
+                 controlador=jugador)
         p.oro_puesto_este_turno = True
         self._registrar_y_disparar_etb(c)
         st.log.add("oro_turno_puesto", jugador, carta=c.uid, nombre=st.nombre_de(c))
@@ -3814,15 +4111,33 @@ class Game:
     def _avanzar_turno(self) -> None:
         """Pasa el turno al rival. IMPORTANTE: al volver de la Batalla
         Mitologica la prioridad puede estar en cualquiera de los dos, asi que
-        el siguiente turno arranca siempre en el que NO tenia el turno."""
+        el siguiente turno arranca siempre en el que NO tenia el turno.
+
+        Un turno extra programado (``state.turnos_extra``) se consume aqui:
+        el jugador del turno conserva el turno y, si la entrada lo pide, su
+        rival queda con el dano suprimido durante ese turno extra.
+        """
         st = self.state
-        siguiente = self.rival(st.turno_de)
+        extra = next((e for e in st.turnos_extra
+                      if e.get("jugador") == st.turno_de), None)
+        if extra is not None:
+            st.turnos_extra.remove(extra)
+            siguiente = st.turno_de
+        else:
+            siguiente = self.rival(st.turno_de)
         st.turno_de = siguiente
         st.activo = siguiente
         st.inactivo = self.rival(siguiente)
         st.prioridad = siguiente
         self._cesion_guerra = None
         st.turno += 1
+        if extra is not None:
+            st.log.add("turno_extra_comienza", siguiente, turno=st.turno)
+            via = extra.get("suprimir_dano_rival")
+            if via:
+                st.suprimir_dano(
+                    self.rival(siguiente), via=via, hasta="fin_turno",
+                    fuente=extra.get("fuente"))
         st.activaciones_prohibidas_por_nombre = [
             r for r in st.activaciones_prohibidas_por_nombre
             if not isinstance(r.get("hasta_turno"), int)
@@ -3892,8 +4207,18 @@ class Game:
             entrada for entrada in getattr(st, "tipos_sin_habilidad", ())
             if int(entrada.get("hasta_turno", 0)) > st.turno
         ]
+        st.nombres_sin_habilidad = [
+            entrada for entrada in getattr(st, "nombres_sin_habilidad", ())
+            if entrada.get("hasta_turno") is None
+            or int(entrada.get("hasta_turno", 0)) > st.turno
+        ]
         st.prohibiciones_botar = [
             entrada for entrada in getattr(st, "prohibiciones_botar", ())
+            if int(entrada.get("hasta_turno", 0)) > st.turno
+        ]
+        st.prohibiciones_botar_desterrar_castillos = [
+            entrada for entrada in getattr(
+                st, "prohibiciones_botar_desterrar_castillos", ())
             if int(entrada.get("hasta_turno", 0)) > st.turno
         ]
         st.prohibiciones_buscar = [
@@ -4048,13 +4373,17 @@ class Game:
         st.tp = TP.INICIO_FASE_FINAL
 
     def _resolver_al_salir_portador_arma(
-        self, arma: CardInst, controlador: int | None, portador_uid: int,
+        self, arma: CardInst, controlador: int | None, portador_uid: int, *,
+        modo: str = "subir_o_cambiar_portador",
+        destino: Zone = Zone.CEMENTERIO,
+        razon: str = "sin_portador",
     ) -> None:
         """Reemplazo en línea cuando el portador de un Arma con
-        ``al_salir_portador: 'subir_o_cambiar_portador'`` (#2225 Aho, AMB-353)
-        sale del juego: si hay otro portador propio legal, el controlador elige
-        entre subirla a la Mano de su dueño o cambiarla de portador; si no hay
-        otro portador legal, sube automáticamente a la Mano de su dueño."""
+        ``al_salir_portador`` sale del juego:
+        - ``subir_o_cambiar_portador``: elige subir a Mano o cambiar de portador
+          (o sube a Mano si no hay otro portador legal).
+        - ``cambiar_portador_opcional``: elige cambiar de portador o dejar que
+          salga del juego al destino original."""
         st = self.state
         jug = arma.owner if controlador is None else controlador
         candidatas = [
@@ -4063,6 +4392,14 @@ class Game:
             if c.uid != portador_uid
         ]
         if not candidatas:
+            if modo == "cambiar_portador_opcional":
+                st.mover(
+                    arma, destino,
+                    index=("fondo" if destino is Zone.CASTILLO else None),
+                    razon=razon,
+                    barajar_castillo=(destino is Zone.CASTILLO),
+                )
+                return
             st.mover(arma, Zone.MANO, razon="al_salir_portador_mano",
                      barajar_castillo=False)
             st.log.add("arma_salvada_a_mano", jug, arma=arma.uid,
@@ -4071,23 +4408,54 @@ class Game:
         from .elecciones import EleccionPendiente, TipoEleccion
 
         identidad = st.identidad_copia(arma)
+        if modo == "cambiar_portador_opcional":
+            opciones = ("Cambiar de portador", "No cambiar")
+            prompt = f"{st.nombre_de(arma)}: ¿cambiar de portador o dejar salir?"
+        else:
+            opciones = ("Subir a tu mano", "Cambiar de portador")
+            prompt = (f"{st.nombre_de(arma)}: sube esta Arma a tu mano "
+                      f"o cámbiala de portador")
         pend = EleccionPendiente(
             clave=f"al_salir_portador_arma:{arma.uid}",
             jugador=jug, tipo=TipoEleccion.OPCION,
-            prompt=(f"{st.nombre_de(arma)}: sube esta Arma a tu mano "
-                    f"o cámbiala de portador"),
-            opciones=("Subir a tu mano", "Cambiar de portador"),
+            prompt=prompt,
+            opciones=opciones,
             minimo=1, maximo=1, n=1, parametro="opcion",
             jugador_programa=jug,
         )
 
         def resolver(g, p=pend, _uid=arma.uid, _id=identidad, _jug=jug,
-                     _port=portador_uid):
+                     _port=portador_uid, _modo=modo, _dest=destino, _razon=razon):
             inst = g._buscar_instancia(_uid)
             if (inst is None or not inst.zona.en_juego
                     or inst.identidad_copia != _id):
                 return []
-            eleccion = p.eleccion_uids[0] if p.eleccion_uids else "Subir a tu mano"
+            eleccion = p.eleccion_uids[0] if p.eleccion_uids else opciones[0]
+            if _modo == "cambiar_portador_opcional":
+                if eleccion in (1, "No cambiar"):
+                    g.state.mover(
+                        inst, _dest,
+                        index=("fondo" if _dest is Zone.CASTILLO else None),
+                        razon=_razon,
+                        barajar_castillo=(_dest is Zone.CASTILLO),
+                    )
+                    return [inst.uid]
+                actuales = [
+                    c for c in g._portadores_legales_arma(
+                        _jug, inst, portadores="propios")
+                    if c.uid != _port
+                ]
+                if not actuales:
+                    g.state.mover(
+                        inst, _dest,
+                        index=("fondo" if _dest is Zone.CASTILLO else None),
+                        razon=_razon,
+                        barajar_castillo=(_dest is Zone.CASTILLO),
+                    )
+                    return [inst.uid]
+                from .efectos import cambiar_portador
+
+                return cambiar_portador(g, _jug, carta=inst.uid, fuente=inst)
             if eleccion in (0, "Subir a tu mano"):
                 g.state.mover(inst, Zone.MANO, razon="al_salir_portador_mano",
                               barajar_castillo=False)
@@ -4129,6 +4497,7 @@ class Game:
 
     def _anotar_movimiento_en_registros(
         self, inst: CardInst, origen: Zone, destino: Zone, razon: str,
+        controlador_origen: int | None = None,
     ) -> None:
         """Anota un movimiento en los registros de paso abiertos (D.CANT)."""
         if (destino is Zone.CEMENTERIO
@@ -4204,12 +4573,16 @@ class Game:
                 self.state.log.registrar_criterio_provisional_aplicado(
                     *CRITERIO_CP091, destinatarios=(), solo_auditoria=True,
                     jugador_aplicacion=actor)
+        ctrl_orig = (controlador_origen if controlador_origen is not None
+                     else (inst.controller if inst.controller is not None
+                           else inst.owner))
         for registro in self._registros_pasos.values():
             if registro["abierto"]:
                 registro["movs"].append({
                     "uid": inst.uid, "identidad_copia": inst.identidad_copia,
                     "def_id": inst.def_id, "de": origen.value,
                     "a": destino.value, "dueno": inst.owner,
+                    "controlador": ctrl_orig, "razon": razon,
                 })
 
     def fuerza_efectiva(self, inst: CardInst, *,
@@ -4455,7 +4828,8 @@ class Game:
         """
         from . import continuas as C
         return [r for r in C.restricciones_activas(self)
-                if r.fuente_uid == inst.uid and r.prohibe == prohibe]
+                if r.fuente_uid == inst.uid and r.prohibe == prohibe
+                and not getattr(r, "excluye_fuente", False)]
 
     def prohibe_ganar_control(self, inst: CardInst, nuevo: int) -> tuple[bool, str]:
         """¿Alguna restricción impide que ``nuevo`` gane el control de ``inst``?
@@ -4468,6 +4842,8 @@ class Game:
         """
         from . import continuas as C
 
+        if estado_temporal(inst, "no_cambia_control"):
+            return True, "no puede cambiar de controlador"
         for r in C.restricciones_sobre(self, inst, "cambiar_control"):
             return True, r.texto
         # Restricción sobre la propia carta/portador: «tu oponente no puede
@@ -4660,10 +5036,15 @@ class Game:
     def coste_tasa_habilidad(self, inst: CardInst, jugador: int) -> int:
         """Oro adicional que cuesta activar una habilidad de ``inst`` AHORA.
 
-        PURA. Suma las tasas vigentes de ``tasas_habilidad_de``; 0 si no hay.
+        PURA. Suma las tasas vigentes de ``tasas_habilidad_de`` y los recargos
+        continuos de ``continuas.tasas_habilidad_continuas``; 0 si no hay.
         """
-        return sum(e.datos["oro"] for e in self.tasas_habilidad_de(
+        total = sum(e.datos["oro"] for e in self.tasas_habilidad_de(
             inst, jugador))
+        from . import continuas as C
+
+        total += C.tasas_habilidad_continuas(self, inst, jugador)
+        return total
 
     def cobrar_tasas_habilidad(
         self, jugador: int, inst: CardInst, tasas=None,
@@ -4848,24 +5229,31 @@ class Game:
         return C.limite_jugadas_por_tipo(self)
 
     def conceder_limite_jugadas_por_tipo(
-        self, n: int, duracion: str = "dos_turnos",
+        self, n: int, duracion: str = "dos_turnos", *,
+        jugador: int | None = None,
+        tipo_carta: str | None = None,
     ) -> int:
-        """Aplica el tope temporal global de jugadas por tipo (#1126)."""
+        """Aplica un tope temporal de jugadas por tipo (global o acotado)."""
         if type(n) is not int or n < 0:
             raise GameError(
                 f"n de limite_jugadas_por_tipo no valido: {n!r}")
-        if duracion not in ("turno", "proximo_turno", "dos_turnos"):
+        if duracion not in ("turno", "proximo_turno", "dos_turnos", "esta_vigilia"):
             raise GameError(
                 "duracion de limite_jugadas_por_tipo no valida: "
                 f"{duracion!r}")
         st = self.state
-        # "dos_turnos" = turno actual + siguiente (dos turnos globales), el
-        # mismo horizonte que el resto de duraciones "proximo_turno" ya usan.
-        hasta = st.turno + (1 if duracion == "turno" else 2)
-        st.limites_jugadas_por_tipo.append(
-            {"n": n, "hasta_turno": hasta})
+        hasta = st.turno + (1 if duracion in ("turno", "esta_vigilia") else 2)
+        entrada: dict[str, Any] = {"n": n, "hasta_turno": hasta, "duracion": duracion}
+        if duracion == "esta_vigilia":
+            entrada["turno"] = st.turno
+        if jugador is not None:
+            entrada["jugador"] = jugador
+        if tipo_carta is not None:
+            entrada["tipo_carta"] = str(tipo_carta).strip().casefold()
+        st.limites_jugadas_por_tipo.append(entrada)
         st.log.add("limite_jugadas_por_tipo", n=n,
-                   hasta_turno=hasta, duracion=duracion)
+                   hasta_turno=hasta, duracion=duracion,
+                   jugador=jugador, tipo_carta=entrada.get("tipo_carta"))
         return hasta
 
     def _ganar_control(
@@ -4934,6 +5322,7 @@ class Game:
             })
             st.log.add("control_temporal", nuevo, carta=inst.uid,
                        nombre=st.nombre_de(inst), vuelve_a=anterior)
+        self.disparar_control_ganado(inst, nuevo, anterior)
         return True
 
     def _mover_control(
@@ -5312,6 +5701,14 @@ class Game:
         return self._estado_destierro(
             inst, fuente, controlador=controlador)[0]
 
+    def castillos_protegidos_efectos(self) -> dict | None:
+        """¿Está activa una prohibición temporal de Botar/Desterrar de los Castillos por efectos? PURA."""
+        st = self.state
+        for entrada in getattr(st, "prohibiciones_botar_desterrar_castillos", ()):
+            if int(entrada.get("hasta_turno", 0)) > st.turno:
+                return entrada
+        return None
+
     def desterrar_varias(
         self, instancias: Sequence[CardInst], *, razon: str = "desterrada",
         fuente: "CardInst | None" = None, exigir_todas: bool = False,
@@ -5387,6 +5784,28 @@ class Game:
                 bloqueadas.append((inst, motivo, quien))
         if exigir_todas and bloqueadas:
             return []
+        if validas and not _prevalidado and not str(razon or "").startswith("coste_"):
+            prohib_castillo = self.castillos_protegidos_efectos()
+            if prohib_castillo is not None:
+                permitidas_c: list[CardInst] = []
+                bloqueadas_c: list[CardInst] = []
+                for inst in validas:
+                    if inst.zona is Zone.CASTILLO:
+                        bloqueadas_c.append(inst)
+                    else:
+                        permitidas_c.append(inst)
+                if bloqueadas_c:
+                    if exigir_todas:
+                        return []
+                    for inst in bloqueadas_c:
+                        st.log.add(
+                            "desterrar_castillo_prohibido", inst.owner,
+                            carta=inst.uid, nombre=st.nombre_de(inst),
+                            razon=razon,
+                            fuente=(fuente.uid if fuente is not None else None),
+                            fuente_prohibicion=prohib_castillo.get("fuente"),
+                        )
+                    validas = permitidas_c
         if validas:
             # F5 lote 124 (#1099/#1212): tope de Botar/Desterrar por Castillo.
             # El efecto mueve hasta el cupo restante (resolucion parcial); un
@@ -5602,11 +6021,20 @@ class Game:
         for inst, dueno_mano in mano_2076:
             if inst.uid in desterradas:
                 st.jugadores[dueno_mano].cartas_mano_2076_este_turno += 1
+        if (desterradas and fuente is not None
+                and self.state.tipo_efectivo(fuente) is CardType.ALIADO):
+            self.disparar_destierro_por_aliado(
+                fuente,
+                controlador if controlador is not None
+                else (fuente.jugador_de_juego
+                      if type(fuente.jugador_de_juego) is int else fuente.owner),
+                desterradas)
         return desterradas
 
     def _estado_subir(
         self, inst: CardInst, fuente: "CardInst | None" = None,
         *, registrar: bool = False, revisar_prohibicion_mano: bool = True,
+        permitir_destierro: bool = False,
     ) -> tuple[bool, str, str | None]:
         """Valida origen real, inmunidad, protecciones y restricciones de Subir."""
         from .cards import puede_interactuar
@@ -5615,7 +6043,7 @@ class Game:
         zonas_legales = (
             Zone.LINEA_DEFENSA, Zone.LINEA_ATAQUE, Zone.LINEA_APOYO,
             Zone.RESERVA_ORO, Zone.ORO_PAGADO, Zone.CEMENTERIO,
-        )
+        ) + ((Zone.DESTIERRO,) if permitir_destierro else ())
         ubicaciones = [
             (j.indice, z)
             for j in self.state.jugadores
@@ -7071,7 +7499,7 @@ class Game:
     def resolver_subir(
         self, instancias: Sequence[CardInst], *, razon: str = "subida_a_mano",
         fuente: "CardInst | None" = None, exigir_todas: bool = False,
-        _prevalidado: bool = False,
+        _prevalidado: bool = False, permitir_destierro: bool = False,
     ) -> ResultadoSubir:
         """Resuelve el verbo Subir aislando el resultado estructurado de la invocación.
 
@@ -7103,7 +7531,7 @@ class Game:
                 zonas_legales = (
                     Zone.LINEA_DEFENSA, Zone.LINEA_ATAQUE, Zone.LINEA_APOYO,
                     Zone.RESERVA_ORO, Zone.ORO_PAGADO, Zone.CEMENTERIO,
-                )
+                ) + ((Zone.DESTIERRO,) if permitir_destierro else ())
                 puede = bool(
                     inst.zona in zonas_legales
                     and ubicacion is not None
@@ -7115,6 +7543,7 @@ class Game:
             else:
                 puede, motivo, quien = self._estado_subir(
                     inst, fuente, registrar=False,
+                    permitir_destierro=permitir_destierro,
                 )
             if puede:
                 validas.append(inst)
@@ -7975,7 +8404,48 @@ class Game:
             "dano_exento": dano_exento,
         }
 
-    def _asignar_dano(self, marco: "MarcoEvento | None" = None) -> None:
+    def tiene_prevencion_dano_por_descarte(self, jugador: int) -> bool:
+        """True si ``jugador`` tiene activa prevención de daño por descarte este turno y cartas descartables."""
+        from .cards import puede_interactuar
+
+        st = self.state
+        j = st.jugadores[jugador]
+        j.prevenciones_dano_por_descarte[:] = [
+            e for e in j.prevenciones_dano_por_descarte
+            if e.get("hasta_turno") is not None
+            and int(e["hasta_turno"]) >= st.turno
+        ]
+        if not j.prevenciones_dano_por_descarte:
+            return False
+        return any(puede_interactuar(c) for c in j.mano)
+
+    def aplicar_descarte_prevencion_dano(
+        self, jugador: int, uid: int, *, via: str, cantidad: int,
+    ) -> bool:
+        """Descarta la carta elegida y registra la prevención de daño por descarte."""
+        from .cards import puede_interactuar
+
+        st = self.state
+        j = st.jugadores[jugador]
+        carta = next((c for c in j.mano if c.uid == uid and puede_interactuar(c)),
+                     None)
+        if carta is None:
+            return False
+        st.mover(carta, Zone.CEMENTERIO, razon="descarte_prevencion_dano")
+        j.descartes_prevencion_dano_este_turno += 1
+        for e in j.prevenciones_dano_por_descarte:
+            if e.get("hasta_turno") is not None and int(e["hasta_turno"]) >= st.turno:
+                e["descartes"] = int(e.get("descartes", 0)) + 1
+                break
+        st.log.add("dano_prevenido_por_descarte", jugador,
+                   carta=carta.uid, via=via, cantidad=cantidad)
+        return True
+
+    def _asignar_dano(
+        self, marco: "MarcoEvento | None" = None, *,
+        _prevencion_descarte_decidida: bool = False,
+        _dano_prevenido_por_descarte: bool = False,
+    ) -> None:
         """C4.1 Reglas de Asignacion de Dano de Combate.
 
         Criterio del DAR, al pie de la letra:
@@ -8047,14 +8517,57 @@ class Game:
         def _abrir_c4d():
             st.tp = TP.REACT_DANO
 
+        a_aplicar_prev = self.dano_recibido(
+            defensor, dano_total, via="combate",
+            exento=plan.get("dano_exento", 0))
+        if (not _prevencion_descarte_decidida and a_aplicar_prev > 0
+                and self.tiene_prevencion_dano_por_descarte(defensor)):
+            from .cards import puede_interactuar
+            from .elecciones import EleccionPendiente, TipoEleccion
+
+            mano_elig = [c for c in st.jugadores[defensor].mano
+                         if puede_interactuar(c)]
+            if mano_elig:
+                pend = EleccionPendiente(
+                    clave=f"prevenir_dano_descarte:combate:{defensor}:{len(st.log)}",
+                    jugador=defensor, tipo=TipoEleccion.CARTAS,
+                    prompt=("Descarta una carta para prevenir el daño de combate "
+                            "(o elige 0 para recibirlo)"),
+                    candidatos=tuple(c.uid for c in mano_elig),
+                    minimo=0, maximo=1, n=1,
+                    parametro="descarte_prevencion_dano",
+                    jugador_programa=defensor, privada=True,
+                )
+
+                def _reanudar_combate(
+                    g, p=pend, _marco=marco, _def=defensor, _cant=a_aplicar_prev,
+                ):
+                    prevenido = False
+                    if p.eleccion_uids:
+                        prevenido = g.aplicar_descarte_prevencion_dano(
+                            _def, p.eleccion_uids[0],
+                            via="combate", cantidad=_cant,
+                        )
+                    g._asignar_dano(
+                        marco=_marco,
+                        _prevencion_descarte_decidida=True,
+                        _dano_prevenido_por_descarte=prevenido,
+                    )
+                    return []
+
+                pend.al_resolver = _reanudar_combate
+                self.elecciones.append(pend)
+                return
+
         with self._lote_salidas_destruccion(al_cerrar=_abrir_c4d):
             self.destruir_varias(plan_destruir, razon="destruido_combate")
             # D.DANO (EIM-001): el total que se aplica al Castillo pasa por el
             # punto unico del que recibe el dano. El evento `plan_dano` ya
             # registro el bruto, para no cambiar la traza.
-            a_aplicar = self.dano_recibido(
-                defensor, dano_total, via="combate",
-                exento=plan.get("dano_exento", 0))
+            a_aplicar = (0 if _dano_prevenido_por_descarte else
+                         self.dano_recibido(
+                             defensor, dano_total, via="combate",
+                             exento=plan.get("dano_exento", 0)))
             # #1075: si el receptor suprime el dano y solo pasa la porcion
             # exenta, el merito/historial y ?cuando haga dano? quedan solo
             # para los Aliados marcados.
@@ -8259,9 +8772,34 @@ class Game:
         observadores = tuple(
             c for p in st.jugadores for c in p.todas()
             if c.zona.en_juego)
-        hecho = {"jugador_abs": st.turno_de, "n_atacantes": n_atacantes}
+        hecho = {"jugador_abs": st.turno_de, "n_atacantes": n_atacantes,
+                 "atacantes": tuple(self.atacantes)}
+        extra = ({"carta_evento": self.atacantes[0]}
+                 if n_atacantes == 1 and self.atacantes else None)
         return self.disparar_evento_lote(
-            "ataque_declarado", observadores, hecho=hecho)
+            "ataque_declarado", observadores, hecho=hecho,
+            parametros_extra=extra)
+
+    def disparar_control_ganado(
+        self, inst: CardInst, nuevo: int, anterior: int,
+    ) -> dict:
+        """Dispara ``control_ganado`` a las cartas EN JUEGO.
+
+        Observador global de «cuando tu oponente gane el control de una de tus
+        cartas»: el hecho identifica la carta, el controlador nuevo y el
+        anterior. ``cuando.jugador`` se mide respecto del controlador del
+        observador (``rival`` = el oponente gana el control).
+        """
+        st = self.state
+        if not self.registro.tiene_evento("control_ganado"):
+            return {"disparadores": []}
+        observadores = tuple(
+            c for p in st.jugadores for c in p.todas()
+            if c.zona.en_juego)
+        hecho = {"jugador_abs": nuevo, "jugador_anterior_abs": anterior,
+                 "carta": inst.uid}
+        return self.disparar_evento_lote(
+            "control_ganado", observadores, hecho=hecho)
 
     def disparar_cambio_portador(
         self, arma: "CardInst", anterior: int | None, nuevo: int,
@@ -8298,6 +8836,13 @@ class Game:
         if (type(jugador) is not int
                 or not 0 <= jugador < len(self.state.jugadores)):
             return False
+        for entrada in getattr(self.state, "manos_publicas_temporales", ()):
+            if entrada.get("jugador") != jugador:
+                continue
+            hasta = entrada.get("hasta_turno")
+            if hasta is not None and self.state.turno >= int(hasta):
+                continue
+            return True
         for otro in self.state.jugadores:
             if otro.indice == jugador:
                 continue
@@ -8461,6 +9006,40 @@ class Game:
                 limite = n
         return limite
 
+    def limite_robos_efectos(self, jugador: int) -> int | None:
+        """Máximo de cartas que ``jugador`` puede robar por efectos en el turno.
+
+        ``None`` = sin límite. Prevalece el tope más estricto de los vigentes.
+        """
+        st = self.state
+        limite: int | None = None
+        for entrada in st.limites_robos_efectos:
+            if entrada.get("jugador") != jugador:
+                continue
+            if st.turno >= int(entrada.get("hasta_turno", 0)):
+                continue
+            n = int(entrada.get("n", 0))
+            if n >= 0 and (limite is None or n < limite):
+                limite = n
+        return limite
+
+    def conceder_limite_robos_efectos(
+        self, jugador: int, n: int = 3, duracion: str = "turno",
+    ) -> int:
+        """Aplica a ``jugador`` un tope temporal de robos por efectos."""
+        if type(n) is not int or n < 0:
+            raise GameError(f"n de limite_robos_efectos no valido: {n!r}")
+        if duracion not in ("turno", "proximo_turno"):
+            raise GameError(
+                f"duracion de limite_robos_efectos no valida: {duracion!r}")
+        st = self.state
+        hasta = st.turno + (2 if duracion == "proximo_turno" else 1)
+        st.limites_robos_efectos.append(
+            {"jugador": jugador, "n": n, "hasta_turno": hasta})
+        st.log.add("limite_robos_efectos", jugador, n=n, hasta_turno=hasta,
+                   duracion=duracion)
+        return hasta
+
     def conceder_limite_atacantes(
         self, jugador: int, n: int = 0, duracion: str = "turno",
     ) -> int:
@@ -8478,11 +9057,40 @@ class Game:
                    duracion=duracion)
         return hasta
 
-    def puede_jugar_carta(self, jugador: int, inst: CardInst) -> tuple[bool, str]:
-        """¿Alguna restriccion ``jugar`` veta esta carta a ``jugador``? Puro."""
+    def puede_jugar_carta(
+        self, jugador: int, inst: CardInst, *, como_respuesta: bool = False,
+        sin_coste: bool = False,
+    ) -> tuple[bool, str]:
+        """¿Alguna restriccion ``jugar`` veta esta carta a ``jugador``? Puro.
+
+        Incluye la viabilidad del coste de ACCIÓN adicional de la jugada
+        (``coste_jugada``): una carta sin la carta que debe Barajar no se
+        ofrece (AGENTS.md §2: consulta y pago comparten elegibilidad).
+        ``como_respuesta``: un Talismán con ``respuesta``
+        declarada solo es jugable en el Paso D; fuera de él la consulta debe
+        rechazarlo igual que ``_jugar_carta``.
+        """
         from . import continuas as C
 
-        return C.puede_jugar_carta(self, jugador, inst)
+        ok, motivo = C.puede_jugar_carta(self, jugador, inst, sin_coste=sin_coste)
+        if not ok:
+            return ok, motivo
+        if not como_respuesta:
+            entrada = self.habilidades.get(inst.def_id) or {}
+            resolucion = entrada.get("resolucion_talisman") or {}
+            if resolucion.get("respuesta") is not None:
+                return False, (
+                    "este Talismán es de modo respuesta: solo se juega en el "
+                    "Paso D (ventana de respuesta)")
+        coste_jugada = self._coste_jugada_declarado(inst)
+        if coste_jugada is not None:
+            from .costes import puede_pagar_accion
+
+            ok_coste, motivo_coste = puede_pagar_accion(
+                self, jugador, replace(coste_jugada, oro=0), fuente=inst)
+            if not ok_coste:
+                return False, f"coste de jugada no pagable: {motivo_coste}"
+        return True, ""
 
     def atacantes_obligados(self, jugador: int) -> list[CardInst]:
         """Aliados de ``jugador`` que DEBEN atacar este turno (D.KWTEMP, estado
@@ -8557,17 +9165,19 @@ class Game:
             if atq in ya_bloqueados and self.bloqueador_de(atq) != bloq:
                 raise GameError(
                     f"el atacante {atq} ya esta bloqueado por otro Aliado")
+            from . import continuas as C
             if self.es_imbloqueable(a):
-                # 9 cartas reales de la edicion son Imbloqueables. Sin este
-                # chequeo el motor las dejaba bloquear, en silencio.
-                # F5 (#1240/#1067): una continua puede autorizar a este
-                # bloqueador a bloquear Aliados Imbloqueables.
-                from . import continuas as C
                 if not C.puede_bloquear_imbloqueables(self, b):
                     raise GameError(
                         f"El Aliado {atq} ({st.nombre_de(a)}) es Imbloqueable: "
                         f"no puede ser bloqueado"
                     )
+            if (C.no_bloqueable_por_mayor_fuerza(self, a)
+                    and self.fuerza_efectiva(b) > self.fuerza_efectiva(a)):
+                raise GameError(
+                    f"El Aliado {atq} ({st.nombre_de(a)}) no puede ser "
+                    f"bloqueado por Aliados de mayor Fuerza"
+                )
             # F4 D.COMBATE (#086 Elias): la regla general es un atacante por
             # bloqueador; una continua `bloqueo_multiple` eleva el tope.
             tope_este = self.limite_bloqueos_por_aliado(b)
@@ -8608,6 +9218,9 @@ class Game:
                 return False
             if (self.es_imbloqueable(atk)
                     and not _C.puede_bloquear_imbloqueables(self, b)):
+                return False
+            if (_C.no_bloqueable_por_mayor_fuerza(self, atk)
+                    and self.fuerza_efectiva(b) > self.fuerza_efectiva(atk)):
                 return False
             return True
 
@@ -9116,14 +9729,18 @@ class Game:
 
     def _permiso_activar_fuera(self, jugador: int, inst: CardInst) -> dict | None:
         """Permiso vigente para activar una habilidad de ``inst`` fuera del
-        juego «como si ``jugador`` la controlara» (#1030). PURA.
+        juego (o en juego si ``incluir_en_juego``) «como si ``jugador`` la
+        controlara». PURA.
 
-        Coincide por jugador, zona fisica, coste IMPRESO <= ``coste_max`` y
-        vigencia por turno; se agota por usos (``usadas < n``).
+        Coincide por jugador, zona fisica (o en juego si el permiso lo admite),
+        dueno en zonas fuera del juego, tipo de carta opcional, coste IMPRESO
+        <= ``coste_max`` (si se fijo) y vigencia por turno; se agota por usos
+        (``usadas < n``).
         """
         st = self.state
-        if inst.def_id < 0 or inst.zona.en_juego or inst.jugandose:
+        if inst.def_id < 0 or inst.jugandose:
             return None
+        en_juego = inst.zona.en_juego
         zona = inst.zona.value
         for entrada in st.permisos_activar_fuera:
             if entrada.get("jugador") != jugador:
@@ -9133,13 +9750,37 @@ class Game:
             hasta = entrada.get("hasta_turno")
             if hasta is not None and int(hasta) < st.turno:
                 continue
-            if zona not in (entrada.get("zonas") or ()):
-                continue
-            d = st.definicion_efectiva(inst)
-            coste = d.coste_oro
-            if type(coste) is not int or coste > int(
-                    entrada.get("coste_max", 0)):
-                continue
+            if en_juego:
+                if not entrada.get("incluir_en_juego"):
+                    continue
+            else:
+                if zona not in (entrada.get("zonas") or ()):
+                    continue
+                dueno_cfg = str(
+                    entrada.get("dueno_zonas_fuera", "ambos")
+                ).strip().casefold()
+                if dueno_cfg == "propio" and inst.owner != jugador:
+                    continue
+                if dueno_cfg == "rival" and inst.owner == jugador:
+                    continue
+            tipo_req = entrada.get("tipo")
+            if tipo_req is not None:
+                tipo_inst = (
+                    st.tipo_efectivo(inst) if en_juego
+                    else st.definicion_efectiva(inst).tipo
+                )
+                tipo_norm = (
+                    tipo_inst.value.casefold()
+                    .replace("ó", "o").replace("á", "a")
+                )
+                if tipo_norm != tipo_req:
+                    continue
+            coste_max = entrada.get("coste_max")
+            if coste_max is not None:
+                d = st.definicion_efectiva(inst)
+                coste = d.coste_oro
+                if type(coste) is not int or coste > int(coste_max):
+                    continue
             return entrada
         return None
 
@@ -9165,10 +9806,19 @@ class Game:
                 ),
                 None,
             )
-        permiso = (permiso_fuera
-                   if permiso_fuera is not None
-                   else self._permiso_activar_fuera(jugador, inst)
-                   if jugador is not None else None)
+        permiso = (
+            permiso_fuera
+            if permiso_fuera is not None
+            else (
+                None if (
+                    declaracion is not None and jugador is not None
+                    and self._es_operador_activacion(inst, declaracion, jugador)
+                    and self._fuente_activable_en_zona(inst, declaracion)
+                )
+                else self._permiso_activar_fuera(jugador, inst)
+            )
+            if jugador is not None else None
+        )
 
         if declaracion is not None and "zona" in declaracion:
             if self._zonas_activacion(declaracion) is None:
@@ -9226,15 +9876,22 @@ class Game:
                     "esta habilidad solo puede usarse en el turno de su "
                     "controlador"
                 ), None
-        if (declaracion is not None and declaracion.get("limite_por_nombre")
-                and self._usos_por_nombre.get(
-                    (quien_activa, self.db.get(inst.def_id).nombre, clave)
-                ) == self.state.turno):
-            return False, (
-                f"Ya se utilizó esta habilidad de "
-                f"{self.db.get(inst.def_id).nombre} este turno "
-                "(el límite se comparte entre las copias de la carta)"
-            ), None
+        if declaracion is not None and declaracion.get("limite_por_nombre"):
+            _lim_nom = declaracion.get("limite_por_nombre")
+            _max_nom = 1 if _lim_nom is True else (
+                _lim_nom if type(_lim_nom) is int and _lim_nom >= 1 else 1)
+            _prev_nom = self._usos_por_nombre.get(
+                (quien_activa, self.db.get(inst.def_id).nombre, clave)
+            )
+            if (_prev_nom is not None
+                    and _prev_nom[0] == self.state.turno
+                    and _prev_nom[1] >= _max_nom):
+                return False, (
+                    f"Ya se utilizó esta habilidad de "
+                    f"{self.db.get(inst.def_id).nombre} el máximo de "
+                    f"{_max_nom} vez/veces este turno "
+                    "(el límite se comparte entre las copias de la carta)"
+                ), None
         grupo = (declaracion or {}).get("grupo_limite")
         if grupo:
             uso_grupo = inst.habilidades_usadas.get(f"grupo:{grupo}")
@@ -9338,11 +9995,11 @@ class Game:
                         condicion=repr(condicion),
                     )
                     return False, motivo, nosop
-                if titular is None:
+                if quien_activa is None:
                     return False, "la carta no tiene controlador", None
                 from .efectos import contar_en_juego
 
-                if contar_en_juego(self, titular, tipo_carta) < minimo:
+                if contar_en_juego(self, quien_activa, tipo_carta) < minimo:
                     return False, "no cumple la condición de control", None
 
         if (declaracion is not None and declaracion.get("opcion") is not None
@@ -9360,7 +10017,7 @@ class Game:
                 motivo = str(exc)
                 return False, motivo, dict(
                     carta=inst.uid, clave=clave, motivo=motivo)
-            if titular is None:
+            if quien_activa is None:
                 return False, "la carta no tiene controlador", None
             if (isinstance(declaracion.get("coste"), dict)
                     and declaracion["coste"].get("pagar_coste_de")):
@@ -9380,38 +10037,38 @@ class Game:
                     oro_pago += self.coste_extra_por_nombre(
                         inst, "habilidades")
                     oro_pago += self._coste_adicional_temporal(
-                        inst, titular, "habilidades")
-                    oro_pago += self.recargo_por_fase(titular, "habilidades")
-                    oro_pago += self.coste_tasa_habilidad(inst, titular)
+                        inst, quien_activa, "habilidades")
+                    oro_pago += self.recargo_por_fase(quien_activa, "habilidades")
+                    oro_pago += self.coste_tasa_habilidad(inst, quien_activa)
                     if declaracion.get("objetivos_declaracion"):
-                        oro_pago += self.recargo_afectar_max(titular)
+                        oro_pago += self.recargo_afectar_max(quien_activa)
                     coste_pago = _replace(coste_decl, oro=oro_pago)
                     # Misma formula que el Paso A, sobre el coste de pago
                     # estimado: la oferta y el pago calculan el mismo numero.
                     base_obj = coste_pago.oro
                     base_obj += self.recargo_accion_max(
-                        titular,
+                        quien_activa,
                         self._verbos_de_programa(
                             declaracion.get("programa") or ()))
                     if declaracion.get("objetivos_declaracion"):
-                        base_obj += self.recargo_afectar_max(titular)
-                    base_obj += self.coste_tasa_habilidad(inst, titular)
-                    base_obj += self.recargo_por_fase(titular, "habilidades")
+                        base_obj += self.recargo_afectar_max(quien_activa)
+                    base_obj += self.coste_tasa_habilidad(inst, quien_activa)
+                    base_obj += self.recargo_por_fase(quien_activa, "habilidades")
                     base_obj += self.coste_extra_por_nombre(
                         inst, "habilidades")
                     base_obj += self._coste_adicional_temporal(
-                        inst, titular, "habilidades")
+                        inst, quien_activa, "habilidades")
                 except CosteNoPagable:
                     base_obj = None
                 if base_obj is not None:
                     for _r in ranuras_obj:
                         _r["pagable_coste_base"] = base_obj
-            if not self._ranuras_satisfacibles(titular, ranuras_obj, inst):
+            if not self._ranuras_satisfacibles(quien_activa, ranuras_obj, inst):
                 return False, (
                     "no hay candidatas legales para los objetivos "
                     "obligatorios"), None
             if not self._umbral_declaracion(
-                    titular, inst, {
+                    quien_activa, inst, {
                         "objetivos_declaracion": ranuras_obj,
                         "programa": self._pasos_planos_habilidad(
                             declaracion.get("programa"))}):
@@ -9419,18 +10076,18 @@ class Game:
                     "ninguna configuración de objetivos resolvería más de "
                     "un 0 % del efecto"), None
 
-        if (declaracion is not None and titular is not None
+        if (declaracion is not None and quien_activa is not None
                 and self._solo_pone_la_fuente_como_oro(inst, declaracion)):
             # ECL-028 H1 (CP-092): una habilidad cuya unica parte es poner
             # esta carta (un Oro) en juego y que un veto de Raguel ya impide
             # resolveria un 0 % (F1 Q2): no se ofrece. Consulta pura.
-            veto_oro = self.veto_entrada_oro(titular)
+            veto_oro = self.veto_entrada_oro(quien_activa)
             if veto_oro is not None:
                 return False, (
                     f"no se puede poner ese Oro en juego: {veto_oro[1]}"), None
 
         if declaracion is not None and "coste" in declaracion:
-            if titular is None:
+            if quien_activa is None:
                 return False, "la carta no tiene controlador", None
             from .costes import (
                 CosteNoPagable, coste_activacion_declarado,
@@ -9442,9 +10099,9 @@ class Game:
                 coste = coste_activacion_declarado(declaracion_coste)
                 extra_nombre = self.coste_extra_por_nombre(inst, "habilidades")
                 extra_nombre += self._coste_adicional_temporal(
-                    inst, titular, "habilidades")
+                    inst, quien_activa, "habilidades")
                 # F4 (#170): recargo por fase del rival («en tu Vigilia»).
-                extra_nombre += self.recargo_por_fase(titular, "habilidades")
+                extra_nombre += self.recargo_por_fase(quien_activa, "habilidades")
                 if extra_nombre:
                     coste = replace(coste, oro=coste.oro + extra_nombre)
             except CosteNoPagable as exc:
@@ -9463,7 +10120,7 @@ class Game:
                 self._contexto_oro_activacion(inst))
             if coste.accion in ("subir", "poner_en_castillo"):
                 pagable, motivo = puede_pagar_accion(
-                    self, titular, coste,
+                    self, quien_activa, coste,
                     # #223: un coste de Subir sobre la propia fuente necesita
                     # la fuente para validarse (D.AUTOCOSTE).
                     fuente=inst if coste.fuente_propia else None,
@@ -9474,20 +10131,18 @@ class Game:
                     return False, motivo, None
                 if coste.accion == "subir" and coste.oro > 0:
                     pagable_oro, motivo_oro = self.estado_pago_oro(
-                        titular, coste.oro, filtro_activacion,
+                        quien_activa, coste.oro, filtro_activacion,
                         accion_oro=accion_activacion,
                     )
                     if not pagable_oro:
                         if motivo_oro.startswith("Oro insuficiente:"):
                             return False, "oro insuficiente", None
                         return False, motivo_oro, None
-            elif coste.accion is not None:
+            elif coste.accion is not None or coste.acciones:
                 # D.COSTEDECL / D.AUTOCOSTE: Descartar, Barajar, Desterrar,
-                # Botar, Destruir y «la propia fuente». Consulta pura.
-                # `titular`: fuera de juego (activadas desde Cementerio, ACTFUERA)
-                # la carta no tiene controlador, solo duenyo.
+                # Botar, Destruir, compuestos y «la propia fuente». Consulta pura.
                 pagable, motivo = puede_pagar_accion(
-                    self, titular, coste, fuente=inst,
+                    self, quien_activa, coste, fuente=inst,
                     filtro_oro=filtro_activacion,
                     accion_oro=accion_activacion,
                 )
@@ -9497,7 +10152,7 @@ class Game:
                     return False, motivo, None
             elif coste.oro > 0:
                 pagable, motivo = self.estado_pago_oro(
-                    titular, coste.oro, filtro_activacion,
+                    quien_activa, coste.oro, filtro_activacion,
                     accion_oro=accion_activacion,
                 )
                 if not pagable:
@@ -9714,9 +10369,6 @@ class Game:
                 and (type(_identidad_copia_esperada) is not int
                      or identidad_fuente != _identidad_copia_esperada)):
             raise GameError("la copia fuente cambió durante la elección")
-        permiso_fuera = (_permiso_fuera
-                         if _permiso_fuera is not None
-                         else self._permiso_activar_fuera(jugador, inst))
         activadas = self._activadas_de(inst)
         if not activadas:
             raise GameError("la carta no tiene una habilidad activada implementada")
@@ -9724,15 +10376,23 @@ class Game:
         if not 0 <= indice < len(activadas):
             raise GameError("índice de habilidad activada no válido")
         declaracion = activadas[indice]
-        if (not self._es_operador_activacion(inst, declaracion, jugador)
-                and permiso_fuera is None):
+        es_operador = self._es_operador_activacion(inst, declaracion, jugador)
+        en_zona_legal = self._fuente_activable_en_zona(inst, declaracion)
+        permiso_fuera = (
+            _permiso_fuera
+            if _permiso_fuera is not None
+            else (
+                None if (es_operador and en_zona_legal)
+                else self._permiso_activar_fuera(jugador, inst)
+            )
+        )
+        if not es_operador and permiso_fuera is None:
             raise GameError("la carta debe estar en juego y controlada por quien activa")
         # F4 D.RESP (#018/#036): tasas vigentes en ESTA copia. Se capturan
         # antes del pago porque el coste de la habilidad puede sacarla del
         # juego (Subir, Poner en el Castillo) y con ella sus efectos.
         tasas_habilidad = self.tasas_habilidad_de(inst, jugador)
-        if (not self._fuente_activable_en_zona(inst, declaracion)
-                and permiso_fuera is None):
+        if not en_zona_legal and permiso_fuera is None:
             raise GameError("la carta debe estar en juego y controlada por quien activa")
         clave = str(declaracion.get("clave") or "")
         if not clave:
@@ -9754,16 +10414,6 @@ class Game:
         )
         if not puede:
             raise GameError(motivo)
-        if permiso_fuera is not None:
-            # F5 lote 132 (#1030): «utiliza una habilidad activada ... como si
-            # la controlaras». El permiso se agota al DECLARAR la activación
-            # (después de revalidarla, para no consumirlo en un rechazo).
-            permiso_fuera["usadas"] = int(permiso_fuera.get("usadas", 0)) + 1
-            st.log.add(
-                "activacion_fuera_por_permiso", jugador, carta=inst.uid,
-                nombre=st.nombre_de(inst), zona=inst.zona.value,
-                fuente=permiso_fuera.get("fuente"),
-            )
         if _copias_recursos_esperadas_poner is not None:
             from .costes import (
                 CosteNoPagable, validar_contexto_copias_poner,
@@ -9893,7 +10543,8 @@ class Game:
                                 "pero no produjo una elección"
                             )
                         return
-                elif coste_activacion.accion is not None and (
+                elif (coste_activacion.accion is not None
+                      or coste_activacion.acciones) and (
                         coste_activacion.accion != "poner_en_castillo"):
                     # D.COSTEDECL / D.AUTOCOSTE: valida la selección concreta
                     # (cartas, protecciones, fuente) antes de ofrecer créditos
@@ -9909,6 +10560,7 @@ class Game:
                         permitir_eleccion_oro=True,
                         filtro_oro=filtro_activacion,
                         accion_oro=accion_activacion,
+                        fuente=inst,
                     )
                     # La preparación anterior es pura. Una solicitud ya válida
                     # fija ahora, de manera coordinada, la identidad de la
@@ -10206,6 +10858,15 @@ class Game:
         # Poner en Castillo puede esperar decisiones de orden. En ese caso el
         # compromiso se realiza en el callback del plan común, solo cuando las
         # decisiones y todo el paquete siguen válidos y justo antes del lote.
+        if permiso_fuera is not None:
+            # F5 lote 132 (#1030): el permiso se consume una sola vez cuando el
+            # Paso A y cualquier reentrada de objetivos/créditos han cerrado.
+            permiso_fuera["usadas"] = int(permiso_fuera.get("usadas", 0)) + 1
+            st.log.add(
+                "activacion_fuera_por_permiso", jugador, carta=inst.uid,
+                nombre=st.nombre_de(inst), zona=inst.zona.value,
+                fuente=permiso_fuera.get("fuente"),
+            )
         if not coste_poner_en_castillo:
             if not _accion_registrada:
                 st.log.add("accion", jugador, acc=str(accion))
@@ -10284,7 +10945,8 @@ class Game:
                     raise GameError(
                         f"no se pudo pagar el coste de la habilidad: {exc}"
                     ) from exc
-            elif coste_activacion.accion is not None:
+            elif (coste_activacion.accion is not None
+                  or coste_activacion.acciones):
                 # D.COSTEDECL / D.AUTOCOSTE: pago común (Oro + acción) con la
                 # selección ya validada arriba. La fuente puede ser el propio
                 # recurso: si salió de su zona, `mover` ya renovó su copia y
@@ -10304,7 +10966,9 @@ class Game:
                 fuerza_referencia_coste = pago_generico.fuerza_referencia
                 if (self._una_vez_por_turno(declaracion)
                         and inst.zona.en_juego
-                        and inst.controller == jugador):
+                        and inst.controller == jugador
+                        and (clave not in inst.habilidades_usadas
+                             or inst.habilidades_usadas[clave][0] != st.turno)):
                     self.marcar_habilidad_usada(inst, clave)
                 if st.ganador is not None:
                     st.log.add(
@@ -10336,7 +11000,9 @@ class Game:
                 # Subir entre el cobro numérico y esta marca.
                 if (self._una_vez_por_turno(declaracion)
                         and inst.zona.en_juego
-                        and inst.controller == jugador):
+                        and inst.controller == jugador
+                        and (clave not in inst.habilidades_usadas
+                             or inst.habilidades_usadas[clave][0] != st.turno)):
                     self.marcar_habilidad_usada(inst, clave)
 
         if tasas_habilidad and coste_activacion is not None:
@@ -10352,6 +11018,19 @@ class Game:
             self._activaciones_contadas.add(marco.id)
             self.registrar_activacion(
                 jugador, fuera_del_juego=fuera_de_juego_al_activar)
+            st.registrar_historial(
+                jugador, "habilidad", inst=inst,
+                tipo_carta=st.tipo_historial(inst),
+            )
+            if (declaracion is not None
+                    and declaracion.get("limite_por_nombre")
+                    and not self._una_vez_por_turno(declaracion)):
+                _llave_nom = (
+                    jugador, self.db.get(inst.def_id).nombre, clave,
+                )
+                _prev_nom = self._usos_por_nombre.get(_llave_nom)
+                _nuevo_n = (_prev_nom[1] + 1) if (_prev_nom is not None and _prev_nom[0] == st.turno) else 1
+                self._usos_por_nombre[_llave_nom] = (st.turno, _nuevo_n)
         if not coste_poner_en_castillo:
             st.log.add("habilidad_activada", jugador, carta=inst.uid,
                        clave=clave, nombre=st.nombre_de(inst),
@@ -10718,9 +11397,12 @@ class Game:
             (d for d in self._activadas_de(inst)
              if str(d.get("clave") or "") == clave), None)
         if declaracion is not None and declaracion.get("limite_por_nombre"):
-            self._usos_por_nombre[(
+            _llave_nom = (
                 self._titular_de(inst), self.db.get(inst.def_id).nombre, clave,
-            )] = turno
+            )
+            _prev_nom = self._usos_por_nombre.get(_llave_nom)
+            _nuevo_n = (_prev_nom[1] + 1) if (_prev_nom is not None and _prev_nom[0] == turno) else 1
+            self._usos_por_nombre[_llave_nom] = (turno, _nuevo_n)
         grupo = (declaracion or {}).get("grupo_limite")
         if grupo:
             # #002/#030: dos declaraciones (normal y respuesta anular) comparten
@@ -11008,8 +11690,12 @@ class Game:
                             "requiere_descartada", False),
                         "requiere_fuente_tipo": paso.get(
                             "requiere_fuente_tipo"),
+                        "requiere_fuente_raza": paso.get(
+                            "requiere_fuente_raza"),
                         "requiere_fuente_controlador": paso.get(
                             "requiere_fuente_controlador"),
+                        "requiere_solo_efecto": bool(
+                            paso.get("requiere_solo_efecto", False)),
                         # La consulta de declaración y el pago individual
                         # comparten esta metadata explícita. El programa
                         # ejecuta el pago en su Paso B mediante el op interno;
@@ -11023,10 +11709,16 @@ class Game:
                         "una_vez_por_turno": paso.get("una_vez_por_turno"),
                         # D.LIMITE: «N veces por turno» (None = sin contador N).
                         "veces_por_turno": paso.get("veces_por_turno"),
+                        "grupo_limite": paso.get("grupo_limite"),
+                        "limite_por_nombre": paso.get("limite_por_nombre"),
                         # D.FASE: a quien sirve la ventana de turno.
                         "turno": paso.get("turno") or "propio",
                         # D.TRIGMOV: filtro declarativo del hecho.
                         "cuando": paso.get("cuando"),
+                        # Disparador temporal concedido por un efecto: solo
+                        # se despacha mientras una entrada de
+                        # `state.disparadores_temporales` lo mantenga vigente.
+                        "temporal": bool(paso.get("temporal")),
                         **declaracion_entrada},
                 abre_ventana=True,
                 identidad_copia=identidad_copia,
@@ -11417,6 +12109,17 @@ class Game:
                                clave=r["disparador"].clave,
                                cuando=r["cuando"], motivo="copia_nueva")
                 else:
+                    zona_req = r.get("zona_requerida")
+                    if zona_req is not None:
+                        inst_r = r["instancia"]
+                        en_zona_ok = (inst_r is not None and inst_r.zona is zona_req)
+                        if en_zona_ok and zona_req is Zone.MANO:
+                            en_zona_ok = inst_r in st.jugadores[r["controlador"]].mano
+                        if not en_zona_ok:
+                            st.log.add("retardado_vencido", r["controlador"],
+                                       clave=r["disparador"].clave,
+                                       cuando=r["cuando"], motivo="zona")
+                            continue
                     filtro_fijado = r.get("filtro")
                     vigente = True
                     if filtro_fijado:
@@ -11523,6 +12226,16 @@ class Game:
         """Cuenta una puesta en juego (por cualquier via) para «un X por turno»."""
         if inst.controller is None:
             return
+        tipo_entrada = (tipo_carta if tipo_carta is not None
+                        else inst and self.state.tipo_efectivo(inst).value)
+        if str(tipo_entrada).strip().casefold() != "oro":
+            self.state.entradas_no_oro_por_turno[self.state.turno] = (
+                self.state.entradas_no_oro_por_turno.get(
+                    self.state.turno, 0) + 1)
+            llave_j = (self.state.turno, inst.controller)
+            self.state.entradas_no_oro_por_jugador_turno[llave_j] = (
+                self.state.entradas_no_oro_por_jugador_turno.get(
+                    llave_j, 0) + 1)
         llave = (self.state.turno, inst.controller, self._clave_nombre(inst))
         cont = self._entradas_turno.setdefault(llave, {"poner": 0, "jugar": 0})
         cont["poner"] += 1
@@ -11539,8 +12252,8 @@ class Game:
         cont["jugar"] += 1
 
     @staticmethod
-    def _config_reduccion_por_descarte(cfg) -> "tuple[int, bool, int]":
-        """``(n, hasta)`` de la declaracion `reduccion_por_descarte`.
+    def _config_reduccion_por_descarte(cfg) -> "tuple[int, bool, int, str | None, int]":
+        """``(n, hasta, por_carta, filtro, minimo)`` de `reduccion_por_descarte`.
 
         F4 D.COSTE: `{"n": 1}` es «Descartar una carta de tu mano para reducir
         su coste en un Oro» (#200 Stonehenge, #068 Baphomet): una sola carta,
@@ -11548,28 +12261,35 @@ class Game:
         cartas para reducir su coste en esa misma cantidad de Oros»
         (#021/#040 Gran Diluvio): 0..2 cartas y un Oro de descuento por carta.
         Sin `hasta` y con ``n`` > 1 hay que descartar exactamente ``n`` para
-        obtener el descuento completo.
+        obtener el descuento completo. ``minimo`` opcional (defecto 0) fija el
+        suelo mínimo del coste tras aplicar este descuento.
         """
         if not isinstance(cfg, dict):
             raise GameError(f"reduccion_por_descarte no válido: {cfg!r}")
-        extra = set(cfg) - {"n", "hasta", "por_carta"}
+        extra = set(cfg) - {"n", "hasta", "por_carta", "filtro", "minimo"}
         if extra:
             raise GameError(
-                "reduccion_por_descarte solo admite {n, hasta, por_carta}: "
+                "reduccion_por_descarte solo admite "
+                "{n, hasta, por_carta, filtro, minimo}: "
                 f"sobran {sorted(extra)}")
         n = cfg.get("n", 1)
         hasta = cfg.get("hasta", False)
         por_carta = cfg.get("por_carta", 1)
+        filtro = cfg.get("filtro")
+        minimo = cfg.get("minimo", 0)
         if (type(n) is not int or n < 1 or type(hasta) is not bool
-                or type(por_carta) is not int or por_carta < 1):
+                or type(por_carta) is not int or por_carta < 1
+                or type(minimo) is not int or minimo < 0
+                or (filtro is not None
+                    and (not isinstance(filtro, str) or not filtro))):
             raise GameError(
-                "reduccion_por_descarte exige n entero >= 1, hasta booleano "
-                "y por_carta entero >= 1: "
-                f"{cfg!r}")
-        return n, hasta, por_carta
+                "reduccion_por_descarte exige n entero >= 1, hasta booleano, "
+                "por_carta entero >= 1, minimo entero >= 0 y filtro "
+                f"registrado opcional: {cfg!r}")
+        return n, hasta, por_carta, filtro, minimo
 
     @staticmethod
-    def _config_reduccion_por_desterrar(cfg) -> "tuple[int, bool, str]":
+    def _config_reduccion_por_desterrar(cfg) -> "tuple[int, bool, str, bool]":
         """``(n, hasta, filtro)`` de ``reduccion_por_desterrar``.
 
         F4 edicion 168 (#2066 Huenchur): «Desterrar un Aliado Sacerdote de tu
@@ -11579,20 +12299,23 @@ class Game:
         """
         if not isinstance(cfg, dict):
             raise GameError(f"reduccion_por_desterrar no válido: {cfg!r}")
-        extra = set(cfg) - {"n", "hasta", "filtro"}
+        extra = set(cfg) - {"n", "hasta", "filtro", "de_en_juego"}
         if extra:
             raise GameError(
-                "reduccion_por_desterrar solo admite {n, hasta, filtro}: "
+                "reduccion_por_desterrar solo admite "
+                "{n, hasta, filtro, de_en_juego}: "
                 f"sobran {sorted(extra)}")
         n = cfg.get("n", 1)
         hasta = cfg.get("hasta", False)
         filtro = cfg.get("filtro")
+        de_en_juego = cfg.get("de_en_juego", False)
         if (type(n) is not int or n < 1 or type(hasta) is not bool
+                or type(de_en_juego) is not bool
                 or not isinstance(filtro, str) or not filtro):
             raise GameError(
-                "reduccion_por_desterrar exige n entero >= 1, hasta booleano "
-                f"y filtro registrado: {cfg!r}")
-        return n, hasta, filtro
+                "reduccion_por_desterrar exige n entero >= 1, hasta booleano, "
+                f"de_en_juego booleano y filtro registrado: {cfg!r}")
+        return n, hasta, filtro, de_en_juego
 
     @staticmethod
     def _config_reduccion_por_botar(cfg) -> "tuple[int, int]":
@@ -11794,22 +12517,172 @@ class Game:
             maximo = min(maximo, max_cartas)
         return maximo, minimo, por_carta
 
+    def _estado_reduccion_descarte(
+        self, c: CardInst, jugador: int, *,
+        coste: int | None = None,
+        objetivos: tuple[int, ...] = (),
+    ) -> dict | None:
+        """Evalúa la viabilidad y límites B1 de ``reduccion_por_descarte`` o
+        ``reduccion_por_desterrar``. PURA."""
+        from . import filtros as F
+        from .cards import puede_interactuar
+
+        entrada = self.habilidades.get(c.def_id) or {}
+        cfg_desterrar = entrada.get("reduccion_por_desterrar")
+        filtro = None
+        por_carta = 1
+        de_en_juego = False
+        minimo_cfg = 0
+        if cfg_desterrar:
+            accion = "desterrar"
+            n_max, hasta, filtro_nombre, de_en_juego = (
+                self._config_reduccion_por_desterrar(cfg_desterrar))
+            try:
+                filtro = F.filtro_por_nombre(filtro_nombre)
+            except KeyError:
+                raise GameError(
+                    "reduccion_por_desterrar: filtro desconocido "
+                    f"{filtro_nombre!r}") from None
+        else:
+            cfg = entrada.get("reduccion_por_descarte")
+            if not cfg:
+                return None
+            accion = "descartar"
+            n_max, hasta, por_carta, filtro_nombre, minimo_cfg = (
+                self._config_reduccion_por_descarte(cfg))
+            if filtro_nombre:
+                try:
+                    filtro = F.filtro_por_nombre(filtro_nombre)
+                except KeyError:
+                    raise GameError(
+                        "reduccion_por_descarte: filtro desconocido "
+                        f"{filtro_nombre!r}") from None
+        if self._exige_coste_impreso(c) or self.prohibe_reducir_costes(jugador)[0]:
+            # #174/#116 o coste impreso obligatorio: la reduccion no aplicaria
+            # y quemaria cartas sin descontar.
+            return None
+        p = self.state.jugadores[jugador]
+        if de_en_juego:
+            from . import continuas as _C
+
+            origen_candidatas = [
+                x for x in _C.cartas_en_juego_de(self, jugador)
+                if x.controller == jugador
+            ]
+        else:
+            origen_candidatas = list(p.mano)
+        candidatos = tuple(
+            x.uid for x in origen_candidatas
+            if x is not c and x.def_id >= 0 and puede_interactuar(x)
+            and (filtro is None or filtro(
+                self.state.definicion_efectiva(x),
+                F.Contexto(game=self, instancia=x))))
+        if not candidatos:
+            return None
+        # Auditoría 4b7af04 (semilla 159) + peajes de jugar (#1086/#1201): los
+        # peajes desde Mano (origen o tipo nombrado) se cobran DESPUÉS del
+        # descarte. Hay que reservar las cartas que necesitan (y el cupo 2076
+        # si el peaje destierra de Mano) para no ofrecer un descarte que deje
+        # la jugada impagable al reanudar.
+        reservadas = (
+            self._cartas_para_peaje_desde_zona(jugador, c.zona)
+            + self._cartas_para_peaje_jugar(jugador, c, Zone.MANO)
+        )
+        if reservadas and not de_en_juego:
+            otras_mano = sum(
+                1 for x in p.mano if x is not c and puede_interactuar(x)
+            )
+            sobrantes = otras_mano - reservadas
+            if sobrantes <= 0:
+                return None
+            if filtro is None:
+                candidatos = candidatos[:min(len(candidatos), sobrantes)]
+        else:
+            sobrantes = len(candidatos)
+        if coste is None:
+            coste = self.coste_efectivo(c, jugador=jugador, objetivos=objetivos)
+        coste_min_posible = self.coste_efectivo(
+            c, jugador=jugador, objetivos=objetivos,
+            reduccion_efecto=(n_max * por_carta, minimo_cfg),
+        )
+        margen = coste - coste_min_posible
+        if margen <= 0:
+            return None
+        limite = min(n_max, len(candidatos), sobrantes,
+                     (margen + por_carta - 1) // por_carta)
+        limite_2076 = self._limite_mano_2076(jugador)
+        if limite_2076 is not None:
+            rest_2076 = max(
+                0,
+                limite_2076 - p.cartas_mano_2076_este_turno
+                - self._cartas_para_peaje_jugar(
+                    jugador, c, Zone.MANO, solo_desterrar=True),
+            )
+            limite = min(limite, rest_2076)
+        if limite <= 0:
+            return None
+        opcional = (hasta or n_max == 1
+                    or bool(entrada.get("reduccion_por_destruir")))
+        if not opcional and limite < n_max:
+            return None
+        return {
+            "entrada": entrada,
+            "accion": accion,
+            "de_en_juego": de_en_juego,
+            "n_max": n_max,
+            "hasta": hasta,
+            "opcional": opcional,
+            "por_carta": por_carta,
+            "minimo_cfg": minimo_cfg,
+            "candidatos": candidatos,
+            "coste": coste,
+            "limite": limite,
+        }
+
+    def _reduccion_descarte_maxima(
+        self, inst: CardInst, jugador: int, *,
+        coste: int | None = None,
+        objetivos: tuple[int, ...] = (),
+    ) -> int:
+        """Máximo descuento B1 alcanzable ahora con ``reduccion_por_descarte``
+        o ``reduccion_por_desterrar``. PURA.
+        """
+        estado = self._estado_reduccion_descarte(
+            inst, jugador, coste=coste, objetivos=objetivos)
+        if not estado:
+            return 0
+        coste_base = estado["coste"]
+        cantidad = estado["limite"]
+        coste_red = self.coste_efectivo(
+            inst, jugador=jugador, objetivos=objetivos,
+            reduccion_efecto=(cantidad * estado["por_carta"],
+                              estado["minimo_cfg"]),
+        )
+        return max(0, coste_base - coste_red)
+
     def _coste_para_ofrecer(self, inst: CardInst, jugador: int, *,
                             objetivos=()) -> int:
-        """Coste con el que se OFRECE jugar: aplica el Botar máximo posible.
+        """Coste con el que se OFRECE jugar: aplica reducciones máximas posibles.
 
         La oferta debe ver lo que el jugador podría pagar tras decidir cuántas
-        cartas Botar; si solo se mirara el coste impreso, #121 no se ofrecería
-        con menos Oros de los que cuesta aunque pudiera abaratarse.
+        cartas Botar, Destruir, Descartar/Desterrar o Mostrar; si solo se
+        mirara el coste impreso, #121 o cartas con reduccion por descarte no
+        se ofrecerían con menos Oros de los que cuesta aunque pudieran
+        abaratarse.
         """
+        obj = tuple(objetivos or ())
         coste = self.coste_efectivo(
-            inst, jugador=jugador, objetivos=tuple(objetivos or ()))
+            inst, jugador=jugador, objetivos=obj)
         descuento, _minimo = self._reduccion_botar_maxima(inst, jugador)
         max_cartas, minimo_d, por_carta = self._reduccion_destruir_maxima(
             inst, jugador)
-        if max_cartas:
-            descuento += min(max_cartas * por_carta,
-                             max(0, coste - minimo_d))
+        desc_destruir = (
+            min(max_cartas * por_carta, max(0, coste - minimo_d))
+            if max_cartas else 0
+        )
+        desc_descarte = self._reduccion_descarte_maxima(
+            inst, jugador, coste=coste, objetivos=obj)
+        descuento += max(desc_destruir, desc_descarte)
         descuento += self._reduccion_mostrar_maxima(
             inst, jugador, max(0, coste - descuento))
         return max(0, coste - descuento)
@@ -11939,6 +12812,65 @@ class Game:
         )
         self.elecciones.append(pend)
         return {"estado": "pendiente_de_pago_extra", "movida": False,
+                "completado": False, "pendientes": [pend]}
+
+    def _ofrecer_reduccion_propia_variable(
+        self, jugador: int, c: CardInst, d,
+        *, sin_coste: bool, sin_pagar_coste_impreso: bool,
+        reentrada: dict, objetivos: tuple[int, ...] = (),
+    ) -> dict | None:
+        """Ofrece elegir cuánta reducción opcional (``coste_propio`` con
+        ``hasta: True``) aplicar al pagar la carta."""
+        from . import modcoste
+        from .elecciones import EleccionPendiente, TipoEleccion
+
+        if (sin_coste or sin_pagar_coste_impreso or self.elecciones
+                or self._exige_coste_impreso(c)
+                or self.prohibe_reducir_costes(jugador)[0]):
+            return None
+        max_red, min_suelo = modcoste.reduccion_opcional_propia(
+            self, c, jugador)
+        if max_red <= 0:
+            return None
+        coste_sin = self.coste_efectivo(
+            c, jugador=jugador, objetivos=objetivos,
+            reduccion_propia_elegida=0)
+        coste_sin += self._oro_de_modo_talisman(
+            c, reentrada.get("modo_talisman"))
+        tope_efectivo = min(max_red, max(0, coste_sin - min_suelo))
+        if tope_efectivo <= 0:
+            return None
+        filtro_oro = self._filtro_oro_para_jugar(d)
+        coste_impreso = d.coste_oro if type(d.coste_oro) is int else None
+        razas_carta = self._razas_oro_para_jugar(d)
+        opciones_validas: list[str] = []
+        for k in range(0, tope_efectivo + 1):
+            coste_k = self.coste_efectivo(
+                c, jugador=jugador, objetivos=objetivos,
+                reduccion_propia_elegida=k)
+            coste_k += self._oro_de_modo_talisman(
+                c, reentrada.get("modo_talisman"))
+            pagable, _m = self.estado_pago_oro(
+                jugador, coste_k, filtro_oro,
+                coste_impreso=coste_impreso, razas_carta=razas_carta)
+            if pagable:
+                opciones_validas.append(str(k))
+        if len(opciones_validas) <= 1:
+            return None
+        pend = EleccionPendiente(
+            clave=f"jugar_reduccion_propia:{c.uid}", jugador=jugador,
+            tipo=TipoEleccion.OPCION,
+            prompt=(f"elige cuánto reducir el coste de {d.nombre} "
+                    f"(0 a {tope_efectivo})"),
+            opciones=tuple(opciones_validas), parametro="opcion",
+            jugador_programa=jugador,
+            paso_pendiente={"op": "jugar_reduccion_propia_reanudar", "params": {
+                "jugador": jugador, "uid": c.uid,
+                "reentrada": dict(reentrada),
+                "opciones": list(opciones_validas)}},
+        )
+        self.elecciones.append(pend)
+        return {"estado": "pendiente_de_reduccion_propia", "movida": False,
                 "completado": False, "pendientes": [pend]}
 
     def _ofrecer_destruir_para_reducir(
@@ -12075,86 +13007,38 @@ class Game:
         disponibles, al tope declarado y al coste efectivo, y solo se ofrece
         hasta donde el pago sigue siendo legal.
         """
-        from . import filtros as F
-        from .cards import puede_interactuar
         from .elecciones import EleccionPendiente, TipoEleccion
 
         if sin_coste or sin_pagar_coste_impreso or self.elecciones:
             return None
-        entrada = self.habilidades.get(c.def_id) or {}
-        cfg_desterrar = entrada.get("reduccion_por_desterrar")
-        filtro = None
-        por_carta = 1
-        if cfg_desterrar:
-            accion = "desterrar"
-            n_max, hasta, filtro_nombre = (
-                self._config_reduccion_por_desterrar(cfg_desterrar))
-            try:
-                filtro = F.filtro_por_nombre(filtro_nombre)
-            except KeyError:
-                raise GameError(
-                    "reduccion_por_desterrar: filtro desconocido "
-                    f"{filtro_nombre!r}") from None
-        else:
-            cfg = entrada.get("reduccion_por_descarte")
-            if not cfg:
-                return None
-            accion = "descartar"
-            n_max, hasta, por_carta = self._config_reduccion_por_descarte(cfg)
-        if self.prohibe_reducir_costes(jugador)[0]:
-            # #174/#116: si reducir esta prohibido, el descarte no abarataria
-            # nada y quemaria cartas como coste.
+        estado = self._estado_reduccion_descarte(
+            c, jugador, objetivos=objetivos)
+        if not estado:
             return None
-        p = self.state.jugadores[jugador]
-        candidatos = tuple(
-            x.uid for x in p.mano
-            if x is not c and puede_interactuar(x)
-            and (filtro is None or filtro(
-                self.state.definicion_efectiva(x),
-                F.Contexto(game=self, instancia=x))))
-        if not candidatos:
-            return None
-        # Auditor?a 4b7af04 (semilla 159) + peajes de jugar (#1086/#1201): los
-        # peajes desde Mano (origen o tipo nombrado) se cobran DESPU?S del
-        # descarte. Hay que reservar las cartas que necesitan (y el cupo 2076
-        # si el peaje destierra de Mano) para no ofrecer un descarte que deje
-        # la jugada impagable al reanudar.
-        reservadas = (
-            self._cartas_para_peaje_desde_zona(jugador, c.zona)
-            + self._cartas_para_peaje_jugar(jugador, c, Zone.MANO)
-        )
-        if reservadas:
-            otras_mano = sum(
-                1 for x in p.mano if x is not c and puede_interactuar(x)
-            )
-            sobrantes = otras_mano - reservadas
-            if sobrantes <= 0:
-                return None
-            if filtro is None:
-                candidatos = candidatos[:min(len(candidatos), sobrantes)]
-        else:
-            sobrantes = len(candidatos)
-        coste = self.coste_efectivo(c, jugador=jugador, objetivos=objetivos)
-        if coste <= 0:
-            return None
-        limite = min(n_max, len(candidatos), sobrantes,
-                     (coste + por_carta - 1) // por_carta)
-        limite_2076 = self._limite_mano_2076(jugador)
-        if limite_2076 is not None:
-            rest_2076 = max(
-                0,
-                limite_2076 - p.cartas_mano_2076_este_turno
-                - self._cartas_para_peaje_jugar(
-                    jugador, c, Zone.MANO, solo_desterrar=True),
-            )
-            limite = min(limite, rest_2076)
-        if limite <= 0:
-            return None
+        entrada = estado["entrada"]
+        accion = estado["accion"]
+        de_en_juego = estado["de_en_juego"]
+        n_max = estado["n_max"]
+        hasta = estado["hasta"]
+        opcional = estado["opcional"]
+        por_carta = estado["por_carta"]
+        minimo_cfg = estado["minimo_cfg"]
+        candidatos = estado["candidatos"]
+        limite = estado["limite"]
+        filtro_oro = self._filtro_oro_para_jugar(d)
+        coste_impreso = d.coste_oro if type(d.coste_oro) is int else None
+        razas_carta = self._razas_oro_para_jugar(d)
         maximo = 0
         minimo = 0
         for cantidad in range(limite, 0, -1):
-            descuento = min(cantidad * por_carta, coste)
-            pagable, _motivo = self.estado_pago_oro(jugador, coste - descuento)
+            coste_con_desc = self.coste_efectivo(
+                c, jugador=jugador, objetivos=objetivos,
+                reduccion_efecto=(cantidad * por_carta, minimo_cfg),
+            )
+            pagable, _motivo = self.estado_pago_oro(
+                jugador, coste_con_desc, filtro_oro,
+                coste_impreso=coste_impreso, razas_carta=razas_carta,
+            )
             if pagable:
                 maximo = cantidad
                 break
@@ -12163,8 +13047,6 @@ class Game:
         # #2047 El Cuero: si la carta tambien declara `reduccion_por_destruir`,
         # el descarte es UNA de las dos vias alternativas y debe poder
         # declinarse (0 cartas) para dejar paso a Destruir.
-        opcional = (hasta or n_max == 1
-                    or bool(entrada.get("reduccion_por_destruir")))
         if opcional:
             # «Descarta hasta dos cartas» (0..n) y la forma historica de una
             # sola carta (`{"n": 1}`, #200/#068): el descarte es opcional.
@@ -12174,9 +13056,14 @@ class Game:
                 minimo = 0
             else:
                 for cantidad in range(0, maximo + 1):
-                    descuento = min(cantidad * por_carta, coste)
+                    coste_con_desc = self.coste_efectivo(
+                        c, jugador=jugador, objetivos=objetivos,
+                        reduccion_efecto=(cantidad * por_carta, minimo_cfg),
+                    )
                     pagable, _motivo = self.estado_pago_oro(
-                        jugador, coste - descuento)
+                        jugador, coste_con_desc, filtro_oro,
+                        coste_impreso=coste_impreso, razas_carta=razas_carta,
+                    )
                     if pagable:
                         minimo = cantidad
                         break
@@ -12187,14 +13074,15 @@ class Game:
                 return None
             minimo = maximo = n_max
         verbo = "desterrar" if accion == "desterrar" else "descartar"
+        lugar = "en juego" if de_en_juego else "de tu mano"
         if n_max == 1 and por_carta == 1:
-            prompt = (f"puedes {verbo} una carta de tu mano para reducir "
+            prompt = (f"puedes {verbo} una carta {lugar} para reducir "
                       "el coste en 1 Oro")
         elif n_max == 1:
-            prompt = (f"puedes {verbo} una carta de tu mano para reducir "
+            prompt = (f"puedes {verbo} una carta {lugar} para reducir "
                       f"el coste en {por_carta} Oros")
         else:
-            prompt = (f"puedes {verbo} hasta {maximo} carta(s) de tu mano "
+            prompt = (f"puedes {verbo} hasta {maximo} carta(s) {lugar} "
                       f"para reducir el coste en {por_carta} Oro por carta")
         pend = EleccionPendiente(
             clave=f"jugar_descarte:{c.uid}", jugador=jugador,
@@ -12207,7 +13095,8 @@ class Game:
                 "reentrada": dict(reentrada), "n": n_max,
                 "hasta": hasta, "opcional": opcional,
                 "por_carta": por_carta,
-                "accion": accion}},
+                "accion": accion,
+                "zona": "en_juego" if de_en_juego else "mano"}},
             jugador_programa=jugador,
         )
         self.elecciones.append(pend)
@@ -12243,6 +13132,12 @@ class Game:
         if self.prohibe_reducir_costes(jugador)[0]:
             return None
         norm = self._config_reduccion_por_mostrar(cfg)
+        condicion = norm["condicion"]
+        if condicion is not None:
+            from . import condiciones as COND
+
+            if not COND.evaluar(self, jugador, condicion, fuente=c):
+                return None
         filtro = norm["filtro"]
         tipo = norm["tipo"]
         motivo = norm["motivo"]
@@ -12277,10 +13172,11 @@ class Game:
             pool.extend(p.cementerio)
         candidatos = tuple(x.uid for x in pool
                            if puede_interactuar(x) and _cumple(x))
+        minimo_cfg = norm["minimo"]
         coste = self.coste_efectivo(c, jugador=jugador, objetivos=objetivos)
-        if not candidatos or coste <= 1:
-            # El suelo de esta reducción es 1: mostrar más allá de lo que
-            # falta no abarata nada y quemaría información sin contrapartida.
+        if not candidatos or coste <= minimo_cfg:
+            # Mostrar más allá del suelo no abarata nada y quemaría
+            # información sin contrapartida.
             return None
         filtro_oro = self._filtro_oro_para_jugar(d)
         coste_impreso = d.coste_oro if type(d.coste_oro) is int else None
@@ -12291,7 +13187,7 @@ class Game:
                 return None
             desc_real = min(
                 (descuento_cfg if descuento_cfg is not None else n_exacto),
-                coste - 1,
+                coste - minimo_cfg,
             )
             pagable_red, _ = self.estado_pago_oro(
                 jugador, coste - desc_real, filtro_oro,
@@ -12311,7 +13207,7 @@ class Game:
                 f"reducir el coste en {desc_real} Oro(s)"
             )
         else:
-            limite = min(len(candidatos), coste - 1)
+            limite = min(len(candidatos), coste - minimo_cfg)
             maximo = 0
             for descuento in range(limite, 0, -1):
                 pagable, _motivo = self.estado_pago_oro(
@@ -12357,6 +13253,7 @@ class Game:
 
     def puede_entrar_en_juego(
         self, inst: CardInst, jugador: int, *, via: str = "poner",
+        tipo_destino: "CardType | None" = None,
     ) -> tuple[bool, str]:
         """¿Los `limites` propios de la carta permiten ponerla/jugarla ahora?
 
@@ -12364,6 +13261,31 @@ class Game:
         `jugar_por_turno`) o `poner` (cualquier entrada en juego: efecto, Oro
         de turno...). Los limites se comparan por nombre (Glosario «Copia»).
         """
+        st = self.state
+        if not inst.zona.en_juego:
+            tipo_eff = (tipo_destino if tipo_destino is not None
+                        else st.tipo_efectivo(inst))
+            if tipo_eff not in (CardType.ORO, CardType.TALISMAN):
+                for lim in st.limites_entradas_no_oro:
+                    hasta = lim.get("hasta_turno")
+                    if hasta is not None and st.turno >= int(hasta):
+                        continue
+                    base = (int(lim.get("base", 0))
+                            if lim.get("turno_base") == st.turno else 0)
+                    entradas = st.entradas_no_oro_por_turno.get(st.turno, 0)
+                    if entradas - base >= int(lim.get("n", 0)):
+                        return False, "limite temporal de entradas no Oro alcanzado"
+                from .continuas import restricciones_sobre_jugador
+                for r in restricciones_sobre_jugador(
+                        self, jugador, "poner_en_juego_no_oro"):
+                    tope = (r.max_por_turno
+                            if r.max_por_turno is not None else r.n)
+                    if tope is None:
+                        continue
+                    entradas_j = st.entradas_no_oro_por_jugador_turno.get(
+                        (st.turno, jugador), 0)
+                    if entradas_j >= int(tope):
+                        return False, "limite continuo de entradas no Oro por turno alcanzado"
         limites = self._limites_copia_de(inst.def_id)
         if not limites:
             return True, ""
@@ -12388,6 +13310,34 @@ class Game:
                     return False, "ya controlas el máximo de copias"
         return True, ""
 
+    def limite_oro_por_turno(
+        self, jugador: int, accion: str,
+    ) -> tuple[bool, "CardInst | None"]:
+        """¿Una carta en juego limita a UNA acción de Oro por turno? PURA.
+
+        ``accion``: ``"generar"`` o ``"agrupar"``. La restricción es del
+        controlador de la fuente y cuenta acciones de ESE turno.
+        """
+        from .continuas import cartas_en_juego_de
+
+        if accion not in ("generar", "agrupar"):
+            return False, None
+        for inst in cartas_en_juego_de(self, jugador):
+            entrada = self.habilidades.get(inst.def_id) or {}
+            if not entrada.get("limite_oro_por_turno"):
+                continue
+            usadas = self.state.acciones_oro_turno.get(
+                (self.state.turno, jugador, accion), 0)
+            if usadas >= 1:
+                return True, inst
+        return False, None
+
+    def registrar_accion_oro(self, jugador: int, accion: str) -> None:
+        """Anota una acción de Oro por efecto para el límite por turno."""
+        clave = (self.state.turno, jugador, accion)
+        self.state.acciones_oro_turno[clave] = (
+            self.state.acciones_oro_turno.get(clave, 0) + 1)
+
     def _etiqueta_tarea_entrada(self, tarea: dict) -> str:
         fuente = tarea["instancia"]
         contexto = tarea["evento_entrada"] or {}
@@ -12398,10 +13348,31 @@ class Game:
             f"· {tarea['disparador'].clave} · entrada {entradas}"
         )
 
-    def _usos_disparador_en_copia(self, identidad: int, clave: str) -> int:
-        """Veces que la copia ``identidad`` uso ``clave`` en el turno actual."""
+    @staticmethod
+    def _clave_limite_disparador(params: dict | None, clave: str) -> str:
+        """Clave efectiva del contador por copia (``grupo_limite`` si se declara)."""
+        grupo = params.get("grupo_limite") if isinstance(params, dict) else None
+        return str(grupo).strip() if isinstance(grupo, str) and grupo.strip() else clave
+
+    def _grupo_limite_de_clave(self, inst: CardInst | None, clave: str) -> str | None:
+        """Busca ``grupo_limite`` declarado para ``clave`` en la carta ``inst``."""
+        if inst is None:
+            return None
+        entrada = self.habilidades.get(inst.def_id) or {}
+        for paso in entrada.get("programa") or ():
+            if isinstance(paso, dict) and paso.get("clave") == clave:
+                g = paso.get("grupo_limite")
+                if isinstance(g, str) and g.strip():
+                    return g.strip()
+        return None
+
+    def _usos_disparador_en_copia(
+        self, identidad: int, clave: str, *, grupo: str | None = None,
+    ) -> int:
+        """Veces que la copia ``identidad`` uso ``clave`` (o ``grupo``) en el turno actual."""
+        clave_ef = grupo.strip() if isinstance(grupo, str) and grupo.strip() else clave
         return self._usos_disparadores_por_copia.get(
-            (identidad, clave, self.state.turno), 0,
+            (identidad, clave_ef, self.state.turno), 0,
         )
 
     def _disparador_ya_usado_en_copia(
@@ -12442,6 +13413,7 @@ class Game:
 
     def _marcar_disparador_usado_en_copia(
         self, inst: CardInst, clave: str, identidad: int,
+        *, grupo: str | None = None,
     ) -> None:
         """Compromete el limite de la copia capturada y solo refleja si vive."""
         turno = self.state.turno
@@ -12449,11 +13421,14 @@ class Game:
             self._usos_disparadores_por_copia.clear()
             self._copias_que_usaron.clear()
             self._turno_usos_disparadores = turno
-        llave = (identidad, clave, turno)
+        if grupo is None:
+            grupo = self._grupo_limite_de_clave(inst, clave)
+        clave_ef = grupo.strip() if isinstance(grupo, str) and grupo.strip() else clave
+        llave = (identidad, clave_ef, turno)
         # CP-063: contador por copia fisica. Si otra copia de la misma carta ya
         # uso esta habilidad en el turno, un contador por nombre habria
         # bloqueado a esta; el motor la deja usarla (ECL-011 P3).
-        llave_def = (inst.def_id, clave, turno)
+        llave_def = (inst.def_id, clave_ef, turno)
         previas = self._copias_que_usaron.setdefault(llave_def, set())
         if previas and identidad not in previas:
             self.state.log.registrar_criterio_provisional_aplicado(
@@ -12468,7 +13443,7 @@ class Game:
         # Mantener compatibilidad con las consultas históricas mientras la
         # instancia actual siga representando la copia que disparó.
         if inst.identidad_copia == identidad:
-            self.marcar_habilidad_usada(inst, clave)
+            self.marcar_habilidad_usada(inst, clave_ef)
 
     def _tarea_disparador_legal(self, tarea: dict) -> tuple[bool, str]:
         """Consulta si la tarea puede declararse/iniciar ahora, sin mutar.
@@ -12499,9 +13474,12 @@ class Game:
         limite = self._limite_disparador(disparador.params)
         if limite is not None:
             identidad = tarea["identidad"]
+            grupo_lim = disparador.params.get("grupo_limite")
+            clave_lim = self._clave_limite_disparador(
+                disparador.params, disparador.clave)
             if (type(identidad) is int
                     and self._usos_disparador_en_copia(
-                        identidad, disparador.clave,
+                        identidad, disparador.clave, grupo=grupo_lim,
                     ) >= limite):
                 return (
                     False,
@@ -12509,9 +13487,23 @@ class Game:
                     "uso",
                 )
             if limite == 1 and fuente.identidad_copia == identidad:
-                uso = fuente.habilidades_usadas.get(disparador.clave)
+                uso = fuente.habilidades_usadas.get(clave_lim)
                 if uso is not None and uso[0] == self.state.turno:
                     return False, "la habilidad ya se utilizó este turno", "uso"
+        lim_nom = disparador.params.get("limite_por_nombre")
+        if lim_nom:
+            tope_nom = 1 if lim_nom is True else int(lim_nom)
+            llave_nom = (controlador,
+                         self.state.nombre_de(fuente).strip().casefold(),
+                         disparador.clave)
+            prev_nom = self._usos_por_nombre.get(llave_nom)
+            if (prev_nom is not None and prev_nom[0] == self.state.turno
+                    and prev_nom[1] >= tope_nom):
+                return (
+                    False,
+                    "ya se utilizó esta habilidad de una carta con ese nombre este turno",
+                    "uso",
+                )
 
         for condicion in disparador.params.get("condiciones", ()):
             from . import condiciones as COND
@@ -12657,7 +13649,8 @@ class Game:
 
             # Un coste con alternativas de cartas usa una elección CARTAS
             # privada; no elige la primera candidata ni consume al abrirla.
-            if (coste.accion in ("descartar", "barajar", "desterrar", "destruir")
+            if (coste.accion in ("descartar", "barajar", "desterrar",
+                                 "destruir", "mostrar")
                     and not coste.fuente_propia and coste.n > 0
                     and coste.seleccion is None):
                 candidatas = candidatas_de_coste(
@@ -12689,12 +13682,13 @@ class Game:
                                         oro=params.get("_seleccion_oro_virtual"),
                                         fuente_uid=params.get("fuente_uid"),
                                         clave=params.get("clave_disparador"),
-                                        estado_pago=contexto_pago):
+                                        estado_pago=contexto_pago,
+                                        accion_coste=coste.accion):
                         elegidas = tuple(p.eleccion_uids)
                         if len(elegidas) != coste.n:
                             return {"errores": {
                                 "coste_disparador":
-                                "selección incompleta del coste de Descartar"
+                                f"selección incompleta del coste de {accion_coste}"
                             }}
                         for uid in elegidas:
                             esperada = refs.get(uid)
@@ -13174,6 +14168,15 @@ class Game:
                     **resultado,
                 })
                 nuevas = [p for p in self.elecciones if id(p) not in antes]
+                # La eleccion nace DENTRO de la jugada que disparo el evento. El
+                # `aplicar` exterior (la jugada del rival) la adoptaria con SU
+                # jugador si `jugador_programa` sigue a None, y la rama elegida
+                # se resolveria a cargo del jugador equivocado. La disparada ya
+                # tiene fijado su controlador: se hereda aqui.
+                for pendiente in nuevas:
+                    if getattr(pendiente, "jugador_programa", None) is None:
+                        pendiente.jugador_programa = captura.get(
+                            "controlador_programa", captura["controlador"])
                 errores = self._errores_anidados_entrada(resultado)
                 abortar = _resultado_contiene_aborto(resultado)
                 # CP-022: una tarea ETB ya capturada conserva su fuente/copia
@@ -13326,10 +14329,15 @@ class Game:
         tareas: list[dict] = []
         for inst in instancias:
             controlador = inst.jugador_de_juego
+            if type(controlador) is not int and not inst.zona.en_juego:
+                # Disparador declarado desde una zona fuera de juego
+                # (`desde_zonas`): lo controla su dueño.
+                controlador = inst.owner
             if type(controlador) is not int:
                 continue
-            if evento in ("buscar", "dano_aliado", "habilidad_arma1_resuelta",
-                          "robo"):
+            if (evento in ("buscar", "dano_aliado", "habilidad_arma1_resuelta",
+                           "robo", "antes_mover_cementerio")
+                    or not inst.zona.en_juego):
                 # `buscar` (F4 lote 105), `dano_aliado` (F5 lote 130) y
                 # `habilidad_arma1_resuelta` (F5 lote 135) son observadores que
                 # pueden declararse desde una carta que no paso por el registro:
@@ -13341,11 +14349,13 @@ class Game:
             for disparador in disparadores:
                 if disparador.evento != evento:
                     continue
-                if (evento == "habilidad_arma1_resuelta"
-                        and not inst.zona.en_juego):
+                if (evento in ("habilidad_arma1_resuelta",
+                               "antes_mover_cementerio")
+                        and (not inst.zona.en_juego
+                             or disparador.params.get("desde_zonas"))):
                     desde = [str(z).casefold() for z in
                              (disparador.params.get("desde_zonas") or ())]
-                    if inst.zona.value.casefold() not in desde:
+                    if desde and inst.zona.value.casefold() not in desde:
                         continue
                 if hecho is not None:
                     cuando = disparador.params.get("cuando")
@@ -13535,6 +14545,143 @@ class Game:
                 contexto, 0, None, 0, verbo="carta_a_cementerio",
             ))
 
+    def registrar_cartas_mostradas(
+        self, reveladas: Sequence[int], jugador_efecto: int,
+        fuente: CardInst | None = None,
+    ) -> None:
+        """Encola cartas reveladas por ``mostrar`` que declaran ``carta_mostrada``."""
+        from .marcos import MarcoHabilidad, MarcoJugada
+
+        from . import filtros as _F_most
+
+        st = self.state
+        tipo_fuente: str | None = None
+        fuente_uid: int | None = None
+        f_inst: CardInst | None = None
+        if fuente is not None:
+            f_inst = fuente
+            fuente_uid = fuente.uid
+            tipo_fuente = self._tipo_normalizado(st.tipo_efectivo(fuente).value)
+        elif self.en_curso:
+            marco = self.en_curso[-1]
+            if isinstance(marco, MarcoHabilidad):
+                fuente_uid = marco.fuente
+                f_inst = self._buscar_instancia(marco.fuente)
+                if marco.tipo_fuente is not None:
+                    tipo_fuente = self._tipo_normalizado(marco.tipo_fuente.value)
+                elif f_inst is not None:
+                    tipo_fuente = self._tipo_normalizado(
+                        st.tipo_efectivo(f_inst).value)
+            elif isinstance(marco, MarcoJugada):
+                fuente_uid = marco.uid
+                f_inst = self._buscar_instancia(marco.uid)
+                if f_inst is not None:
+                    tipo_fuente = self._tipo_normalizado(
+                        st.tipo_efectivo(f_inst).value)
+        razas_fuente: tuple[str, ...] = ()
+        if f_inst is not None:
+            try:
+                razas_fuente = tuple(
+                    r.casefold()
+                    for r in _F_most.razas_de(st.definicion_efectiva(f_inst))
+                )
+            except Exception:
+                razas_fuente = ()
+        for uid in reveladas:
+            inst = self._buscar_instancia(uid)
+            if inst is None:
+                continue
+            if any(d.evento == "carta_mostrada"
+                   for d in self._disparadores_de(inst)):
+                self._mostradas_pendientes.append({
+                    "uid": inst.uid,
+                    "identidad": st.identidad_copia(inst),
+                    "dueno": inst.owner,
+                    "jugador_efecto": jugador_efecto,
+                    "tipo_fuente": tipo_fuente,
+                    "razas_fuente": razas_fuente,
+                    "fuente_uid": fuente_uid,
+                })
+
+    def despachar_mostradas_pendientes(self) -> dict:
+        """Despacha disparadas ``carta_mostrada`` al terminar el efecto que reveló."""
+        from . import continuas as C
+
+        if not self._mostradas_pendientes or self.state.ganador is not None:
+            self._mostradas_pendientes.clear()
+            return {"disparadores": []}
+        items = list(self._mostradas_pendientes)
+        self._mostradas_pendientes.clear()
+        st = self.state
+        tareas: list[dict] = []
+        for item in items:
+            inst = self._buscar_instancia(item["uid"])
+            if inst is None:
+                continue
+            controlador = (inst.jugador_de_juego
+                           if inst.zona.en_juego and inst.jugador_de_juego is not None
+                           else inst.owner)
+            for d in self._disparadores_de(inst):
+                if d.evento != "carta_mostrada":
+                    continue
+                desde = [str(z).casefold() for z in
+                         (d.params.get("desde_zonas") or ())]
+                if desde and inst.zona.value.casefold() not in desde:
+                    continue
+                cuando = d.params.get("cuando") or {}
+                tf_req = cuando.get("tipo_fuente")
+                if tf_req is not None:
+                    req_list = ([self._tipo_normalizado(str(x)) for x in tf_req]
+                                if isinstance(tf_req, (list, tuple))
+                                else [self._tipo_normalizado(str(tf_req))])
+                    if item.get("tipo_fuente") not in req_list:
+                        continue
+                rf_req = cuando.get("raza_fuente")
+                if rf_req is not None:
+                    req_razas = ([str(x).strip().casefold() for x in rf_req]
+                                 if isinstance(rf_req, (list, tuple))
+                                 else [str(rf_req).strip().casefold()])
+                    razas_item = item.get("razas_fuente") or ()
+                    if not any(r in razas_item for r in req_razas):
+                        continue
+                puede, motivo = C.puede_disparar_habilidades(
+                    self, inst, "carta_mostrada")
+                if not puede:
+                    continue
+                tareas.append({
+                    "token": -(len(tareas) + 1),
+                    "instancia": inst, "uid": inst.uid,
+                    "identidad": st.identidad_copia(inst),
+                    "controlador": controlador,
+                    "controlador_programa": controlador,
+                    "dueno": inst.owner,
+                    "disparador": d, "evento": "carta_mostrada",
+                    "evento_entrada": None,
+                    "uids_evento": (inst.uid,),
+                    "puede": True, "motivo": "",
+                    "opcional": bool(d.opcional),
+                    "sin_cabecera": True,
+                })
+        if not tareas:
+            return {"disparadores": []}
+        activo = st.turno_de
+        if type(activo) is not int or not 0 <= activo < len(st.jugadores):
+            raise GameError(
+                f"jugador de turno invalido en carta_mostrada: {activo!r}")
+        contexto = {
+            "tareas": tuple(tareas),
+            "bloques": tuple(
+                (jugador, tuple(t["token"] for t in tareas
+                                if t["controlador"] == jugador))
+                for jugador in (activo, st.rival(activo))
+            ),
+            "activo": activo, "resultados": [],
+        }
+        return self._aplanar_errores_salida(
+            self._continuar_disparadores_entrada(
+                contexto, 0, None, 0, verbo="carta_mostrada",
+            ))
+
     def disparar_observadores_busqueda(
         self, *, jugador: int | None = None, es_aliado: bool | None = None,
     ) -> dict:
@@ -13576,6 +14723,38 @@ class Game:
         }
         return self.disparar_evento_lote("buscar", instancias, hecho=hecho)
 
+    def disparar_observadores_antes_mover_cementerio(
+        self, *, jugador: int, accion: str,
+    ) -> dict:
+        """Hook sincrono previo a Barajar o Desterrar cartas del Cementerio.
+        Despacha observadores declarados en ``Zone.CEMENTERIO`` antes de que
+        se ejecute el movimiento.
+        """
+        if self.state.ganador is not None:
+            return {"disparadores": [], "partida_terminada": True}
+        instancias = [
+            inst for j in self.state.jugadores
+            for inst in j.zona(Zone.CEMENTERIO)
+            if any(
+                d.evento == "antes_mover_cementerio"
+                and (not d.params.get("desde_zonas")
+                     or inst.zona.value.casefold() in {
+                         str(z).casefold()
+                         for z in d.params.get("desde_zonas", ())
+                     })
+                for d in self._disparadores_de(inst)
+            )
+        ]
+        if not instancias:
+            return {"disparadores": []}
+        causa = "barajada" if accion == "barajar" else "desterrada"
+        hecho = {
+            "causa": causa,
+            "jugador_abs": jugador,
+        }
+        return self.disparar_evento_lote(
+            "antes_mover_cementerio", instancias, hecho=hecho)
+
     def disparar_observadores_dano_aliado(self, jugador: int) -> dict:
         """«Cuando uno de tus Aliados haga dano» (#1064 Urias).
 
@@ -13605,6 +14784,36 @@ class Game:
             return {"disparadores": []}
         hecho = {"tipo": "aliado", "jugador_abs": jugador}
         return self.disparar_evento_lote("dano_aliado", instancias, hecho=hecho)
+
+    def disparar_observadores_gana_fuerza(
+        self, jugador: int, carta: int | None = None,
+        fuente: "CardInst | None" = None,
+    ) -> dict:
+        """«Cuando un Aliado que controles gane Fuerza» (observador global).
+
+        ``jugador`` es el CONTROLADOR del Aliado que gano la Fuerza; ``carta``
+        es esa copia y ``fuente`` la carta cuyo efecto la modifico. Viajan en
+        ``hecho``/``parametros_extra`` para que el observador pueda filtrar por
+        la fuente («que no sea X») y aplicar el efecto a ESA misma copia. Solo
+        se despacha por ganancias causadas por el efecto de una carta (auras
+        continuas no pasan por ``modificar_fuerza``).
+        """
+        if self.state.ganador is not None:
+            return {"disparadores": [], "partida_terminada": True}
+        if not self._defs_con_disparador_gana_fuerza:
+            return {"disparadores": []}
+        instancias = [
+            inst for inst in self._cartas_con_disparador("gana_fuerza")
+            if inst.def_id in self._defs_con_disparador_gana_fuerza
+        ]
+        if not instancias:
+            return {"disparadores": []}
+        hecho = {"tipo": "aliado", "jugador_abs": jugador}
+        if fuente is not None:
+            hecho["fuente_nombre"] = self.state.nombre_de(fuente)
+        extra = ({"carta_evento": carta} if type(carta) is int else None)
+        return self.disparar_evento_lote(
+            "gana_fuerza", instancias, hecho=hecho, parametros_extra=extra)
 
     def disparar_observadores_robo(
         self, jugador: int, n: int, fuente: "CardInst | None" = None,
@@ -13730,7 +14939,9 @@ class Game:
                     "errores": {}}
         return None
 
-    def disparar_oro_pagado(self, inst: CardInst) -> dict:
+    def disparar_oro_pagado(
+        self, inst: CardInst, carta_jugada: int | None = None,
+    ) -> dict:
         """«Cuando lo pagues»: una carta Oro que acaba de pagar un coste.
 
         F4 oleada 3 / D.COSTE (#074 Caos). El evento ``pago_oro`` se despacha
@@ -13748,7 +14959,68 @@ class Game:
             return {"disparadores": [], "partida_terminada": True}
         if inst is None or not inst.zona.en_juego:
             return {"disparadores": []}
-        return self.disparar_evento_lote("pago_oro", (inst,))
+        hecho = None
+        extra = None
+        if type(carta_jugada) is int:
+            jugada = self._buscar_instancia(carta_jugada)
+            if jugada is not None:
+                d = self.db.get(jugada.def_id)
+                hecho = {
+                    "tipo": self._tipo_normalizado(
+                        self.state.tipo_efectivo(jugada).value),
+                    "jugador_abs": (jugada.jugador_de_juego
+                                    if jugada.jugador_de_juego is not None
+                                    else jugada.owner),
+                    "coste": (d.coste_oro
+                              if d is not None and type(d.coste_oro) is int
+                              else None),
+                }
+                extra = {"carta_jugada": carta_jugada}
+        return self.disparar_evento_lote(
+            "pago_oro", (inst,), hecho=hecho, parametros_extra=extra)
+
+    def disparar_habilidad_usada(self, inst: CardInst, jugador: int) -> dict:
+        """«Cuando tu oponente utilice su habilidad» (observador global).
+
+        Se despacha al activar una habilidad; ``hecho`` lleva el tipo de la
+        carta que la usó y su controlador. Solo alcanza a las cartas EN JUEGO
+        con un disparador ``habilidad_usada``.
+        """
+        if self.state.ganador is not None:
+            return {"disparadores": []}
+        observers = [o for o in self._cartas_con_disparador("habilidad_usada")
+                     if o.zona.en_juego]
+        if not observers:
+            return {"disparadores": []}
+        hecho = {
+            "tipo": self._tipo_normalizado(self.state.tipo_efectivo(inst).value),
+            "jugador_abs": jugador,
+        }
+        return self.disparar_evento_lote(
+            "habilidad_usada", observers, hecho=hecho)
+
+    def disparar_destierro_por_aliado(
+        self, fuente: CardInst, jugador: int, uids: Sequence[int],
+    ) -> dict:
+        """«Cuando Destierres cartas por la habilidad de un Aliado».
+
+        Observador GLOBAL: se despacha desde ``desterrar_varias`` cuando la
+        fuente del destierro es un Aliado. Alcanza a cualquier carta con un
+        disparador ``destierro_por_aliado`` (incluidas las que lo declaran
+        desde la Mano con ``desde_zonas``).
+        """
+        if self.state.ganador is not None or not uids:
+            return {"disparadores": []}
+        observers = self._cartas_con_disparador("destierro_por_aliado")
+        if not observers:
+            return {"disparadores": []}
+        hecho = {
+            "tipo": self._tipo_normalizado(self.state.tipo_efectivo(fuente).value),
+            "jugador_abs": jugador,
+            "cartas": tuple(uids),
+        }
+        return self.disparar_evento_lote(
+            "destierro_por_aliado", observers, hecho=hecho)
 
     def _con_armas(self, instancias: Sequence[CardInst]) -> list[CardInst]:
         """Las cartas dadas mas sus Armas (D.COMBATE: «el portador ataca /
@@ -13909,6 +15181,18 @@ class Game:
                          or str(tipo_requerido).strip().casefold()
                          != fuente_tipo.casefold())):
                 continue
+            raza_requerida = params_disparador.get("requiere_fuente_raza")
+            if raza_requerida is not None:
+                if origen == "exceso_mano" or fuente_def_id is None:
+                    continue
+                from . import filtros as _F
+                try:
+                    _def = st.db.get(fuente_def_id)
+                except KeyError:
+                    continue
+                if str(raza_requerida).strip().casefold() not in {
+                        r.casefold() for r in _F.razas_de(_def)}:
+                    continue
             # F5 (#1234): ?Descartada por un efecto OPONENTE?. Se compara el
             # controlador de la carta causal con el dueno de la copia.
             req_fuente = params_disparador.get(
@@ -13926,6 +15210,8 @@ class Game:
                         or (clave_fuente == "propio"
                             and fuente_controlador != dueno)):
                     continue
+            if params_disparador.get("requiere_solo_efecto") and origen != "efecto":
+                continue
 
             # D.LIMITE: «una vez por turno» / «N veces por turno» del observador,
             # ligado a la copia capturada al producirse el descarte.
@@ -13933,7 +15219,8 @@ class Game:
             identidad = tarea.get("identidad")
             if (limite is not None and type(identidad) is int
                     and self._usos_disparador_en_copia(
-                        identidad, tarea["clave"]) >= limite):
+                        identidad, tarea["clave"],
+                        grupo=params_disparador.get("grupo_limite")) >= limite):
                 st.log.add(
                     "descarte_limite", controlador, carta=inst.uid,
                     clave=tarea["clave"], limite=limite,
@@ -14028,28 +15315,66 @@ class Game:
         st = self.state
         if st.ganador is not None:
             return {}
+        from . import movimientos as MV
+
+        tipo = self._tipo_normalizado(self.state.tipo_efectivo(inst).value)
+        hecho = {"tipo": tipo, "jugador_abs": controlador_previo}
+        observadores: dict[int, CardInst] = {inst.uid: inst}
+        for obs in self._cartas_con_disparador("afectado"):
+            if obs.zona.en_juego:
+                observadores.setdefault(obs.uid, obs)
         tareas: list[dict] = []
-        for d in self._disparadores_de(inst):
-            if d.evento != "afectado":
-                continue
-            identidad = st.identidad_copia(inst)
-            puede, motivo = C.puede_disparar_habilidades(
-                self, inst, "afectado")
-            if not puede:
-                st.log.add("afectado_dispara", controlador_previo,
-                           carta=inst.uid, nombre=st.nombre_de(inst),
-                           habilidad=d.clave, suprimida=True, motivo=motivo)
-                continue
-            tareas.append({
-                "token": -(len(tareas) + 1),
-                "instancia": inst, "uid": inst.uid,
-                "identidad": identidad,
-                "controlador": controlador_previo,
-                "disparador": d, "evento": "afectado",
-                "evento_entrada": None, "uids_evento": (inst.uid,),
-                "puede": True, "motivo": "",
-                "opcional": bool(d.opcional),
-            })
+        for observador in observadores.values():
+            for d in self._disparadores_de(observador):
+                if d.evento != "afectado":
+                    continue
+                controlador = (controlador_previo if observador.uid == inst.uid
+                               else (observador.jugador_de_juego
+                                     or observador.owner))
+                cuando = d.params.get("cuando")
+                if observador.uid != inst.uid and not cuando:
+                    # «Cuando ESTE Aliado sea afectado» es propio de la copia;
+                    # solo un disparador con `cuando` observa a OTRAS cartas.
+                    continue
+                if cuando:
+                    relativo = dict(hecho)
+                    relativo["jugador"] = self._relativo_a(
+                        controlador, controlador_previo)
+                    if not MV.coincide(cuando, relativo):
+                        continue
+                identidad = st.identidad_copia(observador)
+                puede, motivo = C.puede_disparar_habilidades(
+                    self, observador, "afectado")
+                if not puede:
+                    st.log.add("afectado_dispara", controlador,
+                               carta=observador.uid,
+                               nombre=st.nombre_de(observador),
+                               habilidad=d.clave, suprimida=True,
+                               motivo=motivo)
+                    continue
+                # «Cada vez que este Aliado sea afectado» no tiene el límite
+                # por defecto de DAR 7.5: si la carta no declara un tope
+                # explícito, el disparo es ilimitado.
+                from dataclasses import replace as _replace
+
+                paso = (d.params.get("programa") or [{}])[0]
+                if not (isinstance(paso, dict) and (
+                        "veces_por_turno" in paso
+                        or "una_vez_por_turno" in paso)):
+                    disparador = _replace(
+                        d, params={**d.params, "una_vez_por_turno": False})
+                else:
+                    disparador = d
+                tareas.append({
+                    "token": -(len(tareas) + 1),
+                    "instancia": observador, "uid": observador.uid,
+                    "identidad": identidad,
+                    "controlador": controlador,
+                    "disparador": disparador, "evento": "afectado",
+                    "evento_entrada": None, "uids_evento": (inst.uid,),
+                    "puede": True, "motivo": "",
+                    "opcional": bool(d.opcional),
+                })
         if not tareas:
             return {}
         activo = st.turno_de
@@ -14593,7 +15918,88 @@ class Game:
                 items.append(item)
         if items and not encolar:
             self.disparar_salidas_lote(items)
+        self._ofrecer_jugar_primera_botada(uids)
         return items
+
+    def _ofrecer_jugar_primera_botada(self, uids: Sequence[int]) -> None:
+        """Ofrece jugar sin coste desde Cementerio la primera carta botada
+        este turno que coincida con una marca ``jugar_primera_botada_nombre``."""
+        st = self.state
+        marcas = getattr(st, "jugar_primera_botada_nombre", None)
+        if not marcas or not uids:
+            return
+        activas = [
+            m for m in marcas
+            if m.get("turno") == st.turno and not m.get("usada")
+        ]
+        if not activas:
+            return
+        from .elecciones import EleccionPendiente, TipoEleccion
+        from . import efectos as EF
+
+        for uid in uids:
+            inst = self._buscar_instancia(uid)
+            if (inst is None or inst.zona is not Zone.CEMENTERIO
+                    or not inst.puede_interactuar()):
+                continue
+            nombre_norm = st.nombre_de(inst).strip().casefold()
+            for marca in activas:
+                if marca.get("usada"):
+                    continue
+                if (marca.get("objetivo") != inst.owner
+                        or marca.get("nombre") != nombre_norm):
+                    continue
+                # Se consume al botarse la PRIMERA carta con ese nombre este turno.
+                marca["usada"] = True
+                beneficiario = marca["beneficiario"]
+                fuente_uid = marca.get("fuente")
+                fuente_inst = (self._buscar_instancia(fuente_uid)
+                               if type(fuente_uid) is int else None)
+                ok, _motivo = self.puede_jugar_por_efecto(
+                    beneficiario, inst, sin_pagar_coste_impreso=True,
+                    fuente=fuente_inst,
+                )
+                if not ok:
+                    st.log.add(
+                        "jugar_primera_botada_no_jugable", beneficiario,
+                        carta=inst.uid, nombre=st.nombre_de(inst),
+                        motivo=_motivo,
+                    )
+                    continue
+                pend = EleccionPendiente(
+                    clave=f"jugar_primera_botada:{beneficiario}:{inst.uid}",
+                    jugador=beneficiario,
+                    tipo=TipoEleccion.CARTAS,
+                    prompt=(f"Puedes jugar {st.nombre_de(inst)} sin pagar "
+                            f"su coste (elige 0 para no jugarla)"),
+                    candidatos=(inst.uid,),
+                    minimo=0, maximo=1, n=1,
+                    parametro="seleccion",
+                    jugador_programa=beneficiario,
+                )
+
+                def _al_elegir(g, p=pend, _uid=inst.uid, _ben=beneficiario,
+                               _fuid=fuente_uid):
+                    if not p.eleccion_uids:
+                        return []
+                    carta_obj = g._buscar_instancia(_uid)
+                    if (carta_obj is None
+                            or carta_obj.zona is not Zone.CEMENTERIO):
+                        return []
+                    f_inst = (g._buscar_instancia(_fuid)
+                              if type(_fuid) is int else None)
+                    return EF.aplicar(
+                        g, ["jugar"], _ben, objetivo=_uid,
+                        sin_coste=True, fuente=f_inst,
+                    )
+
+                pend.al_resolver = _al_elegir
+                self.elecciones.append(pend)
+                st.log.add(
+                    "jugar_primera_botada_ofrecida", beneficiario,
+                    carta=inst.uid, nombre=st.nombre_de(inst),
+                    fuente=fuente_uid,
+                )
 
     def _tiene_declaracion(self, inst: CardInst, evento: str) -> bool:
         """Hay un paso `evento` en el programa DECLARADO de la carta (barato)."""
@@ -14822,6 +16228,30 @@ class Game:
                 # D.TRIGMOV: la propia carta cambia de zona FUERA del juego.
                 self._capturar_movida(it, tareas, lote_uids)
                 continue
+            razon_sal = str(razon or "").strip().lower()
+            if (razon_sal != "dano"
+                    and not razon_sal.startswith("coste_")
+                    and razon_sal not in (
+                        "arma_sin_portador", "portador_a_cementerio",
+                        "portador_sale_de_juego", "portador_deja_de_ser_aliado",
+                    )):
+                actor_sal = it.get("controlador_efecto")
+                if actor_sal is None:
+                    actor_sal = self._controlador_del_efecto(
+                        it.get("fuente"), razon)
+                if type(actor_sal) is int and 0 <= actor_sal < len(st.jugadores):
+                    tipo_sal = (datos_origen or {}).get("tipo")
+                    if isinstance(tipo_sal, CardType):
+                        tipo_sal_str = st._NOMBRE_TIPO_HISTORIAL.get(tipo_sal)
+                    elif isinstance(tipo_sal, str) and tipo_sal.lower() in (
+                            "aliado", "totem", "arma", "oro", "talisman"):
+                        tipo_sal_str = tipo_sal.lower()
+                    else:
+                        tipo_sal_str = st.tipo_historial(inst)
+                    st.registrar_historial(
+                        actor_sal, "salida_efecto", inst=inst,
+                        tipo_carta=tipo_sal_str,
+                    )
             contexto_entrada = {
                 "frecuencia": "salida", "uids": (inst.uid,),
                 "identidades": ((inst.uid, st.identidad_copia(inst)),),
@@ -15026,8 +16456,11 @@ class Game:
                     "desde_zonas": p.get("desde_zonas") or (),
                     "requiere_descartada": p.get("requiere_descartada", False),
                     "requiere_fuente_tipo": p.get("requiere_fuente_tipo"),
+                    "requiere_fuente_raza": p.get("requiere_fuente_raza"),
                     "requiere_fuente_controlador": p.get(
                         "requiere_fuente_controlador"),
+                    "requiere_solo_efecto": bool(
+                        p.get("requiere_solo_efecto", False)),
                     # Metadata de declaracion: una fuente FUERA de juego (que
                     # nunca paso por `registrar_habilidades_de`) debe llevar la
                     # misma que una registrada.
@@ -15036,6 +16469,9 @@ class Game:
                        if "condiciones" in p else {}),
                     "una_vez_por_turno": p.get("una_vez_por_turno"),
                     "veces_por_turno": p.get("veces_por_turno"),
+                    "grupo_limite": p.get("grupo_limite"),
+                    "limite_por_nombre": p.get("limite_por_nombre"),
+                    "temporal": bool(p.get("temporal")),
                     "turno": p.get("turno") or "propio",
                     "cuando": p.get("cuando"),
                     **(_normalizar_declaracion_entrada(p)
@@ -15075,6 +16511,17 @@ class Game:
                 for d in self._disparadores_de(inst):
                     if d.evento != evento:
                         continue
+                    if d.params.get("temporal"):
+                        vigente = any(
+                            r.get("uid") == inst.uid
+                            and r.get("evento") == evento
+                            and r.get("clave") == d.clave
+                            and int(r.get("hasta_turno", -1)) >= st.turno
+                            for r in getattr(
+                                st, "disparadores_temporales", ())
+                        )
+                        if not vigente:
+                            continue
                     if not inst.zona.en_juego:
                         desde = [str(z).casefold() for z in
                                  (d.params.get("desde_zonas") or ())]
@@ -15206,9 +16653,10 @@ class Game:
                     # `ataque` y `descarte` no capturan la copia al declarar:
                     # el limite se ata a la copia que dispara ahora.
                     identidad_evento = self.state.identidad_copia(inst)
+                grupo_lim = d.params.get("grupo_limite")
                 if (evento not in EVENTOS_COORDINADOS
                         and self._usos_disparador_en_copia(
-                            identidad_evento, d.clave) >= limite):
+                            identidad_evento, d.clave, grupo=grupo_lim) >= limite):
                     st.log.add(
                         f"{evento}_limite", controlador_evento,
                         carta=inst.uid, clave=d.clave, limite=limite,
@@ -15217,8 +16665,17 @@ class Game:
                         self._registrar_cp062(controlador_evento)
                     continue
                 self._marcar_disparador_usado_en_copia(
-                    inst, d.clave, identidad_evento,
+                    inst, d.clave, identidad_evento, grupo=grupo_lim,
                 )
+                if d.params.get("limite_por_nombre"):
+                    llave_nom = (controlador_evento,
+                                 self.state.nombre_de(inst).strip().casefold(),
+                                 d.clave)
+                    prev_nom = self._usos_por_nombre.get(llave_nom)
+                    nuevo_n = (prev_nom[1] + 1
+                               if prev_nom is not None and prev_nom[0] == st.turno
+                               else 1)
+                    self._usos_por_nombre[llave_nom] = (st.turno, nuevo_n)
                 if (contexto_entrada is not None
                         and evento in ("etb", "entrada")
                         and not self._limite_disparador_es_defecto(d.params)):
@@ -15332,6 +16789,11 @@ class Game:
                         **(parametros_extra or {}),
                     )
             resultados.append({"clave": d.clave, **res})
+            if not res.get("cancelada"):
+                st.registrar_historial(
+                    controlador_evento, "habilidad", inst=inst,
+                    tipo_carta=st.tipo_historial(inst),
+                )
             st.log.add(
                 f"{evento}_efecto", controlador_evento,
                 carta=inst.uid, clave=d.clave,
@@ -15762,16 +17224,32 @@ class Game:
             from .cards import Zone
 
             for paso_cancelado in restantes[desde:]:
-                if (not isinstance(paso_cancelado, dict)
-                        or paso_cancelado.get("op") != "talisman_jugada_finalizar"):
+                if not isinstance(paso_cancelado, dict):
                     continue
-                p = dict(paso_cancelado.get("params") or {})
-                self._finalizar_talisman_jugado(
-                    p["jugador"], p["uid"], Zone(p["origen"]), p["coste"],
-                    p["destino_final"], abortado=not con_error, error=con_error,
-                    errores=errores,
-                )
-                break
+                op_c = paso_cancelado.get("op")
+                if op_c == "talisman_jugada_finalizar":
+                    p = dict(paso_cancelado.get("params") or {})
+                    self._finalizar_talisman_jugado(
+                        p["jugador"], p["uid"], Zone(p["origen"]), p["coste"],
+                        p["destino_final"], abortado=not con_error, error=con_error,
+                        errores=errores,
+                    )
+                    break
+                if op_c in ("jugar_talisman_reanudar", "jugar_talisman_paso_e"):
+                    p = dict(paso_cancelado.get("params") or {})
+                    res_p = p.get("resolucion") or {}
+                    self._finalizar_talisman_jugado(
+                        p["jugador"], p["uid"], Zone(p["origen"]), p["coste"],
+                        res_p.get("destino_final", "cementerio"),
+                        abortado=not con_error, error=con_error,
+                        errores=errores,
+                    )
+                    break
+                if op_c in ("jugar_carta_reanudar", "jugar_carta_paso_e"):
+                    p = dict(paso_cancelado.get("params") or {})
+                    if p.get("uid") is not None:
+                        self._cerrar_marco(p["uid"], limpiar_jugandose=True)
+                    break
 
         def registrar_coste_subir_interrumpido(
             restantes, estado: str, errores: dict | None = None,
@@ -16386,8 +17864,14 @@ class Game:
         alt = costes_alternativos.alternativo_de(d)
         if alt is not None:
             return alt
-        decl = (self.habilidades.get(d.id) or {}).get("coste_alternativo")
-        return dict(decl) if isinstance(decl, dict) else None
+        entrada_h = self.habilidades.get(d.id) or {}
+        decl = entrada_h.get("coste_alternativo")
+        if isinstance(decl, dict):
+            return dict(decl)
+        cond_gratis = entrada_h.get("jugable_sin_coste_si")
+        if isinstance(cond_gratis, dict):
+            return {"oro": 0, "condicion": dict(cond_gratis)}
+        return None
 
     def disparar_jugada_sin_coste(
         self, c: CardInst, d, veces: int, jugador: int | None = None,
@@ -16451,7 +17935,8 @@ class Game:
                 limite = self._limite_disparador(disp.params)
                 identidad = st.identidad_copia(inst)
                 if (limite is not None and self._usos_disparador_en_copia(
-                        identidad, disp.clave) >= limite):
+                        identidad, disp.clave,
+                        grupo=disp.params.get("grupo_limite")) >= limite):
                     st.log.add("jugada_sin_coste_limite", inst.controller,
                                carta=inst.uid, clave=disp.clave,
                                limite=limite)
@@ -17797,6 +19282,8 @@ class Game:
         consultas distintas y no un solo campo: son dos clausulas del mismo texto
         con efectos opuestos.
         """
+        from . import continuas as C
+
         limite = -1
         quien = ""
         for inst, r in self.restricciones_que_afectan(jugador):
@@ -17805,6 +19292,15 @@ class Game:
                 if limite < 0 or v < limite:
                     limite = v
                     quien = f"{st_nombre(self, inst)}"
+        for j_fuente in (0, 1):
+            for fu in C.cartas_en_juego_de(self, j_fuente):
+                ent = self.habilidades.get(fu.def_id) or {}
+                lim_decl = ent.get("limite_jugadas_sin_coste")
+                if (type(lim_decl) is int and lim_decl >= 1
+                        and not C.silenciada(self, fu)):
+                    if limite < 0 or lim_decl < limite:
+                        limite = lim_decl
+                        quien = f"{st_nombre(self, fu)}"
         return limite, quien
 
     @staticmethod
@@ -18059,6 +19555,17 @@ class Game:
                 capacidad = max(capacidad, aura.capacidad_armas)
         return capacidad
 
+    def armas_deben_ser_distintas(self, portador: CardInst) -> bool:
+        """¿El limite ampliado exige nombres distintos? (D.PORTAR). PURA."""
+        from . import continuas as C
+
+        if not self._hay_capacidad_armas():
+            return False
+        return any(
+            aura.armas_distintas
+            for aura in C.auras_que_afectan(self, portador)
+        )
+
     def peso_arma(self, arma: CardInst | None, *, candidata: bool = False) -> int:
         """Peso de un Arma para el limite (MD-PA A05).
 
@@ -18308,6 +19815,18 @@ class Game:
                             portador, arma,
                             "capacidad_armas")
                         peso_total -= peso
+                if self.armas_deben_ser_distintas(portador):
+                    vistos_nombres: set[str] = set()
+                    for uid in list(portador.armas):
+                        arma = self._buscar_instancia(uid)
+                        if arma is None:
+                            continue
+                        nombre = self.state.nombre_de(arma).casefold()
+                        if nombre in vistos_nombres:
+                            self._soltar_arma(
+                                portador, arma, "armas_distintas")
+                        else:
+                            vistos_nombres.add(nombre)
                 movidas += antes - len(portador.armas)
         finally:
             self._revalidando_armas = False
@@ -18423,6 +19942,16 @@ class Game:
             self.peso_arma(self._buscar_instancia(uid))
             for uid in portador.armas
         )
+        if self.armas_deben_ser_distintas(portador):
+            nombres = {
+                self.state.nombre_de(self._buscar_instancia(uid)).casefold()
+                for uid in portador.armas
+                if self._buscar_instancia(uid) is not None
+            }
+            if self.state.nombre_de(arma).casefold() in nombres:
+                raise GameError(
+                    f"{self.state.nombre_de(portador)} ya porta un Arma con "
+                    "ese nombre; el limite ampliado exige nombres distintos")
         peso_nuevo = self.peso_arma(arma, candidata=True)
         if peso_actual + peso_nuevo > capacidad:
             raise GameError(
@@ -18558,7 +20087,8 @@ class Game:
     def _validar_resolucion_talisman(
         self, inst: CardInst, jugador: int, origen: Zone, *,
         autorizado_por_efecto: bool, exigir_candidatas: bool = True,
-        via_exhumar: bool = False, modo: str | None = None,
+        via_exhumar: bool = False, via_destierro: bool = False,
+        modo: str | None = None,
         permitir_objetivos_efecto: bool = False,
     ) -> dict:
         """Valida el contrato explícito de resolución de un Talismán.
@@ -18577,6 +20107,8 @@ class Game:
             pass
         elif via_exhumar and origen is Zone.CEMENTERIO:
             pass    # F3 etapa 4: Exhumar es la autorización (DAR glosario 08:234)
+        elif via_destierro and origen is Zone.DESTIERRO:
+            pass    # Permiso impreso jugable_desde: ["destierro"]
         elif not autorizado_por_efecto:
             raise GameError(
                 "jugar un Talismán fuera de la Mano requiere autorización de "
@@ -18602,6 +20134,7 @@ class Game:
             return self._validar_resolucion_con_modos(
                 inst, jugador, origen, resolucion, modo=modo,
                 exigir_candidatas=exigir_candidatas, via_exhumar=via_exhumar,
+                via_destierro=via_destierro,
                 permitir_objetivos_efecto=permitir_objetivos_efecto,
             )
         if modo is not None:
@@ -18609,6 +20142,7 @@ class Game:
         return self._validar_resolucion_dict(
             inst, jugador, origen, resolucion,
             exigir_candidatas=exigir_candidatas, via_exhumar=via_exhumar,
+            via_destierro=via_destierro,
             permitir_objetivos_efecto=permitir_objetivos_efecto,
         )
 
@@ -18631,6 +20165,7 @@ class Game:
     def _validar_resolucion_con_modos(
         self, inst: CardInst, jugador: int, origen: Zone, resolucion: dict, *,
         modo: str | None, exigir_candidatas: bool, via_exhumar: bool,
+        via_destierro: bool = False,
         permitir_objetivos_efecto: bool = False,
     ) -> dict:
         """Talismán con MODOS (F3 etapas 8C-1 y 8C-2; ECL-009 Q15, CP-081).
@@ -18712,6 +20247,7 @@ class Game:
                 **self._validar_resolucion_dict(
                     inst, jugador, origen, sub,
                     exigir_candidatas=False, via_exhumar=via_exhumar,
+                    via_destierro=via_destierro,
                     permitir_objetivos_efecto=permitir_objetivos_efecto),
                 "modo": m["id"],
                 **({"condicion": m["condicion"]} if "condicion" in m else {}),
@@ -18956,16 +20492,18 @@ class Game:
                 # CP-081 sigue valiendo para la eleccion del CONTROLADOR; pero
                 # D.ELIGERIVAL N3 (#020/#039) admite que el RIVAL elija dentro
                 # del efecto con `quien_elige: rival`.
-                if paso.get("quien_elige") != "rival":
+                if (paso.get("quien_elige") != "rival"
+                        and paso.get("durante_resolucion") is not True):
                     raise GameError(
                         "resolucion_talisman: `elegir_entre` no se admite en un "
                         "Talisman; la eleccion se hace en el Paso A con "
                         "`modos_declaracion` (CP-081)")
                 if set(paso) - {"op", "nota", "quien_elige", "clave",
-                                "texto", "prompt", "opciones"}:
+                                "texto", "prompt", "opciones",
+                                "durante_resolucion"}:
                     raise GameError(
                         "`elegir_entre` de un Talisman solo admite "
-                        "quien_elige, clave, texto, prompt y opciones")
+                        "quien_elige, durante_resolucion, clave, texto, prompt y opciones")
                 opciones = paso.get("opciones")
                 if (not isinstance(opciones, list) or len(opciones) < 2
                         or any(not isinstance(o, dict)
@@ -19006,7 +20544,7 @@ class Game:
                 # previo. La forma se valida aqui; la pertenencia real de las
                 # cartas se comprueba al resolver.
                 if claves - {"de", "quien_elige", "clave", "texto", "prompt",
-                             "coste_por_carta", "entonces"}:
+                             "coste_por_carta", "entonces", "todas"}:
                     raise GameError(
                         "`por_cada_elegida` solo admite de, quien_elige, "
                         "clave, texto, prompt, coste_por_carta y entonces")
@@ -19020,6 +20558,9 @@ class Game:
                     raise GameError(
                         "`quien_elige` de por_cada_elegida debe ser "
                         "controlador o rival")
+                if "todas" in paso and type(paso["todas"]) is not bool:
+                    raise GameError(
+                        "`todas` de por_cada_elegida debe ser booleano")
                 if (not isinstance(paso.get("entonces"), list)
                         or not paso["entonces"]):
                     raise GameError(
@@ -19045,6 +20586,9 @@ class Game:
                 es_fuerza_comparada = (
                     isinstance(cond, dict)
                     and cond.get("t") == "fuerza_comparada")
+                es_coste_comparado = (
+                    isinstance(cond, dict)
+                    and cond.get("t") == "coste_comparado")
                 # #096 Expulsar el Mal: «Si tenía coste 2 o menos…» mira la
                 # carta anulada del Paso A. `carta_cumple` /
                 # `carta_capturada_cumple` son consultas PURAS sobre la
@@ -19058,23 +20602,25 @@ class Game:
                     and isinstance(cond.get("carta"), dict)
                     and "ref" in cond["carta"])
                 if (_contiene_ref_objetivo(cond)
-                        and not (es_fuerza_comparada or es_carta_cumple)):
+                        and not (es_fuerza_comparada or es_coste_comparado
+                                 or es_carta_cumple)):
                     raise GameError("`ref` no esta permitido en una condicion")
-                if es_fuerza_comparada:
-                    # #137: compara la Fuerza de dos objetivos del Paso A.
+                if es_fuerza_comparada or es_coste_comparado:
+                    etiqueta = ("fuerza_comparada" if es_fuerza_comparada
+                                else "coste_comparado")
                     if set(cond) != {"t", "carta", "otra", "cmp"}:
                         raise GameError(
-                            "`fuerza_comparada` requiere t, carta, otra y cmp")
+                            f"`{etiqueta}` requiere t, carta, otra y cmp")
                     for clave in ("carta", "otra"):
                         ref = cond.get(clave)
                         if (not isinstance(ref, dict) or set(ref) != {"ref"}
                                 or ref["ref"] not in por_clave):
                             raise GameError(
                                 "referencia de objetivo no valida en "
-                                "`fuerza_comparada`")
+                                f"`{etiqueta}`")
                     if cond.get("cmp") not in (">", ">=", "<", "<=", "=="):
                         raise GameError(
-                            "comparador de `fuerza_comparada` no valido")
+                            f"comparador de `{etiqueta}` no valido")
                 elif not (isinstance(cond, dict)
                           and cond.get("t") in self._CONDICIONES_SI_LEGADO):
                     try:
@@ -19178,6 +20724,7 @@ class Game:
     def _validar_resolucion_dict(
         self, inst: CardInst, jugador: int, origen: Zone, resolucion: dict, *,
         exigir_candidatas: bool, via_exhumar: bool,
+        via_destierro: bool = False,
         permitir_objetivos_efecto: bool = False,
     ) -> dict:
         """Núcleo de ``_validar_resolucion_talisman`` sobre un dict de
@@ -19209,6 +20756,7 @@ class Game:
             )
         if objetivos and origen is not Zone.MANO and not (
                 via_exhumar and origen is Zone.CEMENTERIO) and not (
+                via_destierro and origen is Zone.DESTIERRO) and not (
                 permitir_objetivos_efecto
                 and origen in (Zone.CEMENTERIO, Zone.DESTIERRO)):
             # ECL-014 Q4: una carta exhumada elige sus objetivos en el Paso A
@@ -19372,6 +20920,15 @@ class Game:
                     )
                 claves_usadas.add(n_ref["ref"])
                 continue
+            if v_nombre == "buscar" and _es_ref_objetivo(params.get("nombre_de_objetivo")):
+                ref_no = params["nombre_de_objetivo"]
+                if (set(ref_no) != {"ref"}
+                        or ref_no["ref"] not in {r["clave"] for r in ranuras}):
+                    raise GameError(
+                        f"paso {indice + 1}: referencia nombre_de_objetivo no válida"
+                    )
+                claves_usadas.add(ref_no["ref"])
+                continue
             if _es_ref_objetivo(params.get("carta")):
                 # Referencia a un objetivo del Paso A: lista cerrada de verbos,
                 # sin otros parámetros, a una ranura declarada y compatible.
@@ -19382,9 +20939,9 @@ class Game:
                              if v_nombre == "jugar"
                              else {"a", "sin_habilidad", "fuerza", "raza",
                                    "duracion", "habilidad", "zona",
-                                   "control_si_hasta"}
+                                   "control_si_hasta", "copia_de"}
                              if v_nombre == "convertir"
-                             else {"de", "duracion", "filtro"}
+                             else {"de", "duracion", "filtro", "zonas_origen"}
                              if v_nombre == "copiar_habilidad"
                              else {"n", "signo", "duracion"}
                              if v_nombre == "modificar_fuerza"
@@ -19414,7 +20971,8 @@ class Game:
                              else {"n", "minimo", "duracion"}
                              if v_nombre == "reducir_coste_jugar"
                              else {"no_reutilizable", "prohibe_activar_nombre",
-                                   "prohibe_activar_alcance"}
+                                   "prohibe_activar_alcance",
+                               "desterrar_si_coste_hasta"}
                              if v_nombre == "cancelar"
                              else {"duracion"}
                              if v_nombre in ("duplicar_fuerza",
@@ -19491,6 +21049,14 @@ class Game:
                         "desterrar no admite una ranura que incluya el Destierro"
                     )
                 claves_usadas.add(ref["ref"])
+                if v_nombre == "convertir" and isinstance(
+                        params.get("copia_de"), dict):
+                    ref2 = params["copia_de"]
+                    if (set(ref2) != {"ref"}
+                            or ref2["ref"] not in {r["clave"] for r in ranuras}):
+                        raise GameError(
+                            f"paso {indice + 1}: referencia `copia_de` no válida")
+                    claves_usadas.add(ref2["ref"])
                 continue
             if _contiene_ref_objetivo(params):
                 raise GameError(
@@ -19512,6 +21078,7 @@ class Game:
                 )
             )
             if ("carta" in params and type(params["carta"]) is not int
+                    and params["carta"] != "@carta"
                     and not carta_paso):
                 raise GameError(
                     f"el parámetro carta de {v_nombre} debe ser un UID entero "
@@ -19551,9 +21118,15 @@ class Game:
                         f"la cantidad de {v_nombre} no puede ser negativa: {n_val}"
                     )
                 if not isinstance(n_val, (int, dict)):
-                    raise GameError(
-                        f"la cantidad de {v_nombre} debe ser un entero o fórmula"
-                    )
+                    # «pagar cualquier cantidad»: `pagar_hasta` admite el
+                    # marcador textual `todas` (máximo = Reserva disponible).
+                    if not (v_nombre == "pagar_hasta"
+                            and isinstance(n_val, str)
+                            and n_val.strip().lower() in (
+                                "todas", "todos", "todo", "cualquier")):
+                        raise GameError(
+                            f"la cantidad de {v_nombre} debe ser un entero o fórmula"
+                        )
 
             booleanos_conocidos = {
                 "al_azar", "hasta", "todas", "barajar_resto",
@@ -19675,7 +21248,10 @@ class Game:
                       "n", "minimo",
                       "distinta_de", "jugable", "presupuesto", "suma_coste_max",
                       "coste_no_mayor_que", "fuerza_no_mayor_que",
-                      "quien_elige"}
+                      "coste_igual_a",
+                      "quien_elige",
+                      "excluir_nombre_fuente",
+                      "en_medida_de_lo_posible"}
 
     _CAMPOS_RANURA_JUGADA = {"clave", "clase", "de", "filtro", "n", "minimo",
                              "sin_pagar_coste", "con_exhumar"}
@@ -19741,9 +21317,20 @@ class Game:
         """Valida `destino_si_anulado` e `inmunidades` de una declaración,
         SIN efectos (F1 etapa 5)."""
         destino = decl.get("destino_si_anulado")
-        if destino is not None and destino not in ("cementerio", "destierro"):
+        if isinstance(destino, dict):
+            # «Si es Anulado, conviértelo en un Oro sin habilidad y ponlo en
+            # tu Oro Pagado»: destino con conversion de entrada.
+            if (set(destino) - {"a", "sin_habilidad"}
+                    or destino.get("a") != "oro_pagado"
+                    or type(destino.get("sin_habilidad", True)) is not bool):
+                raise GameError(
+                    "destino_si_anulado solo admite 'cementerio', "
+                    "'destierro' o {a: 'oro_pagado', sin_habilidad: bool}"
+                )
+        elif destino is not None and destino not in (
+                "cementerio", "destierro", "barajar_castillo"):
             raise GameError(
-                "destino_si_anulado debe ser cementerio o destierro"
+                "destino_si_anulado debe ser cementerio, destierro o barajar_castillo"
             )
         inmunidades = decl.get("inmunidades", [])
         if (not isinstance(inmunidades, (list, tuple))
@@ -19822,7 +21409,12 @@ class Game:
         res = entrada.get("resolucion_talisman")
         res = res if isinstance(res, dict) else {}
         destino = res.get("destino_si_anulado", entrada.get("destino_si_anulado"))
-        if destino not in ("cementerio", "destierro"):
+        if isinstance(destino, dict):
+            if (set(destino) - {"a", "sin_habilidad"}
+                    or destino.get("a") != "oro_pagado"
+                    or type(destino.get("sin_habilidad", True)) is not bool):
+                destino = None
+        elif destino not in ("cementerio", "destierro", "barajar_castillo"):
             destino = None
         inmun: set = set()
         for fuente in (entrada.get("inmunidades"), res.get("inmunidades")):
@@ -20062,12 +21654,12 @@ class Game:
                 # solo candidatas que el efecto PUEDE jugar ahora.
                 if (not isinstance(jugable, dict)
                         or not {"sin_coste"} <= set(jugable)
-                        or set(jugable) - {"sin_coste", "reduccion_coste"}
+                        or set(jugable) - {"sin_coste", "reduccion_coste", "oros_menos"}
                         or type(jugable["sin_coste"]) is not bool):
                     raise GameError(
                         f"`jugable` de la ranura {clave!r} debe ser "
                         "{'sin_coste': bool, 'reduccion_coste'?: "
-                        "{cantidad, minimo}}")
+                        "{cantidad, minimo}, 'oros_menos'?: int}")
                 if not {Zone(z) for z in zonas} <= {Zone.CEMENTERIO,
                                                     Zone.DESTIERRO}:
                     raise GameError(
@@ -20085,9 +21677,21 @@ class Game:
                     raise GameError(
                         f"la ranura jugable {clave!r}: reduccion_coste no se "
                         "combina con sin_coste")
+                oros_m = jugable.get("oros_menos")
+                if oros_m is not None:
+                    if type(oros_m) is not int or oros_m < 1:
+                        raise GameError(
+                            f"`oros_menos` de la ranura jugable {clave!r} "
+                            "debe ser entero >= 1")
+                    if jugable["sin_coste"]:
+                        raise GameError(
+                            f"la ranura jugable {clave!r}: oros_menos no se "
+                            "combina con sin_coste")
                 jugable = {"sin_coste": jugable["sin_coste"],
                            **({"reduccion_coste": reduccion}
-                              if reduccion is not None else {})}
+                              if reduccion is not None else {}),
+                           **({"oros_menos": oros_m}
+                              if oros_m is not None else {})}
             presupuesto = r.get("presupuesto")
             if presupuesto is not None:
                 # F4 D.CTORTAL: «Baraja y/o Destierra hasta N» se reparte en el
@@ -20104,11 +21708,21 @@ class Game:
                         f"`presupuesto` de la ranura {clave!r}: "
                         "{grupo, max >= 1}, con n <= max y minimo 0")
                 presupuesto = dict(presupuesto)
+            excluir_nom_f = r.get("excluir_nombre_fuente", False)
+            if type(excluir_nom_f) is not bool:
+                raise GameError(
+                    f"`excluir_nombre_fuente` de la ranura {clave!r} debe ser booleano")
+            en_medida = r.get("en_medida_de_lo_posible", False)
+            if type(en_medida) is not bool:
+                raise GameError(
+                    f"`en_medida_de_lo_posible` de la ranura {clave!r} debe ser booleano")
             ranuras.append({
                 "clave": clave, "clase": "carta", "zonas": zonas, "de": de,
                 "filtro": filtro, "n": n, "minimo": minimo,
                 "distinta_de": list(dict.fromkeys(distinta_de)),
                 "jugable": jugable,
+                **({"excluir_nombre_fuente": True} if excluir_nom_f else {}),
+                **({"en_medida_de_lo_posible": True} if en_medida else {}),
                 **({"propietario": propietario}
                    if propietario is not None else {}),
                 **({"presupuesto": presupuesto}
@@ -20141,8 +21755,12 @@ class Game:
             {"objetivo", "de", "destino", "motivo", "filtro",
              "barajar_resto", "todas", "sumar"}),
         "destruir": frozenset(),
+        "cambiar_portador": frozenset({"portador"}),
         "jugar": frozenset({"sin_coste", "reduccion_coste",
-                            "no_anulable"}),
+                            "oros_menos", "excluir_nombre_fuente",
+                            "no_anulable", "destino_final",
+                            "portador", "portadores",
+                            "controlador_entrada"}),
         "pagar_coste_y_jugar": frozenset({"sin_coste"}),
         "prevenir": frozenset(),
         "cancelar_ataque": frozenset(),
@@ -20153,14 +21771,15 @@ class Game:
         "poner_en_reserva": frozenset({"desde", "filtro"}),
         # F4 D.RESP (#207): "esa habilidad no puede volver a utilizarse este turno".
         "cancelar": frozenset({"no_reutilizable", "prohibe_activar_nombre",
-                               "prohibe_activar_alcance"}),
+                               "prohibe_activar_alcance",
+                               "desterrar_si_coste_hasta"}),
         "perder_habilidad": frozenset(
             {"duracion", "copias", "y_no_sale_del_juego", "simultaneo"}),
         "convertir": frozenset({"a", "sin_habilidad", "fuerza", "raza",
                                 "duracion", "habilidad", "zona",
-                                "control_si_hasta"}),
+                                "control_si_hasta", "copia_de"}),
         # F4 #083: copiar la caja de texto de otra carta (`de` elige la fuente).
-        "copiar_habilidad": frozenset({"de", "duracion", "filtro"}),
+        "copiar_habilidad": frozenset({"de", "duracion", "filtro", "zonas_origen"}),
         # F4 lote 100 (#1069): reutilizar el ETB propio de una carta en juego.
         "usar_etb": frozenset(),
         # F4 lote 103 (#1193): reduccion B1 de la copia al jugarla.
@@ -20172,11 +21791,12 @@ class Game:
             "n", "origen", "origenes", "destino", "filtro", "hasta",
             "suma_coste_max", "destinatario", "permitir_mano_ajena",
             "jugador_juega", "autorizar_jugar_desde_origen",
+            "controlador_entrada",
             "sin_pagar_coste_impreso", "portador", "convertir",
             "mano_de_su_dueno", "reduccion_coste", "no_anulable",
             "no_cancelable", "con_keywords", "nombre_nombrado",
-            "nombre_de_paso", "tope", "revelar", "de_mostradas",
-            "castillo"}),
+            "nombre_de_paso", "nombre_de_objetivo", "tope", "revelar",
+            "de_mostradas", "castillo"}),
         "modificar_coste_en_juego": frozenset({"n", "signo", "duracion"}),
         # F4 D.RESP (#018/#036): tasa por uso de habilidades de una copia.
         "tasa_habilidad": frozenset({"oro", "duracion", "roba"}),
@@ -20194,7 +21814,10 @@ class Game:
         "peaje_atacar": frozenset({"accion", "n", "duracion"}),
         "convertir_en_arma_y_portar": frozenset({"duracion", "habilidad"}),
         "kwanyip_convertir_y_portar": frozenset(),
-        "retardar": frozenset({"evento", "cuando", "clave", "programa"}),
+        "sustituir_atacante": frozenset(),
+        "retardar": frozenset({"evento", "cuando", "clave", "programa",
+                               "de_paso", "zona_requerida"}),
+        "elegir_raza": frozenset({"raza"}),
     }
 
     def _pasos_planos_habilidad(
@@ -20256,6 +21879,35 @@ class Game:
         claves = {r["clave"] for r in ranuras}
         usadas: set[str] = set()
         validas = 0
+        # Condiciones PURAS de `si` que consultan un objetivo del Paso A
+        # (`carta_cumple` / `carta_capturada_cumple`): leen la copia capturada
+        # sin moverla ni escribir nada, asi que su `ref` cuenta como uso
+        # valido de la ranura aunque no sea un verbo. El resto de condiciones
+        # sigue sin admitir `ref` (ver `_validar_pasos`).
+        refs_puras: set[int] = set()
+
+        def _marcar_condiciones_puras(rama) -> None:
+            if isinstance(rama, dict):
+                if rama.get("op") == "si":
+                    cond = rama.get("condicion")
+                    if (isinstance(cond, dict)
+                            and cond.get("tipo") in (
+                                "carta_cumple", "carta_capturada_cumple")
+                            and _es_ref_objetivo(cond.get("carta"))):
+                        ref = cond["carta"]
+                        if ref["ref"] not in claves:
+                            raise GameError(
+                                "referencia de objetivo no valida en una "
+                                "condicion `si`")
+                        refs_puras.add(id(ref))
+                        usadas.add(ref["ref"])
+                for valor in rama.values():
+                    _marcar_condiciones_puras(valor)
+            elif isinstance(rama, (list, tuple)):
+                for valor in rama:
+                    _marcar_condiciones_puras(valor)
+
+        _marcar_condiciones_puras(programa)
         for paso in self._pasos_planos_habilidad(programa, ramas_si=True):
             params = paso.get("params")
             carta = params.get("carta") if isinstance(params, dict) else None
@@ -20271,6 +21923,17 @@ class Game:
                         "referencia de atacante no v?lida en el paso "
                         f"{paso.get('v')!r}")
                 usadas.add(atacante_ref["ref"])
+                validas += 1
+            portador_ref = (params.get("portador")
+                            if isinstance(params, dict) else None)
+            if _es_ref_objetivo(portador_ref):
+                if (paso.get("v") != "jugar"
+                        or set(portador_ref) != {"ref"}
+                        or portador_ref["ref"] not in claves):
+                    raise GameError(
+                        "referencia de portador no válida en el paso "
+                        f"{paso.get('v')!r}")
+                usadas.add(portador_ref["ref"])
                 validas += 1
             otra_ref = (params.get("otra")
                         if isinstance(params, dict) else None)
@@ -20291,9 +21954,11 @@ class Game:
                 # F4 edicion 168 (#2227 Aku Aku): `desterrar` admite una
                 # cantidad dinamica referida a un objetivo del Paso A, igual
                 # que `botar`; no lleva `carta` ref en ese caso.
+                # F2 D.CANT: `barajar` tambien admite «hasta esa misma
+                # cantidad» referida al coste de un objetivo declarado.
                 if (_es_ref_objetivo(carta) or paso.get("v") is None
                         or (paso.get("v") in self._VERBOS_REF_HABILIDAD
-                            and paso.get("v") != "desterrar")
+                            and paso.get("v") not in ("desterrar", "barajar"))
                         or n_ref["ref"] not in claves):
                     raise GameError(
                         "referencia de objetivo no válida en una cantidad "
@@ -20321,8 +21986,19 @@ class Game:
             self._validar_kwtemp(verbo, params)
             usadas.add(carta["ref"])
             validas += 1
+            if verbo == "convertir" and isinstance(
+                    params.get("copia_de"), dict):
+                ref2 = params["copia_de"]
+                if (set(ref2) != {"ref"} or ref2["ref"] not in claves):
+                    raise GameError(
+                        "referencia `copia_de` no válida en convertir")
+                refs_puras.add(id(ref2))
+                usadas.add(ref2["ref"])
+                validas += 1
 
         def contar(valor) -> int:
+            if id(valor) in refs_puras:
+                return 0
             if _es_ref_objetivo(valor):
                 return 1
             if isinstance(valor, dict):
@@ -20373,13 +22049,16 @@ class Game:
             return n["cartas"]
         if not isinstance(n, dict) or not _es_ref_objetivo(n.get("carta")):
             return None
-        if (n.get("tipo") not in ("fuerza_carta", "coste_carta")
+        if (n.get("tipo") not in (
+                    "fuerza_carta", "fuerza_impresa",
+                    "coste_carta", "suma_coste_objetivos")
                 or set(n) != {"tipo", "carta"}
                 or set(n["carta"]) != {"ref"}
                 or not isinstance(n["carta"]["ref"], str)):
             raise GameError(
                 "una cantidad con `ref` solo admite "
-                "{tipo: fuerza_carta|coste_carta, carta: {ref: clave}}")
+                "{tipo: fuerza_carta|fuerza_impresa|coste_carta|"
+                "suma_coste_objetivos, carta: {ref: clave}}")
         return n["carta"]
 
     @staticmethod
@@ -20392,11 +22071,15 @@ class Game:
         from . import efectos as _E
         from .cards import ESTADOS_TEMPORALES
 
-        if params.get("duracion", "turno") not in (
-                "turno", "proximo_turno", "permanente"):
+        permitidas = ["turno", "proximo_turno", "permanente"]
+        if verbo == "conceder_keyword":
+            permitidas.append("hasta_fase_final_proximo_turno")
+        if params.get("duracion", "turno") not in permitidas:
             raise GameError(
-                f"`duracion` de {verbo} debe ser turno, proximo_turno o "
-                "permanente")
+                f"`duracion` de {verbo} debe ser turno, proximo_turno, "
+                "permanente"
+                + (", hasta_fase_final_proximo_turno"
+                   if verbo == "conceder_keyword" else ""))
         criterio = params.get("criterio")
         if criterio is not None and (
                 verbo != "conceder_keyword"
@@ -20490,6 +22173,10 @@ class Game:
             raise GameError(
                 "reduccion_coste del paso jugar no coincide con la ranura "
                 "`jugable`")
+        if jugable and int(params.get("oros_menos", 0)) != int(
+                jugable.get("oros_menos", 0)):
+            raise GameError(
+                "oros_menos del paso jugar no coincide con la ranura `jugable`")
 
     def _avanzar_declaracion_habilidad(
         self, jugador: int, inst: CardInst, resolucion: dict, capturas: list,
@@ -20558,7 +22245,8 @@ class Game:
                 raise GameError(
                     f"no hay candidatas legales para el objetivo obligatorio "
                     f"{ranura['clave']!r}")
-            n_ef = min(ranura["n"], len(candidatas))
+            n_ef = (len(candidatas) if ranura["n"] == "todos"
+                    else min(ranura["n"], len(candidatas)))
             minimo = min(ranura["minimo"], n_ef)
             if n_ef == 0:
                 indice += 1
@@ -20640,6 +22328,10 @@ class Game:
         if inst.zona.value not in ranura["zonas"]:
             return False
         sujeto = inst.jugador_de_juego
+        if type(sujeto) is not int:
+            # Fuera de juego no hay controlador; la pertenencia la fija el
+            # dueño (p. ej. «un Aliado de TU Cementerio»).
+            sujeto = inst.owner
         if ranura["de"] == "propio" and sujeto != jugador:
             return False
         if ranura["de"] == "rival" and sujeto == jugador:
@@ -20692,9 +22384,16 @@ class Game:
         excluidas = set(excluir)
         if ranura.get("excluir_fuente") and fuente is not None:
             excluidas.add(fuente.uid)
+        nom_excluido = (self.state.nombre_de(fuente).strip().casefold()
+                        if ranura.get("excluir_nombre_fuente") and fuente is not None
+                        else None)
         for j in self.state.jugadores:
             for nombre in ranura["zonas"]:
                 for inst in list(j.zona(Zone(nombre))):
+                    if (nom_excluido is not None
+                            and self.state.nombre_de(inst).strip().casefold()
+                            == nom_excluido):
+                        continue
                     if (inst.uid not in excluidas
                             and inst.def_id >= 0
                             and self._carta_cumple_ranura(inst, ranura, jugador)
@@ -20727,6 +22426,22 @@ class Game:
                 if type(self.state.definicion_efectiva(c).coste_oro) is int
                 and self.state.definicion_efectiva(c).coste_oro
                 <= base_coste + extra
+            ]
+        ref_igual = ranura.get("coste_igual_a")
+        if ref_igual is not None:
+            clave_igual = (ref_igual.get("clave")
+                           if isinstance(ref_igual, dict) else ref_igual)
+            cap = next((c for c in capturas
+                        if isinstance(c, dict) and c.get("ref") == clave_igual),
+                       None)
+            base_inst = (self._buscar_instancia(cap.get("uid"))
+                         if cap is not None else None)
+            if base_inst is None:
+                return []
+            base_coste = self.state.definicion_efectiva(base_inst).coste_oro
+            candidatas = [
+                c for c in candidatas
+                if self.state.definicion_efectiva(c).coste_oro == base_coste
             ]
         ref_fuerza = ranura.get("fuerza_no_mayor_que")
         if ref_fuerza is not None:
@@ -20767,7 +22482,8 @@ class Game:
                     jugador, reduccion, fuente, declaracion=True))
         return self.puede_jugar_por_efecto(
             jugador, inst, sin_pagar_coste_impreso=jugable["sin_coste"],
-            reduccion_coste=reduccion)[0]
+            reduccion_coste=reduccion,
+            oros_menos=int(jugable.get("oros_menos", 0)))[0]
 
     @staticmethod
     def _ranura_fuera_del_juego(ranura: dict) -> bool:
@@ -21012,6 +22728,24 @@ class Game:
         if not ignora_inmunidad:
             if "anular" in marco.inmunidades_fijadas:
                 return False, "inmunidad"
+            if fuente is not None:
+                inst_marco = self._buscar_instancia(marco.uid)
+                if inst_marco is not None:
+                    ent_marco = self.habilidades.get(inst_marco.def_id) or {}
+                    no_anulable = ent_marco.get("no_anulable_por")
+                    if isinstance(no_anulable, (list, tuple)) and no_anulable:
+                        tf = self._tipo_normalizado(
+                            self.state.tipo_efectivo(fuente).value)
+                        bloqueados = {
+                            self._tipo_normalizado(str(x)) for x in no_anulable
+                        }
+                        if tf in bloqueados:
+                            return False, "inmunidad"
+                    no_an_coste = ent_marco.get("no_anulable_por_coste_max")
+                    if type(no_an_coste) is int and no_an_coste >= 0:
+                        coste_f = self._suma_costes_objetivo([fuente.uid])
+                        if coste_f is not None and coste_f <= no_an_coste:
+                            return False, "inmunidad"
             if self._inmunidad_continua_anular(marco, fuente):
                 return False, "inmunidad"
         return True, ""
@@ -21077,7 +22811,8 @@ class Game:
     #: Global, «mire tu mano o busque cartas») cubre TODAS las miradas de la
     #: Mano y TODAS las búsquedas del marco.
     _EVENTOS_SIN_OBJETO = ("oro_puesto_en_juego", "mirar_mano", "buscar",
-                           "mirar_mano_o_buscar", "afectar_jugador")
+                           "mirar_mano_o_buscar", "afectar_jugador",
+                           "dano_directo")
     #: Evento compuesto -> eventos simples que cubre (ECL-024, «o» en contexto
     #: negativo: impedir ambas cosas).
     _GRUPOS_EVENTO = {"mirar_mano_o_buscar": ("mirar_mano", "buscar")}
@@ -21098,7 +22833,7 @@ class Game:
     #: cambio de control), en lugar de cubrir todo ``afectar_carta``.
     _CAMPOS_RANURA_PREVENIBLE = {"clave", "clase", "de", "filtro", "n",
                                  "minimo", "evento", "origen",
-                                 "excluir_fuente", "verbos"}
+                                 "excluir_fuente", "solo_fuente", "verbos"}
     _CAMPOS_RANURA_REDIRIGIDO = {"clave", "clase", "de_objeto"}
 
     def _normalizar_ranura_prevenible(
@@ -21123,15 +22858,15 @@ class Game:
                 f"admitidos: {sorted(set(r) - self._CAMPOS_RANURA_PREVENIBLE)}"
             )
         n = r.get("n", 1)
-        if type(n) is not int or n < 1:
+        if n != "todos" and (type(n) is not int or n < 1):
             raise GameError(
-                f"`n` de la ranura {clave!r} debe ser un entero positivo")
+                f"`n` de la ranura {clave!r} debe ser un entero positivo o 'todos'")
         if type(r.get("minimo", 1)) is not int or r.get("minimo", 1) != 1:
             raise GameError(
                 f"la ranura {clave!r} de accion_prevenible exige al menos un "
                 "objeto prevenible (minimo=1, ECL-009 Q16.4)")
         de = r.get("de", "cualquiera")
-        if de not in ("propio", "rival", "cualquiera"):
+        if de not in ("propio", "rival", "dueno", "cualquiera"):
             raise GameError(f"`de` de la ranura {clave!r} no es válido: {de!r}")
         evento = r.get("evento", "afectar_carta")
         if evento not in self._EVENTOS_PREVENIBLES:
@@ -21162,6 +22897,11 @@ class Game:
             raise GameError(
                 f"`excluir_fuente` de la ranura {clave!r} debe ser booleano "
                 "estricto")
+        solo_fuente = r.get("solo_fuente", False)
+        if type(solo_fuente) is not bool:
+            raise GameError(
+                f"`solo_fuente` de la ranura {clave!r} debe ser booleano "
+                "estricto")
         # F5 (#1187 Romualdito): «prevenir que un Aliado sea Destruido,
         # cambie de controlador o sea convertido». ``verbos`` acota la oferta
         # a esos verbos concretos dentro de ``afectar_carta``; sin él la
@@ -21184,7 +22924,8 @@ class Game:
             "clave": clave, "clase": "accion_prevenible", "zonas": [],
             "de": de, "filtro": filtro, "n": n, "minimo": 1,
             "distinta_de": [], "evento": evento, "origen": origen,
-            "excluir_fuente": excluir_fuente, "verbos": verbos,
+            "excluir_fuente": excluir_fuente, "solo_fuente": solo_fuente,
+            "verbos": verbos,
         }
 
     def _normalizar_ranura_redirigido(
@@ -21224,7 +22965,9 @@ class Game:
                 "de_objeto": de_objeto, "n": 1, "minimo": 1,
                 "distinta_de": []}
 
-    def puede_prevenir_marco(self, marco: "Marco | None") -> tuple:
+    def puede_prevenir_marco(
+        self, marco: "Marco | None", fuente: "CardInst | None" = None,
+    ) -> tuple:
         """¿Puede prevenirse ahora algo del efecto de ``marco``? PURA (sin log
         ni RNG). Devuelve ``(ok, motivo)`` con motivos genéricos:
         ``no_vigente`` (cerrado, ya en su Paso E, anulado o cancelado) e
@@ -21238,6 +22981,19 @@ class Game:
             return False, "no_vigente"
         if "prevenir" in marco.inmunidades_fijadas:
             return False, "inmunidad"
+        if fuente is not None:
+            uid_m = getattr(marco, "uid", None)
+            if uid_m is None:
+                uid_m = getattr(marco, "fuente", None)
+            inst_marco = (self._buscar_instancia(uid_m)
+                          if type(uid_m) is int else None)
+            if inst_marco is not None:
+                ent_marco = self.habilidades.get(inst_marco.def_id) or {}
+                no_prev_coste = ent_marco.get("no_prevenible_por_coste_max")
+                if type(no_prev_coste) is int and no_prev_coste >= 0:
+                    coste_f = self._suma_costes_objetivo([fuente.uid])
+                    if coste_f is not None and coste_f <= no_prev_coste:
+                        return False, "inmunidad"
         return True, ""
 
     @staticmethod
@@ -21731,6 +23487,8 @@ class Game:
             return False
         if ranura["de"] == "rival" and sujeto == jugador:
             return False
+        if ranura["de"] == "dueno" and inst.owner != jugador:
+            return False
         if ranura["filtro"] is not None:
             predicado = F.filtro_por_nombre(ranura["filtro"])
             if marco_h is not None and marco_h.tipo_fuente is not None:
@@ -21752,13 +23510,15 @@ class Game:
         prevenible (D10) o su efecto no es del oponente cuando la ranura lo
         exige (Q16.1b)."""
         marco = self._marco_ambito_actual()
-        if marco is None or not self.puede_prevenir_marco(marco)[0]:
+        if marco is None or not self.puede_prevenir_marco(marco, fuente)[0]:
             return []
         if ranura["origen"] == "oponente" and marco.controlador == jugador:
             return []
         vistos: set[int] = set(excluidas)
         if ranura.get("excluir_fuente") and fuente is not None:
             vistos.add(fuente.uid)      # ECL-019 Q3: su coste la mueve
+        if ranura.get("solo_fuente") and fuente is None:
+            return []
         candidatas: list[CardInst] = []
         for accion in self.acciones_previstas(marco):
             if accion["evento"] != ranura["evento"]:
@@ -21768,6 +23528,8 @@ class Game:
                 # F5 (#1187): el texto solo protege de ciertos verbos.
                 continue
             for inst in accion["objetos"]:
+                if ranura.get("solo_fuente") and inst.uid != fuente.uid:
+                    continue
                 if inst.uid in vistos or not self._objeto_prevenible_cumple(
                         inst, ranura, jugador):
                     continue
@@ -22100,8 +23862,19 @@ class Game:
             return False, "ya_cancelada"
         if "cancelar" in marco.inmunidades_fijadas:
             return False, "inmunidad"
+        from .marcos import MarcoJugada
+
+        # F4 D.HIST: una restriccion `ser_cancelado` con `primera_jugada`
+        # protege las habilidades del Aliado que fue la PRIMERA jugada del
+        # turno. El marco de la jugada ya esta cerrado cuando se activa una
+        # habilidad, asi que se reconstruye la referencia (uid + controlador)
+        # sobre el historial, sin reabrirlo.
+        jugada_origen = MarcoJugada(
+            id=-1, controlador=marco.controlador, uid=marco.fuente,
+        )
         if self._inmunidad_continua(
                 "ser_cancelado", marco.controlador, marco.fuente,
+                marco_jugada=jugada_origen,
                 fuente=fuente, clave_habilidad=marco.clave):
             return False, "inmunidad"
         return True, ""
@@ -22142,8 +23915,10 @@ class Game:
         return frozenset(inmun)
 
     def _minimo_efectivo_ranura(self, ranura: dict, n_candidatas: int) -> int:
-        if self._ranura_fuera_del_juego(ranura):
-            return min(ranura["minimo"], n_candidatas, ranura["n"])
+        if (self._ranura_fuera_del_juego(ranura)
+                or ranura.get("en_medida_de_lo_posible")):
+            tope = n_candidatas if ranura["n"] == "todos" else ranura["n"]
+            return min(ranura["minimo"], n_candidatas, tope)
         return ranura["minimo"]
 
     def _ranuras_satisfacibles(
@@ -22280,7 +24055,7 @@ class Game:
                        if c is not None]
                 todas = self._candidatas_ranura_talisman(
                     jugador, r, previas, inst, capturas=capturas)
-                n_ef = min(r["n"], len(todas))
+                n_ef = len(todas) if r["n"] == "todos" else min(r["n"], len(todas))
                 resto = ([] if len(sel) >= n_ef else
                          [c for c in todas
                           if c.uid not in {x.uid for x in sel}])
@@ -22342,6 +24117,12 @@ class Game:
                     # F4 edicion 168 (#2144 Bandido Salas): intercambiar el
                     # control de dos cartas declaradas tambien es efecto.
                     return True
+                if paso.get("v") == "sustituir_atacante":
+                    if any(_inmunidad_ante_verbo(
+                            self, "sustituir_atacante", c, inst, paso)
+                           for c in (*sel, *posibles)):
+                        return True
+                    return False
                 if any(_inmunidad_ante_verbo(self, paso["v"], c, inst, paso)
                        for c in (*sel, *posibles)):
                     return True
@@ -22489,7 +24270,9 @@ class Game:
                     f"no hay candidatas legales para el objetivo obligatorio "
                     f"{ranura['clave']!r}"
                 )
-            n_ef = min(ranura["n"], len(candidatas),
+            tope_n = (len(candidatas) if ranura["n"] == "todos"
+                      else ranura["n"])
+            n_ef = min(tope_n, len(candidatas),
                        self._restante_presupuesto(ranura, ranuras, capturas))
             minimo = min(ranura["minimo"], n_ef)
             if n_ef == 0:
@@ -22583,7 +24366,7 @@ class Game:
         (reparto en el Paso A); sin presupuesto, su ``n``. PURA."""
         pr = ranura.get("presupuesto")
         if pr is None:
-            return ranura["n"]
+            return 10**9 if ranura["n"] == "todos" else ranura["n"]
         del_grupo = {r["clave"] for r in ranuras
                      if (r.get("presupuesto") or {}).get("grupo") == pr["grupo"]
                      and r["clave"] != ranura["clave"]}
@@ -22804,6 +24587,27 @@ class Game:
                         raise GameError(
                             f"el coste de {clave!r} supera al de "
                             f"{ref_coste!r}")
+            ref_igual = ranura.get("coste_igual_a")
+            if ref_igual is not None:
+                clave_igual = (ref_igual.get("clave")
+                               if isinstance(ref_igual, dict) else ref_igual)
+                bases = por_ranura.get(clave_igual, ())
+                base_inst = (self._buscar_instancia(bases[0])
+                             if bases else None)
+                base_coste = (self.state.definicion_efectiva(base_inst).coste_oro
+                              if base_inst is not None else None)
+                if type(base_coste) is not int:
+                    raise GameError(
+                        f"la ranura {clave!r} no tiene una referencia de "
+                        "coste igual valida")
+                for uid in uids:
+                    inst = self._buscar_instancia(uid)
+                    coste = (self.state.definicion_efectiva(inst).coste_oro
+                             if inst is not None else None)
+                    if type(coste) is not int or coste != base_coste:
+                        raise GameError(
+                            f"el coste de {clave!r} debe ser igual al de "
+                            f"{clave_igual!r}")
             ref_fuerza = ranura.get("fuerza_no_mayor_que")
             if ref_fuerza is not None:
                 if isinstance(ref_fuerza, dict):
@@ -22830,11 +24634,13 @@ class Game:
                     raise GameError(
                         f"los costes de {clave!r} suman más de {limite}")
             minimo = ranura["minimo"]
-            if self._ranura_fuera_del_juego(ranura):
+            if (self._ranura_fuera_del_juego(ranura)
+                    or ranura.get("en_medida_de_lo_posible")):
                 minimo = self._minimo_efectivo_ranura(ranura, len(
                     self._candidatas_ranura_talisman(
                         jugador, ranura, tomadas)))
-            if (len(uids) > ranura["n"] or len(set(uids)) != len(uids)
+            excede_n = (ranura["n"] != "todos" and len(uids) > ranura["n"])
+            if (excede_n or len(set(uids)) != len(uids)
                     or len(uids) < minimo):
                 raise GameError(
                     f"la cantidad de objetivos de {clave!r} no es válida"
@@ -22856,6 +24662,7 @@ class Game:
     ) -> dict:
         """Cierra el Talismán sin rescatar una carta ya movida por su efecto."""
         st = self.state
+        destino_final = _resolver_destino_por_origen(destino_final, origen)
         # ECL-009: un Talisman jugado por Exhumar va al Destierro al cerrar su
         # jugada, aunque su resolucion declare otro destino. Se consulta la
         # declaracion de ESA copia (el evento se registro en el Paso A).
@@ -23249,6 +25056,7 @@ class Game:
                      modo_talisman: str | None = None,
         ventana_declarada: bool | None = None,
                      reduccion_coste: "tuple[int, int] | None" = None,
+                     oros_menos: int = 0,
                      descuento_descarte: int = 0,
                      descarte_decidido: bool = False,
                      descuento_botar: int = 0,
@@ -23264,7 +25072,10 @@ class Game:
                      portadores: str | None = None,
                      fuente_portadores: int | None = None,
                      destino_final_override: str | None = None,
-                     permitir_objetivos_efecto: bool = False) -> dict:
+                     permitir_objetivos_efecto: bool = False,
+                     controlador_entrada: int | None = None,
+                     reduccion_propia_decidida: bool = False,
+                     reduccion_propia_elegida: int | None = None) -> dict:
         """Declara y resuelve una carta por la ruta común de juego.
 
         Fase 7a: el texto de habilidad NO se resuelve todavia. La carta entra
@@ -23364,10 +25175,7 @@ class Game:
                 "jugar desde el Destierro no se combina con Exhumar, con un "
                 "coste alternativo, con jugar sin pagar el coste, con una "
                 "autorización de efecto ni con una respuesta")
-        if seleccion_coste_alternativo and not sin_coste:
-            raise GameError(
-                "la selección de cartas del coste alternativo solo existe al "
-                "jugar con el coste alternativo (sin_coste)")
+
         reduccion_coste = self._normalizar_reduccion_coste(reduccion_coste)
         if reduccion_coste is not None and (
                 sin_coste or sin_pagar_coste_impreso or via_exhumar
@@ -23420,11 +25228,21 @@ class Game:
         if c is None:
             raise GameError(f"La carta {uid} no está disponible para jugar")
         origen_real = c.zona
-        if (sin_coste
-                and (self.habilidades.get(c.def_id) or {}).get(
-                    "no_jugable_sin_pagar")):
+        _ent_jugar = self.habilidades.get(c.def_id) or {}
+        if _ent_jugar.get("solo_desde_mano") and origen_real is not Zone.MANO:
+            raise GameError(
+                "esta carta solo puede jugarse desde tu mano")
+        if ((sin_coste or sin_pagar_coste_impreso)
+                and (_ent_jugar.get("no_jugable_sin_pagar")
+                     or _ent_jugar.get("solo_pagando_coste"))):
             raise GameError(
                 "esta carta no puede jugarse sin pagar su coste")
+        if (seleccion_coste_alternativo and not sin_coste
+                and not (self.habilidades.get(c.def_id) or {}).get(
+                    "coste_jugada")):
+            raise GameError(
+                "la selección de cartas del coste alternativo solo existe al "
+                "jugar con el coste alternativo (sin_coste)")
         if via_exhumar:
             self._validar_via_exhumar(jugador, c)
         elif via_destierro:
@@ -23477,7 +25295,9 @@ class Game:
             portadores = self._portadores_de_arma(c.def_id)
         if d.tipo is CardType.ARMA:
             portadores = self._normalizar_portadores_arma(portadores)
-        puede_jugar, motivo_jugar = self.puede_jugar_carta(jugador, c)
+        puede_jugar, motivo_jugar = self.puede_jugar_carta(
+            jugador, c, como_respuesta=_como_respuesta,
+            sin_coste=(sin_coste or sin_pagar_coste_impreso))
         if not puede_jugar:
             raise GameError(f"no puedes jugar esta carta: {motivo_jugar}")
         if not c.jugandose:
@@ -23491,7 +25311,8 @@ class Game:
         if d.tipo is CardType.TALISMAN:
             if (not autorizado_por_efecto and not via_castillo
                     and origen_real is not Zone.MANO
-                    and not via_exhumar):
+                    and not via_exhumar
+                    and not via_destierro):
                 raise GameError(
                     "los Talismanes no son permanentes: al resolver su efecto "
                     "van al Cementerio de su dueño; jugarlos fuera de la Mano "
@@ -23524,7 +25345,8 @@ class Game:
                 # autorizacion ligada a ese origen, como la de Buscar/Jugar.
                 autorizado_por_efecto=(autorizado_por_efecto or via_castillo),
                 exigir_candidatas=objetivos_talisman is None,
-                via_exhumar=via_exhumar, modo=modo_talisman,
+                via_exhumar=via_exhumar, via_destierro=via_destierro,
+                modo=modo_talisman,
                 permitir_objetivos_efecto=permitir_objetivos_efecto,
             )
             if sin_coste:
@@ -23676,6 +25498,12 @@ class Game:
                     "via_castillo": via_castillo,
                     "portadores": portadores,
                     "fuente_portadores": fuente_portadores,
+                    "oros_menos": oros_menos,
+                    "destino_final_override": destino_final_override,
+                    "permitir_objetivos_efecto": permitir_objetivos_efecto,
+                    "controlador_entrada": controlador_entrada,
+                    "inmunidades_fijadas": inmunidades_fijadas,
+                    "seleccion_coste_alternativo": seleccion_coste_alternativo,
                 },
             )
             if pendiente_descarte is not None:
@@ -23711,6 +25539,12 @@ class Game:
                     "descuento_descarte": descuento_descarte,
                     "portadores": portadores,
                     "fuente_portadores": fuente_portadores,
+                    "oros_menos": oros_menos,
+                    "destino_final_override": destino_final_override,
+                    "permitir_objetivos_efecto": permitir_objetivos_efecto,
+                    "controlador_entrada": controlador_entrada,
+                    "inmunidades_fijadas": inmunidades_fijadas,
+                    "seleccion_coste_alternativo": seleccion_coste_alternativo,
                 },
             )
             if pendiente_mostrar is not None:
@@ -23751,10 +25585,60 @@ class Game:
                     "mostrar_decidido": mostrar_decidido,
                     "portadores": portadores,
                     "fuente_portadores": fuente_portadores,
+                    "oros_menos": oros_menos,
+                    "destino_final_override": destino_final_override,
+                    "permitir_objetivos_efecto": permitir_objetivos_efecto,
+                    "controlador_entrada": controlador_entrada,
+                    "inmunidades_fijadas": inmunidades_fijadas,
+                    "seleccion_coste_alternativo": seleccion_coste_alternativo,
                 },
             )
             if pendiente_extra is not None:
                 return pendiente_extra
+
+        if not reduccion_propia_decidida:
+            pendiente_red = self._ofrecer_reduccion_propia_variable(
+                jugador, c, d,
+                sin_coste=sin_coste,
+                sin_pagar_coste_impreso=sin_pagar_coste_impreso,
+                objetivos=objetivos_pago,
+                reentrada={
+                    "objetivo": objetivo,
+                    "sin_coste": sin_coste,
+                    "origen_autorizado": origen_autorizado,
+                    "autorizado_por_efecto": autorizado_por_efecto,
+                    "sin_pagar_coste_impreso": sin_pagar_coste_impreso,
+                    "seleccion_oro_virtual": seleccion_oro_virtual,
+                    "controlador_programa": controlador_programa,
+                    "objetivos_talisman": objetivos_talisman,
+                    "modo_talisman": modo_talisman,
+                    "ventana_declarada": ventana_declarada,
+                    "reduccion_coste": reduccion_coste,
+                    "via_exhumar": via_exhumar,
+                    "via_destierro": via_destierro,
+                    "via_castillo": via_castillo,
+                    "descarte_decidido": descarte_decidido,
+                    "descuento_descarte": descuento_descarte,
+                    "botar_decidido": botar_decidido,
+                    "descuento_botar": descuento_botar,
+                    "destruir_decidido": destruir_decidido,
+                    "descuento_destruir": descuento_destruir,
+                    "cartas_mostradas": cartas_mostradas,
+                    "mostrar_decidido": mostrar_decidido,
+                    "pago_extra_sin_respuesta": pago_extra_sin_respuesta,
+                    "pago_extra_decidido": pago_extra_decidido,
+                    "portadores": portadores,
+                    "fuente_portadores": fuente_portadores,
+                    "oros_menos": oros_menos,
+                    "destino_final_override": destino_final_override,
+                    "permitir_objetivos_efecto": permitir_objetivos_efecto,
+                    "controlador_entrada": controlador_entrada,
+                    "inmunidades_fijadas": inmunidades_fijadas,
+                    "seleccion_coste_alternativo": seleccion_coste_alternativo,
+                },
+            )
+            if pendiente_red is not None:
+                return pendiente_red
 
         # F5 lote 129 (#1059 Valva Albe): «reduce su coste ... por cada
         # Totem ... que Destruyas al jugarlo». La cantidad es opcional y se
@@ -23786,6 +25670,12 @@ class Game:
                     "mostrar_decidido": mostrar_decidido,
                     "portadores": portadores,
                     "fuente_portadores": fuente_portadores,
+                    "oros_menos": oros_menos,
+                    "destino_final_override": destino_final_override,
+                    "permitir_objetivos_efecto": permitir_objetivos_efecto,
+                    "controlador_entrada": controlador_entrada,
+                    "inmunidades_fijadas": inmunidades_fijadas,
+                    "seleccion_coste_alternativo": seleccion_coste_alternativo,
                 },
             )
             if pendiente_destruir is not None:
@@ -23825,6 +25715,12 @@ class Game:
                     "pago_extra_decidido": pago_extra_decidido,
                     "portadores": portadores,
                     "fuente_portadores": fuente_portadores,
+                    "oros_menos": oros_menos,
+                    "destino_final_override": destino_final_override,
+                    "permitir_objetivos_efecto": permitir_objetivos_efecto,
+                    "controlador_entrada": controlador_entrada,
+                    "inmunidades_fijadas": inmunidades_fijadas,
+                    "seleccion_coste_alternativo": seleccion_coste_alternativo,
                 },
             )
             if pendiente_botar is not None:
@@ -23844,6 +25740,21 @@ class Game:
         )
         if type(adicional) is not int or adicional < 0:
             raise GameError(f"coste adicional de Oro inválido: {adicional!r}")
+        # Coste de ACCIÓN adicional al jugar (`coste_jugada`): se valida antes
+        # de abrir marco o cobrar nada y se paga en el mismo Paso B (también
+        # en las vías gratuitas y Exhumar, DAR 6.B2).
+        sel_cj = (
+            ()
+            if (sin_coste and self._coste_alternativo_de(d) is not None
+                and self._candidatas_alt_seleccion(
+                    jugador, c, self._coste_alternativo_de(d)) is not None)
+            else seleccion_coste_alternativo
+        )
+        coste_jugada = self._coste_jugada_declarado(c, sel_cj)
+        self._validar_seleccion_coste_jugada(
+            jugador, c, coste_jugada, filtro_oro=filtro_oro,
+            coste_impreso=coste_impreso, razas_carta=razas_carta,
+        )
         if sin_pagar_coste_impreso:
             if self._exige_coste_impreso(c):
                 # F5: «Solo puede ponerse en juego si se pago su coste
@@ -23951,10 +25862,18 @@ class Game:
                     raise GameError(
                         "descuento de descarte no válido: "
                         f"{descuento_descarte!r}")
+                cfg_desc = (self.habilidades.get(c.def_id) or {}).get(
+                    "reduccion_por_descarte")
+                minimo_desc = (
+                    self._config_reduccion_por_descarte(cfg_desc)[4]
+                    if cfg_desc else 0
+                )
                 base = reduccion_pago[0] if reduccion_pago else 0
                 minimo = (reduccion_pago[1] if reduccion_pago
-                          and reduccion_pago[1] is not None else 0)
-                reduccion_pago = (base + descuento_descarte, min(minimo, 0))
+                          and reduccion_pago[1] is not None else None)
+                minimo = (minimo_desc if minimo is None
+                          else min(minimo, minimo_desc))
+                reduccion_pago = (base + descuento_descarte, minimo)
             if descuento_botar:
                 # El descuento por Botar es B1 y comparte el suelo MENOR con
                 # las demás reducciones concurrentes (Glosario 08:184-186).
@@ -23998,7 +25917,8 @@ class Game:
             coste = self.coste_efectivo(
                 c, jugador=jugador, reduccion_efecto=reduccion_pago,
                 objetivos=objetivos_pago,
-                cartas_mostradas=cartas_mostradas)
+                cartas_mostradas=cartas_mostradas,
+                reduccion_propia_elegida=reduccion_propia_elegida)
             coste_b1_eval = max(
                 0, coste - self.coste_adicional_total(
                     c, jugador, objetivos=objetivos_pago),
@@ -24008,6 +25928,8 @@ class Game:
             # tocan `coste_b1`, que es lo que ven los filtros de Anular.
             coste += self._oro_extra_de_jugada(
                 c, modo_talisman, pago_extra_sin_respuesta)
+            if oros_menos > 0:
+                coste = max(0, coste - oros_menos)
             pagable, motivo_pago = self.estado_pago_oro(
                 jugador, coste, filtro_oro, coste_impreso=coste_impreso,
                 coste_b1=coste_b1_eval, razas_carta=razas_carta,
@@ -24031,7 +25953,8 @@ class Game:
                     f"Oro utilizable: {motivo_pago}"
                 )
             extra_exhumar = (self._coste_extra_exhumar(c)
-                             if via_exhumar else None)
+                             if (via_exhumar and self._tiene_exhumar(c))
+                             else None)
             if extra_exhumar is not None:
                 # ECL-030 C2: todo el paquete (Oro y Botar) se valida ANTES de
                 # declarar o cobrar nada (AGENTS 2.2).
@@ -24094,6 +26017,7 @@ class Game:
             "modo_talisman": modo_talisman,
             "ventana_declarada": ventana_declarada,
             "reduccion_coste": reduccion_coste,
+            "oros_menos": oros_menos,
             # F4 D.COSTE: el descarte ya pagado (y su descuento) sobrevive al
             # Paso A del modo y de los objetivos; si no, la jugada volveria a
             # ofrecer el descarte y perderia el descuento ya cobrado.
@@ -24164,7 +26088,7 @@ class Game:
                         if "respuesta" in m:
                             continue
                         try:
-                            self._exigir_candidatas_resolucion(inst, jugador, m)
+                            self._exigir_candidatas_resolucion(c, jugador, m)
                         except GameError:
                             continue
                         aplicables.append(m["modo"])
@@ -24233,6 +26157,7 @@ class Game:
                 "permitir_objetivos_efecto": permitir_objetivos_efecto,
                 "reduccion_coste": (list(reduccion_coste)
                                     if reduccion_coste is not None else None),
+                "oros_menos": oros_menos,
                 # Las reducciones ya decididas (Descartar, Botar, Mostrar)
                 # tambien sobreviven a la eleccion de creditos virtuales; si
                 # no, al reanudar se recalcula un coste mayor y la seleccion
@@ -24296,6 +26221,11 @@ class Game:
         if resolucion_talisman is not None and sin_coste:
             destino_anulado = resolucion_talisman.get(
                 "destino_si_anulado", destino_anulado)
+        if destino_anulado is None and resolucion_talisman is not None:
+            df_origen = resolucion_talisman.get("destino_final")
+            if isinstance(df_origen, dict) and "por_origen" in df_origen:
+                destino_anulado = _resolver_destino_por_origen(
+                    df_origen, origen_real)
         if destino_final_override in ("destierro", "cementerio"):
             destino_anulado = destino_final_override
         ambito = self._marco_ambito_actual() if _como_respuesta else None
@@ -24303,6 +26233,7 @@ class Game:
         # antes de que nadie pueda Anular (CP-042), igual que las inmunidades
         # de efecto (`jugar no_anulable`, ECL-029 P8b).
         bono_prox = self.bono_proximo_talisman_pendiente(c, jugador)
+        es_exhumar_real = bool(via_exhumar and self._tiene_exhumar(c))
         marco = self._abrir_marco_jugada(
             c, jugador, origen_real, objetivos_talisman,
             responde_a=ambito.id if ambito is not None else None,
@@ -24321,10 +26252,10 @@ class Game:
                 objetivos=objetivos_pago)
                 - self.coste_adicional_total(
                     c, jugador, objetivos=objetivos_pago)),
-            exhumada=via_exhumar,
+            exhumada=es_exhumar_real,
             # El coste B1 lo redujo un efecto: la jugada lo declara en su
             # propio evento para que R19 no lo tome por un cobro incorrecto.
-            reduccion_efecto=reduccion_coste is not None,
+            reduccion_efecto=(reduccion_coste is not None or oros_menos > 0),
             programa=(tuple(resolucion_talisman["programa"])
                       if resolucion_talisman is not None else ()),
             portadores=portadores,
@@ -24335,6 +26266,9 @@ class Game:
             # F5 lote 131 (#1196): el portador elegido al declarar un Arma
             # sobrevive al marco para la entrada en juego de una anulación.
             portador=(objetivo if d.tipo is CardType.ARMA else None),
+            controlador_entrada=controlador_entrada,
+            sin_efecto=bool(bono_prox is not None
+                            and bono_prox.get("sin_efecto")),
         )
         # F1 etapa 1: declarar es público para toda jugada (carta y origen).
         # F4 D.COSTE (#286 Angelus): recargo B2 por ACCION sobre cartas del
@@ -24359,7 +26293,9 @@ class Game:
         st.log.add(
             "jugada_declarada", jugador, carta=c.uid, nombre=d.nombre,
             tipo_carta=d.tipo.value, origen=origen_real.value,
-            **({"exhumada": True} if via_exhumar else {}),
+            **({"exhumada": True} if es_exhumar_real else {}),
+            **({"desde_cementerio": True}
+               if (via_exhumar and not es_exhumar_real) else {}),
             **({"desde_destierro": True} if via_destierro else {}),
             **({"desde_castillo": True} if via_castillo else {}),
         )
@@ -24442,6 +26378,9 @@ class Game:
                     seleccion_oro_virtual=seleccion_oro_virtual,
                     seleccion_coste=seleccion_coste_alternativo,
                 )
+                self._pagar_coste_jugada_solo(
+                    jugador, c, coste_jugada, filtro_oro=filtro_oro,
+                    coste_impreso=coste_impreso, razas_carta=razas_carta)
             elif sin_pagar_coste_impreso:
                 # No se paga el coste de carta ni un coste alternativo. Sí se cobra
                 # el recargo representado por coste_adicional, como exige DAR 6.B2.
@@ -24450,6 +26389,9 @@ class Game:
                     oro_adicional=adicional, filtro_oro=filtro_oro,
                     seleccion_oro_virtual=seleccion_oro_virtual,
                 )
+                self._pagar_coste_jugada_solo(
+                    jugador, c, coste_jugada, filtro_oro=filtro_oro,
+                    coste_impreso=coste_impreso, razas_carta=razas_carta)
             elif extra_exhumar is not None:
                 from .costes import CosteNoPagable, pagar_accion
 
@@ -24470,6 +26412,26 @@ class Game:
                     destinatarios=(), solo_auditoria=True,
                     jugador_aplicacion=jugador,
                 )
+                self._pagar_coste_jugada_solo(
+                    jugador, c, coste_jugada, filtro_oro=filtro_oro,
+                    coste_impreso=coste_impreso, razas_carta=razas_carta)
+            elif coste_jugada is not None:
+                # Coste adicional de ACCIÓN + Oro en un solo pago atómico.
+                from .costes import CosteNoPagable, pagar_accion
+
+                try:
+                    pagar_accion(
+                        self, jugador,
+                        replace(coste_jugada,
+                                oro=coste_jugada.oro + coste),
+                        fuente=c, filtro_oro=filtro_oro,
+                        coste_impreso=coste_impreso,
+                        razas_carta=razas_carta,
+                        seleccion_oro_virtual=seleccion_oro_virtual)
+                except CosteNoPagable as exc:
+                    self._cerrar_marco(marco)
+                    raise GameError(
+                        f"no se pudo pagar el coste de jugada: {exc}") from exc
             elif not self._pagar_coste(
                     jugador, coste, c.uid, motivo=f"jugar {d.nombre}",
                     filtro_oro=filtro_oro,
@@ -24519,7 +26481,7 @@ class Game:
             coste=(marco.coste_b1 if marco.coste_b1 is not None
                    else d.coste_oro),
         )
-        if sin_coste:
+        if sin_coste or sin_pagar_coste_impreso:
             # #2041 Rey del Disfraz: ?si tu oponente jugo un Aliado sin pagar
             # su coste?. El historial guarda el coste impreso, asi que la
             # exencion necesita su propio hecho.
@@ -24851,6 +26813,11 @@ class Game:
             portador.controller if d.tipo is CardType.ARMA and portador is not None
             else jugador
         )
+        marco_control = self._marco_jugada(uid)
+        if (marco_control is not None
+                and type(marco_control.controlador_entrada) is int
+                and d.tipo is not CardType.ARMA):
+            controlador_entrada = marco_control.controlador_entrada
         st.mover(c, destino, razon=razon, controlador=controlador_entrada, cierre_jugada=True)
         self._cerrar_marco(c)
         if d.tipo is CardType.ARMA and portador is not None:
@@ -24971,6 +26938,8 @@ class Game:
         # quedar en el jugador de la jugada (``controlador: "dueno"``) en vez
         # del anulador.
         a_juego = isinstance(texto, dict) and texto.get("a") == "juego"
+        a_oro_pagado = (isinstance(texto, dict)
+                        and texto.get("a") == "oro_pagado")
         zona_entrada: Zone | None = None
         portador_anexar: "CardInst | None" = None
         if a_juego:
@@ -24993,18 +26962,27 @@ class Game:
                 a_juego = False
                 texto = (("destierro" if exhumado_talisman else None)
                          or marco.destino_si_anulado or "cementerio")
-        destino = Zone.DESTIERRO if texto == "destierro" else Zone.CEMENTERIO
+        if texto == "barajar_castillo":
+            destino = Zone.CASTILLO
+        elif texto == "destierro":
+            destino = Zone.DESTIERRO
+        else:
+            destino = Zone.CEMENTERIO
         self._resolucion_objetivos.pop(inst.uid, None)
         nombre = st.nombre_de(inst)
         st.log.add(
             "jugada_anulada", jugador, carta=inst.uid, nombre=nombre,
             tipo_carta=d.tipo.value, origen=origen.value,
-            destino=("juego" if a_juego else destino.value),
+            destino=("juego" if a_juego else
+                     "oro_pagado" if a_oro_pagado else destino.value),
             por=(marco.anulada_por or {}).get("fuente_uid"),
         )
         controlador_anulador = int(
             (marco.anulada_por or {}).get("controlador", jugador))
-        if a_juego:
+        if a_oro_pagado:
+            st.mover(inst, Zone.ORO_PAGADO, razon="anulada_a_oro_pagado",
+                     controlador=jugador, cierre_jugada=True)
+        elif a_juego:
             # `controlador: "dueno"` deja la carta bajo el jugador de la
             # jugada (por defecto, bajo el anulador: D.CONVERTIR #166).
             controlador_entrada = controlador_anulador
@@ -25014,9 +26992,15 @@ class Game:
                 controlador_entrada = jugador
             st.mover(inst, zona_entrada, razon="anulada_a_juego",
                      controlador=controlador_entrada, cierre_jugada=True)
+        elif destino is Zone.CASTILLO:
+            st.mover(inst, Zone.CASTILLO, index="fondo", razon="anulada",
+                     cierre_jugada=True)
         else:
             st.mover(inst, destino, razon="anulada", cierre_jugada=True)
         self._cerrar_marco(inst)
+        if (not a_juego and not a_oro_pagado and destino is Zone.CASTILLO
+                and inst.zona is Zone.CASTILLO and st.ganador is None):
+            st.barajar_castillo(inst.owner, self.rng, razon="anulada")
         if a_juego and portador_anexar is not None:
             if inst.uid not in portador_anexar.armas:
                 portador_anexar.armas.append(inst.uid)
@@ -25033,6 +27017,30 @@ class Game:
             if conv:
                 _convertir_cartas(self, controlador_anulador, [inst],
                                   fuente=None, params=conv)
+        if a_oro_pagado:
+            # La copia ya esta en el Oro Pagado y sin «jugandose»: se convierte
+            # en Oro sin habilidad (no dispara su ETB impreso).
+            from .efectos import _convertir_cartas, _params_conversion
+
+            conv = _params_conversion({
+                "a": "oro",
+                "sin_habilidad": bool(texto.get("sin_habilidad", True)),
+            }, self, inst)
+            if conv:
+                _convertir_cartas(self, jugador, [inst], fuente=None,
+                                  params=conv)
+        if st.ganador is None:
+            observadores = [
+                o for o in self._cartas_con_disparador("jugada_anulada")
+                if o.zona.en_juego
+            ]
+            if observadores:
+                self.disparar_evento_lote(
+                    "jugada_anulada", observadores,
+                    hecho={"tipo": self._tipo_normalizado(d.tipo.value),
+                           "jugador_abs": jugador,
+                           "coste": d.coste_oro},
+                    parametros_extra={"carta_evento": inst.uid})
         if st.ganador is not None:
             return {"estado": "abortada_derrota", "movida": True,
                     "completado": False, "abortar": True, "anulada": True}
@@ -25129,8 +27137,9 @@ class Game:
     _METADATOS_DISPARADOR = frozenset({
         "evento", "opcional", "coste", "condiciones", "desde_zonas", "turno",
         "cuando", "jugador_que_juega", "requiere_descartada",
-        "requiere_fuente_tipo", "requiere_fuente_controlador",
-        "una_vez_por_turno", "veces_por_turno", "modos_declaracion", "minimo",
+        "requiere_fuente_tipo", "requiere_fuente_raza",
+        "requiere_fuente_controlador", "requiere_solo_efecto",
+        "una_vez_por_turno", "veces_por_turno", "grupo_limite", "modos_declaracion", "minimo",
     })
 
     #: Pasos internos del motor que no son parte del efecto observable y se
@@ -25370,6 +27379,8 @@ class Game:
         programa: tuple = (), reduccion_efecto: bool = False,
         portadores: str | None = None, fuente_portadores: int | None = None,
         sin_respuesta: bool = False, portador: int | None = None,
+        controlador_entrada: int | None = None,
+        sin_efecto: bool = False,
     ) -> MarcoJugada:
         """Paso A de una jugada: apila el marco y protege la carta.
 
@@ -25390,6 +27401,8 @@ class Game:
             reduccion_efecto=reduccion_efecto,
             portadores=portadores, fuente_portadores=fuente_portadores,
             sin_respuesta=sin_respuesta, portador=portador,
+            controlador_entrada=controlador_entrada,
+            sin_efecto=sin_efecto,
         )
         c.jugandose = True
         c.movida_mientras_se_juega = False
@@ -25552,7 +27565,7 @@ class Game:
             # ECL-009 Q16: la parte de prevención debe ser aplicable ahora:
             # un marco prevenible (D10) con alguna acción prevista sobre una
             # carta. Origen, objeto y filtro los concreta la ranura.
-            if not self.puede_prevenir_marco(marco)[0]:
+            if not self.puede_prevenir_marco(marco, fuente)[0]:
                 return False
             evento = resp.get("evento")
             if (evento == "dano_combate" and sin_objeto
@@ -25569,6 +27582,15 @@ class Game:
             if evento in self._EVENTOS_SIN_OBJETO:
                 # F3 etapa 8B (CP-080): evento sin objeto carta; solo contra
                 # el efecto de un oponente del que responde.
+                if evento == "dano_directo":
+                    return bool(
+                        marco.controlador != jugador
+                        and any(
+                            a["evento"] == "afectar_jugador"
+                            and a.get("verbo") == "botar"
+                            for a in previstas
+                        )
+                    )
                 cubiertos = self._eventos_cubiertos(evento)
                 return bool(marco.controlador != jugador
                             and any(a["evento"] in cubiertos
@@ -25581,7 +27603,7 @@ class Game:
             # anulado/cancelado, sin inmunidad a la intervención) y se exige
             # que el oponente del que responde tenga al menos una carta en la
             # Mano que pueda Desterrar: sin ese coste la cláusula no se ofrece.
-            if not self.puede_prevenir_marco(marco)[0]:
+            if not self.puede_prevenir_marco(marco, fuente)[0]:
                 return False
             evento = resp.get("evento") or "afectar_carta"
             if not any(a["evento"] == evento
@@ -25605,6 +27627,11 @@ class Game:
         exige un efecto oponente vigente cuyas acciones previstas afecten
         alguna carta. Un evento desconocido falla cerrado.
         """
+        if resp.get("evento") == "destruir_aliado_propio":
+            # F2: «en respuesta a que un Aliado que controles
+            # sea Destruido». El efecto respondido debe prever con certeza
+            # Destruir una copia en juego cuyo controlador sea el jugador.
+            return self._marco_destruye_aliado_propio(marco, jugador)
         if resp.get("evento") == "afectar_carta":
             # F5 lote 132 (#1104 Pedrenyal): «cuando el portador fuera a ser
             # afectado por un efecto oponente». La respuesta se ofrece cuando el
@@ -25685,6 +27712,38 @@ class Game:
                     return True
         return False
 
+    def _marco_destruye_aliado_propio(self, marco: Marco, jugador: int) -> bool:
+        """¿El Paso E previsto de ``marco`` Destruye un Aliado que ``jugador``
+        controla? PURA.
+
+        F2: «en respuesta a que un Aliado que controles sea
+        Destruido». Se reutiliza ``acciones_previstas`` y se exige un evento
+        ``afectar_carta`` con verbo ``destruir`` sobre una copia EN JUEGO cuyo
+        controlador actual es ``jugador``.
+        """
+        from .cards import CardType
+
+        if (marco is None or not any(m is marco for m in self.en_curso)
+                or getattr(marco, "en_e", False)
+                or getattr(marco, "anulada", False)
+                or getattr(marco, "cancelada", False)
+                or getattr(marco, "sin_respuesta", False)):
+            return False
+        try:
+            previstas = self.acciones_previstas(marco)
+        except Exception:  # noqa: BLE001 - una declaración no evaluable falla cerrado
+            return False
+        for accion in previstas:
+            if (accion.get("evento") != "afectar_carta"
+                    or accion.get("verbo") != "destruir"):
+                continue
+            for inst in accion.get("objetos") or ():
+                if (inst.zona.en_juego
+                        and inst.jugador_de_juego == jugador
+                        and self.state.tipo_efectivo(inst) is CardType.ALIADO):
+                    return True
+        return False
+
     def respuestas_legales(self, jugador: int, marco: Marco | None) -> list[Action]:
         """Respuestas que ``jugador`` puede dar al ``marco`` en el Paso D.
 
@@ -25729,7 +27788,7 @@ class Game:
             d = self.db.get(c.def_id)
             if d.tipo is not CardType.TALISMAN or c.jugandose:
                 continue
-            if not self.puede_jugar_carta(jugador, c)[0]:
+            if not self.puede_jugar_carta(jugador, c, como_respuesta=True)[0]:
                 # D.NOMBRAR N2: una carta nombrada no se ofrece como respuesta.
                 continue
             try:
@@ -25799,12 +27858,14 @@ class Game:
                 razas_carta=self._razas_oro_para_jugar(d),
             )
             if pagable:
-                acc.append(Action.jugar(c.uid))
+                for sel in self._selecciones_coste_jugada(jugador, c):
+                    acc.append(Action.jugar(c.uid, seleccion_coste=sel))
             # ECL-024 / ECL-010 E.COLAPSO: la via gratuita (coste alternativo)
             # solo si la ventana lo cumple: el efecto va a mirar tu Mano o a
             # buscar en un Castillo, con la zona conocida en el Paso D.
             if self._ventana_cumple_via_gratuita(c, d, marco, jugador):
-                acc.extend(self._acciones_sin_coste_alternativo(jugador, c))
+                acc.extend(self._acciones_sin_coste_alternativo(
+                    jugador, c, como_respuesta=True))
         for carta in p.todas():
             if carta.zona.en_juego:
                 if carta.controller != jugador:
@@ -26048,6 +28109,9 @@ class Game:
             # ECL-020: el paso b alterna la prioridad entre los dos jugadores.
             return st.quien_tiene_prioridad()
         if tp is TP.DECLARAR_BLOQUEO:
+            from . import continuas as C
+            if C.controla_bloqueo_oponente(self, st.turno_de):
+                return st.turno_de
             return self.rival(st.turno_de)
         if tp is TP.GUERRA_TALISMANES:
             return st.quien_tiene_prioridad()
@@ -26335,6 +28399,13 @@ class Game:
             if (not p.oro_puesto_este_turno and not p.ha_hecho_accion_en_vigilia
                     and not self.prohibe_poner_oro(p.indice)
                     and self.veto_entrada_oro(p.indice) is None):
+                from . import continuas as C
+
+                tasa_oro = C.tasas_poner_oro(self, p.indice)
+                if tasa_oro and not self.estado_pago_oro(
+                        p.indice, tasa_oro)[0]:
+                    acc.append(Action(ActionType.CERRAR_VENTANA_ORO))
+                    return acc
                 # #219/#253: «ponerlo en juego desde tu Cementerio como si
                 # estuviera en tu mano» es la MISMA accion, con las mismas
                 # reglas y la misma cuota. Se ofrecen primero las de la Mano
@@ -26531,10 +28602,22 @@ class Game:
             ):
                 candidatas_activadas.append(c_des)
                 vistos_act.add(id(c_des))
+        # F4 D.ACTIVADA: «en su Vigilia, tu oponente puede…»: una activada
+        # `operador: "oponente"` sobre una carta EN JUEGO del rival tambien se
+        # ofrece al jugador que la opera (el rival de su controlador).
+        for c_rival in st.jugadores[st.rival(j)].todas():
+            if (c_rival.zona.en_juego and id(c_rival) not in vistos_act
+                    and any(d.get("operador") == "oponente"
+                            for d in self._activadas_de(c_rival))):
+                candidatas_activadas.append(c_rival)
+                vistos_act.add(id(c_rival))
         for carta in candidatas_activadas:
-            if carta.zona.en_juego and carta.controller != j:
-                continue
             activadas = self._activadas_de(carta)
+            if carta.zona.en_juego and carta.controller != j:
+                if (not any(d.get("operador") == "oponente"
+                            for d in activadas)
+                        and self._permiso_activar_fuera(j, carta) is None):
+                    continue
             if not carta.zona.en_juego and not (
                     any("zona" in d and self._fuente_activable_en_zona(carta, d)
                         for d in activadas)
@@ -26701,6 +28784,52 @@ class Game:
         except CosteNoPagable:
             # `puede_activar_habilidad` ya registró y rechazó la declaración.
             return []
+        if coste.acciones:
+            from .costes import candidatas_de_coste, validar_pago_accion
+
+            indice_sel = coste.seleccion_en
+            if indice_sel is None:
+                try:
+                    validar_pago_accion(self, jugador, coste, fuente=fuente)
+                except CosteNoPagable:
+                    return []
+                return [Action.habilidad(fuente.uid, objetivo=objetivo)]
+            sub = coste.acciones[indice_sel]
+            if (sub.accion not in (
+                    "descartar", "barajar", "desterrar", "destruir",
+                    "mostrar") or sub.fuente_propia or sub.n <= 0):
+                try:
+                    validar_pago_accion(self, jugador, coste, fuente=fuente)
+                except CosteNoPagable:
+                    return []
+                return [Action.habilidad(fuente.uid, objetivo=objetivo)]
+            try:
+                candidatas_sub = candidatas_de_coste(
+                    self, jugador, sub, fuente)
+            except CosteNoPagable:
+                return []
+            if len(candidatas_sub) < sub.n:
+                return []
+            if len(candidatas_sub) == sub.n:
+                try:
+                    validar_pago_accion(self, jugador, coste, fuente=fuente)
+                except CosteNoPagable:
+                    return []
+                return [Action.habilidad(fuente.uid, objetivo=objetivo)]
+            acciones_compuestas: list[Action] = []
+            for combinacion in itertools.combinations(
+                    (c.uid for c in candidatas_sub), sub.n):
+                try:
+                    validar_pago_accion(
+                        self, jugador,
+                        replace(coste, seleccion=combinacion),
+                        fuente=fuente,
+                    )
+                except CosteNoPagable:
+                    continue
+                acciones_compuestas.append(Action.habilidad(
+                    fuente.uid, objetivo=objetivo, seleccion=combinacion))
+            return acciones_compuestas
         if coste.accion == "desterrar_castillo" and not coste.fuente_propia:
             # #010/#055: el pago exige los UIDs del fondo de UN Castillo. Se
             # enumera una acción por Castillo válido para que el bot no reciba
@@ -26866,6 +28995,7 @@ class Game:
         d = st.jugadores[j]
 
         if st.tp is TP.DECLARAR_BLOQUEO:
+            d = st.jugadores[st.rival(st.turno_de)]
             # F4 D.REST (#157): un tope temporal de bloqueadores cierra la
             # declaracion en cuanto se alcanza.
             tope_bloqueo = self.limite_bloqueadores(st.rival(st.turno_de))
@@ -26896,9 +29026,13 @@ class Game:
                 imbloqueable = self.es_imbloqueable(atk)
                 impedido[atq_uid] = imbloqueable
                 atacables.append(atq_uid)
+                no_bloq_mayor = C.no_bloqueable_por_mayor_fuerza(self, atk)
+                fuerza_atk = self.fuerza_efectiva(atk) if no_bloq_mayor else 0
                 for b in elegibles:
                     if (imbloqueable
                             and not C.puede_bloquear_imbloqueables(self, b)):
+                        continue
+                    if no_bloq_mayor and self.fuerza_efectiva(b) > fuerza_atk:
                         continue
                     acc.append(Action.bloquear((b.uid, atq_uid)))
             # F4 D.COMBATE (#086 Elias): un Aliado con el tope AMPLIADO puede
@@ -26914,8 +29048,13 @@ class Game:
                     continue
                 disponibles = [
                     u for u in atacables
-                    if not impedido[u]
-                    or C.puede_bloquear_imbloqueables(self, b)
+                    if (not impedido[u]
+                        or C.puede_bloquear_imbloqueables(self, b))
+                    and not (
+                        pa.find(u) is not None
+                        and C.no_bloqueable_por_mayor_fuerza(self, pa.find(u))
+                        and self.fuerza_efectiva(b) > self.fuerza_efectiva(pa.find(u))
+                    )
                 ]
                 for k in range(1, min(hueco, len(disponibles)) + 1):
                     for combo in itertools.combinations(disponibles, k):
@@ -26955,9 +29094,12 @@ class Game:
                     if atk is None:
                         continue
                     imbloqueable = self.es_imbloqueable(atk)
+                    no_bloq_m = C.no_bloqueable_por_mayor_fuerza(self, atk)
+                    f_atk = self.fuerza_efectiva(atk) if no_bloq_m else 0
                     if any(
                         not (imbloqueable and not C.puede_bloquear_imbloqueables(
                             self, b))
+                        and not (no_bloq_m and self.fuerza_efectiva(b) > f_atk)
                         for b in pendientes
                     ):
                         disponibles.add(atq_uid)
@@ -26979,6 +29121,11 @@ class Game:
                             continue
                         if (impedido.get(atq)
                                 and not C.puede_bloquear_imbloqueables(self, b)):
+                            continue
+                        _atk_o = pa.find(atq)
+                        if (_atk_o is not None
+                                and C.no_bloqueable_por_mayor_fuerza(self, _atk_o)
+                                and self.fuerza_efectiva(b) > self.fuerza_efectiva(_atk_o)):
                             continue
                         pares.append((b.uid, atq))
                         usados.add(atq)
@@ -27067,11 +29214,6 @@ class Game:
             # desde tu Cementerio» (#014/#047) es Exhumar con un coste
             # adicional; mientras conserve su habilidad es «carta con Exhumar».
             return True
-        # Las auras solo conceden o quitan Furia, Imbloqueable, Indestructible
-        # e Indesterrable (``continuas._bit_keyword``): nunca tocan Exhumar. Sin
-        # Exhumar propio (impreso o de efecto) no hace falta evaluarlas.
-        if not keywords_efectivas(inst, ignorar_silencio=True) & KW_EXHUMAR:
-            return False
         return bool(C.keywords_con_auras(self, inst, registrar=False) & KW_EXHUMAR)
 
     def _validar_via_exhumar(self, jugador: int, c: CardInst) -> None:
@@ -27086,8 +29228,12 @@ class Game:
             raise GameError("Exhumar solo juega cartas de tu propio Cementerio")
         if c.jugandose:
             raise GameError("la carta ya se está jugando")
-        if not self._tiene_exhumar(c):
-            raise GameError(f"{self.state.nombre_de(c)} no tiene la habilidad Exhumar")
+        permiso_cementerio = self._permiso_jugar_desde(
+            c, Zone.CEMENTERIO, jugador)
+        if not self._tiene_exhumar(c) and permiso_cementerio is None:
+            raise GameError(
+                f"{self.state.nombre_de(c)} no tiene la habilidad Exhumar "
+                "ni un permiso impreso para jugarse desde el Cementerio")
         d = self.db.get(c.def_id)
         if d.tipo not in (CardType.ALIADO, CardType.TOTEM, CardType.ARMA,
                           CardType.TALISMAN):
@@ -27180,7 +29326,8 @@ class Game:
             raise GameError(
                 f"{self.state.nombre_de(c)} no puede jugarse desde el Destierro")
         d = self.db.get(c.def_id)
-        if d.tipo not in (CardType.ALIADO, CardType.TOTEM, CardType.ARMA):
+        if d.tipo not in (CardType.ALIADO, CardType.TOTEM, CardType.ARMA,
+                          CardType.TALISMAN):
             raise GameError(
                 f"jugar desde el Destierro no juega cartas de tipo "
                 f"{d.tipo.value}")
@@ -27226,6 +29373,7 @@ class Game:
         "mano": (("propio", Zone.MANO),),
         "cementerio": (("propio", Zone.CEMENTERIO),),
         "destierro": (("propio", Zone.DESTIERRO),),
+        "castillo": (("propio", Zone.CASTILLO),),
         "cementerio_rival": (("rival", Zone.CEMENTERIO),),
         "destierro_rival": (("rival", Zone.DESTIERRO),),
         "cementerios": (("propio", Zone.CEMENTERIO),
@@ -27318,9 +29466,11 @@ class Game:
         self, jugador: int, c: CardInst, *,
         sin_pagar_coste_impreso: bool = False,
         reduccion_coste: "tuple[int, int] | None" = None,
+        oros_menos: int = 0,
         portadores: str | None = None,
         fuente: "CardInst | None" = None,
         permitir_objetivos_efecto: bool = False,
+        origen_autorizado: Zone | None = None,
     ) -> tuple[bool, str]:
         """¿Puede un efecto hacer que ``jugador`` juegue ``c`` desde donde esta?
 
@@ -27336,21 +29486,26 @@ class Game:
         """
         if c.def_id < 0 or c.jugandose:
             return False, "la carta no esta disponible"
+        _ent_ef = self.habilidades.get(c.def_id) or {}
+        if _ent_ef.get("solo_desde_mano") and c.zona is not Zone.MANO:
+            return False, "esta carta solo puede jugarse desde tu mano"
         if (sin_pagar_coste_impreso
-                and (self.habilidades.get(c.def_id) or {}).get(
-                    "no_jugable_sin_pagar")):
+                and (_ent_ef.get("no_jugable_sin_pagar")
+                     or _ent_ef.get("solo_pagando_coste"))):
             return False, "no puede jugarse sin pagar su coste"
         d = self.db.get(c.def_id)
         if d.tipo is CardType.ARMA and portadores is None:
             portadores = self._portadores_de_arma(c.def_id)
         origen = c.zona
-        if origen not in (Zone.MANO, Zone.CEMENTERIO, Zone.DESTIERRO):
+        if (origen not in (Zone.MANO, Zone.CEMENTERIO, Zone.DESTIERRO)
+                and origen is not origen_autorizado):
             return False, f"origen no soportado: {origen.value}"
         if origen is not Zone.MANO:
             veto = self.prohibicion_jugar_desde_zona(jugador, origen)
             if veto is not None:
                 return False, f"no se puede jugar desde {origen.value}: {veto[1]}"
-        ok, motivo = self.puede_jugar_carta(jugador, c)
+        ok, motivo = self.puede_jugar_carta(
+            jugador, c, sin_coste=sin_pagar_coste_impreso)
         if not ok:
             return False, motivo
         ok, motivo = self.puede_entrar_en_juego(c, jugador, via="jugar")
@@ -27434,6 +29589,8 @@ class Game:
                 coste += self.recargo_accion_max(
                     jugador, self._verbos_de_programa(
                         _res.get("programa") or ()))
+            if oros_menos > 0:
+                coste = max(0, coste - oros_menos)
         pagable, motivo = self.estado_pago_oro(
             jugador, coste, filtro_oro, coste_impreso=coste_impreso,
             razas_carta=razas_carta,
@@ -27462,9 +29619,11 @@ class Game:
         self, jugador: int, origenes, *, filtro=None,
         sin_coste: bool = False, excluir: tuple = (),
         reduccion_coste: "tuple[int, int] | None" = None,
+        oros_menos: int = 0,
         portadores: str | None = None,
         fuente: "CardInst | None" = None,
         permitir_objetivos_efecto: bool = False,
+        origen_autorizado: Zone | None = None,
     ) -> list[CardInst]:
         """Cartas de ``origenes`` que un efecto puede hacer jugar a ``jugador``.
 
@@ -27491,9 +29650,12 @@ class Game:
                     vistas.add(c.uid)
                     if c.def_id < 0:
                         continue
+                    _ent_je = self.habilidades.get(c.def_id) or {}
+                    if _ent_je.get("solo_desde_mano") and c.zona is not Zone.MANO:
+                        continue
                     if (sin_coste
-                            and (self.habilidades.get(c.def_id) or {}).get(
-                                "no_jugable_sin_pagar")):
+                            and (_ent_je.get("no_jugable_sin_pagar")
+                                 or _ent_je.get("solo_pagando_coste"))):
                         continue
                     if filtro is not None and not self.pasa_filtro_coste(
                             filtro, c, F.Contexto(nombre_referencia="")):
@@ -27501,8 +29663,10 @@ class Game:
                     if self.puede_jugar_por_efecto(
                             jugador, c, sin_pagar_coste_impreso=sin_coste,
                             reduccion_coste=reduccion_coste,
+                            oros_menos=oros_menos,
                             portadores=portadores, fuente=fuente,
                             permitir_objetivos_efecto=permitir_objetivos_efecto,
+                            origen_autorizado=origen_autorizado,
                     )[0]:
                         salida.append(c)
         return salida
@@ -27718,8 +29882,10 @@ class Game:
                     resolucion = self._validar_resolucion_talisman(
                         c, p.indice,
                         (Zone.CEMENTERIO if via
+                         else Zone.DESTIERRO if via_d
                          else Zone.CASTILLO if via_c else Zone.MANO),
                         autorizado_por_efecto=via_c, via_exhumar=via,
+                        via_destierro=via_d,
                     )
                 except GameError:
                     continue
@@ -27743,7 +29909,7 @@ class Game:
                         break
                     if not hay_ordinario:
                         continue
-                if not via and not self._ventana_talisman(
+                if not via and not via_d and not self._ventana_talisman(
                         p.indice, self._momentos_de(resolucion, jugada=True)):
                     continue
                 coste_oferta = self._coste_para_ofrecer(c, p.indice)
@@ -27776,13 +29942,18 @@ class Game:
                     razas_carta=razas_carta,
                 )
                 if pagable:
-                    acc.append(Action.jugar(
-                        c.uid, via_exhumar=via, via_castillo=via_c))
+                    for sel in self._selecciones_coste_jugada(p.indice, c):
+                        acc.append(Action.jugar(
+                            c.uid, via_exhumar=via, via_destierro=via_d,
+                            via_castillo=via_c, seleccion_coste=sel))
+                if not via and not via_d and not via_c:
+                    acc.extend(self._acciones_sin_coste_alternativo(
+                        p.indice, c))
                 continue
             # F3 etapa 5: la forma alternativa de pagar («Puedes Botar dos
             # cartas para jugarlo sin pagar su coste», #133) se ofrece como
             # `Action.jugar(sin_coste=True)` cuando es pagable y legal.
-            alternas = ([] if via or via_d or via_c or solo_talismanes
+            alternas = ([] if via or via_d or via_c
                         else self._acciones_sin_coste_alternativo(p.indice, c))
             if d.tipo is CardType.ARMA:
                 _scope = self._portadores_de_arma(c.def_id)
@@ -27796,9 +29967,11 @@ class Game:
                         razas_carta=razas_carta,
                     )
                     if pagable:
-                        acc.append(Action.jugar(
-                            c.uid, objetivo=portador.uid, via_exhumar=via,
-                            via_destierro=via_d, via_castillo=via_c))
+                        for sel in self._selecciones_coste_jugada(p.indice, c):
+                            acc.append(Action.jugar(
+                                c.uid, objetivo=portador.uid, via_exhumar=via,
+                                via_destierro=via_d, via_castillo=via_c,
+                                seleccion_coste=sel))
                     for alterna in alternas:
                         acc.append(Action.jugar(
                             c.uid, objetivo=portador.uid, sin_coste=True,
@@ -27817,14 +29990,17 @@ class Game:
                         p.indice, c, d, self._coste_para_ofrecer(
                             c, p.indice))[0]
                 if pagable:
-                    acc.append(Action.jugar(
-                        c.uid, via_exhumar=via, via_destierro=via_d,
-                        via_castillo=via_c))
+                    for sel in self._selecciones_coste_jugada(p.indice, c):
+                        acc.append(Action.jugar(
+                            c.uid, via_exhumar=via, via_destierro=via_d,
+                            via_castillo=via_c, seleccion_coste=sel))
                 acc.extend(alternas)
         return acc
 
     def puede_sin_coste_alternativo(
-        self, jugador: int, c: CardInst,
+        self, jugador: int, c: CardInst, *,
+        objetivo: int | None = None,
+        como_respuesta: bool = False,
     ) -> tuple[bool, str]:
         """¿Puede ``jugador`` jugar ``c`` pagando su coste ALTERNATIVO ahora?
 
@@ -27842,6 +30018,11 @@ class Game:
         alt = self._coste_alternativo_de(d)
         if not isinstance(alt, dict):
             return False, "sin coste alternativo"
+        ok_jugar, motivo_jugar = self.puede_jugar_carta(
+            jugador, c, como_respuesta=como_respuesta, sin_coste=True,
+        )
+        if not ok_jugar:
+            return False, motivo_jugar
         cond_alt = alt.get("condicion")
         if cond_alt is not None:
             from . import condiciones as _COND
@@ -27856,13 +30037,40 @@ class Game:
             return False, f"no se puede jugar sin pagar el coste: {quien}"
         p = self.state.jugadores[jugador]
         limite, quien_limite = self.limite_jugadas_sin_coste(jugador)
-        if limite >= 0 and p.jugadas_sin_coste_este_turno >= limite:
+        usadas_sc = max(
+            p.jugadas_sin_coste_este_turno,
+            self.state.contar_historial(jugador, "este", "jugada_sin_coste"),
+        )
+        if limite >= 0 and usadas_sc >= limite:
             return False, f"cupo de jugadas sin coste agotado ({quien_limite})"
         adicional = self.coste_adicional_total(
             c, jugador, sin_pagar_coste=True,
+            objetivos=((objetivo,) if objetivo is not None else ()),
         )
         if type(adicional) is not int or adicional < 0:
             return False, "coste adicional no valido"
+        if d.tipo is CardType.TALISMAN:
+            resolucion = (
+                self.habilidades.get(c.def_id) or {}
+            ).get("resolucion_talisman") or {}
+            if isinstance(resolucion, dict):
+                modos = [
+                    m for clave in ("modos_declaracion", "modos", "opciones")
+                    for m in (resolucion.get(clave) or ())
+                    if isinstance(m, dict)
+                ]
+                tiene_objetivos = bool(resolucion.get("objetivos_declaracion"))
+                if not tiene_objetivos:
+                    tiene_objetivos = any(
+                        m.get("objetivos_declaracion") for m in modos
+                    )
+                if tiene_objetivos:
+                    adicional += self.recargo_afectar_max(jugador)
+                verbos: set[str] = set()
+                for prog in [resolucion.get("programa") or ()] + [
+                        m.get("programa") or () for m in modos]:
+                    verbos |= self._verbos_de_programa(prog)
+                adicional += self.recargo_accion_max(jugador, verbos)
         paquete = self._coste_desde_alternativo(alt)
         paquete.oro += adicional
         candidatas = self._candidatas_alt_seleccion(jugador, c, alt)
@@ -27881,7 +30089,8 @@ class Game:
 
     #: Costes alternativos que ELIGEN cartas (Desterrar una carta de tu mano,
     #: #276/#291). Botar (Azazel) toma el tope del Castillo y no se elige.
-    _ACCIONES_ALT_SELECCION = ("desterrar", "descartar", "barajar")
+    _ACCIONES_ALT_SELECCION = ("desterrar", "descartar", "barajar",
+                               "destruir")
 
     def _candidatas_alt_seleccion(
         self, jugador: int, c: CardInst, alt: dict,
@@ -27902,7 +30111,8 @@ class Game:
         return [x for x in candidatas if x.uid != c.uid]
 
     def _acciones_sin_coste_alternativo(
-        self, jugador: int, c: CardInst, objetivo: int | None = None,
+        self, jugador: int, c: CardInst, objetivo: int | None = None, *,
+        como_respuesta: bool = False,
     ) -> "list[Action]":
         """Acciones `jugar(sin_coste=True)` legales de ``c``: una por cada
         seleccion de cartas posible si el alternativo elige cartas (el pago
@@ -27910,7 +30120,9 @@ class Game:
         o una sola (Azazel, Botar del tope). PURA."""
         from itertools import combinations
 
-        if not self.puede_sin_coste_alternativo(jugador, c)[0]:
+        if not self.puede_sin_coste_alternativo(
+                jugador, c, objetivo=objetivo,
+                como_respuesta=como_respuesta)[0]:
             return []
         alt = self._coste_alternativo_de(self.db.get(c.def_id))
         candidatas = self._candidatas_alt_seleccion(jugador, c, alt)
@@ -27972,6 +30184,9 @@ class Game:
         previstas = self.acciones_previstas(marco)
         if jugador is None:
             jugador = c.owner
+        if ("aliado_propio_destruido" in cond
+                and self._marco_destruye_aliado_propio(marco, jugador)):
+            return True
         return any(
             (a["evento"] == "mirar_mano" and "mirar_mano" in cond)
             or (a["evento"] == "buscar" and a.get("castillo")
@@ -27984,6 +30199,14 @@ class Game:
                 and any(self.state.tipo_efectivo(o) is CardType.ORO
                         and o.jugador_de_juego == jugador
                         for o in a["objetos"]))
+            # «En respuesta a que fueras a recibir dano directo»: el paso
+            # previsto es un Botar a un jugador del efecto OPONENTE (el
+            # respondiente o ambos). Se distingue de mirar/buscar, que tambien
+            # producen `afectar_jugador`, por el verbo del paso.
+            or (a["evento"] == "afectar_jugador"
+                and a.get("verbo") == "botar"
+                and "dano_directo" in cond
+                and marco.controlador != jugador)
             for a in previstas)
 
     # ------------------------------------------------------------------

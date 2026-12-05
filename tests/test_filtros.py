@@ -19,7 +19,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from myl.engine import CardDb, CardType  # noqa: E402
+from myl.bot.deckbuilder import construir_mazo  # noqa: E402
+from myl.engine import CardDb, CardInst, CardType, Game, Zone  # noqa: E402
 from myl.engine import filtros as F  # noqa: E402
 from myl.engine.cards import CardDef  # noqa: E402
 
@@ -398,6 +399,40 @@ chk("con un Aliado elegida, un Oro si pasa", con_filtro(f_dt, oro_r, F.Contexto(
 chk("otro Aliado no", not con_filtro(f_dt, cain, F.Contexto(elegidas=[cai])), "")
 
 # ------------------------------------------------------------------
+hdr("F11d  aliado_caballero_portador_libre (raza + cupo de Arma)")
+f_cpl = F.filtro_por_nombre("aliado_caballero_portador_libre")
+cab = next(d for d in por_tipo(CardType.ALIADO)
+           if "caballero" in F.razas_de(d))
+no_cab = next(d for d in por_tipo(CardType.ALIADO)
+              if "caballero" not in F.razas_de(d))
+chk("acepta un Aliado Caballero", con_filtro(f_cpl, cab), cab.nombre)
+chk("rechaza un Aliado no Caballero", not con_filtro(f_cpl, no_cab),
+    no_cab.nombre)
+chk("rechaza un Arma",
+    not con_filtro(f_cpl, por_tipo(CardType.ARMA)[0]), "")
+
+hdr("F11e  aliado_dragon y aliado_dragon_coste_3_o_mas")
+f_dr = F.filtro_por_nombre("aliado_dragon")
+f_dr3 = F.filtro_por_nombre("aliado_dragon_coste_3_o_mas")
+dragon = next(d for d in por_tipo(CardType.ALIADO)
+              if "dragon" in F.razas_de(d))
+no_dragon = next(d for d in por_tipo(CardType.ALIADO)
+                 if "dragon" not in F.razas_de(d))
+chk("acepta un Aliado Dragón", con_filtro(f_dr, dragon), dragon.nombre)
+chk("rechaza un Aliado no Dragón", not con_filtro(f_dr, no_dragon),
+    no_dragon.nombre)
+dragon_caro = next(d for d in por_tipo(CardType.ALIADO)
+                   if "dragon" in F.razas_de(d)
+                   and type(d.coste_oro) is int and d.coste_oro >= 3)
+chk("acepta un Dragón de coste 3 o más", con_filtro(f_dr3, dragon_caro),
+    dragon_caro.nombre)
+chk("rechaza un Dragón de coste menor",
+    not con_filtro(f_dr3, next(d for d in por_tipo(CardType.ALIADO)
+                               if "dragon" in F.razas_de(d)
+                               and type(d.coste_oro) is int
+                               and d.coste_oro < 3)), "")
+
+# ------------------------------------------------------------------
 hdr("F12  el contexto guarda CardDef, no uids (lo necesitan nombre y tipo)")
 ctx = F.Contexto()
 chk("elegidas empieza vacio", ctx.elegidas == [], str(ctx.elegidas))
@@ -406,6 +441,30 @@ chk("se puede consultar el nombre de la elegida", ctx.elegidas[0].nombre == "Cai
 chk("y su tipo", ctx.elegidas[0].tipo is CardType.ALIADO, "")
 chk("ya no existe 'ya_elegidas' con uids (se cambio por CardDef)",
     not hasattr(ctx, "ya_elegidas"), "quedo el campo viejo por ahi")
+
+# ------------------------------------------------------------------
+hdr("F13  aliado_puede_declarar_ataque distingue mareo sin Furia")
+f_atk = F.filtro_por_nombre("aliado_puede_declarar_ataque")
+m_f = construir_mazo(DB, seed=1)
+g_f = Game([m_f, m_f], DB, seed=1)
+g_f.state.turno = 2
+aliado_sin_furia = next(
+    d for d in por_tipo(CardType.ALIADO)
+    if not any("furia" in str(p).lower() for p in (d.palabras_clave or ()))
+    and "furia" not in texto(d).lower()
+)
+inst_f = CardInst(
+    uid=g_f.state.nuevo_uid(), def_id=aliado_sin_furia.id,
+    owner=0, controller=0, zona=Zone.LINEA_DEFENSA, turno_entrada_juego=1,
+)
+g_f.state.jugadores[0].linea_defensa.append(inst_f)
+chk("acepta Aliado en Defensa de turno anterior",
+    con_filtro(f_atk, aliado_sin_furia, F.Contexto(game=g_f, instancia=inst_f)),
+    aliado_sin_furia.nombre)
+inst_f.turno_entrada_juego = g_f.state.turno
+chk("rechaza Aliado entrado este turno sin Furia",
+    not con_filtro(f_atk, aliado_sin_furia, F.Contexto(game=g_f, instancia=inst_f)),
+    aliado_sin_furia.nombre)
 
 # ------------------------------------------------------------------
 print("\n" + "=" * 70)

@@ -229,7 +229,14 @@ def _cont_cartas_en_mano_rival(game, jugador, carta, params) -> int:
     return len(game.state.jugadores[game.state.rival(jugador)].mano)
 
 
+def _cont_cartas_jugadas_rival_turno(game, jugador, carta, params) -> int:
+    """Cartas jugadas por el oponente en el turno actual."""
+    return game.state.contar_historial(
+        game.state.rival(jugador), "este", "jugada")
+
+
 CONTADORES_COSTE: dict[str, Callable[..., int]] = {
+    "cartas_jugadas_rival_turno": _cont_cartas_jugadas_rival_turno,
     "fuerza_total_aliados": _cont_fuerza_total_aliados,
     "cartas_en_mano": _cont_cartas_en_mano,
     "cartas_en_mano_rival": _cont_cartas_en_mano_rival,
@@ -241,6 +248,8 @@ CONTADORES_COSTE: dict[str, Callable[..., int]] = {
     "tipos_distintos_en_zona": _cont_tipos_distintos_en_zona,
     "oros_y_aliados_en_cementerio": _cont_oros_y_aliados_en_cementerio,
     "oros_controlados": lambda g, j, c, p: _contar_tipo(g, j, "oro"),
+    "aliados_controlados_rival":
+        lambda g, j, c, p: _contar_tipo(g, g.state.rival(j), "aliado"),
 }
 
 
@@ -377,7 +386,8 @@ def _cantidad(game, jugador, carta, decl, clave, registrar) -> int | None:
 # ---------------------------------------------------------------------------
 
 def ajuste_propio(game: "Game", inst: CardInst, jugador: int, *,
-                  registrar: bool = False) -> AjusteCoste:
+                  registrar: bool = False,
+                  incluir_opcional: bool = True) -> AjusteCoste:
     """Aumentos/reducciones que la propia carta declara sobre su coste de jugar (B1)."""
     decls = (game.habilidades.get(inst.def_id) or {}).get("coste_propio")
     if not decls:
@@ -390,6 +400,8 @@ def ajuste_propio(game: "Game", inst: CardInst, jugador: int, *,
     suelos: list[int] = []
     for decl in decls:
         if decl.get("efecto") == "adicional":
+            continue
+        if not incluir_opcional and decl.get("hasta") is True:
             continue
         clave = str(decl.get("clave", "coste_propio"))
         if not _cumple(game, jugador, inst, decl.get("condicion"), clave,
@@ -406,6 +418,35 @@ def ajuste_propio(game: "Game", inst: CardInst, jugador: int, *,
             if minimo is not None:
                 suelos.append(int(minimo))
     return AjusteCoste(aumento, reduccion, min(suelos) if suelos else None)
+
+
+def reduccion_opcional_propia(
+    game: "Game", inst: CardInst, jugador: int,
+) -> tuple[int, int]:
+    """``(max_reduccion, minimo)`` de declaraciones ``coste_propio`` con ``hasta: True``."""
+    decls = (game.habilidades.get(inst.def_id) or {}).get("coste_propio")
+    if not decls:
+        return 0, 0
+    from .continuas import silenciada
+
+    if silenciada(game, inst):
+        return 0, 0
+    total = 0
+    suelos: list[int] = []
+    for decl in decls:
+        if decl.get("efecto", "reducir") != "reducir" or decl.get("hasta") is not True:
+            continue
+        clave = str(decl.get("clave", "coste_propio"))
+        if not _cumple(game, jugador, inst, decl.get("condicion"), clave, False):
+            continue
+        cantidad = _cantidad(game, jugador, inst, decl, clave, False)
+        if not cantidad:
+            continue
+        total += cantidad
+        minimo = decl.get("minimo")
+        if minimo is not None:
+            suelos.append(int(minimo))
+    return total, (min(suelos) if suelos else 0)
 
 
 def coste_adicional_propio(game: "Game", inst: CardInst, jugador: int, *,

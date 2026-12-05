@@ -194,6 +194,12 @@ def validar(cond: Any) -> None:
             raise ValueError("comparador de cartas_en_mano no válido")
         if cond.get("de", "propio") not in ("propio", "oponente"):
             raise ValueError("jugador de cartas_en_mano no válido")
+        tc = cond.get("tipo_carta")
+        if tc is not None and (
+                not isinstance(tc, str)
+                or tc.strip().casefold() not in (
+                    "aliado", "arma", "totem", "talisman", "oro")):
+            raise ValueError("tipo_carta de cartas_en_mano no válido")
     elif t == "busco_en_castillo_rival_reciente":
         # F4 edicion 168 (#2111 Chon Chon): ?si buscaste en el Castillo
         # oponente este turno o en tu turno anterior?. Sin campos.
@@ -250,6 +256,9 @@ def validar(cond: Any) -> None:
             raise ValueError("negar de carta_en_zona debe ser booleano")
         if "excluir_fuente" in cond and type(cond["excluir_fuente"]) is not bool:
             raise ValueError("excluir_fuente de carta_en_zona debe ser booleano")
+    elif t == "portador_cumple":
+        if cond.get("filtro") is not None and not isinstance(cond["filtro"], dict):
+            raise ValueError("filtro de portador_cumple debe ser un objeto")
     elif t == "portador_afectado":
         # F5 lote 132 (#1104 Pedrenyal): sin parametros; el estado se consulta
         # al evaluar (portador de la fuente y acciones previstas del efecto).
@@ -269,6 +278,8 @@ def validar(cond: Any) -> None:
         if not _entero(cond.get("n", 1), minimo=1):
             raise ValueError("n de busqueda_en debe ser un entero >= 1")
     elif t == "fuente_pago_coste":
+        pass
+    elif t == "aliado_anulado_o_cancelado_turno_anterior":
         pass
     elif t == "opcion_elegida":
         # F5 (#1189 Vukodlak): «un efecto que no hayas elegido en el turno
@@ -298,8 +309,24 @@ def validar(cond: Any) -> None:
             raise ValueError("jugador de oros_mas_que debe ser propio o rival")
         if not _entero(cond.get("n", 1), minimo=1):
             raise ValueError("cantidad de oros_mas_que debe ser un entero >= 1")
+    elif t == "oros_no_mas_que":
+        pass
     elif t == "historial":
         _validar_historial(cond)
+    elif t == "pago_hasta_realizado":
+        if not _entero(cond.get("min", 1), minimo=1):
+            raise ValueError("min de pago_hasta_realizado debe ser entero >= 1")
+    elif t == "pago_coste_min":
+        if not _entero(cond.get("n", 1), minimo=1):
+            raise ValueError("n de pago_coste_min debe ser entero >= 1")
+    elif t == "mano_tipo_compara":
+        if cond.get("de", "rival") not in ("propio", "rival"):
+            raise ValueError("de de mano_tipo_compara debe ser propio o rival")
+        if str(cond.get("tipo_carta", "")).strip().casefold() not in (
+                "aliado", "arma", "totem", "talisman", "oro"):
+            raise ValueError("tipo_carta de mano_tipo_compara no válido")
+        if cond.get("cmp", ">") not in (">", ">=", "<", "<=", "==", "!="):
+            raise ValueError("cmp de mano_tipo_compara no válido")
     elif t == "controlas_tipos":
         tipos = cond.get("tipos")
         if (not isinstance(tipos, (list, tuple)) or not tipos
@@ -382,7 +409,13 @@ def validar(cond: Any) -> None:
         if cond.get("distinto") not in (None, "coste", "nombre"):
             raise ValueError("distinto de mostradas_cumplen no valido")
     elif t == "fuente_entro_este_turno":
-        pass        # sin campos
+        if "negar" in cond and type(cond["negar"]) is not bool:
+            raise ValueError("negar de fuente_entro_este_turno debe ser booleano")
+    elif t == "descarto_por_prevencion_dano":
+        if "negar" in cond and type(cond["negar"]) is not bool:
+            raise ValueError("negar de descarto_por_prevencion_dano debe ser booleano")
+        if "jugador" in cond and cond["jugador"] not in ("propio", "rival"):
+            raise ValueError("jugador de descarto_por_prevencion_dano debe ser propio o rival")
     elif t == "puede_jugar_fuente":
         # F4 (#177 Lahmu Inmortal): «puedes jugarlo ... sin pagar su coste».
         if "sin_coste" in cond and type(cond["sin_coste"]) is not bool:
@@ -617,8 +650,40 @@ def _aliados_misma_raza(game, jugador, cond, fuente, contexto) -> bool:
 
 def _cartas_en_mano(game, jugador, cond, fuente, contexto) -> bool:
     quien = jugador if cond.get("de", "propio") == "propio" else 1 - jugador
-    n = len(game.state.jugadores[quien].mano)
+    tc = cond.get("tipo_carta")
+    if tc is not None:
+        tipo = str(tc).strip().casefold()
+        n = sum(
+            1 for c in game.state.jugadores[quien].mano
+            if c.def_id >= 0
+            and game.state.tipo_efectivo(c).name.casefold() == tipo
+        )
+    else:
+        n = len(game.state.jugadores[quien].mano)
     return _COMPARADORES[cond.get("cmp", ">=")](n, cond["n"])
+
+
+def _mano_tipo_compara(game, jugador, cond, fuente, contexto) -> bool:
+    """¿El jugador ``de`` tiene más/menos cartas de un TIPO en la Mano que el otro?
+
+    PURA. ``de``: ``propio``/``rival``; ``tipo_carta``: aliado, arma, totem,
+    talisman u oro; ``cmp``: comparador. Cuenta copias por tipo EFECTIVO.
+    """
+    de = cond.get("de", "rival")
+    quien = jugador if de == "propio" else 1 - jugador
+    otro = 1 - quien
+    tipo = str(cond.get("tipo_carta", "")).strip().casefold()
+
+    def cuenta(j: int) -> int:
+        total = 0
+        for c in game.state.jugadores[j].mano:
+            if c.def_id < 0:
+                continue
+            if game.state.tipo_efectivo(c).value.casefold() == tipo:
+                total += 1
+        return total
+
+    return _COMPARADORES[cond.get("cmp", ">")](cuenta(quien), cuenta(otro))
 
 
 def _fuente_entro_desde(game, jugador, cond, fuente, contexto) -> bool:
@@ -669,6 +734,48 @@ def cantidad_de_resultado(valor: Any) -> int:
                 return len(sub)
         return 1 if valor else 0
     return 1 if valor else 0
+
+
+def _aliado_anulado_o_cancelado_turno_anterior(
+    game, jugador, cond, fuente, contexto,
+) -> bool:
+    """¿En el turno propio anterior un Aliado fue Anulado o cancelada su
+    habilidad? Lee el registro público de eventos; PURA."""
+    from .cards import CardType
+
+    eventos_turno = (
+        "turno_iniciado", "fase_agrupacion", "robo_turno",
+        "turno_extra_comienza", "fase_vigilia",
+    )
+    objetivo = None
+    for ev in reversed(game.state.log.events):
+        if ev.jugador != jugador or ev.tipo not in eventos_turno:
+            continue
+        t_ev = (ev.datos or {}).get("turno")
+        if type(t_ev) is int and t_ev < game.state.turno:
+            objetivo = t_ev
+            break
+    if objetivo is None:
+        objetivo = (game.state.turno - 1
+                    if game.state.turno_de != jugador
+                    else game.state.turno - 2)
+    if objetivo < 1:
+        return False
+    for ev in game.state.log.events:
+        datos = ev.datos or {}
+        if datos.get("turno") != objetivo:
+            continue
+        if (ev.tipo == "jugada_anulada"
+                and datos.get("tipo_carta") == CardType.ALIADO.value):
+            return True
+        if ev.tipo == "habilidad_cancelada":
+            uid_fuente = datos.get("fuente")
+            inst = (game._buscar_instancia(uid_fuente)
+                    if type(uid_fuente) is int else None)
+            if (inst is not None
+                    and game.state.tipo_efectivo(inst) is CardType.ALIADO):
+                return True
+    return False
 
 
 def _fuente_pago_coste(game, jugador, cond, fuente, contexto) -> bool:
@@ -739,12 +846,21 @@ def _barajadas_cada_jugador(game, jugador, cond, fuente, contexto) -> bool:
     return True
 
 
+def _descarto_por_prevencion_dano(game, jugador, cond, fuente, contexto) -> bool:
+    st = game.state
+    quien = cond.get("jugador", "propio")
+    idx = st.rival(jugador) if quien == "rival" else jugador
+    resultado = st.jugadores[idx].descartes_prevencion_dano_este_turno > 0
+    return (not resultado) if cond.get("negar") else resultado
+
+
 def _fuente_entro_este_turno(game, jugador, cond, fuente, contexto) -> bool:
-    """#130: la fuente (esta copia) entro en juego en el turno en curso. PURA."""
+    """La fuente (esta copia) entro en juego en el turno en curso. PURA."""
     if fuente is None:
         fuente = contexto.get("fuente")
     turno = getattr(fuente, "turno_entrada_juego", None)
-    return type(turno) is int and turno == game.state.turno
+    entro = type(turno) is int and turno == game.state.turno
+    return (not entro) if cond.get("negar") else entro
 
 
 def _carta_cumple(game, jugador, cond, fuente, contexto) -> bool:
@@ -885,6 +1001,27 @@ def _busqueda_en(game, jugador, cond, fuente, contexto) -> bool:
     return int(ultima.get("numero", 0)) >= int(cond.get("n", 1))
 
 
+def _portador_cumple(game, jugador, cond, fuente, contexto) -> bool:
+    """El PORTADOR de la fuente cumple un filtro declarativo. PURA.
+
+    «Cuando el portador ataque, si es de coste 1 o más…»: el portador es el
+    Aliado que lleva el Arma que declara la habilidad. Sin portador no se
+    cumple. El filtro reutiliza ``continuas.cumple_filtro`` (coste, Fuerza…).
+    """
+    if fuente is None:
+        fuente = contexto.get("fuente")
+    uid = game._portador_de_arma(fuente)
+    inst = game._buscar_instancia(uid) if type(uid) is int else None
+    if inst is None:
+        return False
+    filtro = cond.get("filtro")
+    if not filtro:
+        return True
+    from .continuas import cumple_filtro
+
+    return cumple_filtro(game, inst, filtro, permitir_fuerza=True)
+
+
 def _portador_afectado(game, jugador, cond, fuente, contexto) -> bool:
     """El PORTADOR de la fuente está entre los objetos que el efecto en curso
     va a afectar (#1104 Pedrenyal). PURA.
@@ -996,6 +1133,43 @@ def _activaciones_rival_mas_de(game, jugador, cond, fuente, contexto) -> bool:
     """?Si tu oponente utilizo mas de N habilidades este turno? (#2202)."""
     return (game.activaciones_de_jugador(game.state.rival(jugador))
             > cond.get("n", 1))
+
+
+def _pago_hasta_realizado(game, jugador, cond, fuente, contexto) -> bool:
+    """¿Se pagó con `pagar_hasta` al menos ``min`` Oros por esta fuente hoy?
+
+    PURA. Lee el último evento ``pagar_hasta`` atribuido a la fuente en el
+    turno actual; un pago de 0 cartas (el jugador eligió no pagar) no cumple.
+    """
+    minimo = cond.get("min", 1)
+    uid = getattr(fuente, "uid", None)
+    pagos = [
+        e for e in game.state.log.events
+        if e.tipo == "pagar_hasta"
+        and e.datos.get("fuente") == uid
+        and e.datos.get("turno") == game.state.turno
+    ]
+    if not pagos:
+        return False
+    return len(pagos[-1].datos.get("cartas") or ()) >= minimo
+
+
+def _pago_coste_min(game, jugador, cond, fuente, contexto) -> bool:
+    """¿Se pagaron al menos ``n`` Oros por JUGAR esta fuente? PURA.
+
+    Lee el último evento ``coste_pagado`` de la carta (físico + virtual).
+    """
+    n = cond.get("n", 1)
+    uid = getattr(fuente, "uid", None)
+    pagos = [
+        e for e in game.state.log.events
+        if e.tipo == "coste_pagado" and e.datos.get("carta") == uid
+    ]
+    if not pagos:
+        return False
+    datos = pagos[-1].datos
+    total = len(datos.get("oros") or ()) + int(datos.get("virtual") or 0)
+    return total >= n
 
 
 def contar_historial(game: "Game", jugador: int, cond: dict, *,
@@ -1169,6 +1343,20 @@ def _oros_mas_que(game, jugador, cond, fuente, contexto) -> bool:
     return oros(sujeto) - oros(otro) >= cond.get("n", 1)
 
 
+def _oros_no_mas_que(game, jugador, cond, fuente, contexto) -> bool:
+    """El jugador no controla más Oros EN JUEGO que el rival. PURA."""
+    from .cards import CardType
+    from .continuas import cartas_en_juego_de
+
+    def oros(quien: int) -> int:
+        return sum(
+            1 for c in cartas_en_juego_de(game, quien)
+            if game.state.tipo_efectivo(c) is CardType.ORO
+        )
+
+    return oros(jugador) <= oros(game.state.rival(jugador))
+
+
 def _resultado_paso(game, jugador, cond, fuente, contexto) -> bool:
     """Lo movido por un paso registrado (``op: registro_pasos``), medido en
     cartas o en coste impreso (un Oro vale 0) y comparado con ``n``. Sin
@@ -1290,6 +1478,11 @@ def _puede_jugar_fuente(game, jugador, cond, fuente, contexto) -> bool:
 
 def _turno_propio(game, jugador, cond, fuente, contexto) -> bool:
     return game.state.turno_de == jugador
+
+
+def _turno_oponente(game, jugador, cond, fuente, contexto) -> bool:
+    """«Si sale del juego en el turno oponente» / «en el turno rival»."""
+    return game.state.turno_de != jugador
 
 
 def _todas(game, jugador, cond, fuente, contexto) -> bool:
@@ -1424,11 +1617,13 @@ def _busco_en_castillo_rival_turno_anterior(
 
 
 def _en_ventana(game, jugador, cond, fuente, contexto) -> bool:
-    """¿La partida está ahora en la ventana/fase indicada (p. ej. 'guerra')?"""
-    from .timing import TP
+    """¿La partida está ahora en la ventana/fase indicada (p. ej. 'guerra', 'batalla')?"""
+    from .timing import TP, es_batalla
 
     ventana = str(cond.get("ventana") or "").strip().casefold()
     tp = game.state.tp
+    if ventana == "batalla":
+        return es_batalla(tp)
     if ventana == "guerra":
         return tp is TP.GUERRA_TALISMANES
     if ventana == "bloqueo":
@@ -1490,12 +1685,17 @@ _EVALUADORES: dict[str, Callable[..., bool]] = {
     "oros_no_mas_que": _oros_no_mas_que,
     "mano_menos_que_rival": _mano_menos_que_rival,
     "turno_propio": _turno_propio,
+    "turno_oponente": _turno_oponente,
     "todas": _todas,
     "alguna": _alguna,
     "resultado_paso": _resultado_paso,
     "historial": _historial,
+    "pago_hasta_realizado": _pago_hasta_realizado,
+    "pago_coste_min": _pago_coste_min,
+    "mano_tipo_compara": _mano_tipo_compara,
     "controlas_tipos": _controlas_tipos,
     "oros_mas_que": _oros_mas_que,
+    "oros_no_mas_que": _oros_no_mas_que,
     "aliados_no_mas_que": _aliados_no_mas_que,
     "mostradas_cumplen": _mostradas_cumplen,
     "tipos_distintos_en_zona": _tipos_distintos_en_zona,
@@ -1504,6 +1704,7 @@ _EVALUADORES: dict[str, Callable[..., bool]] = {
     "activaciones_rival_mas_de": _activaciones_rival_mas_de,
     "carta_en_zona": _carta_en_zona,
     "busqueda_en": _busqueda_en,
+    "portador_cumple": _portador_cumple,
     "portador_afectado": _portador_afectado,
     "hay_portador_alternativo": _hay_portador_alternativo,
     "oro_agrupable": _oro_agrupable,
@@ -1520,12 +1721,15 @@ _EVALUADORES: dict[str, Callable[..., bool]] = {
     "fuente_entro_desde": _fuente_entro_desde,
     "fuente_en_zona": _fuente_en_zona,
     "fuente_pago_coste": _fuente_pago_coste,
+    "aliado_anulado_o_cancelado_turno_anterior":
+        _aliado_anulado_o_cancelado_turno_anterior,
     "dados_con_valor": _dados_con_valor,
     "dados_paridad": _dados_paridad,
     "hecho_previo": _hecho_previo,
     "carta_cumple": _carta_cumple,
     "carta_capturada_cumple": _carta_capturada_cumple,
     "fuente_entro_este_turno": _fuente_entro_este_turno,
+    "descarto_por_prevencion_dano": _descarto_por_prevencion_dano,
     "barajadas_cada_jugador": _barajadas_cada_jugador,
     "puede_jugar_fuente": _puede_jugar_fuente,
     "puede_pagar_coste_de": _puede_pagar_coste_de,

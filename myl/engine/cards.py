@@ -79,6 +79,13 @@ class CardFlag(int):
     """
 
     UNICA = 1 << 0
+    SIN_LIMITE_COPIAS = 1 << 1
+
+
+_RE_SIN_LIMITE_COPIAS = re.compile(
+    r"\bpuedes\s+tener\s+m[aá]s\s+de\s+tres\s+copias\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,6 +116,8 @@ class CardDef:
     #: Edicion a la que pertenece la carta (``cartas.edicion_id``). ``None``
     #: en fixtures antiguos que no la declaran.
     edicion_id: int | None = None
+    #: Si la carta declara exencion del tope de 3 copias por nombre en mazo.
+    sin_limite_copias: bool = False
 
     # -- helpers ------------------------------------------------------
     @property
@@ -281,6 +290,7 @@ EFECTO_OPCION_ELEGIDA = "opcion_elegida"
 #: (AMB-129: «utilizar las habilidades» es la activación).
 ESTADOS_TEMPORALES = ("no_sale", "debe_atacar", "inmune_oponentes",
                       "no_cancelar_ataque", "no_cancelable", "no_activa",
+                      "no_cambia_control",
                       # F5 (#1098 Toque Helado): ?no puede atacar ni bloquear?
                       # como estado independiente de la caja de texto.
                       "no_ataque", "no_bloquea",
@@ -818,6 +828,9 @@ def _cargar_db_cache(
             # Real. Fuente 2: el texto dice "Unica." (ver es_unica).
             if str(r["nombre"]) in nombres_unicos or (texto_flags & KW_UNICA):
                 flags |= CardFlag.UNICA
+            sin_limite = bool(_RE_SIN_LIMITE_COPIAS.search(habilidad))
+            if sin_limite:
+                flags |= CardFlag.SIN_LIMITE_COPIAS
             defs[int(r["id"])] = CardDef(
                 id=int(r["id"]),
                 numero=r["numero"] or "",
@@ -838,6 +851,7 @@ def _cargar_db_cache(
                 texto_flags_str=habilidad,
                 edicion_id=(int(r["edicion_id"])
                             if r.get("edicion_id") is not None else None),
+                sin_limite_copias=sin_limite,
             )
         return defs, edicion, ediciones
     finally:
@@ -934,11 +948,18 @@ class Deck:
 
         conteo: dict[str, int] = {}
         unicas_por_nombre: dict[str, bool] = {}
+        sin_limite_por_nombre: dict[str, bool] = {}
         for did in self.main:
             d = self.db.get(did)
             conteo[d.nombre] = conteo.get(d.nombre, 0) + 1
             unicas_por_nombre.setdefault(d.nombre, d.es_unica)
+            if (d.sin_limite_copias
+                    or bool(d.flags & CardFlag.SIN_LIMITE_COPIAS)
+                    or bool(_RE_SIN_LIMITE_COPIAS.search(d.habilidad or ""))):
+                sin_limite_por_nombre[d.nombre] = True
         for nombre, c in conteo.items():
+            if sin_limite_por_nombre.get(nombre) and not unicas_por_nombre[nombre]:
+                continue
             # Una carta Unica se puede llevar 1 sola copia; el resto, hasta 3.
             tope = 1 if unicas_por_nombre[nombre] else self.MAX_COPIAS
             if c > tope:
@@ -950,7 +971,13 @@ class Deck:
             d = self.db.get(did)
             tot_side[d.nombre] = tot_side.get(d.nombre, 0) + 1
             unicas_por_nombre.setdefault(d.nombre, d.es_unica)
+            if (d.sin_limite_copias
+                    or bool(d.flags & CardFlag.SIN_LIMITE_COPIAS)
+                    or bool(_RE_SIN_LIMITE_COPIAS.search(d.habilidad or ""))):
+                sin_limite_por_nombre[d.nombre] = True
         for nombre, cs in tot_side.items():
+            if sin_limite_por_nombre.get(nombre) and not unicas_por_nombre.get(nombre):
+                continue
             tope = 1 if unicas_por_nombre.get(nombre) else self.MAX_COPIAS
             if conteo.get(nombre, 0) + cs > tope:
                 e.append(f"side: '{nombre}' supera {tope} copias contando el mazo.")

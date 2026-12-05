@@ -134,7 +134,12 @@ def construir_mazo(
         for d in order:
             if agregadas >= n:
                 break
-            tope = 1 if d.es_unica else Deck.MAX_COPIAS
+            if d.es_unica:
+                tope = 1
+            elif d.sin_limite_copias:
+                tope = Deck.TAMANO
+            else:
+                tope = Deck.MAX_COPIAS
             if usados[d.nombre] >= tope:
                 continue
             usados[d.nombre] += 1
