@@ -8,12 +8,14 @@ from myl.engine.cards import Zone
 
 class TestAziActivacion(unittest.TestCase):
     def setUp(self):
-        self.c=NS(uid=21,zona=Zone.LINEA_DEFENSA,jugador_de_juego=0)
+        self.c=NS(uid=21,def_id=1,zona=Zone.LINEA_DEFENSA,jugador_de_juego=0)
         self.p=NS(uid=42,zona=Zone.MANO)
         self.cost={"tipo":"accion","accion":"descartar","n":1}
         self.g=NS(elecciones=[],_buscar_instancia={21:self.c,42:self.p}.get,
                   _activadas_de=lambda c:[{"clave":M._AZI,"coste":self.cost}],
-                  state=NS(jugadores=[NS(mano=[self.p]),NS(mano=[])]))
+                  quien_decide=lambda:0,
+                  state=NS(turno_de=0,tp=NS(name="VIGILIA_LIBRE"),
+                           jugadores=[NS(mano=[self.p]),NS(mano=[])]))
         self.v=NS(por_uid={21:"publica",42:"propia"})
 
     def ficha(self,uids=(42,)):

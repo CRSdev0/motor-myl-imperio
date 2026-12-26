@@ -10,7 +10,7 @@ class TestModoDracu(unittest.TestCase):
     def setUp(self):
         self.c = NS(uid=24, zona=Zone.LINEA_DEFENSA, jugador_de_juego=0)
         self.v = NS(por_uid={24:"ref-publica"})
-        self.e = NS(jugador=0, tipo=NS(value="opcion"), parametro="elige",
+        self.e = NS(jugador=0, candidatos=(), jugador_programa=0, privada=False, tipo=NS(value="opcion"), parametro="elige",
                     clave="dracu_tipo", opciones=("aliado","oro"),
                     paso_pendiente={"op":"elegir_entre","clave":"dracu_tipo"},
                     contexto_paso_pendiente={"fuente":self.c})
@@ -29,7 +29,6 @@ class TestModoDracu(unittest.TestCase):
     def test_origen_solo_emite_etiqueta_y_referencia_publica(self):
         self.e.parametro="origen"
         self.e.clave="buscar_origen:0"
-        self.e.jugador_programa=0
         self.e.opciones=("castillo_propio","cementerio_propio")
         self.e.paso_pendiente={"v":"buscar","params":{
             "n":1,"destino":"mano","fuente":self.c,"privado":"NO-PROYECTAR"}}

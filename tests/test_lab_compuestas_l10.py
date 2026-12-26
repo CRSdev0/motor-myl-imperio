@@ -98,7 +98,7 @@ class D10Elecciones(unittest.TestCase):
                 abadia=poner(g,j,1048,Z.LINEA_APOYO)
                 antes=len(g.state.jugadores[j].mano)-1
                 aplicar(g,ofertas(g,f)[0])
-                e=al_paso(g,lambda p:p.clave=="etb:ahu_tongariki_baraja_o_roba")
+                e=al_paso(g,lambda p:p.clave==f"habilidad_modo:{j}:etb:ahu_tongariki_baraja_o_roba")
                 self.assertEqual(ses(g,1-j).observar()["tipo"],"espera")
                 nueva_vista_igual_con_ocultas(g,j)
                 self.assertEqual(len(info(g,j)[1]["opciones"]),2)

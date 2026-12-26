@@ -27,7 +27,7 @@ def escena():
     lt(g,0,2022,Z.LINEA_DEFENSA)
     g.aplicar(accion(g,A.JUGAR_CARTA,uid=ahu.uid))
     respuestas(g)
-    assert g.elecciones[0].clave=="etb:ahu_tongariki_baraja_o_roba"
+    assert g.elecciones[0].clave=="habilidad_modo:0:etb:ahu_tongariki_baraja_o_roba"
     assert g.db.get(ahu.def_id).coste_oro==1 and g.coste_en_juego(ahu)==1
     return g,ahu,ab,otra
 

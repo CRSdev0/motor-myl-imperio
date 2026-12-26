@@ -12890,7 +12890,10 @@ def _ejecutar_luego(
         contexto = {k: params[k] for k in ("fuente", "carta_fuente", "fuente_uid") if k in params}
         segunda = _aplicar_paso(game, hy["segundo"], jugador, **contexto)
     else:
-        segunda = aplicar(game, verbos_2, jugador, **params)
+        # ``hasta`` hace opcional la cantidad de la PRIMERA parte ("Busca
+        # hasta..."). Reenviarlo haría opcional también la segunda.
+        params_2 = {k: v for k, v in params.items() if k != "hasta"}
+        segunda = aplicar(game, verbos_2, jugador, **params_2)
     return {"primera": primera, "segunda": segunda,
             "cumplimiento": "completa", "motivo": "",
             "pendientes": segunda.get("pendientes", []),

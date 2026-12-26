@@ -166,8 +166,8 @@ def validar(cond: Any) -> None:
             raise ValueError("tipo de carta no válido en condición")
         if t != "no_controlas" and not _entero(cond.get("n", 1)):
             raise ValueError("cantidad de condición debe ser entero no negativo")
-        if "filtro" in cond and not isinstance(cond["filtro"], dict):
-            raise ValueError("filtro de condición debe ser un objeto")
+        if "filtro" in cond and not isinstance(cond["filtro"], (dict, str)):
+            raise ValueError("filtro de condición debe ser un objeto o un nombre")
         if cond.get("jugador", "propio") not in ("propio", "rival"):
             raise ValueError("jugador de condición debe ser propio o rival")
     elif t == "mano_rival_elegible":
@@ -521,7 +521,9 @@ def evaluar(game: "Game", jugador: int, cond: dict, *,
 # Evaluadores
 # ---------------------------------------------------------------------------
 def _filtro_de(cond: dict) -> dict:
-    filtro = dict(cond.get("filtro") or {})
+    crudo = cond.get("filtro") or {}
+    # Un nombre suelto equivale a ``{"tipo": nombre}`` (#266: ``jinete``).
+    filtro = {"tipo": crudo} if isinstance(crudo, str) else dict(crudo)
     if "raza" in cond:
         filtro["raza"] = cond["raza"]
     return filtro

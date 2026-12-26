@@ -1,4 +1,6 @@
 """Modos declarados, públicos, aprobados impresión por impresión."""
+import re
+
 from myl.engine.actions import ActionType as A
 from myl.engine.cards import Zone
 from .perfil_sombra import impresion
@@ -13,6 +15,9 @@ def modo_publico(g,j,a,v):
         return None
     e=g.elecciones[0]
     ficha=_nombre_alicia_publico(g,j,a,v,e) or _modo_ahu_publico(g,j,a,v,e) or _cantidad_belial_publica(g,j,a,v,e) or _modo_neira_publico(g,j,a,v,e)
+    if ficha is not None:
+        return ficha
+    ficha=modo_reparto_previo_eresh(g,j,a,v,e)
     if ficha is not None:
         return ficha
     ficha=_modo_misiles(g,j,a,v,e)
@@ -419,3 +424,22 @@ def _modo_carcosa(g,j,a,v,e):
                         if ctx.get("clave_disparador","").startswith("comienzo_turno:")
                         else "entrada_en_juego")}
 
+
+def modo_reparto_previo_eresh(g,j,a,v,p):
+    if (p is None or not g.elecciones or g.elecciones[0] is not p
+            or p.jugador!=j or p.jugador_programa!=j or p.privada
+            or p.clave!=f"eresh_reparto_previo:{j}" or p.parametro!="eresh_reparto_previo"
+            or p.tipo.value!="opcion" or a.eleccion not in p.opciones):
+        return None
+    ctx=p.contexto_paso_pendiente
+    if type(ctx) is not dict or set(ctx)!={"eresh_fuente","eresh_identidad"}:
+        return None
+    c=g._buscar_instancia(ctx["eresh_fuente"])
+    if (impresion(g,c)!=("titanes","4273") or c.identidad_copia!=ctx["eresh_identidad"]
+            or not c.zona.en_juego or c.jugador_de_juego!=j or c.uid not in v.por_uid):
+        return None
+    m=re.fullmatch(r"eresh_barajar_([0-2])_desterrar_([0-2])",a.eleccion)
+    if m is None or not 1<=int(m[1])+int(m[2])<=2:
+        return None
+    return {"tipo":"elegir_opcion","modo":"reparto_ereshkigal","fuente":v.por_uid[c.uid],
+            "barajar":int(m[1]),"desterrar":int(m[2]),"etapa":"declaracion_antes_de_D"}

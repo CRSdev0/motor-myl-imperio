@@ -72,7 +72,11 @@ class EstacaChilpilla(unittest.TestCase):
             with self.subTest(impresion=n):
                 g, chilpilla, protegido, libres, mano = self.escenario(n, 2)
                 seleccion = g.elecciones[0]
-                self.assertTrue(seleccion.clave.startswith("barajar_en_juego"))
+                # El objetivo se declara en el Paso A, no al resolver.
+                self.assertEqual(
+                    seleccion.clave,
+                    "habilidad_objetivo:0:activada:"
+                    "estaca_roba_baraja_rival_y_mano:estaca_mesa_rival")
                 self.assertEqual(set(seleccion.candidatos), {c.uid for c in libres})
                 self.elegir(g, libres[0])
                 self.assertIs(libres[0].zona, Zone.CASTILLO)

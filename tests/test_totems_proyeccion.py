@@ -222,6 +222,7 @@ class TotemsProyeccion(unittest.TestCase):
                     r=ref(p,4222,1-j)
                     q=next(o for o in p["opciones"] if o.get("cartas")==[r])
                     self.assertEqual(seleccionar(s,d,q)["tipo"],"aplicada")
+                    respuestas(g)
                 self.assertIs(monumento.zona,Z.DESTIERRO)
 
 if __name__=="__main__":

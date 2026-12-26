@@ -11,7 +11,7 @@ class TestAbadiaModo(unittest.TestCase):
     def setUp(self):
         self.c=NS(uid=17,zona=Zone.LINEA_APOYO,jugador_de_juego=1)
         self.v=NS(por_uid={17:"publica"})
-        self.e=NS(jugador=1,tipo=NS(value="opcion"),parametro="elige",
+        self.e=NS(jugador=1,jugador_programa=1,privada=False,tipo=NS(value="opcion"),parametro="elige",
                   clave=M._CLAVE_ABADIA,opciones=("barajar","desterrar"),
                   paso_pendiente={"op":"elegir_entre","clave":M._CLAVE_ABADIA},
                   contexto_paso_pendiente={"fuente_uid":17,"clave_disparador":"etb:abadia_carfax_roba_y_baraja","privado":"no-proyectar"})

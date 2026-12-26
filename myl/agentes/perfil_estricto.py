@@ -19,6 +19,7 @@ from myl.engine.oro_virtual import (
 from .perfil_disparos_laboratorio import _ETB, _DANO
 from .perfil_laboratorio_doble import contexto_respuesta_laboratorio
 from .perfil_activaciones_laboratorio import ficha_martillo_sacro
+from .perfil_modos_laboratorio import modo_reparto_previo_eresh
 from .perfil_sombra import impresion
 
 
@@ -318,23 +319,7 @@ def _importe_pendiente(g,j,p):
 
 
 def _modo_reparto_previo_eresh(g,j,p,d,a):
-    if (p is None or not g.elecciones or g.elecciones[0] is not p
-            or p.jugador!=j or p.jugador_programa!=j or p.privada
-            or p.clave!=f"eresh_reparto_previo:{j}" or p.parametro!="eresh_reparto_previo"
-            or p.tipo.value!="opcion" or a.eleccion not in p.opciones):
-        return None
-    ctx=p.contexto_paso_pendiente
-    if type(ctx) is not dict or set(ctx)!={"eresh_fuente","eresh_identidad"}:
-        return None
-    c=g._buscar_instancia(ctx["eresh_fuente"])
-    if (impresion(g,c)!=("titanes","4273") or c.identidad_copia!=ctx["eresh_identidad"]
-            or not c.zona.en_juego or c.jugador_de_juego!=j or c.uid not in d.vista.por_uid):
-        return None
-    m=re.fullmatch(r"eresh_barajar_([0-2])_desterrar_([0-2])",a.eleccion)
-    if m is None or not 1<=int(m[1])+int(m[2])<=2:
-        return None
-    return {"tipo":"elegir_opcion","modo":"reparto_ereshkigal","fuente":d.vista.por_uid[c.uid],
-            "barajar":int(m[1]),"desterrar":int(m[2]),"etapa":"declaracion_antes_de_D"}
+    return modo_reparto_previo_eresh(g,j,a,d.vista,p)
 
 
 

@@ -482,8 +482,9 @@ class DeclaracionVariasObligatorias(unittest.TestCase):
 # ======================================================================
 #: Semillas que destaparon defectos en el fuzz de cierre (la 296 y las R19 de
 #: la jugada anulada sin pagar; la 863 y la 953, sin acciones legales; la 1328,
-#: `jugandose` huerfano tras la derrota) mas una tanda corrida de control.
-SEMILLAS_FUZZ = (296, 400, 863, 946, 953, 1328, 1638, 2238, 2354) + tuple(
+#: `jugandose` huerfano tras la derrota), la 54 (previene una accion) y una
+#: tanda corrida de control.
+SEMILLAS_FUZZ = (54, 296, 400, 863, 946, 953, 1328, 1638, 2238, 2354) + tuple(
     range(10, 40))
 CLAVES_F3 = ("convertir", "perder_habilidad", "prevenir", "agrupar", '"jugar"',
              "no_agrupable", "anular", "cancelar", "resolucion_talisman",

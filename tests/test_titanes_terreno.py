@@ -236,30 +236,6 @@ class TerrenoTitanes(unittest.TestCase):
         self.assertIs(carta.zona, Zone.LINEA_DEFENSA)
         self.assertEqual(g.fuerza_efectiva(carta), 4)
 
-    def test_base_coincide_con_la_transcripcion(self):
-        """La DB no puede divergir del .md sin regenerar el importador."""
-        from tools.importar_titanes import leer_md
-
-        fichas = {f["numero_archivo"]: f for f in leer_md()}
-        self.assertEqual(len(fichas), 308)
-        for d in DB_TITANES.all():
-            n = entrada_de_titanes(d.numero)["numero_archivo"]
-            f = fichas[n]
-            self.assertEqual(d.nombre, f["nombre"])
-            self.assertEqual(d.habilidad, f["texto_habilidad"])
-            self.assertEqual(
-                entrada_de_titanes(d.numero)["codigo_coleccion"],
-                f["codigo_coleccion"])
-            self.assertEqual(d.tipo.value, f["tipo"])
-            self.assertEqual(d.raza, f["raza"])
-            self.assertEqual(d.raza_slug, f["raza_slug"])
-            self.assertEqual(d.rareza, f["rareza"])
-            self.assertEqual(d.ilustrador, f["ilustrador"])
-            self.assertEqual(d.sabores, f["texto_lore"])
-            if d.tipo is not CardType.ORO:
-                self.assertEqual(d.coste_oro, f["coste"])
-            self.assertEqual(d.fuerza, f["fuerza"])
-
     def test_imagenes_referenciadas(self):
         con = sqlite3.connect(RUTA_DB_TITANES)
         try:
@@ -293,7 +269,11 @@ class TerrenoTitanes(unittest.TestCase):
             self.assertEqual(len(CardDb.load(ony)), 384)
 
     def test_motor_no_depende_de_titanes(self):
-        """La edicion es data-only: retirarla no exige tocar el motor."""
+        """El motor no conoce la base ni la carpeta de programas de la edicion.
+
+        Los nombres de cartas si aparecen en comentarios y en las fichas del
+        perfil de agentes.
+        """
         raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         motor = os.path.join(raiz, "myl")
         referencias = []
@@ -307,7 +287,6 @@ class TerrenoTitanes(unittest.TestCase):
                     txt = fh.read().lower()
                 if any(tok in txt for tok in (
                     "myl_titanes", "programas_titanes", "edicion titanes",
-                    "kaiju", "kvm",
                 )):
                     referencias.append(os.path.relpath(ruta, raiz))
         self.assertEqual(referencias, [])

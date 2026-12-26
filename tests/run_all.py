@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -724,6 +725,134 @@ SUITES = [
 ]
 
 
+#: Regresiones de unittest sin `__main__` propio o que importan `tests.*`: se
+#: ejecutan con `python -m unittest` y deben acreditar al menos una prueba.
+_ARCHIVOS_UNITTEST = (
+    "test_activacion_publica_azi.py",
+    "test_activacion_publica_serpiente.py",
+    "test_activaciones_coste_l09.py",
+    "test_activaciones_lab_campana.py",
+    "test_auditoria_cruce_post_dracula.py",
+    "test_auditoria_cruce_triple.py",
+    "test_auditoria_cruce_triple_dracula.py",
+    "test_auditoria_cruce_triple_lobo.py",
+    "test_auditoria_dracula_c138_c139.py",
+    "test_auditoria_dracula_c148_blajini.py",
+    "test_auditoria_dracula_c154_alucard_pan.py",
+    "test_auditoria_libertadores_contratos.py",
+    "test_auditoria_libertadores_cruces_reglas.py",
+    "test_auditoria_libertadores_reglas.py",
+    "test_auditoria_onyria_agrupacion_v1.py",
+    "test_auditoria_onyria_alicia_cancelacion_v1.py",
+    "test_auditoria_onyria_contrato_v1.py",
+    "test_auditoria_onyria_corsario_flint_condicional_v1.py",
+    "test_auditoria_onyria_costes_publicos_v1.py",
+    "test_auditoria_onyria_cthulhu_objetivos_v1.py",
+    "test_auditoria_onyria_dhampir_eistibus_v1.py",
+    "test_auditoria_onyria_dracula_ataques_v1.py",
+    "test_auditoria_onyria_espejo_etb_v1.py",
+    "test_auditoria_onyria_eventos_v1.py",
+    "test_auditoria_onyria_flint_v1.py",
+    "test_auditoria_onyria_gobogeg_concedido_v1.py",
+    "test_auditoria_onyria_identidad_oro_v1.py",
+    "test_auditoria_onyria_malevolente_prevencion_v1.py",
+    "test_auditoria_onyria_menu27_v1.py",
+    "test_auditoria_onyria_menu27x_v1.py",
+    "test_auditoria_onyria_objetivos_copia_v1.py",
+    "test_auditoria_onyria_ofertas_cap_v1.py",
+    "test_auditoria_onyria_orp_ui_v1.py",
+    "test_auditoria_onyria_orp_v1.py",
+    "test_auditoria_onyria_p0_publico_modos_v2.py",
+    "test_auditoria_onyria_pagos_modos_v1.py",
+    "test_auditoria_onyria_panorama_guerra_v1.py",
+    "test_auditoria_onyria_panorama_v1.py",
+    "test_auditoria_onyria_panresp_v1.py",
+    "test_auditoria_onyria_peacemaker_cuota_v1.py",
+    "test_auditoria_onyria_peacemaker_ventanas_v1.py",
+    "test_auditoria_onyria_pureza_ordinal_v1.py",
+    "test_auditoria_xony_ballesta_ui_v1.py",
+    "test_auditoria_xony_dracula_ui_v1.py",
+    "test_auditoria_xony_lib_v3.py",
+    "test_auditoria_xony_silverado_v1.py",
+    "test_auditoria_xony_titanes_v1.py",
+    "test_azi_tipo_efectivo.py",
+    "test_belial_fenix_l11.py",
+    "test_campana_02_ahu.py",
+    "test_campana_dracu_qq.py",
+    "test_campana_furia_4284.py",
+    "test_campana_l3_contexto.py",
+    "test_campana_misiles_4082.py",
+    "test_cartera_compuestas.py",
+    "test_chestnut_barrido.py",
+    "test_colapso_chakram.py",
+    "test_confirmar_cupo_actor_l06.py",
+    "test_contrato_agentes.py",
+    "test_daikaiju_combate_l08.py",
+    "test_destinos_y_disparos_l08.py",
+    "test_disparos_laboratorio_l07.py",
+    "test_dracula_control_furia.py",
+    "test_dragon_dorado_luego_l06.py",
+    "test_escudo_estelar_respuesta.py",
+    "test_estados_publicos_l07.py",
+    "test_etiquetas_batalla_lote03.py",
+    "test_familia_modo_auditado.py",
+    "test_faq_titanes_correcciones.py",
+    "test_fision_recargo_manuel.py",
+    "test_furia_objetivo_paso_a.py",
+    "test_hoshi_mostrar_juega.py",
+    "test_killbird_una_busqueda_l07.py",
+    "test_lab_compuestas_l10.py",
+    "test_laboratorio_confirmar_parcial.py",
+    "test_laboratorio_ia_doble.py",
+    "test_lote_titanes_01.py",
+    "test_lote_titanes_02.py",
+    "test_lote_titanes_03.py",
+    "test_lote_titanes_04.py",
+    "test_lote_titanes_05.py",
+    "test_mammon_fision.py",
+    "test_meta_siete_reparaciones.py",
+    "test_modo_publico_abadia.py",
+    "test_modo_publico_altar.py",
+    "test_modo_publico_dracu.py",
+    "test_opciones_auditadas.py",
+    "test_oro_inicio_vigilia_l06.py",
+    "test_proyeccion_privada_campana.py",
+    "test_pulso_kaiju_cementerio.py",
+    "test_sublote_titanes_f1a.py",
+    "test_sublote_titanes_f1b.py",
+    "test_sublote_titanes_f1c.py",
+    "test_sublote_titanes_f1d.py",
+    "test_sublote_titanes_f1e.py",
+    "test_sublote_titanes_f2a.py",
+    "test_sublote_titanes_f2b.py",
+    "test_sublote_titanes_f2c.py",
+    "test_sublote_titanes_f2d.py",
+    "test_sublote_titanes_f2e.py",
+    "test_sublote_titanes_f3a.py",
+    "test_sublote_titanes_f3b.py",
+    "test_sublote_titanes_f3c.py",
+    "test_sublote_titanes_f3d.py",
+    "test_sublote_titanes_f3e.py",
+    "test_sublote_titanes_f3f.py",
+    "test_sublote_titanes_f3g.py",
+    "test_sublote_titanes_f3h.py",
+    "test_superficie_l12.py",
+    "test_talismanes_impresiones.py",
+    "test_tenshi_lamec_publico.py",
+    "test_titanes_cobertura.py",
+    "test_titanes_terreno.py",
+    "test_totems_contexto.py",
+    "test_totems_continuidad.py",
+    "test_totems_proyeccion.py",
+    "test_zeus_busqueda_unica.py",
+)
+SUITES += [(a[len("test_"):-len(".py")], a, 240) for a in _ARCHIVOS_UNITTEST]
+SUITES_UNITTEST = frozenset(
+    a[len("test_"):-len(".py")] for a in _ARCHIVOS_UNITTEST)
+#: Comprobaciones por mutación: modifican el motor y se lanzan a mano.
+ARCHIVOS_MUTACION = frozenset({"test_mutacion.py", "test_mutacion_bugs.py"})
+
+
 PERFILES = ("smoke", "lote", "completo", "nuevo", "libertadores", "onyria")
 SUITES_SMOKE = ("programas", "filtros")
 SUITES_LOTE_SALTAR = ("determinismo_hashseed",)
@@ -777,6 +906,9 @@ def _limite_shard(limite: int, n: int) -> int:
 def _comando(nombre: str, archivo: str, args, shard=None,
              ruta_json: str | None = None, lote_l4=None) -> list[str]:
     cmd = [sys.executable, os.path.join(RAIZ, "tests", archivo)]
+    if nombre in SUITES_UNITTEST:
+        return [sys.executable, "-B", "-m", "unittest", "discover",
+                "-s", os.path.join(RAIZ, "tests"), "-p", archivo]
     if nombre == "regresion":
         if lote_l4 is not None:
             cmd += ["--lote-l4", f"{lote_l4[0]}/{lote_l4[1]}"]
@@ -811,10 +943,15 @@ def _ejecutar_tarea(tarea, args) -> dict:
             _comando(nombre, archivo, args, tarea.get("shard"),
                      tarea.get("json"), tarea.get("lote_l4")),
             capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=limite, env=env, check=False,
+            errors="replace", timeout=limite, env=env, check=False, cwd=RAIZ,
         )
         salida = ((p.stdout or "") + (p.stderr or "")).rstrip()
         ok = p.returncode == 0
+        if nombre in SUITES_UNITTEST:
+            hechas = re.search(r"(?m)^Ran (\d+) tests? in ", salida)
+            if hechas is None or int(hechas[1]) < 1:
+                ok = False
+                salida += "\n[FALLA] unittest no ejecutó ninguna prueba"
         dt = time.time() - t0
     except subprocess.TimeoutExpired:
         salida = f"TIMEOUT tras {limite}s"

@@ -83,6 +83,10 @@ class TestContextoMesaLAB(unittest.TestCase):
         token,=[k for k,t in decl.candidatos_etiquetas.items() if "fase_final:tamales_baraja_tres_cementerios" in t]
         acto,=[a for a in g.acciones_legales(1) if a.tipo is A.ELEGIR_CARTAS and a.uids==(token,)]
         g.aplicar(acto)
+        # Los objetivos se declaran en el Paso A, antes de la ventana de respuesta.
+        objetivos=g.elecciones[0]
+        self.assertTrue(objetivos.clave.endswith(":tamales_cementerios"),objetivos.clave)
+        g.aplicar(Action.elegir_cartas(objetivos.candidatos[:1]))
         self.assertTrue(g.elecciones)
         self.assertEqual(g.elecciones[0].tipo.value,"respuesta",g.elecciones[0].clave)
         p=mirar(g)

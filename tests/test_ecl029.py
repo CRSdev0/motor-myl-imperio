@@ -593,7 +593,8 @@ class P1UrielDestierro(PlantillaCartas):
         g.state.tp = TP.VIGILIA_LIBRE
         self.assertIn(jugar_del_destierro(otra.uid), g.acciones_legales())
 
-    def test_c004_p1_anulada_va_al_cementerio_y_no_se_cancela(self):
+    def test_c004_p1_anulada_permanece_en_el_destierro_y_no_se_cancela(self):
+        """FAQ de Alucard aplicada a Uriel: anulada, no cambia de zona."""
         g = A.preparar(2920, P0, "siempre")
         u = colocar(g, P0, 4, Zone.DESTIERRO)
         oros(g, P0, 1)
@@ -604,7 +605,7 @@ class P1UrielDestierro(PlantillaCartas):
         self.assertEqual(marco.__class__.__name__, "MarcoJugada")
         g.aplicar(Action.jugar(an.uid))
         A.pasar_ventanas(g)
-        self.assertIs(u.zona, Zone.CEMENTERIO)
+        self.assertIs(u.zona, Zone.DESTIERRO)
         self.assertFalse(u.jugandose)
 
     def test_c004_p1_no_se_combina_con_exhumar_ni_con_sin_coste(self):

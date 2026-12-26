@@ -30,6 +30,12 @@ class RegistroSuites(unittest.TestCase):
                   if not os.path.exists(os.path.join(RAIZ, "tests", a))]
         self.assertEqual(faltan, [])
 
+    def test_todos_los_tests_estan_registrados(self):
+        registrados = {a for _n, a, _l in run_all.SUITES}
+        en_disco = {a for a in os.listdir(os.path.join(RAIZ, "tests"))
+                    if a.startswith("test_") and a.endswith(".py")}
+        self.assertEqual(en_disco - registrados, run_all.ARCHIVOS_MUTACION)
+
     def test_perfiles_con_suites(self):
         self.assertIn("nuevo", run_all.PERFILES)
         lote = [s for s in run_all.SUITES

@@ -8,11 +8,13 @@ from myl.engine.cards import Zone
 
 class TestSerpienteActivacion(unittest.TestCase):
     def setUp(self):
-        self.c=NS(uid=21,zona=Zone.LINEA_DEFENSA,jugador_de_juego=0)
+        self.c=NS(uid=21,def_id=1,zona=Zone.LINEA_DEFENSA,jugador_de_juego=0)
         self.d={"clave":M._SERPIENTE,
                 "coste":{"tipo":"accion","accion":"destruir","fuente":True}}
         self.g=NS(elecciones=[],_buscar_instancia={21:self.c}.get,
-                  _activadas_de=lambda c:[self.d])
+                  _activadas_de=lambda c:[self.d],
+                  quien_decide=lambda:0,
+                  state=NS(turno_de=0,tp=NS(name="VIGILIA_LIBRE")))
         self.v=NS(por_uid={21:"mesa"})
 
     def ficha(self,uids=()):

@@ -10,9 +10,11 @@ categoría (`game.categorias_respuesta_aplicables`). Sin ampliar el catálogo
 
 Contrato probado:
   - Equivalencia: en el modo por defecto (`solo_si_hay_respuesta`) el log
-    completo y los dos RNG son idénticos a los del commit `c5b4d58` (antes de
-    la etapa 4), fijados con huellas de referencia (`paso_d_referencia.json`,
-    regenerable con `--regenerar` desde ese commit). El modo `siempre` solo
+    completo y los dos RNG de los escenarios son idénticos a los del commit
+    `c5b4d58` (antes de la etapa 4), fijados con huellas de referencia
+    (`paso_d_referencia.json`, regenerable con `--regenerar` desde ese commit).
+    Las partidas completas se comparan con `paso_d_referencia_vigente.json`
+    (`--regenerar-vigente`, con las reglas actuales). El modo `siempre` solo
     añade los eventos de la ventana.
   - `siempre`: tras cada declaración deciden el rival y luego el controlador
     (`NO_RESPONDER`), y entonces se resuelve el Paso E; `acciones_legales` del
@@ -53,6 +55,12 @@ from tests.test_buscar_jugar_talismanes import (  # noqa: E402
 P0, P1 = 0, 1
 REFERENCIA = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "paso_d_referencia.json")
+#: Huellas de las partidas completas con las reglas actuales: `saltar_batalla`
+#: en el menú de Vigilia, el bloqueo registrado a nombre del defensor y las
+#: correcciones de cartas cambian la trayectoria respecto a `c5b4d58`.
+REFERENCIA_VIGENTE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "paso_d_referencia_vigente.json")
 N_PARTIDAS_REF = 60
 N_REGRESION_REF = 40
 
@@ -210,16 +218,18 @@ class Equivalencia(unittest.TestCase):
     def setUpClass(cls):
         with open(REFERENCIA, encoding="utf-8") as f:
             cls.ref = json.load(f)
+        with open(REFERENCIA_VIGENTE, encoding="utf-8") as f:
+            cls.vigente = json.load(f)
 
-    def test_partidas_sembradas_identicas_al_commit_anterior(self):
+    def test_partidas_sembradas_identicas_a_la_referencia_vigente(self):
         with E.mulligan_previo_a_dar_2026():
             actual = E.huellas_partidas(N_PARTIDAS_REF)
-        self.assertEqual(actual, self.ref["partidas"])
+        self.assertEqual(actual, self.vigente["partidas"])
 
-    def test_partidas_de_regresion_identicas_al_commit_anterior(self):
+    def test_partidas_de_regresion_identicas_a_la_referencia_vigente(self):
         with E.mulligan_previo_a_dar_2026():
             actual = E.huellas_regresion(N_REGRESION_REF)
-        self.assertEqual(actual, self.ref["regresion"])
+        self.assertEqual(actual, self.vigente["regresion"])
 
     def test_escenarios_con_fixtures_identicos_al_commit_anterior(self):
         with E.mulligan_previo_a_dar_2026():
@@ -1326,5 +1336,16 @@ if __name__ == "__main__":
         with open(REFERENCIA, "w", encoding="utf-8") as f:
             json.dump(datos, f, indent=1)
         print("referencia escrita en", REFERENCIA)
+        sys.exit(0)
+    if "--regenerar-vigente" in sys.argv:
+        with E.catalogo_previo_a_f4(), E.mulligan_previo_a_dar_2026():
+            datos = {
+                "partidas": E.huellas_partidas(N_PARTIDAS_REF),
+                "regresion": E.huellas_regresion(N_REGRESION_REF),
+            }
+        with open(REFERENCIA_VIGENTE, "w", encoding="utf-8") as f:
+            json.dump(datos, f, indent=1)
+            f.write("\n")
+        print("referencia escrita en", REFERENCIA_VIGENTE)
         sys.exit(0)
     unittest.main()

@@ -76,9 +76,10 @@ class CarteraCompuestas(unittest.TestCase):
                     g.state.tp = TP.PONER_ORO
                     g.state.ventana_oro_abierta = True
                     g.aplicar(Action.oro(oro.uid))
-                    self.assertIn(Action.elegir_opcion("robar"), g.acciones_legales())
                     self.assertEqual(Action.elegir_opcion("buscar") in g.acciones_legales(), not bloqueada)
-                    g.aplicar(Action.elegir_opcion("robar"))
+                    if not bloqueada:
+                        g.aplicar(Action.elegir_opcion("robar"))
+                    # Con Buscar vetado, Robar es el único modo y se declara solo.
                     responder_dracula(g)
                     self.assertEqual(len(g.state.jugadores[0].mano), 2)
 

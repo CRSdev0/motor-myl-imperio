@@ -493,7 +493,11 @@ src_puede = (
     + inspect.getsource(PlayerState._tiene_furia)
     + inspect.getsource(PlayerState._no_ataca)
 )
-src_bloqueo = inspect.getsource(Game._declarar_bloqueo) + inspect.getsource(Game._acciones_inactivo)
+src_bloqueo = (
+    inspect.getsource(Game._declarar_bloqueo)
+    + inspect.getsource(Game._par_bloqueable_ahora)
+    + inspect.getsource(Game._acciones_inactivo)
+)
 src_destruir = (
     inspect.getsource(Game.destruir)
     + inspect.getsource(Game.destruir_varias)

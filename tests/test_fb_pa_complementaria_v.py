@@ -123,7 +123,7 @@ class FBPAV1ProteccionDelPortador(unittest.TestCase):
 
     def test_v1_no_hay_selector_portador_en_restricciones(self):
         self.assertNotIn("portador", C.SELECTORES)
-        self.assertEqual(set(C.SELECTORES), {"oro", "aliado", "totem", "carta"})
+        self.assertEqual(set(C.SELECTORES), {"oro", "aliado", "totem", "arma", "carta"})
 
     def test_v1_el_selector_aliado_protege_tambien_a_b(self):
         g, a, arma, b = _montar(ARMADURA, ALIADO, 91101,

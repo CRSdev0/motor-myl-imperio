@@ -35944,6 +35944,10 @@ class Game:
                     jugador, ranura_norm, excluir, fuente=fuente,
                     capturas=capturas)
                 if not cands:
+                    if ranura.get("en_medida_de_lo_posible"):
+                        # La parte sin objetivo legal no impide las demás
+                        # (Estaca #3012 roba igual); el umbral ya se validó.
+                        continue
                     return []
                 capturas.append({"ref": ranura.get("clave"),
                                  "uid": cands[0].uid})
@@ -36850,13 +36854,6 @@ class Game:
                 resolucion = self._validar_resolucion_talisman(
                     c, jugador, origen, autorizado_por_efecto=True,
                     permitir_objetivos_efecto=permitir_objetivos_efecto,
-                    exigir_candidatas=(permitir_objetivos_efecto and (
-                        self._es_aniquilar_titanes_ignis(c)
-                        or self._cheshire_nautilus_declaracion_efecto(fuente,c,jugador)
-                        or (fuente is not None and fuente.def_id >= 0 and
-                            self.db.ediciones.get(
-                                self.db.get(fuente.def_id).edicion_id, {}).get("slug") == "dracula"
-                            and str(self.db.get(fuente.def_id).numero) == "1047"))),
                 )
             except GameError as exc:
                 return False, str(exc)

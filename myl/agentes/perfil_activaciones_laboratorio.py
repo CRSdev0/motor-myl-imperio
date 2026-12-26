@@ -195,12 +195,16 @@ def activacion_con_coste_auditada(g,j,a,v,c):
             ("alicia_jugar_arma_totem","Jugar un Arma o Tótem de tu Mano con descuento de un Oro"))
         return {**ficha,"modo":modo,"coste_oro":1,"descripcion":desc}
     if imp==_VUDU:
-        if (regla!=_VUDU_CLAVE or rama not in ("barajar","desterrar") or a.uids
+        if (regla!=_VUDU_CLAVE or a.uids
+                or rama not in ("barajar_propio","barajar_rival",
+                                "desterrar_propio","desterrar_rival")
                 or cos!={"tipo":"accion","accion":"desterrar","fuente":True}):
             return None
-        modo="vudu_"+rama+"_de_cementerio"
-        return {**ficha,"modo":modo,"coste":"desterrar_esta_carta_de_tu_cementerio",
-                "descripcion":rama.capitalize()+" una carta de un Cementerio"}
+        verbo,lado=rama.split("_")
+        return {**ficha,"modo":"vudu_"+verbo+"_de_cementerio","cementerio":lado,
+                "coste":"desterrar_esta_carta_de_tu_cementerio",
+                "descripcion":verbo.capitalize()+" una carta "+
+                ("de tu Cementerio" if lado=="propio" else "del Cementerio oponente")}
     if imp==_BASTON and regla==_BASTON_REC:
         if a.uids or cos!={"tipo":"oro","n":1}:return None
         return {**ficha,"modo":"baston_recuperar_aliado_o_totem","coste_oro":1,

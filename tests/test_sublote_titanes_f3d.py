@@ -474,7 +474,8 @@ class SubloteTitanesF3D(PlantillaTitanes):
         dr = colocar_titanes(g, 0, 4038, Zone.LINEA_ATAQUE)
         _aliado_inerte(g, 0, Zone.CASTILLO, coste=1)
         g.disparar_evento_lote("dano_combate", [dr])
-        _resolver_todo(g)
+        # Barajar tendría a la propia Daikaiju como única candidata.
+        _resolver_todo(g, opcion="buscar")
         self.assertTrue(dr.zona.en_juego)
 
         c1 = _oro_inerte(g, 0, Zone.CEMENTERIO)

@@ -243,6 +243,9 @@ class InterfazCompetitiva(unittest.TestCase):
                     acts=g.acciones_legales()
                     if p.tipo.value=="respuesta":
                         aplicar(g,Action.no_responder())
+                    elif p.tipo.value=="opcion":
+                        elegir(g,lambda q:q.get("modo")=="reparto_ereshkigal"
+                               and (q["barajar"],q["desterrar"])==(1,1))
                     else:
                         elegir(g,lambda q:q.get("tipo")=="elegir_cartas" and (
                             q.get("cartas") or not any(a.uids for a in acts)))

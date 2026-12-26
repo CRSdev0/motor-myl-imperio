@@ -162,12 +162,16 @@ class FisionNuclear254(PlantillaCartas):
         self.assertEqual((ret["evento"], ret["cuando"]),
                          ("fase_final", "proximo_oponente"))
         (diferido,) = ret["programa"]
-        self.assertEqual(diferido["op"], "elegir_entre")
-        barajar, robar = diferido["opciones"]
-        self.assertEqual((barajar["clave"], robar["clave"]), ("barajar", "robar"))
+        self.assertEqual(diferido["evento"], "fase_final")
+        barajar, robar = diferido["modos_declaracion"]
+        self.assertEqual((barajar["id"], robar["id"]), ("barajar", "robar"))
+        (ranura,) = barajar["objetivos_declaracion"]
+        self.assertEqual(
+            (ranura["zonas"], ranura["filtro"], ranura["de"],
+             ranura["n"], ranura["minimo"]),
+            (["en_juego"], "coste_2_o_menos", "cualquiera", 1, 1))
         self.assertEqual(barajar["pasos"], [{"v": "barajar", "params": {
-            "n": 1, "objetivo": "en_juego", "filtro": "coste_2_o_menos",
-            "controlador": "cualquiera"}}])
+            "carta": {"ref": ranura["clave"]}}}])
         self.assertEqual(robar["pasos"], [{"v": "robar", "params": {"n": 2}}])
 
     def test_c254_protege_al_jugador_frente_a_efectos_oponentes(self):
@@ -220,14 +224,30 @@ class FisionNuclear254(PlantillaCartas):
 
     def test_c254_retardo_en_la_proxima_fase_final_oponente_robar_dos(self):
         g, t = preparar(254, 2543)
+        colocar(g, 1, -1, Zone.LINEA_DEFENSA)   # hace legal el modo Barajar
         g.aplicar(Action.jugar(t.uid))
         e = self._llegar_a_fase_final_oponente(g)
-        self.assertEqual(e.parametro, "elige")
+        self.assertEqual(e.parametro, "modo")
         self.assertEqual(set(e.opciones), {"barajar", "robar"})
         antes = len(g.state.jugadores[0].mano)
         g.aplicar(Action.elegir_opcion("robar"))
         self.assertEqual(len(g.state.jugadores[0].mano), antes + 2)
         self.assertEqual(g.retardados, [])
+
+    def test_c254_retardo_sin_carta_que_barajar_roba_dos_sin_preguntar(self):
+        g, t = preparar(254, 2545)
+        g.aplicar(Action.jugar(t.uid))
+        n = len(g.state.log.events)
+        for _ in range(3):
+            g.state.tp = TP.INICIO_FASE_FINAL
+            g.auto_avanzar()
+            if not g.retardados:
+                break
+        self.assertEqual(g.retardados, [])
+        self.assertEqual(g.elecciones, [])
+        robos = [e.datos.get("n") for e in g.state.log.events[n:]
+                 if e.tipo == "robar" and e.jugador == 0]
+        self.assertIn(2, robos)
 
     def test_c254_retardo_elige_barajar_una_carta_de_coste_2_o_menos(self):
         g, t = preparar(254, 2544)
