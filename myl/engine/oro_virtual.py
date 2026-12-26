@@ -62,9 +62,13 @@ class RestriccionOroVirtual:
     #: impresa (`("raza", "caballero")`). Los límites de coste siguen
     #: aplicándose con AND a cualquiera de esas alternativas.
     alternativas: tuple[tuple[str, str], ...] = ()
+    una_identidad: bool = False
 
     def __post_init__(self) -> None:
         """Evita que la representación tipada permita saltarse el esquema."""
+        if (type(self.una_identidad) is not bool
+                or self.una_identidad and self.accion != "jugar_carta"):
+            raise ValueError("una_identidad requiere un booleano y accion=jugar_carta")
         if self.accion is None:
             if (type(self.tipos) is not tuple or self.tipos
                     or self.coste_impreso_min is not None
@@ -188,8 +192,15 @@ class CreditoOroVirtual:
     #: F4 edicion 168 (#2201 Morro de Arica, #2049 Casimiro Marco del Pont):
     #: metadato opcional del efecto causal ligado al consumo de este crédito.
     efecto_al_usar: dict | None = None
+    #: La pareja privada (UID, encarnación) se fija al gastar, no al ofrecer.
+    carta_vinculada: tuple[int, int] | None = None
 
     def __post_init__(self) -> None:
+        v = self.carta_vinculada
+        if v is not None and (not self.restriccion.una_identidad
+                or type(v) is not tuple or len(v) != 2
+                or any(type(i) is not int for i in v) or v[0] < 0 or v[1] < 1):
+            raise ValueError("identidad inválida para el lote de Oro virtual")
         if type(self.duracion) is not str or self.duracion not in (
             DURACION_FIN_TURNO, DURACION_COMIENZO_PROXIMO_TURNO,
         ):
@@ -205,6 +216,12 @@ class CreditoOroVirtual:
             raise ValueError(
                 "fin_turno no admite un vencimiento por inicio de turno"
             )
+
+    def admite_carta(self, carta_jugada: tuple[int, int] | None, accion: str) -> bool:
+        return (not self.restriccion.una_identidad
+                or (accion == "jugar_carta" and carta_jugada is not None
+                    and (self.carta_vinculada is None
+                         or self.carta_vinculada == carta_jugada)))
 
     def vencimiento_estrategico(self) -> tuple[str, int]:
         """Marca temporal efectiva; omite metadatos irrelevantes de generación."""
@@ -313,10 +330,15 @@ def _grupos_estrategicos(creditos: list[CreditoOroVirtual]) -> list[list[Credito
             json.dumps(credito.efecto_al_usar, sort_keys=True, ensure_ascii=False)
             if credito.efecto_al_usar is not None else None
         )
+        alcance = None
+        if credito.restriccion.una_identidad:
+            alcance = (("vinculado", credito.carta_vinculada)
+                       if credito.carta_vinculada is not None
+                       else ("sin_vinculo", credito.identificador))
         clave = (
             credito.restriccion.firma_estrategica(),
             credito.vencimiento_estrategico(),
-            ef_firma,
+            ef_firma, alcance,
         )
         grupos.setdefault(clave, []).append(credito)
     return list(grupos.values())
@@ -327,6 +349,7 @@ def enumerar_asignaciones_oro_virtual(
     tipo_carta: str = "", coste_impreso: int | None = None,
     razas_carta: tuple[str, ...] | list[str] | None = None,
     accion: str = "jugar_carta",
+    carta_jugada: tuple[int, int] | None = None,
 ) -> tuple[tuple[tuple[int, int], ...], ...]:
     """Enumera asignaciones estratégicas completas, sin elegir entre lotes equivalentes.
 
@@ -337,7 +360,7 @@ def enumerar_asignaciones_oro_virtual(
     return tuple(iterar_asignaciones_oro_virtual(
         creditos, cantidad, tipo_carta=tipo_carta,
         coste_impreso=coste_impreso, razas_carta=razas_carta,
-        accion=accion,
+        accion=accion, carta_jugada=carta_jugada,
     ))
 
 
@@ -346,6 +369,7 @@ def _primeras_asignaciones_oro_virtual(
     tipo_carta: str = "", coste_impreso: int | None = None,
     razas_carta: tuple[str, ...] | list[str] | None = None,
     limite: int = 2, accion: str = "jugar_carta",
+    carta_jugada: tuple[int, int] | None = None,
 ) -> tuple[tuple[tuple[int, int], ...], ...]:
     """Busca solo hasta `limite` resultados para detectar unicidad/ambigüedad."""
     if type(limite) is not int or limite <= 0:
@@ -353,7 +377,7 @@ def _primeras_asignaciones_oro_virtual(
     return tuple(islice(iterar_asignaciones_oro_virtual(
         creditos, cantidad, tipo_carta=tipo_carta,
         coste_impreso=coste_impreso, razas_carta=razas_carta,
-        accion=accion,
+        accion=accion, carta_jugada=carta_jugada,
     ), limite))
 
 
@@ -362,6 +386,7 @@ def iterar_asignaciones_oro_virtual(
     tipo_carta: str = "", coste_impreso: int | None = None,
     razas_carta: tuple[str, ...] | list[str] | None = None,
     accion: str = "jugar_carta",
+    carta_jugada: tuple[int, int] | None = None,
 ):
     """Itera asignaciones completas; permite detenerse tras detectar ambigüedad."""
     if type(cantidad) is not int or cantidad < 0:
@@ -369,7 +394,7 @@ def iterar_asignaciones_oro_virtual(
     razas = normalizar_razas_contexto(razas_carta)
     elegibles = [
         credito for credito in creditos
-        if credito.cantidad > 0
+        if credito.cantidad > 0 and credito.admite_carta(carta_jugada, accion)
         and credito.restriccion.compatible(
             tipo_carta, coste_impreso, razas_carta=razas, accion=accion,
         )
@@ -461,7 +486,7 @@ def normalizar_restriccion_oro(
 
     claves_admitidas = {
         "accion", "tipo", "tipos", "cualquiera_de",
-        "coste_impreso_min", "coste_impreso_max",
+        "coste_impreso_min", "coste_impreso_max", "una_identidad",
     }
     desconocidas = set(valor) - claves_admitidas
     if desconocidas:
@@ -548,7 +573,7 @@ def normalizar_restriccion_oro(
     return RestriccionOroVirtual(
         accion=valor["accion"], tipos=tipos,
         coste_impreso_min=coste_min, coste_impreso_max=coste_max,
-        alternativas=alternativas,
+        alternativas=alternativas, una_identidad=valor.get("una_identidad", False),
     )
 
 
@@ -587,6 +612,7 @@ def planificar_consumo_oro_virtual(
     tipo_carta: str = "", coste_impreso: int | None = None,
     razas_carta: tuple[str, ...] | list[str] | None = None,
     seleccion: Any = None, accion: str = "jugar_carta",
+    carta_jugada: tuple[int, int] | None = None,
 ) -> PlanConsumoOroVirtual:
     """Valida o prepara una asignación sin modificar lotes."""
     if type(cantidad) is not int or cantidad < 0:
@@ -594,7 +620,7 @@ def planificar_consumo_oro_virtual(
     razas = normalizar_razas_contexto(razas_carta)
     elegibles = [
         credito for credito in creditos
-        if credito.cantidad > 0
+        if credito.cantidad > 0 and credito.admite_carta(carta_jugada, accion)
         and credito.restriccion.compatible(
             tipo_carta, coste_impreso, razas_carta=razas, accion=accion,
         )
@@ -642,7 +668,7 @@ def planificar_consumo_oro_virtual(
     opciones = _primeras_asignaciones_oro_virtual(
         creditos, cantidad, tipo_carta=tipo_carta,
         coste_impreso=coste_impreso, razas_carta=razas, limite=2,
-        accion=accion,
+        accion=accion, carta_jugada=carta_jugada,
     )
     if len(opciones) > 1:
         return PlanConsumoOroVirtual(
@@ -659,8 +685,8 @@ def restriccion_historica(restriccion: RestriccionOroVirtual) -> str | None:
     """Vista para clientes históricos; ``None`` si el lote es compuesto."""
     if restriccion.libre:
         return ""
-    if (restriccion.accion == "jugar_carta" and len(restriccion.tipos) == 1
-            and restriccion.coste_impreso_min is None
+    if (restriccion.accion == "jugar_carta" and not restriccion.una_identidad
+            and len(restriccion.tipos) == 1 and restriccion.coste_impreso_min is None
             and restriccion.coste_impreso_max is None):
         return restriccion.tipos[0]
     return None
@@ -673,6 +699,8 @@ def serializar_restriccion_oro(
     if restriccion.libre:
         return {"accion": "libre"}
     datos: dict[str, Any] = {"accion": restriccion.accion}
+    if restriccion.una_identidad:
+        datos["una_identidad"] = True
     if restriccion.tipos:
         datos["tipos"] = list(restriccion.tipos)
     if restriccion.alternativas:

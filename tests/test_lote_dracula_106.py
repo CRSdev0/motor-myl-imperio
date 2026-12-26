@@ -211,23 +211,33 @@ class Jeremiel1004(PlantillaDracula):
         self.assertIs(a.zona, Zone.CEMENTERIO)
         self.assertIn(a, g.state.jugadores[P1].cementerio)
 
-    def test_c1004_si_el_totem_no_se_destruye_no_hay_control(self):
+    def test_c1004_si_el_totem_no_se_puede_destruir_no_hay_control(self):
         g, jer, totem, rival = montar_control(1061013)
         g.modo_ventana_respuesta = "siempre"
-        acc = [a for a in activaciones_dracula(g, jer) if a.objetivo is None]
-        g.aplicar(acc[0])
-        for _ in range(6):
-            if not g.elecciones:
-                break
-            e = g.elecciones[0]
-            if e.tipo.value == "respuesta":
-                E.conceder_keyword(g, P0, keyword="indestructible",
-                                   carta=totem.uid, duracion="turno")
-                g.aplicar(Action.no_responder())
-            else:
-                break
+        E.conceder_keyword(g, P0, keyword="indestructible",
+                           carta=totem.uid, duracion="turno")
+        self.assertEqual(activaciones_dracula(g, jer), [])
+        self.assertEqual(g.elecciones, [])
         self.assertIs(totem.zona, Zone.LINEA_APOYO)
         self.assertEqual(rival.controller, P1)
+
+    def test_c1004_en_respuesta_el_totem_ya_se_destruyo_como_coste(self):
+        g, jer, totem, rival = montar_control(1061014)
+        g.modo_ventana_respuesta = "siempre"
+        acc = [a for a in activaciones_dracula(g, jer) if a.objetivo is None]
+        self.assertEqual(len(acc), 1)
+        g.aplicar(acc[0])
+        self.assertIs(totem.zona, Zone.CEMENTERIO)
+        self.assertTrue(g.elecciones)
+        self.assertEqual(g.elecciones[0].tipo.value, "respuesta")
+        self.assertEqual(rival.controller, P1)
+        # Dar protección a esa carta después del coste no repone el Tótem.
+        E.conceder_keyword(g, P0, keyword="indestructible",
+                           carta=totem.uid, duracion="turno")
+        responder_dracula(g)
+        self.assertIs(totem.zona, Zone.CEMENTERIO)
+        self.assertEqual(rival.controller, P0)
+
 
 
 class Jeremiel1023(PlantillaDracula):

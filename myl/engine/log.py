@@ -210,6 +210,21 @@ class EventLog:
         """
         return self._add(tipo, jugador, None, datos)
 
+    def accion_de_auditoria(self, jugador: int, accion: str) -> Event:
+        """Mismo registro interno de acción, sin audiencia de juego."""
+        return self._add("accion", jugador, (), {"acc": accion})
+
+    def barajar_elegido(
+        self, jugador: int, *, clave: str, barajadas: list[int],
+        mano_no_mostrada: bool | None = None,
+    ) -> Event:
+        """Mantiene el movimiento interno; sólo proyecta lo autorizado."""
+        meta = {} if mano_no_mostrada is None else {"mano_no_mostrada": mano_no_mostrada}
+        return self._add(
+            "barajar_elegido", jugador, None, {"clave": clave, "barajadas": barajadas},
+            auditoria_interna=meta,
+        )
+
     def add_privado(
         self,
         evento: str,
@@ -468,6 +483,21 @@ class EventLog:
                 # El número robado puede verse, pero los UID de la Mano no.
                 # La traza interna conserva ``cartas`` para auditar la partida.
                 fila.pop("cartas", None)
+            if evento.tipo == "barajar_elegido":
+                clave = fila.get("clave")
+                zona = clave.rsplit(":", 1)[-1] if isinstance(clave, str) else None
+                de_mano = zona in ("mano", "mano_rival")
+                # Para un replay anterior sin marca, la revelacion textual
+                # sigue visible en su propio evento Mostrar. No se reexpone
+                # en el resumen una lista de UID potencialmente reservada.
+                reservada = evento.auditoria_interna.get(
+                    "mano_no_mostrada", fila.pop("_mano_no_mostrada", de_mano))
+                if reservada is True:
+                    cartas = fila.pop("barajadas", ())
+                    fila.pop("clave", None)
+                    fila.update(tipo="barajar_elegido_resumen",
+                                cantidad=len(cartas) if isinstance(cartas, (tuple,list)) else 0,
+                                origen=zona if de_mano else "mano")
             salida.append(fila)
         return salida
 

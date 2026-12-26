@@ -187,7 +187,7 @@ poner(g,0,164,Zone.LINEA_DEFENSA)
 chk("un Titan controlado reduce tambien hasta el minimo",g.coste_efectivo(rugido,cartas_mostradas=[titan.uid])==1)
 
 hdr("M11  Mulligan gratuito muestra la mano antes de devolverla")
-g=nueva(113); p=g.st.jugadores[0]; mano=[poner(g,0,234,Zone.MANO),poner(g,0,56,Zone.MANO)]; castillo(g,0,[53,163,227,215]); p.mulligan_gratis_usado=False; g.pendientes_mul=[0]; g.st.log.clear(); g._mul_cambiar(0,gratis=False)
+g=nueva(113); p=g.st.jugadores[0]; mano=[poner(g,0,234,Zone.MANO),poner(g,0,56,Zone.MANO)]; castillo(g,0,[53,163,227,215]); p.mulligan_gratis_usado=False; g.pendientes_mul=[0]; g.st.log.clear(); g.aplicar(g.acciones_legales()[-1])
 revs=ev(g,"mostrar_carta"); dev=[e for e in ev(g,"mover") if e.datos.get("razon")=="mulligan_devuelta"]
 chk("muestra toda la mano antes de devolver cartas",{e.datos["uid"] for e in revs}=={c.uid for c in mano} and max(e.tick for e in revs)<min(e.tick for e in dev))
 chk("roba el mismo numero y consume el mulligan gratis",p.mulligan_gratis_usado and len(p.mano)==len(mano) and len(dev)==len(mano))

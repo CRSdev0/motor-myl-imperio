@@ -78,8 +78,9 @@ class FlechaAcida1160(PlantillaDracula):
         res = e["resolucion_talisman"]
         self.assertEqual(res["objetivos_declaracion"][0]["filtro"],
                          "aliado_fuerza_2_o_menos")
-        self.assertEqual([p["v"] for p in res["programa"]],
-                         ["destruir", "robar"])
+        (primero,) = res["programa"]
+        self.assertEqual(primero["v"], "destruir")
+        self.assertIs(primero["flecha_acida_luego_roba"], True)
 
     def test_c1160_destruye_y_roba(self):
         g = partida_dracula(116001)

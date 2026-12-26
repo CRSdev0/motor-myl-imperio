@@ -22,7 +22,8 @@ from plantilla_dracula import (  # noqa: E402
     jugar_dracula, neutralizar_dracula, partida_dracula, relleno_dracula,
     responder_dracula,
 )
-from myl.engine import continuas as C  # noqa: E402
+from myl.engine import Action, continuas as C  # noqa: E402
+from myl.engine.marcos import MarcoJugada  # noqa: E402
 from myl.engine import efectos as E  # noqa: E402
 
 P0, P1 = 0, 1
@@ -61,8 +62,14 @@ class NieblaDeMuerte1234(PlantillaDracula):
         self.assertEqual([p["v"] for p in programa],
                          ["sin_habilidad_en_cementerio", "destruir",
                           "botar"])
-        self.assertEqual(programa[1]["params"]["a"], "todos")
-        self.assertTrue(programa[1]["params"]["hasta"])
+        # Up to one in A, not an E selector. The point verb only
+        # carries the captured reference; scope lives in the slot.
+        (ranura,) = e["resolucion_talisman"]["objetivos_declaracion"]
+        self.assertEqual(ranura, {"clave": "niebla_objetivo", "clase": "carta",
+            "zonas": ["en_juego"], "de": "cualquiera",
+            "filtro": "coste_3_o_menos", "n": 1, "minimo": 0})
+        self.assertEqual(programa[1]["params"], {"carta":{"ref":"niebla_objetivo"}})
+        self.assertTrue(etb["pasos"][1]["params"]["permitir_objetivos"])
         self.assertEqual(programa[2]["params"], {"n": 7, "a": "rival"})
 
     def test_c1234_cartas_en_cementerio_pierden_habilidad(self):
@@ -90,12 +97,46 @@ class NieblaDeMuerte1234(PlantillaDracula):
         g = montar(1234003)
         niebla = colocar_dracula(g, P0, NIEBLA, Zone.MANO)
         victima = poner(g, P1, COSTE_3, Zone.LINEA_DEFENSA)
+        alterna = poner(g, P1, COSTE_1, Zone.LINEA_DEFENSA)
+        caro = poner(g, P1, COSTE_4, Zone.LINEA_DEFENSA)
+        rival = len(g.state.jugadores[P1].castillo)
+        g.modo_ventana_respuesta = "siempre"
         jugar_dracula(g, niebla)
-        responder_dracula(g, elegir=[victima.uid])
+        self.assertTrue(g.elecciones)
+        e = g.elecciones[0]
+        self.assertEqual(e.tipo.value, "cartas")
+        self.assertEqual(e.jugador, P0)
+        self.assertEqual(g.quien_decide(), P0)
+        self.assertEqual((e.minimo,e.maximo), (0,1))
+        self.assertEqual(set(e.candidatos), {victima.uid,alterna.uid})
+        self.assertIs(victima.zona, Zone.LINEA_DEFENSA)
+        # Exact pre-D choice, not a resolver helper that could choose late.
+        a = Action.elegir_cartas((victima.uid,))
+        self.assertIn(a, g.acciones_legales(P0))
+        g.aplicar(a)
+        if g.elecciones and g.elecciones[0] is e:
+            self.assertIn(a, g.acciones_legales(P0))
+            g.aplicar(a)
+        self.assertTrue(g.elecciones)
+        self.assertEqual(g.elecciones[0].tipo.value,"respuesta")
+        marco=g._marco_por_id(g.elecciones[0].marco)
+        self.assertIsInstance(marco,MarcoJugada)
+        self.assertEqual(marco.uid,niebla.uid)
+        self.assertEqual(marco.controlador,P0)
+        self.assertEqual(marco.coste_pagado,3)
+        self.assertFalse(marco.en_e)
+        self.assertEqual({o.get("uid") for o in marco.objetivos},{victima.uid})
+        self.assertIs(victima.zona, Zone.LINEA_DEFENSA)
+        # Neutral fixtures: no need to re-select any target at E.
+        for _ in range(20):
+            if not g.elecciones:break
+            self.assertEqual(g.elecciones[0].tipo.value,"respuesta")
+            g.aplicar(Action.no_responder())
+        self.assertFalse(g.elecciones)
         self.assertIs(victima.zona, Zone.CEMENTERIO)
-        self.assertTrue(
-            any(e.datos.get("destruidas") == [victima.uid]
-                for e in eventos_dracula(g, "destruir_elegido")))
+        self.assertIs(alterna.zona, Zone.LINEA_DEFENSA)
+        self.assertIs(caro.zona, Zone.LINEA_DEFENSA)
+        self.assertEqual(len(g.state.jugadores[P1].castillo),rival-7)
 
     def test_c1234_puede_destruir_una_carta_propia(self):
         g = montar(1234004)
@@ -109,10 +150,34 @@ class NieblaDeMuerte1234(PlantillaDracula):
         g = montar(1234005)
         niebla = colocar_dracula(g, P0, NIEBLA, Zone.MANO)
         cara = poner(g, P1, COSTE_4, Zone.LINEA_DEFENSA)
+        rival = len(g.state.jugadores[P1].castillo)
+        g.modo_ventana_respuesta = "siempre"
         jugar_dracula(g, niebla)
-        responder_dracula(g, vaciar=True)
+        self.assertTrue(g.elecciones)
+        # A singleton mandatory zero may be automatically confirmed;
+        # in either case no expensive target and no resolution selector.
+        if g.elecciones[0].tipo.value=="cartas":
+            e=g.elecciones[0]
+            self.assertEqual(e.jugador,P0)
+            self.assertEqual(e.minimo,0)
+            self.assertFalse(e.candidatos)
+            g.aplicar(Action.elegir_cartas(()))
+        self.assertEqual(g.elecciones[0].tipo.value,"respuesta")
+        marco=g._marco_por_id(g.elecciones[0].marco)
+        self.assertIsInstance(marco,MarcoJugada)
+        self.assertEqual(marco.uid,niebla.uid)
+        self.assertEqual(marco.controlador,P0)
+        self.assertEqual(marco.coste_pagado,3)
+        self.assertFalse(marco.en_e)
+        self.assertFalse(marco.objetivos)
+        for _ in range(20):
+            if not g.elecciones:break
+            self.assertEqual(g.elecciones[0].tipo.value,"respuesta")
+            g.aplicar(Action.no_responder())
+        self.assertFalse(g.elecciones)
         self.assertIs(cara.zona, Zone.LINEA_DEFENSA)
-        self.assertTrue(eventos_dracula(g, "destruir_sin_objetivos"))
+        self.assertEqual(len(g.state.jugadores[P1].castillo),rival-7)
+        self.assertIs(niebla.zona,Zone.CEMENTERIO)
 
     def test_c1234_oponente_bota_siete_cartas(self):
         g = montar(1234006)

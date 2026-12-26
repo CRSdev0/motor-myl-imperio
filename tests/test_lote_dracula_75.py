@@ -2,7 +2,7 @@
 
 Clausulas:
 1. Al entrar, mira cuatro cartas del fondo de tu Castillo.
-2. Pon una en tu mano, otra en tu Cementerio y ordena el resto al tope.
+2. Pon una en tu mano, otra en tu Cementerio y devuelve al fondo el resto en el orden elegido (FAQ 26-10-2026).
 3. Una vez por turno, un Aliado gana Indestructible, Indesterrable o No puede
    ser Barajado, hasta tu proximo turno.
 4. Los Aliados oponentes pierden 1 de Fuerza.
@@ -57,6 +57,7 @@ class SarcofagoImpio1034(PlantillaDracula):
         self.assertEqual(mirar["zona"], "castillo")
         self.assertEqual(mirar["de"], "propio")
         self.assertEqual(mirar["extremo"], "fondo")
+        self.assertTrue(mirar["devolver_resto_al_fondo"])
         self.assertEqual(mirar["destinos"], ["mano", "cementerio"])
         (act,) = e["activadas"]
         self.assertTrue(act["una_vez_por_turno"])
@@ -71,23 +72,27 @@ class SarcofagoImpio1034(PlantillaDracula):
         self.assertEqual(cont["ambito"], "aliados_oponentes")
         self.assertEqual(cont["efectos"], [{"tipo": "fuerza", "valor": -1}])
 
-    def test_c1034_mira_cuatro_del_fondo_y_ordena_el_resto_al_tope(self):
+    def test_c1034_mira_cuatro_del_fondo_y_devuelve_el_resto_al_fondo(self):
         g = partida_dracula(1034001)
         t1 = poner(g, P0, T1, Zone.CASTILLO)
         b1 = poner(g, P0, B1, Zone.CASTILLO)
         b2 = poner(g, P0, B2, Zone.CASTILLO)
         b3 = poner(g, P0, B3, Zone.CASTILLO)
         b4 = poner(g, P0, B4, Zone.CASTILLO)
-        E.mirar(g, P0, n=4, zona="castillo", de="propio",
-                destinos=["mano", "cementerio"], extremo="fondo")
-        from myl.engine.actions import Action
+        sarcofago = colocar_dracula(g, P0, SARCOFAGO, Zone.MANO)
+        from myl.engine.actions import Action, ActionType
+        from myl.engine.timing import TP
+        g.state.tp = TP.PONER_ORO
+        accion = Action(ActionType.PONER_ORO, uid=sarcofago.uid)
+        self.assertIn(accion, g.acciones_legales())
+        g.aplicar(accion)
         g.aplicar(Action.elegir_cartas([b4.uid]))
         g.aplicar(Action.elegir_cartas([b3.uid]))
         g.aplicar(Action.elegir_orden(b2.uid))
         g.aplicar(Action.elegir_orden(b1.uid))
         self.assertIs(b4.zona, Zone.MANO)
         self.assertIs(b3.zona, Zone.CEMENTERIO)
-        self.assertEqual(castillo(g, P0), [b2, b1, t1])
+        self.assertEqual(castillo(g, P0), [t1, b2, b1])
         self.assertNotIn(b4, castillo(g, P0))
 
     def test_c1034_con_dos_cartas_una_a_mano_y_otra_al_cementerio(self):

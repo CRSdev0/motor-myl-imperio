@@ -56,12 +56,12 @@ class TronoOroComoDos(unittest.TestCase):
         _historial_rival(g, generados=2)
         self.assertEqual(C.unidades_oro(g, trono), 2)
 
-    def test_c025_oro_como_dos_con_generado_y_puesto(self):
+    def test_c025_no_combina_generado_y_puesto(self):
         g = partida(102)
         _preparar_turno(g)
         trono = colocar(g, 0, 25, Zone.RESERVA_ORO)
         _historial_rival(g, generados=1, puestos=1)
-        self.assertEqual(C.unidades_oro(g, trono), 2)
+        self.assertEqual(C.unidades_oro(g, trono), 1)
 
     def test_c025_limite_un_solo_oro_en_el_turno_anterior(self):
         g = partida(103)

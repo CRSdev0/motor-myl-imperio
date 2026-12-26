@@ -32,6 +32,13 @@ class CoberturaOnyria(unittest.TestCase):
         esperados = [n for n in range(3001, 3386) if n != 3310]
         self.assertEqual(numeros, esperados)
 
+    def test_espejo_parcial_ambas_impresiones(self):
+        es = [f for f in self.doc["cartas"] if f["numero"] in (3149, 3248)]
+        self.assertEqual({f["numero"] for f in es}, {3149, 3248})
+        self.assertTrue(all(f["estado"] == "parcial" for f in es))
+        self.assertTrue(all(f["pendiente"].startswith("Parcial:") for f in es))
+        self.assertTrue(all(f["clausulas"] > 0 for f in es))
+
     def test_catalogo_y_base_coinciden(self):
         self.assertEqual(self.doc["catalogo_faltante"], [])
         self.assertEqual(self.doc["catalogo_sobrante"], [])

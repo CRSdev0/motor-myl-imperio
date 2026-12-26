@@ -61,9 +61,11 @@ class AdivinaSzgany1070(PlantillaDracula):
         self.assertEqual(mostrar["filtro"], "totem")
         self.assertEqual(mostrar["n"], 2)
         self.assertEqual(mostrar["distinto"], "nombre")
-        buscar = modos[0]["pasos"][1]["params"]
-        self.assertTrue(buscar["de_mostradas"])
-        self.assertEqual(buscar["reduccion_coste"],
+        jugar = modos[0]["pasos"][1]
+        self.assertEqual(jugar["v"], "jugar_mostradas")
+        self.assertEqual(jugar["params"]["origen"], "castillo")
+        self.assertFalse(jugar["params"]["opcional"])
+        self.assertEqual(jugar["params"]["reduccion_coste"],
                          {"cantidad": 1, "minimo": 1})
         (continua,) = e["continuas"]
         self.assertEqual(continua["efectos"][0]["tipo"], "permite_jugar")
@@ -198,6 +200,79 @@ class AdivinaSzgany1070(PlantillaDracula):
                           if a.tipo.name == "JUGAR_CARTA"
                           and a.uid == totem.uid])
 
+
+
+class AdivinaMostrarNoBusca(unittest.TestCase):
+    """Escenas mixtas reales; Mostrar y jugar no es Buscar."""
+    def verificar(self, *, hain=False, colapso=False, modo="jugar", jugador=0):
+        from myl.engine import ActionType as A
+        from plantilla_cartas import colocar as V
+        from plantilla_libertadores import colocar_libertadores as L
+        from test_cartera_compuestas import escena
+
+        g = escena()
+        rival = 1-jugador
+        g.state.turno_de = g.state.activo = g.state.prioridad = jugador
+        g.state.inactivo = rival
+        g.modo_ventana_respuesta = "solo_si_hay_respuesta"
+        for j in (jugador, rival):
+            for _ in range(4):
+                g.state.oro_de_prueba(j)
+        adivina = colocar_dracula(g,jugador,1070,Zone.MANO)
+        t1 = colocar_dracula(g,jugador,1085,Zone.CASTILLO)
+        t2 = colocar_dracula(g,jugador,1033,Zone.CASTILLO)
+        castillo = g.state.jugadores[jugador].castillo
+        for t in (t2,t1):
+            castillo.remove(t)
+            castillo.appendleft(t)
+        if hain:
+            L(g,rival,2209,Zone.CEMENTERIO)
+        respuesta = V(g,rival,276,Zone.MANO) if colapso else None
+        menu = g.acciones_legales()
+        g.aplicar(next(a for a in menu if a.tipo is A.JUGAR_CARTA and a.uid == adivina.uid))
+        for _ in range(50):
+            if not g.elecciones:
+                break
+            p = g.elecciones[0]
+            ac = g.acciones_legales()
+            if respuesta:
+                self.assertFalse(any(a.uid == respuesta.uid and a.tipo is A.JUGAR_CARTA for a in ac))
+            if p.tipo.value == "respuesta":
+                a = next(x for x in ac if x.tipo is A.NO_RESPONDER)
+            elif any(x.eleccion == modo for x in ac):
+                a = next(x for x in ac if x.eleccion == modo)
+            else:
+                a = next((x for x in ac if t1.uid in x.uids), ac[0])
+            g.aplicar(a)
+        else:
+            self.fail("No cerro la habilidad")
+        e = g.log.events
+        self.assertExactlyOneShuffle(e)
+        self.assertFalse(any(x.tipo in ("buscar_resuelto","buscar_bloqueado") for x in e))
+        if modo == "jugar":
+            self.assertIs(t1.zona, Zone.LINEA_APOYO)
+            self.assertIs(t2.zona, Zone.CASTILLO)
+            self.assertEqual([x.datos["coste"] for x in e if x.tipo == "coste_pagado" and x.datos.get("carta") == t1.uid], [1])
+        else:
+            self.assertIs(t1.zona, Zone.MANO)
+            self.assertIs(t2.zona, Zone.MANO)
+            self.assertFalse(any(x.tipo == "coste_pagado" and x.datos.get("carta") in (t1.uid,t2.uid) for x in e))
+        if respuesta:
+            self.assertIs(respuesta.zona, Zone.MANO)
+
+    def assertExactlyOneShuffle(self, eventos):
+        self.assertEqual(sum(e.tipo == "barajar_castillo" for e in eventos),1)
+
+    def test_jugar_una_bajo_hain(self):
+        self.verificar(hain=True)
+
+    def test_no_ofrece_colapso_tras_mostrar_ambos_asientos(self):
+        for j in (0,1):
+            with self.subTest(j=j):
+                self.verificar(colapso=True,jugador=j)
+
+    def test_hain_y_colapso_preservan_rama_mano(self):
+        self.verificar(hain=True,colapso=True,modo="mano")
 
 if __name__ == "__main__":
     unittest.main()

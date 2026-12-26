@@ -87,7 +87,8 @@ def jugar_una(seed: int, acumulador_trazabilidad=None) -> tuple[str, str]:
         guarda = 0
         while g.pendientes_mul:
             guarda += 1
-            if guarda > 10:
+            # Hasta 8 cambios normales, 1 gratis y 1 conservar por jugador.
+            if guarda > 20:
                 return "ERR", "loop en el mulligan"
             acc = g.acciones_legales()
             if len(acc) > 1 and rng.random() < 0.5:
@@ -110,14 +111,14 @@ def jugar_una(seed: int, acumulador_trazabilidad=None) -> tuple[str, str]:
                 return ataques[0]
             return acciones[0] if seed % 3 else rng_bot.choice(acciones)
 
-        while g.st.ganador is None:
+        while not g.st.terminada:
             # Sin topes artificiales de pasos ni turnos: una partida que no
             # termina es un defecto, no un empate tecnico que se pueda tapar.
             # La eleccion abierta se resuelve ANTES de tocar la fase: si no, el
             # turno avanza con el efecto a medias.
             resolver_elecciones(g)
             g.auto_avanzar()
-            if g.st.ganador is not None:
+            if g.st.terminada:
                 break
             acciones = g.acciones_legales()
             a = bot(g.st, acciones)
@@ -158,7 +159,7 @@ def jugar_una(seed: int, acumulador_trazabilidad=None) -> tuple[str, str]:
             # termina antes de esa fase. Efectos que hayan añadido cartas a la
             # mano durante el turno (por ejemplo Mostrar) pueden dejarla por
             # encima de 9 en ese estado terminal sin infringir el límite.
-            if g.st.ganador is None and len(p.mano) > 9:
+            if not g.st.terminada and len(p.mano) > 9:
                 return "ERR", f"INVARIANTE P{p.indice}: mano={len(p.mano)} (> 9)"
             if p.indice != g.st.ganador and len(p.castillo) != 0:
                 return "ERR", f"INVARIANTE P{p.indice} perdio pero conserva Castillo"
@@ -227,12 +228,12 @@ def partida_completa(seed: int, AccionDecide) -> Game:
         acc = g.acciones_legales()
         g.aplicar(AccionDecide(g, acc, rng))
     n = 0
-    while g.st.ganador is None:
+    while not g.st.terminada:
         n += 1
         if n > 3000:
             raise GameError("la partida no termina")
         g.auto_avanzar()
-        if g.st.ganador is not None:
+        if g.st.terminada:
             break
         g.aplicar(AccionDecide(g, g.acciones_legales(), rng))
     return g
@@ -242,6 +243,8 @@ def _parse(argv=None):
     p = argparse.ArgumentParser(description="Regresion de partidas completas")
     p.add_argument("--partidas", type=int, default=N_PARTIDAS)
     p.add_argument("--desde", type=int, default=0)
+    p.add_argument("--lote-l4", metavar="K/N",
+                   help="ejecuta un intervalo de las 2500 semillas L4, K desde 0")
     p.add_argument("--jobs", type=int, default=1,
                    help="procesos en paralelo (1 = serie)")
     p.add_argument("--semillas",
@@ -250,7 +253,21 @@ def _parse(argv=None):
                    help="anade las fases internas de determinismo/fases/legalidad")
     p.add_argument("--sin-fases", action="store_true", deprecated=True,
                    help="obsoleto: las fases ya son opt-in")
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    if args.partidas < 1 or args.desde < 0:
+        p.error("se requiere un número positivo de partidas y una semilla inicial no negativa")
+    if args.lote_l4:
+        try:
+            k, n = map(int, args.lote_l4.split("/"))
+            if not 0 <= k < n <= N_PARTIDAS:
+                raise ValueError
+        except ValueError:
+            p.error("--lote-l4 requiere K/N con 0 <= K < N <= 2500")
+        if args.semillas or args.desde != 0 or args.partidas != N_PARTIDAS or args.con_fases:
+            p.error("--lote-l4 no se combina con rangos, semillas ni fases adicionales")
+        args.desde = k * N_PARTIDAS // n
+        args.partidas = (k + 1) * N_PARTIDAS // n - args.desde
+    return args
 
 
 def main(argv=None) -> int:
@@ -261,6 +278,9 @@ def main(argv=None) -> int:
     else:
         seeds = list(range(args.desde, args.desde + args.partidas))
     n_partidas = len(seeds)
+    if not n_partidas:
+        print("No se puede aprobar una regresión sin semillas.", file=sys.stderr)
+        return 2
     con_fases = bool(args.con_fases)
     print(f"CardDb: {len(DB)} cartas | {n_partidas} partidas completas"
           f" | jobs={max(1, args.jobs)}")
@@ -392,10 +412,10 @@ def main(argv=None) -> int:
         while g.pendientes_mul or g.elecciones:
             g.aplicar(g.acciones_legales()[0])
         n = 0
-        while g.st.ganador is None and n < 3000:
+        while not g.st.terminada and n < 3000:
             n += 1
             g.auto_avanzar()
-            if g.st.ganador is not None:
+            if g.st.terminada:
                 break
             g.aplicar(g.acciones_legales()[0])
         fases_por_partida.append([FASE_DE_TP[TP[t]] for t in visto])

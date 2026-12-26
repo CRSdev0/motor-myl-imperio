@@ -39,7 +39,9 @@ class LoteLibertadores49(unittest.TestCase):
         for aliado in (uno, dos):
             self.assertTrue(C.silenciada(g, aliado))
             self.assertEqual(g.fuerza_efectiva(aliado), 0)
-            self.assertTrue(estado_temporal(aliado, "no_sale"))
+            # Texto: no pueden ser Destruidos, no prohibicion de toda salida.
+            self.assertTrue(g.es_indestructible(aliado))
+            self.assertFalse(estado_temporal(aliado, "no_sale"))
         self.assertFalse(C.silenciada(g, libre))
         self.assertEqual(g.fuerza_efectiva(libre), 3)
         self.assertFalse(estado_temporal(libre, "no_sale"))

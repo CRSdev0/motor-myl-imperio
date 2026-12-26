@@ -12,7 +12,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from plantilla_cartas import (  # noqa: E402
-    Action, CardType, PlantillaCartas, TP, Zone, colocar, def_de, entrada_de,
+    Action, CardType, PlantillaCartas, TP, Zone, colocar, def_de, definicion_libre, entrada_de,
     eventos, jugar_desde_mano, partida, relleno, uids,
 )
 
@@ -229,12 +229,17 @@ class Carcosa257(PlantillaCartas):
 
     def test_c257_etb_modo_destierra_carta_que_no_sea_oro(self):
         g = montar_turno(6)
-        # Centinela de fixture inerte: Aliado de coste 1 sin keywords, para
-        # que una carta Indesterrable no impida el destierro.
-        objetivo = colocar(g, 1, -1, Zone.LINEA_DEFENSA)
+        # Usa una impresion real; el centinela virtual se retiraba al jugar
+        # y ya no es candidato junto al Talisman de la otra rama.
+        d = definicion_libre(g, CardType.ALIADO, coste=1)
+        objetivo = colocar(g, 1, d.numero, Zone.LINEA_DEFENSA)
         oro = relleno(g, 1, Zone.RESERVA_ORO, 1, CardType.ORO)[0]
+        # Para probar un selector de dos modos debe existir un Talisman en Mano.
+        colocar(g, 1, 18, Zone.MANO)
         robo = len(g.state.jugadores[0].mano)
         self._jugar(g)
+        while g.elecciones and g.elecciones[0].tipo.value == "respuesta":
+            g.aplicar(Action.no_responder())
         # Escoge el modo (Paso A) y despues la carta.
         e = g.elecciones[0]
         self.assertEqual(set(e.opciones), {"desterrar_no_oro",

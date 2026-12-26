@@ -31,7 +31,7 @@ Las primitivas genéricas de `barajar`, `mirar`, `robar`, `buscar`, `botar`, `de
   * #046 Libro de Revelaciones (barajar el resto tras mirar).
   * #064 El Abismo (barajar carta de la mano rival).
   * #121 Tanin (ETB con constructor `repartir` barajando/desterrando de cementerios).
-* **Suites de Verificación:** [`tests/test_barajar_en_juego.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_barajar_en_juego.py), [`tests/test_barajar_destierro.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_barajar_destierro.py), [`tests/test_repartir.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_repartir.py), [`tests/test_robar_botar_barajar.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_robar_botar_barajar.py), [`tests/test_costes.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_costes.py) (sección C14).
+* **Suites de Verificación:** [`tests/test_barajar_en_juego.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_barajar_en_juego.py), [`tests/test_barajar_destierro.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_barajar_destierro.py), [`tests/test_repartir.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_repartir.py), [`tests/test_robar_botar_barajar.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_robar_botar_barajar.py), [`tests/test_costes.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_costes.py) (sección C14).
 
 ---
 
@@ -50,7 +50,7 @@ Las primitivas genéricas de `barajar`, `mirar`, `robar`, `buscar`, `botar`, `de
   * #046 Libro de Revelaciones (mirar 3, poner en mano y barajar resto).
   * #064 El Abismo (mirar mano rival y barajar carta).
   * #285 Infernum vox (ETB y activada de reparto Tope/Fondo).
-* **Suites de Verificación:** [`tests/test_mirar_continuacion.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_mirar_continuacion.py) (23 casos de composición y continuación), [`tests/auditoría_mirar_cartas.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/auditoría_mirar_cartas.py) (10/10 OK), [`tests/test_mirar.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_mirar.py) (61 aserciones), [`tests/test_mirar_trono.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_mirar_trono.py) (4/4). Estas pruebas genéricas no hacen que #025, #046, #064 ni #285 tengan efectos adicionales a los declarados en sus programas conectados.
+* **Suites de Verificación:** [`tests/test_mirar_continuacion.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_mirar_continuacion.py) (23 casos de composición y continuación), [`tests/auditoría_mirar_cartas.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/auditoría_mirar_cartas.py) (10/10 OK), [`tests/test_mirar.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_mirar.py) (61 aserciones), [`tests/test_mirar_trono.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_mirar_trono.py) (4/4). Estas pruebas genéricas no hacen que #025, #046, #064 ni #285 tengan efectos adicionales a los declarados en sus programas conectados.
 
 ---
 
@@ -65,7 +65,7 @@ Las primitivas genéricas de `barajar`, `mirar`, `robar`, `buscar`, `botar`, `de
 * **Catálogo Conectado (`datos/programas_6b.json`):**
   * **Nivel 1 (ETB puros):** #091 Lilith, #112 Diadema Angelical, #156 Yomiel, #171 Alas de Ángel, #253 Arpa de David, #256 Cañón Helios, #282 Guerrillero Rodríguez, #294 Cañón Helios.
   * **Nivel 2 (Condicionales y Costes):** #202 Xanadú (condición $\ge 2$ Tótems), #265 Incensario Seráfico (coste de 1 Oro).
-* **Suites de Verificación:** [`tests/test_auditoría_robar.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_auditoría_robar.py) (10/10 OK), [`tests/test_cartas_robar_nivel1.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_cartas_robar_nivel1.py) (8/8 OK), [`tests/test_cartas_robar_nivel2.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_cartas_robar_nivel2.py) (7/7 OK).
+* **Suites de Verificación:** [`tests/test_auditoría_robar.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_auditoría_robar.py) (10/10 OK), [`tests/test_cartas_robar_nivel1.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_cartas_robar_nivel1.py) (8/8 OK), [`tests/test_cartas_robar_nivel2.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_cartas_robar_nivel2.py) (7/7 OK).
 
 ---
 
@@ -85,7 +85,7 @@ Las primitivas genéricas de `barajar`, `mirar`, `robar`, `buscar`, `botar`, `de
   * #0009 y #0027 Satanás (descarte desde Mano: cada jugador bota 3).
   * #0182 Príncipe Ur Nammu (activada Vigilia: rival bota según Aliados controlados).
   * #0281 Diadema Celestial (escudo certificado a nivel de motor).
-* **Suites de Verificación:** [`tests/test_auditoría_botar.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_auditoría_botar.py) (7/7 OK), [`tests/test_cartas_botar_nivel1.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_cartas_botar_nivel1.py) (7/7 OK), [`tests/test_robar_botar_barajar.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_robar_botar_barajar.py) (123 aserciones OK), [`tests/test_costes.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_costes.py) (194 aserciones, secciones C15 y C16).
+* **Suites de Verificación:** [`tests/test_auditoría_botar.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_auditoría_botar.py) (7/7 OK), [`tests/test_cartas_botar_nivel1.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_cartas_botar_nivel1.py) (7/7 OK), [`tests/test_robar_botar_barajar.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_robar_botar_barajar.py) (123 aserciones OK), [`tests/test_costes.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_costes.py) (194 aserciones, secciones C15 y C16).
 
 ### E. `destruir`
 * **Definición DAR:** Mover una carta desde una de las cinco zonas en juego al Cementerio de su dueño. Las cartas fuera de juego no son candidatas a Destruir.
@@ -94,7 +94,7 @@ Las primitivas genéricas de `barajar`, `mirar`, `robar`, `buscar`, `botar`, `de
   * Un coste de Destruir evalúa las cinco zonas en juego y exige un conjunto completo compatible. `puede_pagar_accion()` verifica si existe tal conjunto considerando las relaciones portador–Armas, sin elegir UID ni alterar el estado. `pagar_accion()` requiere los UID en `Coste.seleccion` cuando hay más candidatas que UID requeridos; el pagador síncrono no abre una elección interactiva pendiente.
   * El movimiento va al Cementerio del dueño y limpia el controlador. El controlador anterior se conserva para las habilidades de salida. En barridos y combate, las salidas se notifican después del conjunto de movimientos; las Armas que salen arrastradas con su portador reciben su salida, sin contarse como destrucción independiente del Arma. Tras derrota no se resuelven salidas posteriores.
 * **Catálogo Conectado (`datos/programas_6b.json`):** No se conectaron cartas nuevas en esta etapa. #069 Mammon ya tiene su ETB; el soporte genérico no implementa las demás cláusulas de cartas ni el catálogo de destrucción.
-* **Suites de Verificación:** [`tests/test_auditoría_destruir.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_auditoría_destruir.py) (21/21 OK); `tests/run_all.py` pasó 53/53 suites e incluye esta auditoría.
+* **Suites de Verificación:** [`tests/test_auditoría_destruir.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_auditoría_destruir.py) (21/21 OK); `tests/run_all.py` pasó 53/53 suites e incluye esta auditoría.
 
 ---
 
@@ -108,7 +108,7 @@ Las primitivas genéricas de `barajar`, `mirar`, `robar`, `buscar`, `botar`, `de
   * **Costes:** `puede_pagar_accion()` comprueba en forma pura que existe una selección compatible, considerando filtro, zona, restricciones, cartas protegidas por estar siendo jugadas (`puede_interactuar()`) y arrastre portador–Armas. No elige UID ni cambia zonas, log, RNG u Oro. En costes desde el Castillo, las cartas que se están jugando se omiten y el coste toma las siguientes cartas disponibles si $C - 1 \ge N$; si $C - 1 < N$, se declara impagable (D27, DAR 6 y 8). `pagar_accion()` conserva la selección síncrona mediante `Coste.seleccion`; rechaza pagos parciales, selecciones de cartas protegidas y selecciones incompatibles antes de cobrar Oro. Una Arma desterrada directamente se puede elegir si no se incluye también su portador.
   * **Resolución:** Los efectos proceden en la medida de lo posible. En `cada_jugador`, cada uno usa su propia zona, empezando por el jugador de turno (`turno_de`) según la decisión local D17; la derrota del primero detiene la parte del segundo y los pasos posteriores. Las elecciones revalidan la zona al resolverse y las de Mano son privadas.
 * **Catálogo conectado:** No se conectaron cartas nuevas. Carcosa #257 ya tenía una habilidad de salida conectada y comprueba la notificación automática; no se declara el resto de esa carta ni el catálogo de Desterrar completo.
-* **Suites de Verificación:** [`tests/test_auditoría_desterrar.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_auditoría_desterrar.py) (29/29); [`tests/test_desterrar.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_desterrar.py) (78 aserciones); [`tests/test_costes.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_costes.py) (194 aserciones); [`tests/test_arrastre_armas.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_arrastre_armas.py), [`tests/test_repartir.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_repartir.py) y [`tests/test_robar_botar_barajar.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_robar_botar_barajar.py) cubren las integraciones relacionadas. `tests/run_all.py` pasó 55/55 suites.
+* **Suites de Verificación:** [`tests/test_auditoría_desterrar.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_auditoría_desterrar.py) (29/29); [`tests/test_desterrar.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_desterrar.py) (78 aserciones); [`tests/test_costes.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_costes.py) (194 aserciones); [`tests/test_arrastre_armas.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_arrastre_armas.py), [`tests/test_repartir.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_repartir.py) y [`tests/test_robar_botar_barajar.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_robar_botar_barajar.py) cubren las integraciones relacionadas. `tests/run_all.py` pasó 55/55 suites.
 
 ---
 

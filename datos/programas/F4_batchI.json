@@ -126,14 +126,19 @@
      "op": "secuencia",
      "pasos": [
       {
-       "v": "desterrar",
-       "params": {
-        "n": 2,
-        "a": "controlador",
-        "zonas": [
-         "fondo_castillo"
-        ]
-       }
+       "op": "elegir_entre",
+       "clave": "lilith_castillo_fondo",
+       "prompt": "elige el Castillo del que Lilith Destierra el fondo",
+       "opciones": [
+        {
+         "clave": "castillo_propio",
+         "pasos": [{"v": "desterrar", "params": {"n": 2, "a": "controlador", "zonas": ["fondo_castillo"]}}]
+        },
+        {
+         "clave": "castillo_rival",
+         "pasos": [{"v": "desterrar", "params": {"n": 2, "a": "rival", "zonas": ["fondo_castillo"]}}]
+        }
+       ]
       },
       {
        "v": "desterrar",
@@ -157,7 +162,7 @@
    ],
    "completo": true,
    "completo_carta": true,
-   "pendiente": "Completa (F4 lote I, AMB-164): Exhumar es palabra clave impresa (`texto_flags`); «Sólo puedes poner en juego una Lilith por turno» es `limites.jugar_por_turno: 1` por NOMBRE de carta; el ETB roba una; y «Dos veces por turno, cuando se fuera a buscar cartas, Destierra dos cartas del fondo de un Castillo y hasta una carta de un Cementerio» es un observador del evento nuevo `buscar` (despachado antes de resolver la busqueda desde el gancho unico del verbo `buscar`), con `veces_por_turno: 2`, que destierra las dos primeras del fondo del Castillo PROPIO (el fondo es oculto: no se abre eleccion de identidades, AMB-087) y hasta una de un Cementerio de CUALQUIER jugador (el texto no dice «tuyo» ni «oponente», AMB-087)."
+   "pendiente": "Completa (F4 lote I, AMB-164): Exhumar es palabra clave impresa (`texto_flags`); «Sólo puedes poner en juego una Lilith por turno» es `limites.jugar_por_turno: 1` por NOMBRE de carta; el ETB roba una; y «Dos veces por turno, cuando se fuera a buscar cartas, Destierra dos cartas del fondo de un Castillo y hasta una carta de un Cementerio» es un observador del evento nuevo `buscar` (despachado antes de resolver la busqueda desde el gancho unico del verbo `buscar`), con `veces_por_turno: 2`, que destierra las dos primeras del fondo del Castillo elegido por el controlador de Lilith (el fondo es oculto: no se abre eleccion de identidades, AMB-087) y hasta una de un Cementerio de CUALQUIER jugador (el texto no dice «tuyo» ni «oponente», AMB-087)."
   }
  }
 }

@@ -279,6 +279,12 @@ class LoteOnyria14(unittest.TestCase):
         self.assertEqual(len(g.state.jugadores[P0].zona(Zone.CASTILLO)), 2)
         self.assertEqual(len(g.state.jugadores[P0].zona(Zone.CEMENTERIO)), 1)
 
+    def test_c3231_identidad_nominal_igual_a_impresion_3132(self):
+        a,b=def_de_onyria(EISTIBUS),def_de_onyria(EISTIBUS_FOIL)
+        self.assertEqual((a.id,a.numero,b.id,b.numero),(50132,"3132",50231,"3231"))
+        self.assertEqual((a.nombre,b.nombre),("Ángel Eistibus","Ángel Eistibus"))
+        self.assertEqual(entrada_de_onyria(EISTIBUS_FOIL)["nombre"],a.nombre)
+
     def test_c3132_reduce_por_totem_minimo_uno(self):
         self._probar_eistibus_coste(EISTIBUS)
 

@@ -1,0 +1,745 @@
+{
+  "_nota": "Alineación de reglas equivalentes por impresión SQL. Fisión y Terminal mantienen estado parcial; consultar alcance.",
+  "cartas": {},
+  "extensiones": {
+    "4001": {
+      "resolucion_talisman": {
+        "destino_final": "destierro",
+        "destino_si_anulado": "destierro",
+        "modos_declaracion": [
+          {
+            "id": "carta",
+            "respuesta": {
+              "categoria": "prevenir"
+            },
+            "objetivos_declaracion": [
+              {
+                "clave": "objeto",
+                "clase": "accion_prevenible",
+                "de": "propio",
+                "n": 1
+              }
+            ],
+            "programa": [
+              {
+                "v": "prevenir",
+                "params": {
+                  "carta": {
+                    "ref": "objeto"
+                  }
+                }
+              },
+              {
+                "v": "robar",
+                "params": {
+                  "n": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "jugador",
+            "respuesta": {
+              "categoria": "prevenir",
+              "evento": "afectar_jugador"
+            },
+            "programa": [
+              {
+                "v": "prevenir",
+                "params": {
+                  "evento": "afectar_jugador"
+                }
+              },
+              {
+                "v": "buscar",
+                "params": {
+                  "n": 1,
+                  "destino": "mano",
+                  "filtro": "aliado",
+                  "origen": "castillo_propio"
+                }
+              }
+            ]
+          }
+        ],
+        "destierro_al_declarar": true
+      },
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Programa de ayd_vigilantes #0280 alineado por misma impresión de regla. tilde de imperativo impresa/transcrita diferente; mismo texto operativo. Las banderas son del programa base; verificar interacciones de esta impresión en integración."
+    },
+    "4003": {
+      "activadas": [
+        {
+          "clave": "activada:fortaleza_destierra_por_totem",
+          "texto": "Una vez por turno, Destierra tantas cartas del tope de un Castillo como T?tem controles.",
+          "una_vez_por_turno": true,
+          "grupo_limite": "fortaleza_destierra_por_totem",
+          "opciones": [
+            {
+              "id": "propio",
+              "programa": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "n": {
+                      "tipo": "conteo",
+                      "zona": "en_juego",
+                      "a": "propio",
+                      "filtro": "totem"
+                    },
+                    "zonas": [
+                      "tope_castillo"
+                    ],
+                    "a": "controlador"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "rival",
+              "programa": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "n": {
+                      "tipo": "conteo",
+                      "zona": "en_juego",
+                      "a": "propio",
+                      "filtro": "totem"
+                    },
+                    "zonas": [
+                      "tope_castillo"
+                    ],
+                    "a": "rival"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "programa": [
+        {
+          "evento": "etb",
+          "clave": "etb:fortaleza_muestra_y_juega",
+          "op": "secuencia",
+          "pasos": [
+            {
+              "v": "mostrar",
+              "params": {
+                "requisitos": [
+                  {
+                    "n": 2,
+                    "filtro": "totem_coste_2_o_menos",
+                    "distinto": "nombre",
+                    "destino": "castillo"
+                  }
+                ],
+                "destino": "castillo",
+                "deja_referencia_conjunto": true
+              }
+            },
+            {
+              "v": "jugar_mostradas",
+              "params": {
+                "origen": "castillo",
+                "sin_coste": true,
+                "opcional": false,
+                "requiere_costes_distintos": false,
+                "todas": true
+              }
+            }
+          ]
+        }
+      ],
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Programa de dracula #1226 alineado por misma impresión de regla. mismo texto operativo; conservar código de impresión Titanes. Las banderas son del programa base; verificar interacciones de esta impresión en integración."
+    },
+    "4027": {
+      "resolucion_talisman": {
+        "destino_final": "destierro",
+        "destino_si_anulado": "destierro",
+        "modos_declaracion": [
+          {
+            "id": "carta",
+            "respuesta": {
+              "categoria": "prevenir"
+            },
+            "objetivos_declaracion": [
+              {
+                "clave": "objeto",
+                "clase": "accion_prevenible",
+                "de": "propio",
+                "n": 1
+              }
+            ],
+            "programa": [
+              {
+                "v": "prevenir",
+                "params": {
+                  "carta": {
+                    "ref": "objeto"
+                  }
+                }
+              },
+              {
+                "v": "robar",
+                "params": {
+                  "n": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "jugador",
+            "respuesta": {
+              "categoria": "prevenir",
+              "evento": "afectar_jugador"
+            },
+            "programa": [
+              {
+                "v": "prevenir",
+                "params": {
+                  "evento": "afectar_jugador"
+                }
+              },
+              {
+                "v": "buscar",
+                "params": {
+                  "n": 1,
+                  "destino": "mano",
+                  "filtro": "aliado",
+                  "origen": "castillo_propio"
+                }
+              }
+            ]
+          }
+        ],
+        "destierro_al_declarar": true
+      },
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Programa de ayd_vigilantes #0280 alineado por misma impresión de regla. tilde de imperativo impresa/transcrita diferente; mismo texto operativo. Las banderas son del programa base; verificar interacciones de esta impresión en integración."
+    },
+    "4028": {
+      "destino_final": "destierro",
+      "resolucion_talisman": {
+        "destino_final": "destierro",
+        "destino_si_anulado": "destierro",
+        "destierro_al_declarar": true,
+        "momentos": [
+          "cualquier_fase"
+        ],
+        "objetivos_declaracion": [
+          {
+            "clave": "barajar",
+            "clase": "carta",
+            "zonas": [
+              "cementerio"
+            ],
+            "de": "cualquiera",
+            "n": 3,
+            "minimo": 0,
+            "presupuesto": {
+              "grupo": "reparto",
+              "max": 3
+            }
+          },
+          {
+            "clave": "desterrar",
+            "clase": "carta",
+            "zonas": [
+              "cementerio"
+            ],
+            "de": "cualquiera",
+            "n": 3,
+            "minimo": 0,
+            "presupuesto": {
+              "grupo": "reparto",
+              "max": 3
+            },
+            "distinta_de": [
+              "barajar"
+            ]
+          }
+        ],
+        "programa": [
+          {
+            "op": "repartir",
+            "n": 3,
+            "verbos": [
+              {
+                "v": "barajar",
+                "params": {
+                  "carta": {
+                    "ref": "barajar"
+                  }
+                }
+              },
+              {
+                "v": "desterrar",
+                "params": {
+                  "carta": {
+                    "ref": "desterrar"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "v": "buscar",
+            "params": {
+              "n": 1,
+              "destino": "mano"
+            }
+          },
+          {
+            "v": "entrada_sin_habilidad",
+            "params": {
+              "tipos": [
+                "oro"
+              ],
+              "quien": "oponente",
+              "duracion": "fin_de_turno"
+            }
+          }
+        ]
+      },
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Programa de ayd_vigilantes #0260 alineado por misma impresión de regla. misma espera y fecha de prioridad; no adjudica Oro convertido. Las banderas son del programa base; verificar interacciones de esta impresión en integración."
+    },
+    "4031": {
+      "al_ser_anulado": [
+        {
+          "v": "generar_oro",
+          "params": {
+            "n": 1
+          }
+        },
+        {
+          "v": "robar",
+          "params": {
+            "n": 1
+          }
+        }
+      ],
+      "resolucion_talisman": {
+        "objetivos_declaracion": [
+          {
+            "clave": "oro_o_coste_3",
+            "clase": "carta",
+            "zonas": [
+              "en_juego"
+            ],
+            "de": "cualquiera",
+            "filtro": "oro_o_coste_3_o_menos",
+            "n": 1,
+            "minimo": 1
+          }
+        ],
+        "programa": [
+          {
+            "v": "convertir",
+            "params": {
+              "carta": {
+                "ref": "oro_o_coste_3"
+              },
+              "a": "mismo_tipo",
+              "sin_habilidad": true
+            }
+          },
+          {
+            "v": "mostrar",
+            "params": {
+              "n": 2,
+              "objetivo": "castillo",
+              "filtro": "tipo_actual",
+              "tipo_actual": "@convertir.tipo",
+              "destino": "mano",
+              "barajar_resto": true,
+              "motivo": "acabar_la_esperanza"
+            }
+          }
+        ]
+      },
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Programa de ayd_vigilantes #0277 alineado por misma impresión de regla. misma compensación de anulación; NO usar Drácula #1224 que la omite. Las banderas son del programa base; verificar interacciones de esta impresión en integración."
+    },
+    "4033": {
+      "activadas": [
+        {
+          "clave": "activada:fortaleza_destierra_por_totem",
+          "texto": "Una vez por turno, Destierra tantas cartas del tope de un Castillo como T?tem controles.",
+          "una_vez_por_turno": true,
+          "grupo_limite": "fortaleza_destierra_por_totem",
+          "opciones": [
+            {
+              "id": "propio",
+              "programa": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "n": {
+                      "tipo": "conteo",
+                      "zona": "en_juego",
+                      "a": "propio",
+                      "filtro": "totem"
+                    },
+                    "zonas": [
+                      "tope_castillo"
+                    ],
+                    "a": "controlador"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "rival",
+              "programa": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "n": {
+                      "tipo": "conteo",
+                      "zona": "en_juego",
+                      "a": "propio",
+                      "filtro": "totem"
+                    },
+                    "zonas": [
+                      "tope_castillo"
+                    ],
+                    "a": "rival"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "programa": [
+        {
+          "evento": "etb",
+          "clave": "etb:fortaleza_muestra_y_juega",
+          "op": "secuencia",
+          "pasos": [
+            {
+              "v": "mostrar",
+              "params": {
+                "requisitos": [
+                  {
+                    "n": 2,
+                    "filtro": "totem_coste_2_o_menos",
+                    "distinto": "nombre",
+                    "destino": "castillo"
+                  }
+                ],
+                "destino": "castillo",
+                "deja_referencia_conjunto": true
+              }
+            },
+            {
+              "v": "jugar_mostradas",
+              "params": {
+                "origen": "castillo",
+                "sin_coste": true,
+                "opcional": false,
+                "requiere_costes_distintos": false,
+                "todas": true
+              }
+            }
+          ]
+        }
+      ],
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Programa de dracula #1226 alineado por misma impresión de regla. mismo texto operativo; conservar código de impresión Titanes. Las banderas son del programa base; verificar interacciones de esta impresión en integración."
+    },
+    "4050": {
+      "activadas": [
+        {
+          "clave": "activada:tenshi_desterrarlo_pierde_habilidad",
+          "texto": "Puedes Desterrarlo de tu Cementerio para que una carta pierda su habilidad por el turno.",
+          "zona": "cementerio",
+          "coste": {
+            "tipo": "accion",
+            "accion": "desterrar",
+            "fuente": true
+          },
+          "objetivos_declaracion": [
+            {
+              "clave": "carta",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "cualquiera",
+              "n": 1,
+              "minimo": 1
+            }
+          ],
+          "programa": [
+            {
+              "v": "perder_habilidad",
+              "params": {
+                "carta": {
+                  "ref": "carta"
+                },
+                "duracion": "turno"
+              }
+            }
+          ]
+        }
+      ],
+      "resolucion_talisman": {
+        "objetivos_declaracion": [],
+        "programa": [
+          {
+            "v": "mostrar",
+            "params": {
+              "requisitos": [
+                {
+                  "filtro": "oro",
+                  "destino": "oro_pagado"
+                },
+                {
+                  "filtro": {
+                    "tipo": [
+                      "Arma",
+                      "Tótem"
+                    ]
+                  },
+                  "destino": "mano"
+                }
+              ],
+              "motivo": "activar_tenshi_z"
+            }
+          }
+        ]
+      },
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Programa de ayd_vigilantes #0279 alineado por misma impresión de regla. misma composición Oro/Arma o Tótem y activación Cementerio. Las banderas son del programa base; verificar interacciones de esta impresión en integración."
+    },
+    "4052": {
+      "resolucion_talisman": {
+        "objetivos_declaracion": [],
+        "respuesta": {
+          "categoria": "prevenir",
+          "evento": "mirar_mano_o_buscar"
+        },
+        "programa": [
+          {
+            "v": "prevenir",
+            "params": {
+              "evento": "mirar_mano_o_buscar"
+            }
+          },
+          {
+            "v": "robar",
+            "params": {
+              "n": 1
+            }
+          }
+        ]
+      },
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Programa de ayd_vigilantes #0276 alineado por misma impresión de regla. mismo alcance y robo; añadir registro alternativo #4052 por separado. Las banderas son del programa base; verificar interacciones de esta impresión en integración."
+    },
+    "4096": {
+      "restricciones": [
+        {
+          "clave": "restr:terminal_no_pierde_habilidad",
+          "texto": "Si está en tu Reserva, las cartas que controlas no pueden perder su habilidad.",
+          "objetivo": "carta",
+          "prohibe": "perder_habilidad",
+          "alcance": "controlador",
+          "condiciones": [
+            {
+              "tipo": "en_zona",
+              "zonas": [
+                "Reserva de Oro"
+              ]
+            }
+          ]
+        },
+        {
+          "clave": "restr:terminal_p12_no_mirar",
+          "texto": "Si está en tu Reserva, tu oponente no puede mirar tu mano ni tu Castillo.",
+          "objetivo": "mano_castillo_del_controlador",
+          "prohibe": "mirar",
+          "alcance": "oponente",
+          "condiciones": [
+            {
+              "tipo": "en_zona",
+              "zonas": [
+                "Reserva de Oro"
+              ]
+            }
+          ]
+        },
+        {
+          "clave": "restr:terminal_p12_limite_buscar",
+          "texto": "En cada turno, los jugadores sólo pueden buscar hasta dos cartas por efectos.",
+          "objetivo": "jugador",
+          "prohibe": "limite_busquedas",
+          "alcance": "ambos",
+          "n": 2,
+          "condiciones": []
+        },
+        {
+          "clave": "restr:terminal_p12_limite_habilidades_fuera",
+          "texto": "En cada turno, los jugadores sólo pueden utilizar hasta dos habilidades de cartas fuera del juego.",
+          "objetivo": "jugador",
+          "prohibe": "limite_habilidades_fuera_del_juego",
+          "alcance": "ambos",
+          "n": 2,
+          "condiciones": []
+        }
+      ],
+      "completo": false,
+      "completo_carta": false,
+      "pendiente": "Variante Titanes, no homologada por nombre: se conserva su alcance impreso y los cupos del donante, pero se usa la clave de continuidad del FAQ p.5. Marcar parcial hasta verificar entrada, agrupación, fuente propia/rival y alcance de cupos en Reserva/Pagado por separado."
+    },
+    "4269": {
+      "destino_final": "destierro",
+      "resolucion_talisman": {
+        "destino_final": "destierro",
+        "destino_si_anulado": "destierro",
+        "destierro_al_declarar": true,
+        "objetivos_declaracion": [],
+        "programa": [
+          {
+            "v": "proteger_cartas_fision"
+          },
+          {
+            "v": "retardar",
+            "params": {
+              "evento": "fase_final",
+              "cuando": "primera_fase_final_oponente",
+              "clave": "fision_nuclear_fase_final",
+              "programa": [
+                {
+                  "evento": "fase_final",
+                  "clave": "fision_nuclear_barajar_o_robar",
+                  "modos_declaracion": [
+                    {
+                      "id": "barajar",
+                      "objetivos_declaracion": [
+                        {
+                          "clave": "objetivo",
+                          "clase": "carta",
+                          "zonas": [
+                            "en_juego"
+                          ],
+                          "de": "cualquiera",
+                          "filtro": "coste_2_o_menos",
+                          "n": 1,
+                          "minimo": 1
+                        }
+                      ],
+                      "pasos": [
+                        {
+                          "v": "barajar",
+                          "params": {
+                            "carta": {
+                              "ref": "objetivo"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "robar",
+                      "pasos": [
+                        {
+                          "v": "robar",
+                          "params": {
+                            "n": 2
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "completo": true,
+      "completo_carta": false,
+      "pendiente": "Programa de ayd_vigilantes #0254 alineado por misma impresión de regla. mismo texto; se preservan la protección/peaje actuales; queda parcial/excluida. Las banderas son del programa base; verificar interacciones de esta impresión en integración."
+    },
+    "4302": {
+      "resolucion_talisman": {
+        "destino_final": "destierro",
+        "destino_si_anulado": "destierro",
+        "modos_declaracion": [
+          {
+            "id": "carta",
+            "respuesta": {
+              "categoria": "prevenir"
+            },
+            "objetivos_declaracion": [
+              {
+                "clave": "objeto",
+                "clase": "accion_prevenible",
+                "de": "propio",
+                "n": 1
+              }
+            ],
+            "programa": [
+              {
+                "v": "prevenir",
+                "params": {
+                  "carta": {
+                    "ref": "objeto"
+                  }
+                }
+              },
+              {
+                "v": "robar",
+                "params": {
+                  "n": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "jugador",
+            "respuesta": {
+              "categoria": "prevenir",
+              "evento": "afectar_jugador"
+            },
+            "programa": [
+              {
+                "v": "prevenir",
+                "params": {
+                  "evento": "afectar_jugador"
+                }
+              },
+              {
+                "v": "buscar",
+                "params": {
+                  "n": 1,
+                  "destino": "mano",
+                  "filtro": "aliado",
+                  "origen": "castillo_propio"
+                }
+              }
+            ]
+          }
+        ],
+        "destierro_al_declarar": true
+      },
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Programa de ayd_vigilantes #0280 alineado por misma impresión de regla. «controles» frente a «controlas»; mismo objetivo bajo tu control. Las banderas son del programa base; verificar interacciones de esta impresión en integración."
+    }
+  }
+}

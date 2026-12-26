@@ -7,6 +7,7 @@
    "activadas": [
     {
      "clave": "activada:azi_descartar_convertir_en_oro",
+     "condiciones": [{"tipo":"carta_cumple","carta":"fuente","filtro":"aliado"}],
      "texto": "Una vez por turno, Descarta una carta de tu mano para convertir este Aliado hasta tu proximo turno en un Oro con la habilidad \"Reduce el dano recibido por tu Castillo en 1 por cada Oro Azi que controles\".",
      "una_vez_por_turno": true,
      "coste": {

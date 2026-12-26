@@ -78,7 +78,42 @@ class LoteLibertadores41(unittest.TestCase):
         r = next(r for r in e["restricciones"]
                  if r["prohibe"] == "salir_del_juego")
         self.assertEqual(r["filtro"], {"raza": "heroe"})
-        self.assertEqual(r["condiciones"][0]["ventana"], "guerra")
+        # Nombre de prueba historico: la carta impresa dice Batalla
+        # Mitologica, no solo Guerra de Talismanes (LTD-097-157 C).
+        self.assertEqual(r["condiciones"][0]["ventana"], "batalla")
+
+    def test_c2106_batalla_no_solo_guerra_conducta(self):
+        from myl.engine import TP
+        from myl.engine import efectos as FX
+        # Prueba de efecto por fase, no una partida completa. La sonda
+        # RestP1-v3 cubre por separado juego real al comienzo de Bloqueo.
+        for j in (0,1):
+            for phase in (TP.VIGILIA_LIBRE,TP.DECLARAR_ATAQUE,
+                          TP.DECLARAR_BLOQUEO,TP.GUERRA_TALISMANES,
+                          TP.ASIGNACION_DANO):
+                for verbo in ("destruir","desterrar"):
+                    with self.subTest(j=j,phase=phase,verbo=verbo):
+                        g=partida_libertadores(1)
+                        g.state.turno_de=g.state.activo=1-j
+                        g.state.inactivo=j
+                        g.state.tp=phase
+                        poner=lambda k,n:colocar_libertadores(
+                            g,k,n,Zone.LINEA_DEFENSA)
+                        poner(j,2106)
+                        heroe=poner(j,2105)
+                        no_heroe=poner(j,2018)
+                        rival_heroe=poner(1-j,2105)
+                        fuente=poner(1-j,2001)
+                        for c in (heroe,no_heroe,rival_heroe):
+                            if verbo=="destruir":
+                                FX.destruir(g,1-j,carta=c.uid,a="todos",fuente=fuente)
+                            else:
+                                FX.desterrar(g,1-j,carta=c.uid,a="ambos",fuente=fuente)
+                        self.assertEqual(heroe.zona.en_juego,
+                                         phase is not TP.VIGILIA_LIBRE)
+                        self.assertFalse(no_heroe.zona.en_juego)
+                        self.assertFalse(rival_heroe.zona.en_juego)
+
 
 
 if __name__ == "__main__":

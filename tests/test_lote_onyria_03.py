@@ -18,7 +18,8 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from myl.engine import Action, Zone  # noqa: E402
+from myl.engine import Action, Zone, CardType  # noqa: E402
+from myl.engine.marcos import MarcoJugada, MarcoHabilidad  # noqa: E402
 from myl.engine import continuas as C  # noqa: E402
 from myl.engine import efectos as E  # noqa: E402
 from myl.engine.timing import TP  # noqa: E402
@@ -224,11 +225,19 @@ class LoteOnyria03(unittest.TestCase):
         e = entrada_de_onyria(numero)
         act = e["activadas"][0]
         self.assertEqual(len(act["opciones"]), 2)
+        # DAR B: conversion is the cost, not a second operation during E.
+        self.assertEqual([op["id"] for op in act["opciones"]],
+                         ["cancelacion", "anulacion"])
         for op in act["opciones"]:
-            self.assertEqual(op["programa"][0]["v"], "convertir")
-            self.assertEqual(op["programa"][0]["params"]["a"], "oro")
-            self.assertIs(op["programa"][0]["params"]["sin_habilidad"], True)
-            self.assertEqual(op["programa"][1]["v"], "prevenir")
+            self.assertEqual(op["coste"]["tipo"], "accion")
+            self.assertEqual(op["coste"]["accion"], "convertir_oro_sin_habilidad")
+            self.assertIs(op["coste"]["fuente"], True)
+            self.assertEqual(op["programa"], [
+                {"v": "prevenir", "params": {"carta": {"ref": "objeto"}}}])
+            self.assertEqual(op["objetivos_declaracion"][0]["evento"],
+                             "cancelar" if op["id"] == "cancelacion" else "anular")
+        self.assertEqual(act["opciones"][1]["objetivos_declaracion"][0]["filtro"],
+                         "aliado_coste_b1_1_dracula_reimp")
 
     def _dracula_cancela_ataques(self, numero):
         e = entrada_de_onyria(numero)
@@ -266,6 +275,86 @@ class LoteOnyria03(unittest.TestCase):
 
     def test_c3015_sus_habilidades_no_pueden_ser_canceladas(self):
         self._dracula_no_cancelable(3015)
+
+    def _dracula_conversion_previa_no_cancelable_en_D(self, numero):
+        # FAQ nominal Dracula/Red: immunity fixed in A survives conversion B.
+        # Real ONY opponent Jaculus #3371 annuls cost<=1, Huitzilin #3290 can
+        # cancel an unprotected ability. Both seats and exact source prints.
+        e = entrada_de_onyria(numero)
+        self.assertIn("cancelar", e["inmunidades"])
+        for j in (P0, P1):
+            with self.subTest(jugador=j):
+                r = 1-j
+                g = partida_onyria(31+j)
+                _activo(g, j)
+                g.state.prioridad = j
+                g.modo_ventana_respuesta = "siempre"
+                for k in (j,r):
+                    for _ in range(6):
+                        colocar_onyria(g,k,3306,Zone.CASTILLO)
+                    for _ in range(4):
+                        g.state.oro_de_prueba(k)
+                drac = colocar_onyria(g,j,numero,
+                                       Zone.RESERVA_ORO if j==P0 else Zone.ORO_PAGADO)
+                # Mr Hyde C1. No synthetic definition and no printed C0 shortcut.
+                aliado = colocar_onyria(g,j,3041,Zone.MANO)
+                jac = colocar_onyria(g,r,3371,Zone.LINEA_DEFENSA)
+                huit = colocar_onyria(g,r,3290,Zone.RESERVA_ORO)
+
+                def hasta_marco(uid, clase, quien):
+                    for _ in range(40):
+                        self.assertTrue(g.elecciones, "faltó ventana D")
+                        elec = g.elecciones[0]
+                        kind = elec.tipo.value
+                        if kind == "respuesta":
+                            marco = g._marco_por_id(elec.marco)
+                            if (isinstance(marco, clase)
+                                    and (getattr(marco,"uid",None) if clase is MarcoJugada
+                                         else getattr(marco,"fuente",None)) == uid
+                                    and g.quien_decide() == quien):
+                                return marco
+                            g.aplicar(Action.no_responder())
+                        elif kind == "cartas":
+                            self.assertIn(aliado.uid,elec.candidatos)
+                            g.aplicar(Action.elegir_cartas((aliado.uid,)))
+                        elif kind == "opcion":
+                            self.assertIn("anulacion",elec.opciones)
+                            g.aplicar(Action.elegir_opcion("anulacion"))
+                        else:
+                            self.fail("continuación fuera de la cadena probada")
+                    self.fail("ventana D no encontrada")
+
+                g.aplicar(Action.jugar(aliado.uid))
+                raiz = hasta_marco(aliado.uid,MarcoJugada,r)
+                self.assertEqual(raiz.coste_b1,1)
+                respuesta_jac = [a for a in g.respuestas_legales(r,raiz)
+                                 if a.uid == jac.uid]
+                self.assertTrue(respuesta_jac)
+                g.aplicar(respuesta_jac[0])
+                anulacion = hasta_marco(jac.uid,MarcoHabilidad,j)
+                opts = [a for a in g.respuestas_legales(j,anulacion)
+                        if a.uid == drac.uid]
+                self.assertTrue(opts)
+                g.aplicar(opts[0])
+                drm = hasta_marco(drac.uid,MarcoHabilidad,r)
+                self.assertTrue(drac.conversion)
+                self.assertIs(g.state.tipo_efectivo(drac),CardType.ORO)
+                self.assertIn("cancelar",drm.inmunidades_fijadas)
+                self.assertEqual({cap["uid"] for cap in drm.objetivos},{aliado.uid})
+                self.assertFalse(g.puede_cancelar_marco(drm,huit)[0])
+                self.assertFalse(any(a.uid == huit.uid
+                                     for a in g.respuestas_legales(r,drm)))
+                responder_onyria(g)
+                self.assertTrue(aliado.zona.en_juego)
+                self.assertIs(jac.zona,Zone.DESTIERRO)
+                self.assertFalse(raiz.anulada)
+                self.assertTrue(drac.conversion)
+
+    def test_c3014_conversion_coste_B_inmune_en_D(self):
+        self._dracula_conversion_previa_no_cancelable_en_D(3014)
+
+    def test_c3015_conversion_coste_B_inmune_en_D(self):
+        self._dracula_conversion_previa_no_cancelable_en_D(3015)
 
 
 if __name__ == "__main__":

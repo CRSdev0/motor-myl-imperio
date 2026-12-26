@@ -2,7 +2,7 @@
 
 Este es el contrato central del simulador:
 
-    El motor produce la lista EXHAUSTIVA de acciones legales.
+    El motor ofrece acciones legales; las listas del bot pueden estar acotadas.
     El bot elige UN elemento de esa lista.
 
 El bot nunca muta el estado, y el motor nunca consulta al bot. Sin esta
@@ -21,7 +21,8 @@ from typing import Any
 class ActionType(str, Enum):
     # --- setup (DAR Seccion 4) ---
     MULLIGAN_QUEDARSE = "mulligan_quedarse"
-    MULLIGAN_CAMBIAR = "mulligan_cambiar"
+    MULLIGAN_CAMBIAR = "mulligan_cambiar"  # normal: roba una carta menos
+    MULLIGAN_CAMBIAR_GRATIS = "mulligan_cambiar_gratis"
 
     # --- turno ---
     PONER_ORO = "poner_oro"
@@ -34,6 +35,7 @@ class ActionType(str, Enum):
     #: (D.MOMENTOS, `Game.ventana_fase`): la fase sigue su curso normal.
     CERRAR_VENTANA_FASE = "cerrar_ventana_fase"
     JUGAR_CARTA = "jugar_carta"
+    INTENTAR_JUGAR_TOPE = "intentar_jugar_tope"
     ACTIVAR_HABILIDAD = "activar_habilidad"
     DESCARTAR = "descartar"
 
@@ -41,7 +43,12 @@ class ActionType(str, Enum):
     DECLARAR_ATAQUE = "declarar_ataque"
     DECLARAR_BLOQUEO = "declarar_bloqueo"
     PASAR_PRIORIDAD = "pasar_prioridad"
+    # El identificador antiguo significa cerrar Vigilia y entrar en
+    # Batalla si hay un atacante legal. Se conserva para replays existentes.
     OMITIR_BATALLA = "omitir_batalla"
+    CERRAR_VIGILIA = "omitir_batalla"
+    # Opción explícita DAR 5.C: ir a Fase Final sin iniciar Batalla.
+    SALTAR_BATALLA = "saltar_batalla"
 
     # --- Fase Final ---
     #: Cierra el paso b de la Fase Final (DAR 5.D.b): no se juega ni se usa

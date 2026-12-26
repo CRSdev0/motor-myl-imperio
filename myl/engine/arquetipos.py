@@ -44,7 +44,12 @@ from __future__ import annotations
 #: unicas cuyo nombre contiene la raiz.
 ARQUETIPOS: dict[str, frozenset[int]] = {
     "azi": frozenset({151, 152, 175}),
-    "titan": frozenset({146, 163, 164, 167}),
+    "titan": frozenset({
+        146, 163, 164, 167,
+        4045, 4077, 4114, 4174, 4144, 4204,
+        4118, 4178, 4124, 4184, 4147, 4207, 4284, 4223,
+    }),
+    "ignis": frozenset({4076, 4113, 4173}),
     "bandido": frozenset({127, 139, 170, 176, 1094}),
     "sello": frozenset({42, 61, 62, 106, 107, 114, 140, 169}),
     # ECL-012 Q3: «Angel» no es una Raza (hay nueve) ni cuenta el texto epico
@@ -61,6 +66,7 @@ ARQUETIPOS: dict[str, frozenset[int]] = {
 ALIAS: dict[str, str] = {
     "titan": "titan",
     "titán": "titan",
+    "ignis": "ignis",
     "azi": "azi",
     "bandido": "bandido",
     "sello": "sello",
@@ -85,6 +91,7 @@ EXCLUIDAS: dict[str, dict[int, str]] = {
     "titan": {
         275: "Aniquilar Titanes: plural flexionado, y hostile al arquetipo. "
              "Su texto no menciona Titanes en absoluto.",
+        4051: "Aniquilar Titanes (reimpresión): mismo criterio que #275.",
     },
 }
 

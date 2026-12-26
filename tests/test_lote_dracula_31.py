@@ -51,7 +51,7 @@ class BandidosSzgany1094(PlantillaDracula):
             self.assertEqual(p["pasos"][0]["params"]["a"], "rival")
         cont = e["continuas"][0]
         self.assertEqual(cont["ambito"], "aliados_propios")
-        self.assertEqual(cont["filtro"], {"tipo": "nombre_bandido"})
+        self.assertEqual(cont["filtro"], {"tipo": "bandido_aura_szgany"})
         self.assertEqual(cont["efectos"], [{"tipo": "fuerza", "valor": 1}])
         restr = e["restricciones"][0]
         self.assertEqual(restr["prohibe"], "botar_uno")
@@ -109,6 +109,54 @@ class BandidosSzgany1094(PlantillaDracula):
                          g.db.get(bandidos.def_id).fuerza + 1)
         self.assertEqual(g.fuerza_efectiva(otro),
                          g.db.get(otro.def_id).fuerza)
+
+    def test_c1094_aura_neira_criterio_996123_bilateral(self):
+        """Regresión del criterio local aprobado, no dictamen oficial."""
+        from test_meta_siete_reparaciones import setup, carta, oro, abrir, sim
+        from plantilla_cartas import colocar as V
+        from plantilla_dracula import colocar_dracula as D
+        from plantilla_libertadores import colocar_libertadores as L
+        from myl.engine import CardType, continuas
+
+        for j in (P0,P1):
+            for supresion in ("silencio", "sale"):
+                with self.subTest(asiento=j, supresion=supresion):
+                    r = 1-j
+                    g = setup(j)
+                    oro(j, 8)
+                    # Mixed fixture by print+edition, never raw numerical def_id.
+                    neira = carta(L, j, 2061, Zone.LINEA_DEFENSA)
+                    nominal = carta(V, j, 127, Zone.LINEA_DEFENSA)
+                    otro = carta(D, j, 1152, Zone.LINEA_DEFENSA)
+                    rival = carta(L, r, 2061, Zone.LINEA_DEFENSA)
+                    rival_nominal = carta(V, r, 127, Zone.LINEA_DEFENSA)
+                    fuente = carta(D, j, BANDIDOS, Zone.MANO)
+                    cartas = (neira, nominal, otro, rival, rival_nominal)
+                    for inst,numero,edicion in zip((*cartas,fuente),
+                            (2061,127,1152,2061,127,1094),
+                            ("libertadores","ayd_vigilantes","dracula","libertadores","ayd_vigilantes","dracula")):
+                        d=g.db.get(inst.def_id)
+                        self.assertEqual((str(d.numero).lstrip("0"),g.db.ediciones[d.edicion_id]["slug"]),(str(numero),edicion))
+                        self.assertIs(d.tipo, CardType.ALIADO)
+                    self.assertEqual(g.db.get(neira.def_id).nombre.casefold(),"bandido neira")
+                    self.assertEqual(g.db.get(nominal.def_id).nombre.casefold(),"el bandido egipcio")
+                    self.assertEqual(tuple(x.controller for x in cartas),(j,j,j,r,r))
+                    fuerza0=[g.fuerza_efectiva(x) for x in cartas]
+                    # Real play and resolution, not injected ETB or fake aura.
+                    abrir(fuente)
+                    sim()
+                    self.assertIs(fuente.zona, Zone.LINEA_DEFENSA)
+                    self.assertFalse(g.elecciones)
+                    self.assertEqual([g.fuerza_efectiva(x)-v for x,v in zip(cartas,fuerza0)], [1,1,0,0,0])
+                    # Fixture of source suppression or exit; no change to aura code.
+                    if supresion=="silencio":
+                        efectos.perder_habilidad(g,r,carta=fuente.uid,duracion="fin_de_turno")
+                        self.assertTrue(continuas.silenciada(g,fuente))
+                    else:
+                        g.state.mover(fuente,Zone.CEMENTERIO,razon="fixture_fuente_aura_sale")
+                        self.assertIs(fuente.zona,Zone.CEMENTERIO)
+                    self.assertEqual([g.fuerza_efectiva(x) for x in cartas],fuerza0)
+
 
 
 if __name__ == "__main__":

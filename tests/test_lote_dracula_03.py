@@ -264,8 +264,77 @@ class Was1143(PlantillaDracula):
         self.assertEqual(act["condiciones"],
                          [{"tipo": "controlas_al_menos", "de": "aliado",
                            "n": 3}])
-        self.assertEqual(act["programa"][0]["params"]["zonas"],
-                         ["cementerio"])
+        (ranura,) = act["objetivos_declaracion"]
+        self.assertEqual(ranura, {"clave": "was1143_final_cem",
+            "clase": "carta", "zonas": ["cementerio"], "de": "cualquiera",
+            "movimiento_cementerio": "desterrar", "n": 2, "minimo": 2})
+        self.assertEqual(act["programa"][0]["params"], {"carta": {"ref": ranura["clave"]}})
+        self.assertEqual(e["restricciones"][0]["habilidad"],act["clave"])
+        self.assertNotIn("coste",act)
+        self.assertNotIn("una_vez_por_turno",act)
+
+    def test_c1143_final_tres_aliados_y_dos_objetivos_capturados(self):
+        from myl.engine import Action
+        from plantilla_dracula import TP, activaciones_dracula
+        for j in (P0,P1):
+            with self.subTest(j=j):
+                g=partida_dracula(114304+j)
+                g.state.turno_de=g.state.activo=j
+                g.state.inactivo=1-j
+                g.modo_ventana_respuesta="siempre"
+                was=colocar_dracula(g,j,1143,Zone.RESERVA_ORO)
+                g.registrar_habilidades_de(was)
+                for _ in range(2):
+                    poner(g,j,ALIADO,Zone.LINEA_DEFENSA)
+                a=poner(g,j,ALIADO,Zone.CEMENTERIO)
+                b=poner(g,1-j,ALIADO,Zone.CEMENTERIO)
+                alt=poner(g,1-j,ALIADO2,Zone.CEMENTERIO)
+                g.state.tp=TP.FASE_FINAL_LIBRE
+                self.assertFalse(activaciones_dracula(g,was,j))
+                poner(g,j,ALIADO2,Zone.LINEA_DEFENSA)
+                legal=activaciones_dracula(g,was,j)
+                self.assertEqual(len(legal),1)
+                g.aplicar(legal[0])
+                e=g.elecciones[0]
+                self.assertEqual((e.tipo.value,e.jugador,e.minimo,e.maximo),("cartas",j,2,2))
+                acc=Action.elegir_cartas((a.uid,b.uid))
+                g.aplicar(acc)
+                if g.elecciones and g.elecciones[0] is e:
+                    self.assertEqual(set(e.eleccion_uids),{a.uid,b.uid})
+                    g.aplicar(acc)
+                self.assertEqual(g.elecciones[0].tipo.value,"respuesta")
+                m=g._marco_por_id(g.elecciones[0].marco)
+                self.assertEqual(m.controlador,j)
+                self.assertEqual({x["uid"] for x in m.objetivos},{a.uid,b.uid})
+                g.state.mover(a,Zone.DESTIERRO,razon="fixture_expira_1143")
+                g.state.mover(a,Zone.CEMENTERIO,razon="fixture_recopia_1143")
+                responder_dracula(g)
+                self.assertIs(a.zona,Zone.CEMENTERIO)
+                self.assertIs(b.zona,Zone.DESTIERRO)
+                self.assertIs(alt.zona,Zone.CEMENTERIO)
+
+    def test_c1143_final_unico_objetivo_minimo_efectivo(self):
+        from plantilla_dracula import TP, activaciones_dracula
+        for j in (P0,P1):
+            with self.subTest(j=j):
+                g=partida_dracula(114314+j)
+                g.state.turno_de=g.state.activo=j
+                g.state.inactivo=1-j
+                g.modo_ventana_respuesta="siempre"
+                was=colocar_dracula(g,j,1143,Zone.RESERVA_ORO)
+                g.registrar_habilidades_de(was)
+                for _ in range(3):
+                    poner(g,j,ALIADO,Zone.LINEA_DEFENSA)
+                c=poner(g,1-j,ALIADO,Zone.CEMENTERIO)
+                g.state.tp=TP.FASE_FINAL_LIBRE
+                legal=activaciones_dracula(g,was,j)
+                self.assertEqual(len(legal),1)
+                g.aplicar(legal[0])
+                self.assertEqual(g.elecciones[0].tipo.value,"respuesta")
+                m=g._marco_por_id(g.elecciones[0].marco)
+                self.assertEqual({x["uid"] for x in m.objetivos},{c.uid})
+                responder_dracula(g)
+                self.assertIs(c.zona,Zone.DESTIERRO)
 
 
 class Udjat1144(PlantillaDracula):

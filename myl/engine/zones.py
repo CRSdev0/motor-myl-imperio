@@ -182,6 +182,8 @@ class PlayerState:
     #: el primero al segundo al comenzar cada turno propio.
     ataco_este_turno: bool = False
     ataco_turno_anterior: bool = False
+    tipos_jugados_este_turno: set[str] = field(default_factory=set)
+    tipos_jugados_turno_anterior: set[str] = field(default_factory=set)
     #: F4 oleada 3 / D.HIST: hechos del turno en curso y de los dos anteriores
     #: (``RegistroHistorial``). Lo escribe ``GameState.registrar_historial`` y
     #: lo poda ``registrar_inicio_turno_oro_virtual``; las condiciones
@@ -206,6 +208,7 @@ class PlayerState:
     #: "hasta_turno": int|None, "fuente": uid|None}``. Son booleanas: dos no se
     #: acumulan. Se purgan en el paso c o al comenzar el turno propio.
     supresiones_dano: list = field(default_factory=list)
+    sin_limite_mano_hasta_turno: int = 0
     #: Maximo de jugadas gratis por turno. -1 = sin limite.
     limite_jugadas_sin_coste: int = -1
     #: Prohibicion absoluta de jugar gratis (Mar de Azufre #174). Con esto a
@@ -291,15 +294,19 @@ class PlayerState:
         self, cantidad: int, filtro: str = "", *,
         coste_impreso: int | None = None, razas_carta=None, seleccion=None,
         accion: str = "jugar_carta",
+        carta_jugada: tuple[int, int] | None = None,
     ):
         """Devuelve un plan puro; los filtros restringidos solo valen al jugar."""
         return planificar_consumo_oro_virtual(
             self.creditos_oro_virtual, cantidad, tipo_carta=filtro,
             coste_impreso=coste_impreso, razas_carta=razas_carta,
-            seleccion=seleccion, accion=accion,
+            seleccion=seleccion, accion=accion, carta_jugada=carta_jugada,
         )
 
-    def consumir_plan_oro_virtual(self, asignaciones) -> int:
+    def consumir_plan_oro_virtual(
+        self, asignaciones, *, carta_jugada: tuple[int, int] | None = None,
+        accion: str = "jugar_carta",
+    ) -> int:
         """Aplica un plan ya validado y devuelve el total debitado."""
         from .oro_virtual import normalizar_asignacion_oro_virtual
 
@@ -320,9 +327,15 @@ class PlayerState:
                 raise ValueError(
                     f"el crédito virtual {identificador} cambió después de validarlo"
                 )
+            if credito.restriccion.una_identidad and (
+                    carta_jugada is None or carta_jugada[1] < 1
+                    or not credito.admite_carta(carta_jugada, accion)):
+                raise ValueError("el crédito de una identidad no sirve para este pago")
         consumido = 0
         for identificador, cantidad in asignaciones:
             credito = por_id[identificador]
+            if credito.restriccion.una_identidad:
+                credito.carta_vinculada = carta_jugada
             credito.cantidad -= cantidad
             consumido += cantidad
         self.creditos_oro_virtual[:] = [
@@ -334,7 +347,7 @@ class PlayerState:
 
     def oro_virtual_disponible(
         self, filtro: str = "", *, coste_impreso: int | None = None,
-        razas_carta=None,
+        razas_carta=None, carta_jugada: tuple[int, int] | None = None,
     ) -> int:
         """Suma créditos compatibles con el contexto concreto de pago.
 
@@ -343,7 +356,7 @@ class PlayerState:
         """
         return self.planificar_consumo_oro_virtual(
             self.oro_virtual, filtro, coste_impreso=coste_impreso,
-            razas_carta=razas_carta,
+            razas_carta=razas_carta, carta_jugada=carta_jugada,
         ).disponible
 
     def n_oro_total(
@@ -405,17 +418,21 @@ class PlayerState:
                 a
                 for a in self.linea_defensa
                 if not self._no_ataca(a)
-                and (a.turno_entrada_juego < turno_actual
+                and ((not a.espera_agrupacion_por_control
+                      and a.turno_entrada_juego < turno_actual)
                      or self._tiene_furia(a)
-                     or self._tiene_ataque_al_entrar(a))
+                     or (not a.espera_agrupacion_por_control
+                         and self._tiene_ataque_al_entrar(a)))
             ]
         return [
             a
             for a in self.linea_defensa
             if not game.es_no_atacable(a)
-            and (a.turno_entrada_juego < turno_actual
+            and ((not a.espera_agrupacion_por_control
+                  and a.turno_entrada_juego < turno_actual)
                  or game.es_con_furia(a)
-                 or game.es_ataque_al_entrar(a))
+                 or (not a.espera_agrupacion_por_control
+                     and game.es_ataque_al_entrar(a)))
             and game.puede_atacar_aliado(a)[0]
         ]
 

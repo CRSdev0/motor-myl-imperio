@@ -46,8 +46,15 @@ class LoteLibertadores25(unittest.TestCase):
         aliado = colocar_libertadores(g, P0, 2001, Zone.CASTILLO)
         for _ in range(2):
             colocar_libertadores(g, P0, 2001, Zone.CASTILLO)
-        g.aplicar(activaciones_libertadores(g, trauco)[2])
-        responder_libertadores(g, elegir=[aliado.uid])
+        # Antes se indexaba la tercera oferta (lista que cambia segun
+        # existan blancos para las otras ramas). Seleccion exacta por raiz.
+        indices={i for i,x in enumerate(g._activadas_de(trauco))
+                 if x.get("clave")=="activada:trauco_busca_aliado_y_oro"}
+        opciones=[a for a in activaciones_libertadores(g, trauco)
+                  if (a.objetivo or 0) in indices]
+        self.assertEqual(len(opciones),1)
+        g.aplicar(opciones[0])
+        responder_libertadores(g, opcion="castillo_propio", elegir=[aliado.uid])
         self.assertIs(aliado.zona, Zone.MANO)
         self.assertEqual(g.state.jugadores[P0].oro_virtual, 1)
 

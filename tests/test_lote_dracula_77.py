@@ -50,11 +50,15 @@ class LocuraDeRenfield1012(PlantillaDracula):
     def test_c1012_entrada_del_catalogo(self):
         e = self.assert_entrada(LOCURA, completo_carta=True)
         resolucion = e["resolucion_talisman"]
-        mirar = resolucion["programa"][0]["params"]
-        self.assertEqual(mirar["n"], 3)
-        self.assertEqual(mirar["zona"], "castillo")
-        self.assertEqual(mirar["de"], "elegir")
-        self.assertEqual(mirar["destinos"], ["mano_o_destierro"] * 3)
+        self.assertEqual(resolucion["elige"], 1)
+        self.assertEqual([m["id"] for m in resolucion["modos_declaracion"]],
+                         ["castillo_propio", "castillo_rival"])
+        for modo, lado in zip(resolucion["modos_declaracion"], ("propio", "rival")):
+            mirar = modo["programa"][0]["params"]
+            self.assertEqual(mirar["n"], 3)
+            self.assertEqual(mirar["zona"], "castillo")
+            self.assertEqual(mirar["de"], lado)
+            self.assertEqual(mirar["destinos"], ["mano_o_destierro"] * 3)
         (act,) = e["activadas"]
         self.assertEqual(act["zona"], "cementerio")
         self.assertEqual(act["coste"], {
@@ -68,10 +72,15 @@ class LocuraDeRenfield1012(PlantillaDracula):
             {"tipo": "controlas_al_menos", "de": "oro",
              "jugador": "rival", "n": 1, "filtro": {"tipo": "oro"}},
         ])
-        barajar = act["programa"][0]["params"]
-        self.assertEqual(barajar["objetivo"], "en_juego")
-        self.assertEqual(barajar["controlador"], "oponente")
-        self.assertEqual(barajar["filtro"], "oro")
+        (oro_rival,) = act["objetivos_declaracion"]
+        self.assertEqual(oro_rival, {
+            "clave": "renfield_oro_rival", "clase": "carta",
+            "zonas": ["reserva_oro", "oro_pagado"], "de": "rival",
+            "filtro": "oro", "n": 1, "minimo": 1,
+        })
+        self.assertEqual(act["programa"][0]["v"], "barajar")
+        self.assertEqual(act["programa"][0]["params"],
+                         {"carta": {"ref": "renfield_oro_rival"}})
 
     def test_c1012_mira_tres_del_castillo_rival_reparto_libre(self):
         g = partida_dracula(1012001)
@@ -80,7 +89,10 @@ class LocuraDeRenfield1012(PlantillaDracula):
         for numero in (CARTA_A, CARTA_B, CARTA_C, 1042):
             poner(g, P1, numero, Zone.CASTILLO)
         jugar_dracula(g, locura)
-        g.aplicar(Action.elegir_opcion("rival"))
+        g.aplicar(Action.elegir_opcion("castillo_rival"))
+        if g.elecciones[0].tipo is TipoEleccion.RESPUESTA:
+            while g.elecciones and g.elecciones[0].tipo is TipoEleccion.RESPUESTA:
+                g.aplicar(Action.no_responder())
         resolver_tres(g, ["destierro", "destierro", "mano"])
         responder_dracula(g)
         self.assertEqual(len(g.state.jugadores[P1].destierro), 2)
@@ -95,7 +107,10 @@ class LocuraDeRenfield1012(PlantillaDracula):
         for numero in (CARTA_A, CARTA_B, CARTA_C, 1042):
             poner(g, P0, numero, Zone.CASTILLO)
         jugar_dracula(g, locura)
-        g.aplicar(Action.elegir_opcion("propio"))
+        g.aplicar(Action.elegir_opcion("castillo_propio"))
+        if g.elecciones[0].tipo is TipoEleccion.RESPUESTA:
+            while g.elecciones and g.elecciones[0].tipo is TipoEleccion.RESPUESTA:
+                g.aplicar(Action.no_responder())
         resolver_tres(g, ["destierro"] * 3)
         responder_dracula(g)
         self.assertEqual(len(g.state.jugadores[P0].destierro), 3)

@@ -5,10 +5,7 @@ Clausulas:
 2. Para jugar este Talisman, Baraja una carta de tu mano.
 3. Anula una carta de coste 2 o menos.
 
-El pago de «Baraja una carta de tu mano» se modela como primer paso del
-programa de la respuesta (el motor no admite costes adicionales en
-`resolucion_talisman`): se paga antes de anular, con la desviacion de
-temporizacion registrada en `DRACULA_DECISIONES.md`, lote 90.
+El Barajar de Mano es coste de jugada: se declara y paga antes del Paso D.
 """
 
 from __future__ import annotations
@@ -81,10 +78,10 @@ class Trempulcahue1169(PlantillaDracula):
         (ranura,) = res["objetivos_declaracion"]
         self.assertEqual(ranura["clase"], "jugada_en_curso")
         self.assertEqual(ranura["filtro"], "coste_2_o_menos")
-        self.assertEqual([p["v"] for p in res["programa"]],
-                         ["barajar", "anular"])
-        self.assertEqual(res["programa"][0]["params"],
-                         {"n": 1, "objetivo": "mano"})
+        self.assertEqual([p["v"] for p in res["programa"]], ["anular"])
+        self.assertEqual(e["coste_jugada"],
+                         {"tipo": "accion", "accion": "barajar", "n": 1,
+                          "zona": "mano"})
 
     def test_c1169_anula_una_carta_de_coste_2(self):
         g, tremp, mano, x = preparar(1169001, 2)
@@ -101,7 +98,9 @@ class Trempulcahue1169(PlantillaDracula):
         self.assertIs(mano.zona, Zone.CASTILLO)
         self.assertEqual(len(g.state.jugadores[P0].castillo), castillo_antes + 1)
         self.assertTrue(any(e.tipo == "mover"
-                            and e.datos.get("razon") == "barajada"
+                            and e.datos.get("razon") == "coste_barajar"
+                            and e.datos.get("carta_oculta") is True
+                            and 'carta' not in e.datos
                             for e in g.st.log.events))
 
     def test_c1169_no_anula_una_carta_de_coste_3(self):
@@ -110,7 +109,7 @@ class Trempulcahue1169(PlantillaDracula):
         self.assertIs(x.zona, Zone.MANO)
         self.assertIs(tremp.zona, Zone.MANO)
 
-    def test_c1169_sin_carta_en_la_mano_igual_anula(self):
+    def test_c1169_sin_otra_carta_en_mano_no_se_ofrece(self):
         g = partida_dracula(1169004)
         tremp = colocar_dracula(g, P0, TREMPULCAHUE, Zone.MANO)
         g.registrar_habilidades_de(tremp)
@@ -127,8 +126,9 @@ class Trempulcahue1169(PlantillaDracula):
         g.state.inactivo = P0
         g.state.tp = TP.VIGILIA_LIBRE
         g.aplicar(Action.jugar(x.uid))
-        self.assertTrue(responder(g, tremp))
-        self.assertIs(x.zona, Zone.CEMENTERIO)
+        self.assertFalse(responder(g, tremp))
+        self.assertIs(tremp.zona, Zone.MANO)
+        self.assertFalse(any(e.tipo == "jugada_anulada" for e in g.log.events))
 
     def test_c1169_no_se_ofrece_como_jugada_normal(self):
         g = partida_dracula(1169005)
@@ -146,12 +146,13 @@ class Trempulcahue1169(PlantillaDracula):
         g, tremp, mano, x = preparar(1169006, 2)
         otra = poner(g, P0, ALIADO, Zone.MANO)
         elegida = otra
-        acc = [a for a in g.acciones_legales(P0)
-               if a.tipo.name == "JUGAR_CARTA" and a.uid == tremp.uid][0]
-        g.aplicar(acc)
-        eleccion = g.elecciones[0]
-        self.assertEqual(eleccion.tipo.value, "cartas")
-        g.aplicar(Action.elegir_cartas([elegida.uid]))
+        ofertas = [a for a in g.acciones_legales(P0)
+                   if a.tipo.name == "JUGAR_CARTA" and a.uid == tremp.uid]
+        self.assertEqual({a.uids for a in ofertas}, {(mano.uid,), (elegida.uid,)})
+        g.aplicar(next(a for a in ofertas if a.uids == (elegida.uid,)))
+        self.assertIs(elegida.zona, Zone.CASTILLO)
+        if g.elecciones:
+            self.assertEqual(g.elecciones[0].tipo.value, "respuesta")
         responder_dracula(g)
         self.assertIs(elegida.zona, Zone.CASTILLO)
         self.assertIs(mano.zona, Zone.MANO)

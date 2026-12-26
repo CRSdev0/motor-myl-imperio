@@ -66,9 +66,13 @@ class LoteLibertadores73(unittest.TestCase):
         restriccion = e["activadas"][0]["programa"][0]["params"]["restriccion"]
         self.assertEqual(restriccion["cualquiera_de"],
                          [{"tipo": "Armas"}, {"raza": "Caballero"}])
+        entrada = e["programa"][0]
+        self.assertEqual(entrada["condiciones"][0]["de"], "arma")
+        self.assertEqual(entrada["coste"]["accion"], "subir")
+        self.assertEqual(entrada["pasos"][0]["op"], "pagar_coste_disparador")
         self.assertEqual(
-            e["programa"][0]["pasos"][-1]["params"]["coste_no_mayor_que"],
-            {"clave": "arma_subida"})
+            entrada["pasos"][-1]["params"]["coste_no_mayor_que"],
+            "@referencia_coste.impreso")
 
     # ------------------------------------------------------------ 2028
     def test_c2028_roba_destierra_y_concede_habilidad(self):

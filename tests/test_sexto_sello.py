@@ -105,6 +105,18 @@ class SextoSello061(PlantillaCartas):
         self.assertEqual(len(g.state.jugadores[P0].castillo), c0 - 6)
         self.assertEqual(len(g.state.jugadores[P1].castillo), c1 - 6)
 
+    def test_c061_duelo_nulo_no_resuelve_vision_de_enoc(self):
+        g = montar(2806, cartas=5)
+        vision = colocar(g, P1, 41, Zone.CASTILLO)
+        relleno(g, P0, Zone.CASTILLO, 1, permitir_conectadas=True)
+        marca = colocar(g, P1, ORO, Zone.CEMENTERIO)
+        jugar_sello(g)
+        self.assertTrue(g.state.duelo_nulo)
+        self.assertIsNone(g.state.ganador)
+        self.assertIs(vision.zona, Zone.CEMENTERIO)
+        self.assertIs(marca.zona, Zone.CEMENTERIO)
+        self.assertFalse(g.elecciones)
+
     def test_c061_cada_otro_sello_hace_botar_una_extra_al_oponente(self):
         g = montar(2804)
         # Sello jugado ANTES este turno (historial real del motor).

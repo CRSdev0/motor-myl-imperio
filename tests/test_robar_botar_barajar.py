@@ -360,8 +360,10 @@ g = nueva()
 mazo_ordenado(g, 0, 2)
 mazo_ordenado(g, 1, 6)
 botar(g, 0, 3, a="cada_jugador")
-chk("si el primero se vacia, pierde y la partida se acaba ahi",
+chk("si el primero se vacia, pierde y no hay otra ronda de Botar",
     g.st.ganador == 1, str(g.st.ganador))
+chk("el otro Castillo ya Boto dos en las dos rondas conjuntas",
+    len(g.st.jugadores[1].castillo) == 4, str(len(g.st.jugadores[1].castillo)))
 
 # ==================================================================
 hdr("B4  el dano puede ir al DESTIERRO sin tocar el Cementerio")

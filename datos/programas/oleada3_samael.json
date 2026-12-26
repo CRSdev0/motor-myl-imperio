@@ -8,65 +8,232 @@
     {
      "evento": "etb",
      "clave": "etb:samael_destierra_lote",
-     "op": "secuencia",
-     "pasos": [
+     "modos_declaracion": [
       {
-       "v": "desterrar",
-       "params": {
-        "n": 1,
-        "hasta": true,
-        "a": "ambos",
-        "filtro": "coste_1_o_menos"
-       }
-      },
-      {
-       "v": "desterrar",
-       "params": {
-        "n": 2,
-        "hasta": true,
-        "a": "ambos",
-        "zonas": [
-         "cementerio"
-        ]
-       }
-      },
-      {
-       "op": "elegir_entre",
-       "clave": "samael_castillo_del_fondo",
-       "texto": "Destierra dos cartas del fondo de un Castillo.",
-       "prompt": "elige de que Castillo salen las dos cartas del fondo",
-       "opciones": [
+       "id": "cem_propio_cast_propio",
+       "objetivos_declaracion": [
         {
-         "clave": "propio",
-         "texto": "Tu Castillo",
-         "pasos": [
-          {
-           "v": "desterrar",
-           "params": {
-            "n": 2,
-            "a": "controlador",
-            "zonas": [
-             "fondo_castillo"
-            ]
-           }
-          }
-         ]
+         "clave": "samael_mesa",
+         "zonas": [
+          "en_juego"
+         ],
+         "clase": "carta",
+         "de": "cualquiera",
+         "filtro": "coste_1_o_menos",
+         "n": 1,
+         "minimo": 0
         },
         {
-         "clave": "rival",
-         "texto": "Castillo oponente",
-         "pasos": [
-          {
-           "v": "desterrar",
-           "params": {
-            "n": 2,
-            "a": "rival",
-            "zonas": [
-             "fondo_castillo"
-            ]
-           }
+         "clave": "samael_cem_propio",
+         "zonas": [
+          "cementerio"
+         ],
+         "clase": "carta",
+         "de": "propio",
+         "n": 2,
+         "minimo": 0
+        }
+       ],
+       "pasos": [
+        {
+         "v": "desterrar",
+         "params": {
+          "carta": {
+           "ref": "samael_mesa"
           }
-         ]
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "carta": {
+           "ref": "samael_cem_propio"
+          },
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 2,
+          "a": "controlador",
+          "zonas": [
+           "fondo_castillo"
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "id": "cem_propio_cast_rival",
+       "objetivos_declaracion": [
+        {
+         "clave": "samael_mesa",
+         "zonas": [
+          "en_juego"
+         ],
+         "clase": "carta",
+         "de": "cualquiera",
+         "filtro": "coste_1_o_menos",
+         "n": 1,
+         "minimo": 0
+        },
+        {
+         "clave": "samael_cem_propio",
+         "zonas": [
+          "cementerio"
+         ],
+         "clase": "carta",
+         "de": "propio",
+         "n": 2,
+         "minimo": 0
+        }
+       ],
+       "pasos": [
+        {
+         "v": "desterrar",
+         "params": {
+          "carta": {
+           "ref": "samael_mesa"
+          }
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "carta": {
+           "ref": "samael_cem_propio"
+          },
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 2,
+          "a": "rival",
+          "zonas": [
+           "fondo_castillo"
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "id": "cem_rival_cast_propio",
+       "objetivos_declaracion": [
+        {
+         "clave": "samael_mesa",
+         "zonas": [
+          "en_juego"
+         ],
+         "clase": "carta",
+         "de": "cualquiera",
+         "filtro": "coste_1_o_menos",
+         "n": 1,
+         "minimo": 0
+        },
+        {
+         "clave": "samael_cem_rival",
+         "zonas": [
+          "cementerio"
+         ],
+         "clase": "carta",
+         "de": "rival",
+         "n": 2,
+         "minimo": 0
+        }
+       ],
+       "pasos": [
+        {
+         "v": "desterrar",
+         "params": {
+          "carta": {
+           "ref": "samael_mesa"
+          }
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "carta": {
+           "ref": "samael_cem_rival"
+          },
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 2,
+          "a": "controlador",
+          "zonas": [
+           "fondo_castillo"
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "id": "cem_rival_cast_rival",
+       "objetivos_declaracion": [
+        {
+         "clave": "samael_mesa",
+         "zonas": [
+          "en_juego"
+         ],
+         "clase": "carta",
+         "de": "cualquiera",
+         "filtro": "coste_1_o_menos",
+         "n": 1,
+         "minimo": 0
+        },
+        {
+         "clave": "samael_cem_rival",
+         "zonas": [
+          "cementerio"
+         ],
+         "clase": "carta",
+         "de": "rival",
+         "n": 2,
+         "minimo": 0
+        }
+       ],
+       "pasos": [
+        {
+         "v": "desterrar",
+         "params": {
+          "carta": {
+           "ref": "samael_mesa"
+          }
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "carta": {
+           "ref": "samael_cem_rival"
+          },
+          "zonas": [
+           "cementerio"
+          ]
+         }
+        },
+        {
+         "v": "desterrar",
+         "params": {
+          "n": 2,
+          "a": "rival",
+          "zonas": [
+           "fondo_castillo"
+          ]
+         }
         }
        ]
       }

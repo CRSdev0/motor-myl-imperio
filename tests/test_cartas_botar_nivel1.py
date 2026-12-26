@@ -272,7 +272,7 @@ class CartasBotarNivel1(unittest.TestCase):
         )
         self.assertEqual(
             [e.jugador for e in g.state.log.events if e.tipo == "botar_castillo"],
-            [0, 1],
+            [0, 1] * 3,  # Una carta por jugador en cada ronda (FAQ).
         )
         for jugador in (0, 1):
             self.assertEqual(

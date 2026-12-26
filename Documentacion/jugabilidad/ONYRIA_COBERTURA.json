@@ -172,7 +172,7 @@
    "n_tests": 3,
    "nombre": "Reflejo Maldito",
    "numero": 3010,
-   "pendiente": "Completa: al jugarlo se Destierra; no puede ser Anulado; Baraja cualquier cantidad de cartas en juego (incluidos Oros, coste 0) cuyos costes sumen 4 o menos (`cualquier_cantidad`, `hasta`, `suma_coste_max: 4`), siempre Roba 1 y hasta el comienzo de tu próximo turno prohíbe Botar o Desterrar cartas de los Castillos por efectos (`prohibir_botar_y_desterrar_castillos`).",
+   "pendiente": "Completa: al jugarlo se Destierra; no puede ser Anulado; Baraja cualquier cantidad de cartas en juego (incluidos Oros, coste 0) cuyos costes sumen 4 o menos (`cualquier_cantidad`, `hasta`, `suma_coste_max: 4`), siempre Roba 1 y hasta el comienzo de tu próximo turno prohíbe Botar o Desterrar cartas de los Castillos por efectos (`prohibir_botar_y_desterrar_castillos`). Declaración pública de cantidad/copias antes D, presupuesto 4; no prejuzgar AMB-Oro.",
    "rareza": "Ultra Real",
    "tests": [
     "test_sublote_onyria_f3e.py::test_c3010_baraja_suma_coste_4_incluye_oros_y_rechaza_5",
@@ -238,16 +238,17 @@
    "tipo": "Tótem"
   },
   {
-   "clausulas": 4,
+   "clausulas": 5,
    "codigo_coleccion": "ONY 014-160 U",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 5,
    "nombre": "Drácula",
    "numero": 3014,
-   "pendiente": "Implementada en lote 03 (reimpresion exacta de libertadores #2247).",
+   "pendiente": "Implementada en lote 03 (reimpresion exacta de libertadores #2247). Auditoría: condición de inmunidad fijada antes de convertir como coste B y filtro B1 exacto, reimpresión de texto idéntico a LIB2247.",
    "rareza": "Ultra Real",
    "tests": [
+    "test_lote_onyria_03.py::test_c3014_conversion_coste_B_inmune_en_D",
     "test_lote_onyria_03.py::test_c3014_desterrarlo_para_cancelar_dos_ataques",
     "test_lote_onyria_03.py::test_c3014_etb_roba_dos",
     "test_lote_onyria_03.py::test_c3014_previene_cancelacion_o_anulacion",
@@ -257,16 +258,17 @@
    "tipo": "Oro"
   },
   {
-   "clausulas": 4,
+   "clausulas": 5,
    "codigo_coleccion": "ONY 015-160 SP",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 5,
    "nombre": "Drácula",
    "numero": 3015,
-   "pendiente": "Implementada en lote 03 (reimpresion exacta de libertadores #2247).",
+   "pendiente": "Implementada en lote 03 (reimpresion exacta de libertadores #2247). Auditoría: condición de inmunidad fijada antes de convertir como coste B y filtro B1 exacto, reimpresión de texto idéntico a LIB2247.",
    "rareza": "Real SP",
    "tests": [
+    "test_lote_onyria_03.py::test_c3015_conversion_coste_B_inmune_en_D",
     "test_lote_onyria_03.py::test_c3015_desterrarlo_para_cancelar_dos_ataques",
     "test_lote_onyria_03.py::test_c3015_etb_roba_dos",
     "test_lote_onyria_03.py::test_c3015_previene_cancelacion_o_anulacion",
@@ -535,7 +537,7 @@
    "n_tests": 5,
    "nombre": "Poción del Mal",
    "numero": 3030,
-   "pendiente": "Completa: jugable al comienzo de cualquier Fase, se Destierra al jugarlo, Baraja una carta de coste 2 o menos (sin zona nombrada = en juego de cualquiera) y, hasta el final del turno, cada vez que el oponente juegue una carta elige Barajar o Desterrar hasta una carta de un Cementerio y Roba una carta (`activar_disparador_temporal` sobre el disparador declarado con `temporal: true` desde el Destierro).",
+   "pendiente": "Completa: jugable al comienzo de cualquier Fase, se Destierra al declararlo y fija antes de pagar una carta en juego de cualquiera de coste 2 o menos para Barajarla al resolver y, hasta el final del turno, cada vez que el oponente juegue una carta elige Barajar o Desterrar hasta una carta de un Cementerio y Roba una carta (`activar_disparador_temporal` sobre el disparador declarado con `temporal: true` desde el Destierro).",
    "rareza": "Mega Real",
    "tests": [
     "test_lote_onyria_16.py::test_c3030_baraja_coste_2_o_menos_y_se_destierra",
@@ -592,7 +594,7 @@
    "n_tests": 2,
    "nombre": "Londres",
    "numero": 3033,
-   "pendiente": "Completa: Indestructible impresa; al entrar busca un Aliado o Tótem en tu Castillo y lo juega reduciendo su coste en un Oro (mínimo 0); una vez por turno, los Aliados oponentes pierden 1 de Fuerza permanentemente y una carta pierde su habilidad por el turno.",
+   "pendiente": "Completa: Indesterrable impresa; al entrar busca un Aliado o Tótem en tu Castillo y lo juega reduciendo su coste en un Oro (mínimo 0); una vez por turno, los Aliados oponentes pierden 1 de Fuerza permanentemente y una carta pierde su habilidad por el turno.",
    "rareza": "Mega Real",
    "tests": [
     "test_lote_onyria_17.py::test_c3033_activada_debilita_y_silencia",
@@ -935,14 +937,14 @@
    "tipo": "Aliado"
   },
   {
-   "clausulas": 6,
+   "clausulas": 5,
    "codigo_coleccion": "ONY 053-160 R",
    "estado": "completa",
    "falta_test": false,
    "n_tests": 6,
    "nombre": "Humpty Dumpty",
    "numero": 3053,
-   "pendiente": "Completa: Indestructible; entra en juego bajo el control de tu oponente y no puede ser Anulado ni perder su habilidad; tus demás Aliados pierden 1 de Fuerza, los Aliados oponentes ganan 1 y los Aliados de Fuerza 1 o menos deben atacar.",
+   "pendiente": "Completa: Indestructible; entra en juego bajo el control de tu oponente y no puede ser Anulado ni perder su habilidad; tus demás Aliados pierden 1 de Fuerza, los Aliados oponentes ganan 1 y los Aliados de Fuerza 1 o menos deben atacar. FAQ Humpty: controlador inicial rival; no ETB ni evento ganar_control. Preservadas inmunidades/continuas.",
    "rareza": "Real",
    "tests": [
     "test_lote_onyria_11.py::test_c3053_aliados_de_fuerza_1_deben_atacar",
@@ -1068,13 +1070,13 @@
    "n_tests": 5,
    "nombre": "Hombre Invisible",
    "numero": 3060,
-   "pendiente": "Completa: Imbloqueable impresa; una vez por turno un Aliado gana 2 de Fuerza; al atacar con un solo Aliado puedes agruparlo (vuelve a Defensa) para que el oponente Bote cartas igual a su Fuerza y sustituirlo por otro Aliado propio en la Linea de Ataque (`sustituir_atacante`).",
+   "pendiente": "Completa: Imbloqueable impresa; una vez por turno un Aliado gana 2 de Fuerza; al atacar con un solo Aliado puedes agruparlo (vuelve a Defensa) para que el oponente Bote cartas igual a su Fuerza y sustituirlo por otro Aliado propio en la Linea de Ataque (`sustituir_atacante`). FAQ Hombre Invisible: objetivo otro Aliado propio aunque no pueda declarar ataque; agrupa y bota sin ataque sustituto si éste no puede atacar.",
    "rareza": "Real",
    "tests": [
     "test_lote_onyria_12.py::test_c3060_atacante_no_agrupable_no_sustituye_ni_bota",
     "test_lote_onyria_12.py::test_c3060_ataque_con_otro_aliado_sustituye",
     "test_lote_onyria_12.py::test_c3060_imbloqueable_y_aliado_gana_dos",
-    "test_lote_onyria_12.py::test_c3060_sustituto_con_mareo_no_se_ofrece_ni_bota",
+    "test_lote_onyria_12.py::test_c3060_sustituto_con_mareo_objetivo_valido_agrupa_y_bota",
     "test_lote_onyria_12.py::test_c3060_sustituto_inmune_no_es_elegible"
    ],
    "texto_divergente": false,
@@ -1231,7 +1233,7 @@
    "n_tests": 1,
    "nombre": "Viaje en Globo",
    "numero": 3069,
-   "pendiente": "Completa: jugable en tu Agrupación y se Destierra al jugarlo; activa prevención repetible de daño por descarte este turno (`prevenir_dano_por_descarte`); en Fase Final (`retardar`) Roba 2 y, si no descartaste por este efecto en el turno, puedes Barajar una carta en juego de coste 2 o menos.",
+   "pendiente": "Completa: jugable en tu Agrupación y se Destierra al jugarlo; activa prevención repetible de daño por descarte este turno (`prevenir_dano_por_descarte`); en Fase Final (`retardar`) Roba 2 y, si no descartaste por este efecto en el turno, puedes Barajar una carta en juego de coste 2 o menos. FAQ/dar 7.5: prevención y parte posterior efecto de Talismán ya resuelto, no nueva habilidad cancelable.",
    "rareza": "Real",
    "tests": [
     "test_sublote_onyria_f3c.py::test_c3069_agrupacion_destierro_prevencion_dano_y_fase_final"
@@ -1406,7 +1408,7 @@
    "n_tests": 2,
    "nombre": "Veinte Mil Leguas de Viaje Submarino",
    "numero": 3079,
-   "pendiente": "Completa (F3-A): al comienzo de la Vigilia (en juego o en Cementerio), puedes Descartar 1 para subir este u otro Oro de tu Cementerio a Mano; ETB muestra del tope hasta un Oro, ponlo en Mano y Baraja el resto.",
+   "pendiente": "Completa (F3-A): al comienzo de la Vigilia (desde Cementerio), puedes Descartar 1 para subir este u otro Oro de tu Cementerio a Mano; ETB muestra del tope hasta un Oro, ponlo en Mano y Baraja el resto. FAQ Onyria: recuperación solo con fuente en Cementerio; ETB intacto. Condición de zona fuente CEM expresa.",
    "rareza": "Real SP",
    "tests": [
     "test_sublote_onyria_f3a.py::test_c3079_etb_muestra_hasta_oro",
@@ -1938,7 +1940,7 @@
    "n_tests": 1,
    "nombre": "¡Elemental!",
    "numero": 3110,
-   "pendiente": "Completa: jugable solo desde la Mano y pagando su coste; se Destierra al jugarse; el oponente Descarta tres cartas y puedes buscar un Aliado Holmes en tu Castillo y ponerlo en tu Mano (filtro `aliado_holmes`; AMB-358).",
+   "pendiente": "Completa: jugable solo desde la Mano y pagando su coste; se Destierra al jugarse; el oponente Descarta tres cartas y puedes buscar un Aliado Sherlock Holmes en tu Castillo y ponerlo en tu Mano (filtro `aliado_sherlock_holmes_exacto`; primaria ONY 110-160 C).",
    "rareza": "Cortesano",
    "tests": [
     "test_lote_onyria_08.py::test_c3110_descarta_tres_y_busca_holmes"
@@ -2059,7 +2061,7 @@
    "n_tests": 4,
    "nombre": "Casa de Opio",
    "numero": 3117,
-   "pendiente": "Completa: no puede ser Anulado; jugable al comienzo de cualquier Fase y, si es el turno oponente, reduce su coste en un Oro; una vez en tu turno, cuando tu oponente juegue una carta o utilice su habilidad, genera un Oro para jugar Aliados o Armas.",
+   "pendiente": "Completa: no puede ser Anulado; jugable al comienzo de cualquier Fase y, si es el turno oponente, reduce su coste en un Oro; una vez en tu turno, cuando tu oponente juegue una carta o utilice su habilidad, genera un Oro para jugar Tótems o Armas (errata oficial).",
    "rareza": "Cortesano",
    "tests": [
     "test_lote_onyria_18.py::test_c3117_coste_reducido_en_turno_oponente",
@@ -2095,7 +2097,7 @@
    "n_tests": 2,
    "nombre": "Veinte Mil Leguas de Viaje Submarino",
    "numero": 3119,
-   "pendiente": "Completa (F3-A): al comienzo de la Vigilia (en juego o en Cementerio), puedes Descartar 1 para subir este u otro Oro de tu Cementerio a Mano; ETB muestra del tope hasta un Oro, ponlo en Mano y Baraja el resto.",
+   "pendiente": "Completa (F3-A): al comienzo de la Vigilia (desde Cementerio), puedes Descartar 1 para subir este u otro Oro de tu Cementerio a Mano; ETB muestra del tope hasta un Oro, ponlo en Mano y Baraja el resto. FAQ Onyria: recuperación solo con fuente en Cementerio; ETB intacto. Condición de zona fuente CEM expresa.",
    "rareza": "Cortesano",
    "tests": [
     "test_sublote_onyria_f3a.py::test_c3119_etb_muestra_hasta_oro",
@@ -2213,14 +2215,15 @@
    "codigo_coleccion": "ONY 126-160 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Roderick Usher",
    "numero": 3126,
-   "pendiente": "Completa (F4-C): Imbloqueable impresa; al entrar en juego, opcionalmente cambia de portador un Arma que controles (`cambiar_portador` con `carta: elegir`) o sube un Aliado o Arma de tu Cementerio a tu mano; continua `permite_jugar` Armas en la Fase Final propia y oponente.",
+   "pendiente": "Completa (F4-C): Imbloqueable impresa; al entrar en juego, declara solo modos y objetivos legales para mover un Arma o subir un Aliado/Arma de tu Cementerio; continua `permite_jugar` Armas en la Fase Final propia y oponente.",
    "rareza": "Vasallo",
    "tests": [
     "test_sublote_onyria_f4c.py::test_c3126_continua_jugar_armas_en_fase_final",
-    "test_sublote_onyria_f4c.py::test_c3126_imbloqueable_y_etb_cambiar_portador_o_subir"
+    "test_sublote_onyria_f4c.py::test_c3126_imbloqueable_y_etb_cambiar_portador_o_subir",
+    "test_sublote_onyria_f4c.py::test_c3126_y_c3225_no_sustituyen_un_objetivo_caducado"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2577,7 +2580,7 @@
    "n_tests": 3,
    "nombre": "El Horla",
    "numero": 3147,
-   "pendiente": "Completa: cuando Destierres cartas por la habilidad de un Aliado, una vez por turno puedes jugar este Aliado desde tu Mano sin pagar su coste (observador global `destierro_por_aliado`); al entrar, busca una carta en tu Castillo y Destiérrala.",
+   "pendiente": "Completa: disparador desde Mano por destierro de habilidad de Aliado; ETB busca en un Castillo. Lado público se declara A; carta privada se elige E; no sustituir Castillo si veto público posterior. Cupo Terminal A y relación Buscar/Mirar pendientes de verificación independiente.",
    "rareza": "Vasallo",
    "tests": [
     "test_lote_onyria_15.py::test_c3147_etb_busca_en_castillo_y_destierra",
@@ -2607,12 +2610,12 @@
   {
    "clausulas": 1,
    "codigo_coleccion": "ONY 149-160 V",
-   "estado": "completa",
+   "estado": "parcial",
    "falta_test": false,
    "n_tests": 2,
    "nombre": "A Través del Espejo",
    "numero": 3149,
-   "pendiente": "Completa (F3-G): al jugarlo se Destierra; 1 Aliado propio gana aditivamente (permanente) la habilidad de 1 Aliado de tu Cementerio de coste <= 2; si controlas Aliados con Exhumar o Furia, 1 Aliado en juego gana Furia o Imbloqueable permanentemente.",
+   "pendiente": "Parcial: se Destierra al declarar; concesión aditiva con donante de Cementerio y receptor capturados en A; ramas verificadas de copia, respuesta y disparadores explícitos según sus pruebas específicas, sin certificar toda caja de texto de los Aliados de coste <= 2. Otras respuestas, ETB, continuas, combinaciones y restricciones permanecen parciales/no evaluadas. La rama Furia/Imbloqueable conserva su programa. No habilita piloto acotado ni torneo.",
    "rareza": "Vasallo",
    "tests": [
     "test_sublote_onyria_f3g.py::test_c3149_copia_habilidad_cementerio_y_gana_imbloqueable_con_exhumar",
@@ -2981,7 +2984,7 @@
    "n_tests": 1,
    "nombre": "Reflejo Maldito",
    "numero": 3170,
-   "pendiente": "Completa: al jugarlo se Destierra; no puede ser Anulado; Baraja cualquier cantidad de cartas en juego (incluidos Oros, coste 0) cuyos costes sumen 4 o menos (`cualquier_cantidad`, `hasta`, `suma_coste_max: 4`), siempre Roba 1 y hasta el comienzo de tu próximo turno prohíbe Botar o Desterrar cartas de los Castillos por efectos (`prohibir_botar_y_desterrar_castillos`).",
+   "pendiente": "Completa: al jugarlo se Destierra; no puede ser Anulado; Baraja cualquier cantidad de cartas en juego (incluidos Oros, coste 0) cuyos costes sumen 4 o menos (`cualquier_cantidad`, `hasta`, `suma_coste_max: 4`), siempre Roba 1 y hasta el comienzo de tu próximo turno prohíbe Botar o Desterrar cartas de los Castillos por efectos (`prohibir_botar_y_desterrar_castillos`). Declaración pública de cantidad/copias antes D, presupuesto 4; no prejuzgar AMB-Oro.",
    "rareza": "Secreta",
    "tests": [
     "test_sublote_onyria_f3e.py::test_c3170_variante_secreta_reflejo_maldito"
@@ -3047,7 +3050,7 @@
    "n_tests": 5,
    "nombre": "Poción del Mal",
    "numero": 3174,
-   "pendiente": "Completa: jugable al comienzo de cualquier Fase, se Destierra al jugarlo, Baraja una carta de coste 2 o menos (sin zona nombrada = en juego de cualquiera) y, hasta el final del turno, cada vez que el oponente juegue una carta elige Barajar o Desterrar hasta una carta de un Cementerio y Roba una carta (`activar_disparador_temporal` sobre el disparador declarado con `temporal: true` desde el Destierro).",
+   "pendiente": "Completa: jugable al comienzo de cualquier Fase, se Destierra al declararlo y fija antes de pagar una carta en juego de cualquiera de coste 2 o menos para Barajarla al resolver y, hasta el final del turno, cada vez que el oponente juegue una carta elige Barajar o Desterrar hasta una carta de un Cementerio y Roba una carta (`activar_disparador_temporal` sobre el disparador declarado con `temporal: true` desde el Destierro).",
    "rareza": "Secreta",
    "tests": [
     "test_lote_onyria_16.py::test_c3174_baraja_coste_2_o_menos_y_se_destierra",
@@ -3656,7 +3659,7 @@
    "n_tests": 1,
    "nombre": "¡Elemental!",
    "numero": 3209,
-   "pendiente": "Completa: jugable solo desde la Mano y pagando su coste; se Destierra al jugarse; el oponente Descarta tres cartas y puedes buscar un Aliado Holmes en tu Castillo y ponerlo en tu Mano (filtro `aliado_holmes`; AMB-358).",
+   "pendiente": "Completa: jugable solo desde la Mano y pagando su coste; se Destierra al jugarse; el oponente Descarta tres cartas y puedes buscar un Aliado Sherlock Holmes en tu Castillo y ponerlo en tu Mano (filtro `aliado_sherlock_holmes_exacto`; primaria ONY 110-160 C).",
    "rareza": "Cortesano",
    "tests": [
     "test_lote_onyria_08.py::test_c3209_descarta_tres_y_busca_holmes"
@@ -3777,7 +3780,7 @@
    "n_tests": 4,
    "nombre": "Casa de Opio",
    "numero": 3216,
-   "pendiente": "Completa: no puede ser Anulado; jugable al comienzo de cualquier Fase y, si es el turno oponente, reduce su coste en un Oro; una vez en tu turno, cuando tu oponente juegue una carta o utilice su habilidad, genera un Oro para jugar Aliados o Armas.",
+   "pendiente": "Completa: no puede ser Anulado; jugable al comienzo de cualquier Fase y, si es el turno oponente, reduce su coste en un Oro; una vez en tu turno, cuando tu oponente juegue una carta o utilice su habilidad, genera un Oro para jugar Tótems o Armas (errata oficial).",
    "rareza": "Cortesano",
    "tests": [
     "test_lote_onyria_18.py::test_c3216_coste_reducido_en_turno_oponente",
@@ -3813,7 +3816,7 @@
    "n_tests": 2,
    "nombre": "Veinte Mil Leguas de Viaje Submarino",
    "numero": 3218,
-   "pendiente": "Completa (F3-A): al comienzo de la Vigilia (en juego o en Cementerio), puedes Descartar 1 para subir este u otro Oro de tu Cementerio a Mano; ETB muestra del tope hasta un Oro, ponlo en Mano y Baraja el resto.",
+   "pendiente": "Completa (F3-A): al comienzo de la Vigilia (desde Cementerio), puedes Descartar 1 para subir este u otro Oro de tu Cementerio a Mano; ETB muestra del tope hasta un Oro, ponlo en Mano y Baraja el resto. FAQ Onyria: recuperación solo con fuente en Cementerio; ETB intacto. Condición de zona fuente CEM expresa.",
    "rareza": "Cortesano",
    "tests": [
     "test_sublote_onyria_f3a.py::test_c3218_etb_muestra_hasta_oro",
@@ -3934,7 +3937,7 @@
    "n_tests": 2,
    "nombre": "Roderick Usher",
    "numero": 3225,
-   "pendiente": "Completa (F4-C): Imbloqueable impresa; al entrar en juego, opcionalmente cambia de portador un Arma que controles (`cambiar_portador` con `carta: elegir`) o sube un Aliado o Arma de tu Cementerio a tu mano; continua `permite_jugar` Armas en la Fase Final propia y oponente.",
+   "pendiente": "Completa (F4-C): Imbloqueable impresa; al entrar en juego, declara solo modos y objetivos legales para mover un Arma o subir un Aliado/Arma de tu Cementerio; continua `permite_jugar` Armas en la Fase Final propia y oponente.",
    "rareza": "Vasallo",
    "tests": [
     "test_sublote_onyria_f4c.py::test_c3225_continua_jugar_armas_en_fase_final",
@@ -4032,13 +4035,14 @@
    "codigo_coleccion": "ONY 132-160 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
-   "nombre": "Angel Eístibus",
+   "n_tests": 3,
+   "nombre": "Ángel Eistibus",
    "numero": 3231,
    "pendiente": "Completa: reduce su coste en un Oro por cada Totem que controles con minimo 1; una vez por turno, tu oponente Bota tantas cartas como coste tenga otra carta que controles y tu Barajas hasta esa misma cantidad de cartas de tu Cementerio.",
    "rareza": "Vasallo",
    "tests": [
     "test_lote_onyria_14.py::test_c3231_bota_por_coste_y_baraja_del_cementerio",
+    "test_lote_onyria_14.py::test_c3231_identidad_nominal_igual_a_impresion_3132",
     "test_lote_onyria_14.py::test_c3231_reduce_por_totem_minimo_uno"
    ],
    "texto_divergente": false,
@@ -4294,7 +4298,7 @@
    "n_tests": 2,
    "nombre": "El Horla",
    "numero": 3246,
-   "pendiente": "Completa: cuando Destierres cartas por la habilidad de un Aliado, una vez por turno puedes jugar este Aliado desde tu Mano sin pagar su coste (observador global `destierro_por_aliado`); al entrar, busca una carta en tu Castillo y Destiérrala.",
+   "pendiente": "Completa: disparador desde Mano por destierro de habilidad de Aliado; ETB busca en un Castillo. Lado público se declara A; carta privada se elige E; no sustituir Castillo si veto público posterior. Cupo Terminal A y relación Buscar/Mirar pendientes de verificación independiente.",
    "rareza": "Vasallo",
    "tests": [
     "test_lote_onyria_15.py::test_c3246_etb_busca_en_castillo_y_destierra",
@@ -4323,12 +4327,12 @@
   {
    "clausulas": 1,
    "codigo_coleccion": "ONY 149-160 V",
-   "estado": "completa",
+   "estado": "parcial",
    "falta_test": false,
    "n_tests": 1,
    "nombre": "A Través del Espejo",
    "numero": 3248,
-   "pendiente": "Completa (F3-G): al jugarlo se Destierra; 1 Aliado propio gana aditivamente (permanente) la habilidad de 1 Aliado de tu Cementerio de coste <= 2; si controlas Aliados con Exhumar o Furia, 1 Aliado en juego gana Furia o Imbloqueable permanentemente.",
+   "pendiente": "Parcial: se Destierra al declarar; concesión aditiva con donante de Cementerio y receptor capturados en A; ramas verificadas de copia, respuesta y disparadores explícitos según sus pruebas específicas, sin certificar toda caja de texto de los Aliados de coste <= 2. Otras respuestas, ETB, continuas, combinaciones y restricciones permanecen parciales/no evaluadas. La rama Furia/Imbloqueable conserva su programa. No habilita piloto acotado ni torneo.",
    "rareza": "Vasallo",
    "tests": [
     "test_sublote_onyria_f3g.py::test_c3248_variante_foil_copia_y_otorga_keyword_paritario"
@@ -4653,7 +4657,7 @@
    "n_tests": 2,
    "nombre": "Inti",
    "numero": 3267,
-   "pendiente": "Completa (F4-D, AMB-461): Única e Indestructible impresas; si controlas 3 o más Tótem no puede ser Anulado; al entrar en juego Baraja los Tótem oponentes y los demás Aliados en juego; una vez por turno concede permiso temporal para activar una habilidad activada de un Tótem en juego (propio o rival) o en tu Cementerio.",
+   "pendiente": "Completa (F4-D, AMB-461): Única e Indesterrable impresas; si controlas 3 o más Tótem no puede ser Anulado; al entrar en juego Baraja los Tótem oponentes y los demás Aliados en juego; una vez por turno concede permiso temporal para activar una habilidad activada de un Tótem en juego (propio o rival) o en tu Cementerio.",
    "rareza": "Inmortal",
    "tests": [
     "test_sublote_onyria_f4d.py::test_c3267_activada_totem_en_juego_rival_y_cementerio_propio",
@@ -4670,7 +4674,7 @@
    "n_tests": 3,
    "nombre": "Abramelin",
    "numero": 3268,
-   "pendiente": "Completa: Única e Indestructible impresas; una vez por turno, descarta una carta de tu Mano para Anular un Talismán oponente; los Aliados oponentes tienen Fuerza 1 (continua `fuerza_fijar`) y no pueden recibir modificadores de Fuerza (restricción `modificar_fuerza`).",
+   "pendiente": "Completa: Única e Indesterrable impresas; una vez por turno, descarta una carta de tu Mano para Anular un Talismán oponente; los Aliados oponentes tienen Fuerza 1 (continua `fuerza_fijar`) y no pueden recibir modificadores de Fuerza (restricción `modificar_fuerza`).",
    "rareza": "Inmortal",
    "tests": [
     "test_lote_onyria_18.py::test_c3268_aliados_oponentes_fuerza_1_sin_modificadores",
@@ -4770,12 +4774,13 @@
    "codigo_coleccion": "INM-065",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Dís Pater",
    "numero": 3274,
    "pendiente": "Completa: en tu Vigilia, una vez por turno, si hay tres o mas cartas en tu Destierro, Barajas un Aliado oponente en juego; cuando sea Destruido, si hay seis o mas cartas en tu Destierro, Barajas y/o Destierras hasta cuatro cartas de los Cementerios.",
    "rareza": "Inmortal",
    "tests": [
+    "test_lote_onyria_21.py::test_c3274_desterrado_si_seis_no_dispara",
     "test_lote_onyria_21.py::test_c3274_salida_si_seis_desterrados_purifica",
     "test_lote_onyria_21.py::test_c3274_vigilia_baraja_aliado_oponente_con_tres_desterrados"
    ],
@@ -5015,7 +5020,7 @@
    "n_tests": 2,
    "nombre": "Ama-no-Saka-hoko",
    "numero": 3288,
-   "pendiente": "Completa: el portador gana 1 de Fuerza e Indestructible; en tu Fase Final puedes Robar una carta.",
+   "pendiente": "Completa: el portador gana 1 de Fuerza e Indesterrable; en tu Fase Final puedes Robar una carta.",
    "rareza": "Inmortal",
    "tests": [
     "test_lote_onyria_05.py::test_c3288_fase_final_roba_una",
@@ -5428,7 +5433,7 @@
    "n_tests": 2,
    "nombre": "Cruzar el Bosque",
    "numero": 3313,
-   "pendiente": "Completa (F3-D, D2): Cuando lo juegues desde tu mano, Destiérralo; puedes jugar esta carta desde tu Destierro y cuando lo hagas, Barájala en tu Castillo (aplica en Paso E incluso si es Anulado); sube una carta oponente de coste 2 o menos a la mano o Destruye hasta dos cartas de coste 1 o menos, y Roba dos cartas.",
+   "pendiente": "Completa (F3-D, D2): Cuando lo juegues desde tu mano, Destiérralo; puedes jugar esta carta desde tu Destierro y cuando lo hagas, Barájala en tu Castillo (condición al declarar, antes de D, incluso si es Anulado); sube una carta oponente de coste 2 o menos a la mano o Destruye hasta dos cartas de coste 1 o menos, y Roba dos cartas.",
    "rareza": "Promocional",
    "tests": [
     "test_sublote_onyria_f3d.py::test_c3313_d2_anulado_desde_mano_y_desde_destierro",
@@ -5726,15 +5731,16 @@
    "codigo_coleccion": "ONY 195",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "E.A. Poe",
    "numero": 3330,
-   "pendiente": "Completa: al jugarlo puedes pagar cualquier cantidad de Oros (`pagar_hasta` sin tope); Destierra del tope del Castillo oponente tantas cartas como Oros hayas pagado más dos, y por cada Talismán o Tótem Desterrado de esta forma Roba una carta.",
+   "pendiente": "Completa nominal #3330: el motor fija N Oros voluntarios en A, cobra N en B2, coste B1 intacto. En E Destierra N+2 y roba por Talismán o Tótem realmente desterrado. El programa base con n=2 representa exclusivamente la alternativa N=0; la resolución dinámica congela N elegido. Peajes de terceros no cuentan en N (interpretación local).",
    "rareza": "Promocional",
    "tests": [
     "test_lote_onyria_19.py::test_c3330_paga_cero_y_destierra_dos",
     "test_lote_onyria_19.py::test_c3330_paga_todos_los_oros",
-    "test_lote_onyria_19.py::test_c3330_paga_uno_destierra_tres_y_roba_por_talisman_o_totem"
+    "test_lote_onyria_19.py::test_c3330_paga_uno_destierra_tres_y_roba_por_talisman_o_totem",
+    "test_lote_onyria_19.py::test_c3330_pago4_anulable_por_coste_b1_y_no_reembolsado"
    ],
    "texto_divergente": false,
    "tipo": "Talismán"
@@ -5814,7 +5820,7 @@
    "n_tests": 1,
    "nombre": "El Rey y el Verdugo",
    "numero": 3335,
-   "pendiente": "Completa (F4-C): Imbloqueable impresa; reduce su coste en 1 Oro por cada Arma que muestres de tu mano, Cementerio o que controles, hasta un mínimo de 0 (`reduccion_por_mostrar` con `minimo: 0`, `zonas: [mano, cementerio]`, `contar_en_juego: true`); al entrar en juego, Baraja todas las Armas de tu Destierro y Roba 1 carta.",
+   "pendiente": "Completa (F4-C): Imbloqueable impresa; reduce su coste en 1 Oro por cada Arma que muestres de tu mano, Cementerio o que controles, hasta un mínimo de 0 (`reduccion_por_mostrar` con `minimo: 0`, `zonas: [mano, cementerio]`, `contar_en_juego: true`); al entrar en juego, Baraja todas las Armas de tu Destierro y Roba 1 carta. FAQ Onyria: no se suman Armas de distintas zonas; elegir una zona o controlar Armas.",
    "rareza": "Promocional",
    "tests": [
     "test_sublote_onyria_f4c.py::test_c3335_imbloqueable_reduccion_mostrar_minimo_0_y_etb_baraja_armas_destierro"
@@ -5846,14 +5852,17 @@
    "codigo_coleccion": "MA 05",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 5,
    "nombre": "Líder del Comité",
    "numero": 3337,
-   "pendiente": "Completa (F4-D): al entrar en juego Roba 1 carta; en tu Vigilia una vez por turno puedes Descartar 1 carta para mirar la mano oponente y nombrar una carta, cuyas copias pierden su habilidad (silencio persistente) y tu oponente no puede jugarlas el próximo turno.",
+   "pendiente": "Completa (F4-D): al entrar en juego Roba 1 carta; en tu Vigilia una vez por turno puedes Descartar 1 carta para mirar la mano oponente y nombrar una carta, cuyas copias pierden su habilidad solo durante el próximo turno y tu oponente no puede jugarlas entonces. El silencio aplica en Agrupación A antes de agrupar (FAQ 01-05-2026). Si Mirar se impide, se puede nombrar del catálogo sin conocer la mano (lectura local: no dice de ahí).",
    "rareza": "Promocional",
    "tests": [
     "test_sublote_onyria_f4d.py::test_c3337_etb_roba_una",
-    "test_sublote_onyria_f4d.py::test_c3337_vigilia_descarta_mira_nombra_silencio_persistente_y_expira"
+    "test_sublote_onyria_f4d.py::test_c3337_vigilia_descarta_mira_nombra_silencio_persistente_y_expira",
+    "test_terminal_lider.py::test_c3337_solo_turno_siguiente_en_ambos_lados",
+    "test_terminal_lider.py::test_c3337_terminal_en_reserva_protege_carta_no_regla_del_jugador",
+    "test_terminal_lider.py::test_c3337_terminal_nombrada_agrupa_sin_recuperar_habilidad"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -6021,7 +6030,7 @@
    "n_tests": 2,
    "nombre": "Flechero",
    "numero": 3347,
-   "pendiente": "Completa: el oponente muestra su Mano; eliges entre que el siguiente Talismán que juegue este turno se resuelva sin efecto (`bonificar_proximo_talisman` con `sin_efecto`) o nombrar una carta de su Mano que no podrá jugar en su próximo turno y generar un Oro.",
+   "pendiente": "Completa condición A (FAQ Imperio): mostrar Mano rival antes de elegir modo; Mano ya pública cumple. Modos existentes en E sin volver a mostrar. Nombrar: interfaz mínima local sobre nombres públicos capturados en A, alcance de catálogo no certificado.",
    "rareza": "Promocional",
    "tests": [
     "test_lote_onyria_19.py::test_c3347_nombra_carta_y_genera_oro",
@@ -6192,7 +6201,7 @@
    "n_tests": 4,
    "nombre": "León Indiferente",
    "numero": 3357,
-   "pendiente": "Completa: si controlas Aliados cuesta un Oro adicional; si pagaste al menos un Oro por jugarlo Roba dos cartas (`pago_coste_min`); convierte dos cartas del tope de un Castillo en Aliados de Fuerza 2 sin habilidad bajo tu control y les impone `no_sale` y `no_cambia_control` hasta tu próximo turno.",
+   "pendiente": "Completa: si controlas Aliados cuesta un Oro adicional; si pagaste al menos un Oro por jugarlo Roba dos cartas (`pago_coste_min`); convierte dos cartas del tope de un Castillo en Aliados de Fuerza 2 sin habilidad bajo tu control y les impone `no_sale` y `no_cambia_control` hasta tu próximo turno. Auditoría Onyria: robo condicional se resuelve primero, antes de convertir el tope elegido.",
    "rareza": "Promocional",
    "tests": [
     "test_lote_onyria_13.py::test_c3357_convierte_dos_cartas_del_tope_en_aliados_f2",
@@ -6282,12 +6291,16 @@
    "codigo_coleccion": "MDQ 12",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 7,
    "nombre": "Sancho Panza",
    "numero": 3362,
    "pendiente": "Completa (F3): Furia; ETB opcional juega 1 Aliado o Arma de coste 1 desde Mano o Cementerio sin pagar su coste; al salir del juego Roba 2; continua `controla_bloqueo_oponente` hace que su controlador decida el Bloqueo oponente al atacar.",
    "rareza": "Promocional",
    "tests": [
+    "test_sancho_bloqueo.py::test_c3362_preserva_elias_y_no_permite_bloquear_con_sus_aliados",
+    "test_sancho_bloqueo.py::test_c3362_puede_pasar_con_o_sin_defensor_disponible",
+    "test_sancho_bloqueo.py::test_c3362_sin_continua_defensor_vuelve_a_decidir",
+    "test_sancho_bloqueo.py::test_c3362_transfiere_decision_sin_cambiar_los_bloqueadores",
     "test_sublote_onyria_f3f.py::test_c3362_controla_bloqueo_oponente_al_atacar",
     "test_sublote_onyria_f3f.py::test_c3362_furia_y_etb_juega_coste_1_desde_mano_o_cementerio_sin_coste",
     "test_sublote_onyria_f3f.py::test_c3362_salida_roba_dos_cartas"
@@ -6650,12 +6663,13 @@
    "codigo_coleccion": "NACIONAL IMPERIO",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 1,
+   "n_tests": 2,
    "nombre": "Dragón Dorado",
    "numero": 3383,
    "pendiente": "Implementada en lote 01 (reimpresion exacta de libertadores #2246).",
    "rareza": "Promocional",
    "tests": [
+    "test_lote_onyria_01.py::test_c3383_anula_antes_de_barajar_coste_real_ambos_asientos",
     "test_lote_onyria_01.py::test_c3383_unica_destierro_y_baraja_tantas_como_coste"
    ],
    "texto_divergente": false,
@@ -6667,7 +6681,7 @@
    "estado": "completa",
    "falta_test": false,
    "n_tests": 2,
-   "nombre": "Ciempiés SP",
+   "nombre": "Cienpiés SP",
    "numero": 3384,
    "pendiente": "Completa: Unica impresa; Talisman de respuesta que Anula una carta de coste 3 o menos.",
    "rareza": "Promocional",
@@ -6686,7 +6700,7 @@
    "n_tests": 5,
    "nombre": "Red de Plata",
    "numero": 3385,
-   "pendiente": "Completa: al jugarlo se Destierra; modo Anular una jugada de Aliado (si su coste era 2 o menos, `anular` con destino destierro; si no, va al Cementerio); modo Cancelar la habilidad de un Aliado y, si tenía coste 2 o menos, Destierra esa carta (`cancelar.desterrar_si_coste_hasta`); activada desde el Cementerio que hace perder su habilidad a un Aliado por el turno.",
+   "pendiente": "Completa: al jugarlo se Destierra; modo Anular una jugada de Aliado (si su coste era 2 o menos, `anular` con destino destierro; si no, va al Cementerio); modo Cancelar la habilidad de un Aliado y, si tenía coste 2 o menos, Destierra esa carta (`cancelar.desterrar_si_coste_hasta`); activada desde el Cementerio que hace perder su habilidad a un Aliado por el turno. FAQ: tras prevención de cancelar, la parte independiente de desterrar sigue sobre la copia vigente.",
    "rareza": "Promocional",
    "tests": [
     "test_lote_onyria_13.py::test_c3385_anula_aliado_barato_y_lo_destierra",
@@ -6706,13 +6720,13 @@
  "resumen": {
   "catalogo_faltante": 0,
   "catalogo_sobrante": 0,
-  "clausulas": 757,
-  "completas": 384,
+  "clausulas": 758,
+  "completas": 382,
   "completas_sin_tests": 0,
-  "parciales": 0,
+  "parciales": 2,
   "pendientes": 0,
   "sin_habilidad": 0,
-  "tests": 938,
+  "tests": 952,
   "textos_divergentes": 0,
   "total": 384
  },

@@ -47,16 +47,14 @@ def jugar_monjas(g):
 class MonjasDeBudapest1116(PlantillaDracula):
     def test_c1116_entrada_del_catalogo(self):
         e = self.assert_entrada(1116, completo_carta=True)
-        buscar = e["programa"][0]["pasos"][0]
-        self.assertEqual(buscar["v"], "buscar")
-        self.assertEqual(buscar["params"]["n"], 2)
-        self.assertEqual(buscar["params"]["origen"], "cementerio_propio")
-        self.assertEqual(buscar["params"]["destino"], "jugar")
-        self.assertEqual(buscar["params"]["filtro"], "totem")
-        self.assertEqual(buscar["params"]["suma_coste_max"], 3)
-        self.assertTrue(buscar["params"]["hasta"])
-        self.assertTrue(buscar["params"]["autorizar_jugar_desde_origen"])
-        self.assertTrue(buscar["params"]["sin_pagar_coste_impreso"])
+        etb = e["programa"][0]
+        (ranura,) = etb["objetivos_declaracion"]
+        self.assertEqual((ranura["zonas"],ranura["de"],ranura["filtro"]),
+                         (["cementerio"], "propio", "totem_coste_3_o_menos"))
+        self.assertEqual((ranura["n"],ranura["minimo"],ranura["suma_coste_max"]),(2,0,3))
+        self.assertEqual(ranura["jugable"],{"sin_coste":True})
+        self.assertEqual(etb["pasos"],[{"v":"jugar","params":{"carta":{"ref":ranura["clave"]},
+                                                                   "sin_coste":True}}])
 
     def test_c1116_juega_dos_totems_suma_tres_sin_coste(self):
         g = partida_dracula(111601)
@@ -116,21 +114,30 @@ class MonjasDeBudapest1116(PlantillaDracula):
 
         acc = [x for x in activaciones_dracula(g, monjas, P0)
                if x.objetivo == 0 or x.objetivo is None]
+        g.modo_ventana_respuesta = "siempre"
         g.aplicar(acc[0])
-        # Repartir: una barajada propia y una desterrada rival.
-        for _ in range(10):
-            if not g.elecciones:
-                break
+        # A: una barajada propia y una desterrada rival, mismas elecciones.
+        for clave, quiero in (("monjas1116_barajar", (propios[0].uid,)),
+                               ("monjas1116_desterrar", (rivales[0].uid,))):
+            self.assertTrue(g.elecciones)
             e = g.elecciones[0]
-            if not e.clave.startswith("repartir"):
-                break
-            verbo = e.clave.rsplit(":", 1)[-1]
-            quiero = ((propios[0].uid,) if verbo == "barajar"
-                      else (rivales[0].uid,))
+            self.assertIn(clave, e.clave)
+            self.assertEqual(e.tipo.value, "cartas")
+            self.assertIn(quiero[0], e.candidatos)
             g.aplicar(Action.elegir_cartas(quiero))
             if (g.elecciones and g.elecciones[0].clave == e.clave
                     and tuple(g.elecciones[0].eleccion_uids) == quiero):
                 g.aplicar(Action.elegir_cartas(quiero))
+        self.assertTrue(g.elecciones)
+        self.assertEqual(g.elecciones[0].tipo.value,"respuesta")
+        m = g._marco_por_id(g.elecciones[0].marco)
+        self.assertEqual(m.fuente, monjas.uid)
+        self.assertEqual({(x["ref"],x["uid"]) for x in m.objetivos},
+                         {("monjas1116_barajar",propios[0].uid),
+                          ("monjas1116_desterrar",rivales[0].uid)})
+        self.assertIs(propios[0].zona, Zone.CEMENTERIO)
+        self.assertIs(rivales[0].zona, Zone.CEMENTERIO)
+        responder_dracula(g)
         self.assertIs(propios[0].zona, Zone.CASTILLO)
         self.assertIs(rivales[0].zona, Zone.DESTIERRO)
 

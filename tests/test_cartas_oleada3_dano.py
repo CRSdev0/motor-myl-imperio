@@ -20,7 +20,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from plantilla_cartas import (  # noqa: E402
-    CardType, PlantillaCartas, Zone, colocar, eventos, jugar_desde_mano,
+    Action, CardType, PlantillaCartas, Zone, colocar, eventos, jugar_desde_mano,
     partida, relleno,
 )
 from test_cartas_oleada3_fuerza import activar, responder  # noqa: E402
@@ -209,6 +209,97 @@ class C158Cush(PlantillaCartas):
         self.assertEqual(len(e["activadas"]), 1)
         self.assertEqual(e["programa"][0]["evento"], "entrada")
         self.assertEqual(e["programa"][0]["desde_zonas"], ["cementerio"])
+
+
+    CLAVE_SUBIR = "entrada:cush_sube_desde_cementerio"
+
+    def _escenario_entrada_cush(self, seed):
+        g = partida(seed)
+        g.primer_turno = False
+        g.state.turno = 2
+        for jugador in (P0, P1):
+            relleno(g, jugador, Zone.CASTILLO, 12)
+        return g
+
+    def _jugar_aliado_cush(self, g, carta):
+        jugador = carta.owner
+        g.state.turno_de = g.state.activo = jugador
+        g.state.inactivo = 1 - jugador
+        for _ in range(g.coste_efectivo(carta)):
+            colocar(g, jugador, 223, Zone.RESERVA_ORO)  # Oro impreso, no centinela.
+        a = Action.jugar(carta.uid)
+        self.assertIn(a, g.acciones_legales())
+        g.aplicar(a)
+
+    def _cush_declarar_subida(self, g, aceptar=True):
+        self.assertEqual(len(g.elecciones), 1)
+        e = g.elecciones[0]
+        self.assertEqual(e.jugador, P0)
+        self.assertEqual(e.parametro, "declaracion_disparadores")
+        self.assertEqual(len(e.candidatos), 1)
+        a = Action.elegir_cartas(tuple(e.candidatos) if aceptar else ())
+        self.assertIn(a, g.acciones_legales())
+        g.aplicar(a)
+        self.assertFalse(g.elecciones)
+
+    def _subidas_cush(self, g, cush):
+        return [
+            e for e in eventos(g, "entrada_efecto")
+            if e.datos.get("clave") == self.CLAVE_SUBIR
+            and e.datos.get("carta") == cush.uid
+        ]
+
+    def test_c158_jugar_cush_no_ofrece_subir_desde_defensa(self):
+        g = self._escenario_entrada_cush(15801)
+        cush = colocar(g, P0, 158, Zone.MANO)
+        self._jugar_aliado_cush(g, cush)
+        self.assertIs(cush.zona, Zone.LINEA_DEFENSA)
+        self.assertFalse(g.elecciones, "Cush no puede declarar su propio retorno")
+        self.assertEqual(self._subidas_cush(g, cush), [])
+        pagos = [e for e in eventos(g, "coste_pagado")
+                 if e.datos.get("carta") == cush.uid]
+        self.assertEqual([e.datos.get("coste") for e in pagos], [1])
+
+    def test_c158_fuera_del_cementerio_no_observa_otra_entrada(self):
+        for i, zona in enumerate((Zone.LINEA_DEFENSA, Zone.MANO, Zone.DESTIERRO)):
+            with self.subTest(zona=zona):
+                g = self._escenario_entrada_cush(15802 + i)
+                cush = colocar(g, P0, 158, zona)
+                aliado = colocar(g, P0, 266, Zone.MANO)  # Jinete de la Peste, sin disparada de entrada.
+                self._jugar_aliado_cush(g, aliado)
+                self.assertIs(cush.zona, zona)
+                self.assertFalse(g.elecciones)
+                self.assertEqual(self._subidas_cush(g, cush), [])
+
+    def test_c158_desde_cementerio_puede_subir_al_entrar_otro_aliado(self):
+        for jugador in (P0, P1):
+            with self.subTest(jugador=jugador):
+                g = self._escenario_entrada_cush(15805 + jugador)
+                cush = colocar(g, P0, 158, Zone.CEMENTERIO)
+                aliado = colocar(g, jugador, 266, Zone.MANO)
+                self._jugar_aliado_cush(g, aliado)
+                self._cush_declarar_subida(g)
+                self.assertIs(cush.zona, Zone.MANO)
+                self.assertIs(aliado.zona, Zone.LINEA_DEFENSA)
+                usadas = self._subidas_cush(g, cush)
+                self.assertEqual(len(usadas), 1)
+                self.assertEqual(tuple(usadas[0].datos["evento_entrada"]["uids"]),
+                                 (aliado.uid,))
+
+    def test_c158_declinar_no_gasta_y_no_sube_de_nuevo_desde_mano(self):
+        g = self._escenario_entrada_cush(15807)
+        cush = colocar(g, P0, 158, Zone.CEMENTERIO)
+        self._jugar_aliado_cush(g, colocar(g, P0, 266, Zone.MANO))
+        self._cush_declarar_subida(g, aceptar=False)
+        self.assertIs(cush.zona, Zone.CEMENTERIO)
+        self.assertEqual(self._subidas_cush(g, cush), [])
+        self._jugar_aliado_cush(g, colocar(g, P0, 266, Zone.MANO))
+        self._cush_declarar_subida(g)
+        self.assertIs(cush.zona, Zone.MANO)
+        self._jugar_aliado_cush(g, colocar(g, P0, 266, Zone.MANO))
+        self.assertFalse(g.elecciones)
+        self.assertEqual(len(self._subidas_cush(g, cush)), 1)
+
 
     def test_c158_un_aliado_gana_imbloqueable(self):
         g = partida(97)

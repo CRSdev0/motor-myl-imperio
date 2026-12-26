@@ -22,7 +22,7 @@ Referencia aportada: [DAR agosto 2024 en Scribd](https://es.scribd.com/document/
 
 **Criterio provisional final adoptado por el usuario el 2026-10-04 tras rectificación del Especialista C; no confirmación oficial específica.** La respuesta inicial transcrita arriba fue sustituida: P entra en Defensa y W permanece en Mano si el efecto admite resolución parcial, incluso si el programa designa `portador=P.uid`. La designación no crea legalidad ni convierte la falta inicial de Portador en pérdida posterior. Véase [rectificación adoptada](rectificacion_especialista_C_adoptada.md). La regresión encontró que el motor aplicaba una interpretación sustituida en las variantes con Portador explícito; la corrección y la evidencia ejecutada se registran en [la matriz de corrección de etapa 5](matriz_correccion_etapa5.md).
 
-Se archivó sin modificaciones el [Markdown mencionado por el usuario](informe_aportado_especialista_C.md), desde `C:/Users/Zek/Downloads/myl_dos_armas_un_portador.md`. No se revisó su contenido en esta actualización ni se certifica que corresponda exactamente a esta nueva respuesta; la transcripción anterior es el respaldo directo del mensaje recibido.
+Se archivó sin modificaciones el [Markdown mencionado por el usuario](informe_aportado_especialista_C.md), desde `RUTA_LOCAL/Downloads/myl_dos_armas_un_portador.md`. No se revisó su contenido en esta actualización ni se certifica que corresponda exactamente a esta nueva respuesta; la transcripción anterior es el respaldo directo del mensaje recibido.
 
 ## Interpretación histórica sustituida — resuelta por rectificación
 

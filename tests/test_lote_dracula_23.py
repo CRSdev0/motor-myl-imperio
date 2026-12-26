@@ -46,14 +46,18 @@ class NoviasDeDracula1071(PlantillaDracula):
         self.assertEqual([p["evento"] for p in e["programa"]],
                          ["etb", "ataque", "etb"])
         for programa in e["programa"][:2]:
-            opciones = programa["pasos"][0]["opciones"]
-            self.assertEqual([o["clave"] for o in opciones],
-                             ["propio", "rival"])
-            for opcion in opciones:
-                paso = opcion["pasos"][0]
+            opciones = programa["modos_declaracion"]
+            self.assertEqual([o["id"] for o in opciones], ["propio", "rival"])
+            for modo in opciones:
+                self.assertEqual(len(modo["pasos"]), 1)
+                paso = modo["pasos"][0]
                 self.assertEqual(paso["v"], "desterrar")
-                self.assertEqual(paso["params"]["zonas"],
-                                 ["fondo_castillo"])
+                self.assertEqual(paso["params"]["zonas"], ["fondo_castillo"])
+                self.assertEqual(paso["params"]["n"], 1)
+                self.assertEqual(paso["params"]["a"],
+                                 "rival" if modo["id"] == "rival" else "controlador")
+                self.assertEqual(paso["params"].get("afecta_jugador", False),
+                                 modo["id"] == "rival")
         buscar = e["programa"][2]["pasos"][1]
         self.assertEqual(buscar["v"], "buscar")
         self.assertEqual(buscar["params"]["origen"], "castillo_propio")

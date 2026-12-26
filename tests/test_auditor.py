@@ -502,6 +502,48 @@ chk("R24: un Talisman jugado desde la Mano no esta sujeto a R24",
             tipo_carta=CardType.TALISMAN.value, objetivo=None, coste=0,
             destino_final=Zone.CEMENTERIO.value)]))[0])
 
+# R19 mixto: la base y las reducciones deben venir del mismo catálogo.
+_ONY_AUD = CardDb.load(os.path.join(RAIZ, "myl_onyria.sqlite"))
+_MIX_AUD = CardDb.combinar(_DB_AUD, _ONY_AUD)
+_JAB_AUD = next(d for d in _MIX_AUD.by_type(CardType.ALIADO)
+                if d.nombre == "Jabberwocky" and int(d.numero) == 3020)
+assert _JAB_AUD.coste_oro == 2
+
+
+def _r19_mixto(pagado, declarado, esperado=None):
+    uid = 815
+    extra = [
+        ev("jugada_declarada", 0, turno=3, tp="VIGILIA_LIBRE", carta=uid),
+        ev("coste_pagado", 0, turno=3, tp="VIGILIA_LIBRE", carta=uid,
+           coste=pagado, oros=[], virtual=pagado, motivo="jugar Jabberwocky"),
+        ev("mover", 0, turno=3, tp="VIGILIA_LIBRE", carta=uid,
+           def_id=_JAB_AUD.id, de=Zone.MANO.value, a=Zone.LINEA_DEFENSA.value,
+           razon="aliado_jugado"),
+        Event(tick=100, tipo="carta_jugada", jugador=0, datos={
+            "carta": uid, "turno": 3, "tipo_carta": "Aliado", "coste": declarado,
+        }),
+    ]
+    auditor = Auditor(db=_MIX_AUD)
+    auditor.revisar(con_violacion(extra),
+                    oro_esperado_por_tick={100: esperado} if esperado is not None else None)
+    return auditor
+
+
+_audit = _r19_mixto(1, 1)
+chk("R19 mixto no exige coste impreso si la carta tiene una reducción propia",
+    not any(h.regla == "R19" for h in _audit.hallazgos)
+    and len(_audit.costes_no_verificados) == 1)
+_audit = _r19_mixto(1, 1, esperado=1)
+chk("R19 mixto acepta B1+B2 respaldado por un oráculo independiente",
+    not any(h.regla == "R19" for h in _audit.hallazgos)
+    and not _audit.costes_no_verificados)
+chk("R19 mixto detecta subpago aun con una reducción declarada",
+    any("esperado=2" in h.detalle for h in _r19_mixto(1, 1, esperado=2).hallazgos))
+chk("R19 mixto detecta que el cobro y la jugada no coinciden",
+    any("debito=1" in h.detalle for h in _r19_mixto(1, 2).hallazgos))
+chk("R19 mixto conserva la alerta por exceso sin un B2 que lo justifique",
+    any("pagado=3" in h.detalle for h in _r19_mixto(3, 3).hallazgos))
+
 # Partidas reales que antes disparaban R01/R11 (semillas del auditor).
 sys.path.insert(0, os.path.join(RAIZ, "tools"))
 import auditar_partidas as _A  # noqa: E402

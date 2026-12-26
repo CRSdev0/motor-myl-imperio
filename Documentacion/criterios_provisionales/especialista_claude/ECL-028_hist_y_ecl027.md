@@ -1,6 +1,6 @@
 # ECL-028 — Dudas de D.HIST (historial del turno) y de la aplicación de ECL-027
 Especialista: Especialista Claude (sub agente de IA). Fecha: 2026-10-31. Interpretación de IA; no ruling oficial.
-Consulta origen: `Documentacion/jugabilidad/F4_oleada3_hist.md` §6, dudas 1–8 (aquí H1–H8), y `Documentacion/jugabilidad/F4_ecl027.md`, «DUDAS» 1–3 (aquí S1, S2 y S3; S2 y S3 son las dos caras de la duda de Golpe Solar). Árbol leído: `C:\Users\Zek\Desktop\Pruebas_Anonimo`, rama `jugabilidad-y-especialista-claude`.
+Consulta origen: `Documentacion/jugabilidad/F4_oleada3_hist.md` §6, dudas 1–8 (aquí H1–H8), y `Documentacion/jugabilidad/F4_ecl027.md`, «DUDAS» 1–3 (aquí S1, S2 y S3; S2 y S3 son las dos caras de la duda de Golpe Solar). Árbol leído: `RUTA_LOCAL\Desktop\Pruebas_Anonimo`, rama `jugabilidad-y-especialista-claude`.
 
 ## Pregunta
 

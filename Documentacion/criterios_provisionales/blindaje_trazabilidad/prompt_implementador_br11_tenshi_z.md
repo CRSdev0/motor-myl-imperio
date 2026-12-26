@@ -2,7 +2,7 @@
 
 **Documento histórico ejecutado:** el usuario autorizó implementarlo en esta continuación. Estado y evidencia actual en [BR-11](br11_mostrar_oro_pagado.md#verificación-final-de-la-implementación-q2-2026-10-06); no volver a tratar Q2 como pendiente ni repetir la implementación.
 
-Trabaja en `C:\Users\Zek\Desktop\Pruebas_Anonimo`.
+Trabaja en `RUTA_LOCAL\Desktop\Pruebas_Anonimo`.
 
 Continúa desde la última auditoría BR-11. El usuario confirma que el implementador no realizó cambios desde esa revisión. Comprueba el estado real al iniciar y conserva cambios ajenos. No estamos implementando un verbo nuevo ni cerrando el blindaje global.
 

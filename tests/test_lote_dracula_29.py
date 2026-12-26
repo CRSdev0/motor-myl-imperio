@@ -45,15 +45,16 @@ class Zmeoaica1057(PlantillaDracula):
     def test_c1057_entrada_del_catalogo(self):
         e = self.assert_entrada(1057, completo_carta=True)
         self.assertEqual(e["limites"], [{"tipo": "controlar_copias"}])
-        cond = e["programa"][0]["pasos"][0]["condicion"]
-        self.assertEqual(cond["tipo"], "carta_en_zona")
-        self.assertEqual(cond["filtro"],
-                         {"tipo": "aliado", "coste_igual": 3})
-        mostrar = e["programa"][0]["pasos"][0]["entonces"][0]
-        self.assertEqual(mostrar["v"], "mostrar")
-        self.assertEqual(mostrar["params"]["filtro"], "aliado_coste_3")
-        robar = e["programa"][0]["pasos"][0]["entonces"][1]
-        self.assertEqual(robar["params"]["n"], 2)
+        (disparo,) = e["programa"]
+        self.assertEqual(disparo["evento"], "etb")
+        self.assertEqual(disparo["clave"], "etb:zmeoaica_muestra_aliado_3_y_roba")
+        self.assertEqual(disparo["coste"], {
+            "tipo":"accion", "accion":"mostrar", "n":1,
+            "zona":"mano", "filtro":"aliado_coste_3",
+        })
+        self.assertEqual(disparo["pasos"], [
+            {"op":"pagar_coste_disparador"}, {"v":"robar","params":{"n":2}},
+        ])
         mod = e["modificadores_coste"][0]
         self.assertEqual(mod["aplica"], "jugar")
         self.assertEqual(mod["efecto"], "reducir")

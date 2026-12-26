@@ -17,7 +17,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from plantilla_dracula import (  # noqa: E402
     Action, PlantillaDracula, TP, Zone, colocar_dracula, def_de_dracula,
-    eventos_dracula, partida_dracula, relleno_dracula, responder_dracula,
+    eventos_dracula, jugar_dracula, partida_dracula, relleno_dracula,
+    responder_dracula,
 )
 
 P0, P1 = 0, 1
@@ -37,6 +38,8 @@ class _DadosFijos:
 
 def fixture(g, jugador, verbo="destruir", filtro="aliado", de="rival"):
     t = colocar_dracula(g, jugador, 1169, Zone.MANO)
+    # Doble de prueba de una salida, no el texto impreso de Trempulcahue.
+    g.habilidades[t.def_id].pop("coste_jugada", None)
     g.habilidades.setdefault(t.def_id, {
         "nombre": "fixture", "texto": ""})["resolucion_talisman"] = {
         "objetivos_declaracion": [{
@@ -68,8 +71,11 @@ def montar(seed, dados, *, rival_castillo=10, filtro="aliado",
 
 
 def ofertas(g, totem, jugador=P0):
+    if not g.elecciones or not g.elecciones[0].clave.startswith("prevencion_paso_c:"):
+        return []
     return [a for a in g.acciones_legales(jugador)
-            if a.tipo.name == "ACTIVAR_HABILIDAD" and a.uid == totem.uid]
+            if a.tipo.name == "ELEGIR_OPCION"
+            and f" #{totem.uid}: proteger " in a.eleccion]
 
 
 def jugar_fixture(g, totem, victima, t):
@@ -85,12 +91,12 @@ def jugar_fixture(g, totem, victima, t):
 
 class ChestnutHill1233(PlantillaDracula):
     def test_c1233_entrada_del_catalogo(self):
-        e = self.assert_entrada(CHESTNUT, completo_carta=True)
+        e = self.assert_entrada(CHESTNUT, completo_carta=False)
         (act,) = e["activadas"]
         self.assertEqual(act["veces_por_turno"], 2)
         self.assertEqual(act["respuesta"],
                          {"categoria": "prevenir",
-                          "evento": "salir_del_juego"})
+                          "evento": "salir_del_juego", "paso_c": True})
         (ranura,) = act["objetivos_declaracion"]
         self.assertEqual(ranura["clase"], "accion_prevenible")
         self.assertEqual(ranura["evento"], "salir_del_juego")
@@ -190,6 +196,73 @@ class ChestnutHill1233(PlantillaDracula):
             1049009, [2], filtro="totem")
         jugar_fixture(g, totem, totem, t)
         self.assertIs(totem.zona, Zone.LINEA_APOYO)
+
+    def test_c1233_dos_copias_antes_de_d_con_flecha_acida_real(self):
+        """FAQ oficial del 26-10-2026: las dos se declaran sin conocer dados."""
+        for indice, (dados, sale, n_exilio) in enumerate((
+            ([3, 4], False, 2), ([4, 3], False, 2),
+            ([2, 6], False, 0), ([3, 5], True, 4),
+        )):
+            with self.subTest(dados=dados):
+                g = partida_dracula(123300 + indice)
+                copias = [
+                    colocar_dracula(g, P0, CHESTNUT, Zone.MANO)
+                    for _ in range(2)
+                ]
+                # Rey de los Loñólicos tiene Fuerza 1; el Duque se da +1 a sí mismo.
+                victima = colocar_dracula(g, P0, 1039, Zone.LINEA_DEFENSA)
+                relleno_dracula(g, P0, Zone.CASTILLO, 4)
+                relleno_dracula(g, P1, Zone.CASTILLO, 10)
+                for totem in copias:
+                    jugar_dracula(g, totem)
+                    responder_dracula(g)
+                    self.assertIs(totem.zona, Zone.LINEA_APOYO)
+                flecha = colocar_dracula(g, P1, 1160, Zone.MANO)
+                tope = [c.uid for c in g.state.jugadores[P1].castillo]
+                g.rng._r = _DadosFijos(dados)
+                jugar_dracula(g, flecha)
+                self.assertTrue(g.elecciones[0].clave.startswith("prevencion_paso_c:"))
+                marco_flecha = g._marco_jugada(flecha.uid)
+                self.assertFalse(
+                    {a.uid for a in g.respuestas_legales(P0, marco_flecha)}
+                    & {c.uid for c in copias})
+                # Con ambas opciones, se puede escoger cuál declarar primero.
+                primera, segunda = copias[::-1] if indice % 2 else copias
+                self.assertTrue(ofertas(g, primera))
+                self.assertTrue(ofertas(g, segunda))
+                g.aplicar(ofertas(g, primera)[0])
+                self.assertEqual(g.rng._r.valores, dados)
+                self.assertFalse(ofertas(g, primera))
+                g.aplicar(ofertas(g, segunda)[0])
+                responder_dracula(g)
+                self.assertFalse(g.elecciones)
+                self.assertFalse(g.en_curso)
+                self.assertEqual(g.rng._r.valores, [])
+                self.assertEqual(
+                    [e.datos["dados"][0] for e in eventos_dracula(g, "tirar_dados")],
+                    dados)
+                self.assertIs(victima.zona,
+                              Zone.CEMENTERIO if sale else Zone.LINEA_DEFENSA)
+                self.assertEqual([c.uid for c in g.state.jugadores[P1].destierro],
+                                 tope[:n_exilio])
+                self.assertEqual([c.uid for c in g.state.jugadores[P1].mano],
+                                 [tope[n_exilio]] if sale else [])
+                self.assertEqual(len(eventos_dracula(g, "accion_prevenida")),
+                                 0 if sale else 1)
+
+    def test_c1233_declinar_todas_no_consume_dado_ni_uso(self):
+        g, primera, victima, t = montar(1049011, [4])
+        segunda = colocar_dracula(g, P0, CHESTNUT, Zone.LINEA_APOYO)
+        g.registrar_habilidades_de(segunda)
+        g.aplicar(Action.jugar(t.uid))
+        self.assertTrue(ofertas(g, primera))
+        self.assertTrue(ofertas(g, segunda))
+        g.aplicar(Action.elegir_opcion("terminar_declaraciones"))
+        responder_dracula(g)
+        self.assertIs(victima.zona, Zone.CEMENTERIO)
+        self.assertEqual(g.rng._r.valores, [4])
+        self.assertFalse(primera.habilidades_usadas)
+        self.assertFalse(segunda.habilidades_usadas)
 
     def test_c1233_la_oferta_no_lanza_el_dado(self):
         g, totem, victima, t = montar(1049010, [4])

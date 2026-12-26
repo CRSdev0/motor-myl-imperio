@@ -20,7 +20,7 @@ from plantilla_dracula import (  # noqa: E402
     PlantillaDracula, Zone, colocar_dracula, def_de_dracula, jugar_dracula,
     neutralizar_dracula, partida_dracula, relleno_dracula, responder_dracula,
 )
-from myl.engine import continuas as C  # noqa: E402
+from myl.engine import Action, continuas as C  # noqa: E402
 
 P0, P1 = 0, 1
 SEDUCCION = 1203
@@ -41,7 +41,11 @@ def jugar_modo(g, modo, seed, castillo_rival=10):
     if castillo_rival:
         relleno_dracula(g, P1, Zone.CASTILLO, castillo_rival)
     jugar_dracula(g, carta)
-    responder_dracula(g, opcion=modo)
+    if modo == "robar_y_desterrar":
+        g.aplicar(Action.elegir_opcion(modo))
+        responder_dracula(g, opcion="3")
+    else:
+        responder_dracula(g, opcion=modo)
     return g, carta
 
 
@@ -56,11 +60,13 @@ class Seduccion1203(PlantillaDracula):
                                        "oro_sin_habilidad"])
         robar = modos["robar_y_desterrar"]["programa"]
         self.assertEqual(robar[0]["op"], "registro_pasos")
-        self.assertEqual(robar[1]["params"], {"n": 3, "a": "rival"})
-        self.assertEqual(robar[3]["params"], {"n": 3, "a": "propio"})
+        self.assertEqual(robar[1]["params"], {"n": 3, "a": "rival", "hasta": True})
+        self.assertEqual(robar[3]["params"], {"n": 3, "a": "propio", "hasta": True})
         cantidad = robar[4]["params"]["n"]
         self.assertEqual(cantidad["tipo"], "resultado_paso")
         self.assertEqual(cantidad["multiplicador"], 2)
+        self.assertEqual(cantidad["dueno"], "rival")
+        self.assertEqual(cantidad["razon"], "robar")
         oro = modos["oro_sin_habilidad"]["programa"]
         self.assertEqual(oro[0]["params"]["desde"], "mano")
         self.assertEqual(oro[2]["params"]["desde"], "mano_rival")

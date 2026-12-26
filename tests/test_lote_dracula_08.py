@@ -169,6 +169,29 @@ class PatrullaNocturna1110(PlantillaDracula):
                           elegir=[arma.uid])
         self.assertIs(arma.zona, Zone.MANO)
 
+    def test_c1110_ataque_busca_en_cementerio_con_nueva_copia(self):
+        from myl.engine.timing import TP
+        from myl.engine import Action
+        for misma_vuelta in (False, True):
+            with self.subTest(misma_vuelta=misma_vuelta):
+                g = partida_dracula(111003)
+                arma = poner(g, P0, ARMA, Zone.CEMENTERIO)
+                segunda = poner(g, P0, ARMA, Zone.CEMENTERIO)
+                c = colocar_dracula(g, P0, 1110, Zone.MANO)
+                jugar_dracula(g, c)
+                responder_dracula(g, opcion="cementerio_propio",
+                                  elegir=[arma.uid])
+                self.assertIs(arma.zona, Zone.MANO)
+                if not misma_vuelta:
+                    g.state.turno += 2
+                g.state.tp = TP.DECLARAR_ATAQUE
+                version = g.state.identidad_copia(c)
+                g.aplicar(Action.atacar([c.uid]))
+                self.assertNotEqual(g.state.identidad_copia(c), version)
+                responder_dracula(g, opcion="cementerio_propio",
+                                  elegir=[segunda.uid])
+                self.assertIs(segunda.zona, Zone.MANO)
+
     def test_c1110_aliados_portan_arma_adicional_y_ganan_1(self):
         g = partida_dracula(111002)
         c = colocar_dracula(g, P0, 1110, Zone.LINEA_DEFENSA)

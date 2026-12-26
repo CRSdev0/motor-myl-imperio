@@ -8,7 +8,7 @@
 - *DAR General* (Abril 2026): Secciones 1 (Elementos), 3 (Tipos de Carta), 8 (Glosario).  
 - *DAR Furia Extendido* (Enero 2023): Sección 4.9 (*Concordancias de nombre*), Sección 5.1.  
 - *Fe de Erratas Oficial* (Mayo 2026): Rulings sobre cartas de arquetipo (ej. *Colaborador Titán*).  
-- *Corpus de 302 cartas físicas transcritas* (`C:\Users\Zek\Desktop\Escritura\datos\verificacion\texto\`).  
+- *Corpus de 302 cartas físicas transcritas* (`RUTA_LOCAL\Desktop\Escritura\datos\verificacion\texto\`).  
 
 ---
 
@@ -117,7 +117,7 @@ Cualquier combinación de 3 cartas del mismo trío satisface automáticamente *T
 
 ### D21.1 — BLOQUEANTE
 **Veredicto:** **CONFIRMADO AL 100%. Ninguna carta de las 302 contiene la frase "Se considera X en todas las Zonas".** Dicha cláusula fue una invención o ruido de la API pública raspada. D10.2 del Dictamen 02 queda formalmente **REVOCADO Y SUSTITUIDO**.  
-**Cita DAR:** `docs/dar/secciones/01_elementos.md`:23-25. Cotejo exhaustivo contra las 302 transcripciones directas de cartas físicas en `C:\Users\Zek\Desktop\Escritura\datos\verificacion\texto\`. Las cartas #073 (*Dagon*), #083 (*Canaán*), #158 (*Cush*) y #133 (*Azazel*) poseen exclusivamente las razas impresas bajo su coste/fuerza (Dragón, Guerrero, Guerrero y Sombra, respectivamente).  
+**Cita DAR:** `docs/dar/secciones/01_elementos.md`:23-25. Cotejo exhaustivo contra las 302 transcripciones directas de cartas físicas en `RUTA_LOCAL\Desktop\Escritura\datos\verificacion\texto\`. Las cartas #073 (*Dagon*), #083 (*Canaán*), #158 (*Cush*) y #133 (*Azazel*) poseen exclusivamente las razas impresas bajo su coste/fuerza (Dragón, Guerrero, Guerrero y Sombra, respectivamente).  
 **Consecuencia para el motor:** Suprimir del motor el concepto de "raza adquirida fuera de juego" y cualquier filtro que busque texto relativo a "Se considera X en todas las Zonas". Dagon no es de Raza Azi; Dagon es de Raza Dragón y busca cartas por coincidencia léxica de nombre.  
 **Caso de prueba:** En la inicialización de cartas, verificar que `#073 Dagon` tiene `razas == [Raza.DRAGON]`. No debe existir ninguna bandera ni atributo de `Raza.AZI`.
 

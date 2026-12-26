@@ -32,6 +32,11 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import date
 
+if __package__:
+    from ._qa_checkpoint import Checkpoint, CheckpointError
+else:
+    from _qa_checkpoint import Checkpoint, CheckpointError
+
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SUITES = [
     ("unidad", "test_unidad.py", 60),
@@ -47,6 +52,30 @@ SUITES = [
     ("rendimiento_cache", "test_rendimiento_cache.py", 120),
     ("cache_catalogo_db", "test_cache_catalogo_db.py", 120),
     ("runner_suites", "test_runner_suites.py", 120),
+    ("qa_checkpoint", "test_qa_checkpoint.py", 90),
+    ("arranque_catalogos_edicion", "test_arranque_catalogos_edicion.py", 90),
+    ("veredictos_cli", "test_veredictos_cli.py", 150),
+    ("importacion_segura", "test_importacion_segura.py", 120),
+    ("botar_simultaneo", "test_botar_simultaneo.py", 90),
+    ("ediciones_mixtas", "test_ediciones_mixtas.py", 90),
+    ("cruce_titanes_dracula", "test_cruce_titanes_dracula.py", 120),
+    ("auditoria_dracula_f01", "test_auditoria_dracula_f01.py", 120),
+    ("auditoria_dracula_f03_f04", "test_auditoria_dracula_f03_f04.py", 120),
+    ("auditoria_dracula_f05", "test_auditoria_dracula_f05.py", 120),
+    ("torneo_competitivo", "test_torneo_competitivo.py", 90),
+    ("piloto_torneo_mixto", "test_piloto_torneo_mixto.py", 180),
+    ("auditoria_731407", "test_auditoria_731407.py", 120),
+    ("auditoria_943117", "test_recopia_943117.py", 90),
+    ("sancho_bloqueo", "test_sancho_bloqueo.py", 90),
+    ("fision_chestnut_diferida", "test_fision_chestnut_diferida.py", 90),
+    ("estaca_chilpilla", "test_estaca_chilpilla.py", 120),
+    ("contrato_opciones_paso_c", "test_contrato_opciones_paso_c.py", 120),
+    ("importar_titanes", "test_importar_titanes.py", 90),
+    ("competitiva_reglas", "test_competitiva_reglas.py", 80),
+    ("competitiva_interfaz", "test_competitiva_interfaz.py", 80),
+    ("titanes_pulso_mixto", "test_titanes_pulso_mixto.py", 80),
+    ("titanes_reimpresiones", "test_titanes_reimpresiones.py", 80),
+    ("titanes_destruccion_urbana", "test_titanes_destruccion_urbana.py", 80),
     ("paso_c_fase_final", "test_paso_c_fase_final.py", 120),
     ("paso_b_fase_final", "test_paso_b_fase_final.py", 120),
     ("cartas_F3_silenciar", "test_cartas_F3_silenciar.py", 120),
@@ -102,6 +131,7 @@ SUITES = [
     ("jugar_sin_coste", "test_jugar_sin_coste.py", 120),
     ("mar_de_azufre", "test_mar_de_azufre.py", 120),
     ("trono_cielo", "test_trono_cielo.py", 120),
+    ("trono_faq", "test_trono_faq.py", 120),
     ("libro_revelaciones", "test_libro_revelaciones.py", 120),
     ("jugar_verbo", "test_jugar_verbo.py", 120),
     ("cartas_F3_jugar", "test_cartas_F3_jugar.py", 120),
@@ -154,13 +184,19 @@ SUITES = [
     ("condiciones_declarativas", "test_condiciones_declarativas.py", 120),
     ("cartas_oleada1_continuas", "test_cartas_oleada1_continuas.py", 120),
     ("ventanas_turno", "test_ventanas_turno.py", 120),
+    ("batalla_opcional", "test_batalla_opcional.py", 120),
+    ("jugador_debe_atacar", "test_jugador_ataca.py", 120),
+    ("peajes_ataque", "test_peajes_ataque.py", 120),
     ("limites_actfuera", "test_limites_actfuera.py", 120),
     ("cartas_oleada1_turno", "test_cartas_oleada1_turno.py", 120),
     ("cantidades_dinamicas", "test_cantidades_dinamicas.py", 120),
     ("cartas_oleada3_cant", "test_cartas_oleada3_cant.py", 120),
     ("modificar_fuerza", "test_modificar_fuerza.py", 120),
     ("cartas_oleada3_fuerza", "test_cartas_oleada3_fuerza.py", 120),
+    ("marca_cronologica", "test_marca_cronologica.py", 90),
+    ("transformacion_recargo", "test_transformacion_recargo.py", 90),
     ("historial_turno", "test_historial_turno.py", 120),
+    ("historial_viaje", "test_historial_viaje.py", 120),
     ("cartas_oleada3_hist", "test_cartas_oleada3_hist.py", 120),
     ("disparadores_movimiento", "test_disparadores_movimiento.py", 120),
     ("cartas_oleada3_trigmov", "test_cartas_oleada3_trigmov.py", 180),
@@ -245,11 +281,15 @@ SUITES = [
     ("falso_profeta", "test_falso_profeta.py", 120),
     ("gran_diluvio", "test_gran_diluvio.py", 120),
     ("ira_de_dios", "test_ira_de_dios.py", 120),
+    ("identidad_continuidad", "test_identidad_continuidad.py", 120),
+    ("identidad_redireccion", "test_identidad_redireccion.py", 120),
+    ("ventanas_pago_oro", "test_ventanas_pago_oro.py", 120),
     ("angelus", "test_angelus.py", 120),
     ("canaan", "test_canaan.py", 120),
     ("armadura_celestial", "test_armadura_celestial.py", 120),
     ("rugido_titan", "test_rugido_titan.py", 120),
     ("matusalen", "test_matusalen.py", 120),
+    ("matusalen_chestnut", "test_matusalen_chestnut.py", 120),
     ("conocimiento_prohibido", "test_conocimiento_prohibido.py", 120),
     ("ragnarok", "test_ragnarok.py", 120),
     ("acabar_la_esperanza", "test_acabar_la_esperanza.py", 120),
@@ -283,6 +323,7 @@ SUITES = [
     ("cartas_batchN", "test_cartas_batchN.py", 120),
     ("c256_cannon_helios", "test_c256_cannon_helios.py", 120),
     ("c262_terminal_p12", "test_c262_terminal_p12.py", 120),
+    ("terminal_lider_onyria", "test_terminal_lider.py", 120),
     ("c268_jinete_hambre", "test_c268_jinete_hambre.py", 120),
     ("c274_jugando_demonio", "test_c274_jugando_demonio.py", 120),
     ("c282_guerrillero", "test_c282_guerrillero.py", 120),
@@ -390,6 +431,7 @@ SUITES = [
     ("dracula_lote_65", "test_lote_dracula_65.py", 120),
     ("dracula_lote_66", "test_lote_dracula_66.py", 120),
     ("dracula_lote_67", "test_lote_dracula_67.py", 120),
+    ("dracula_white_worm_coste_mixto", "test_white_worm_coste.py", 90),
     ("dracula_lote_68", "test_lote_dracula_68.py", 120),
     ("dracula_lote_69", "test_lote_dracula_69.py", 120),
     ("dracula_lote_70", "test_lote_dracula_70.py", 120),
@@ -403,6 +445,7 @@ SUITES = [
     ("dracula_lote_78", "test_lote_dracula_78.py", 120),
     ("dracula_lote_79", "test_lote_dracula_79.py", 120),
     ("dracula_lote_80", "test_lote_dracula_80.py", 120),
+    ("bloqueo_obligatorio", "test_bloqueo_obligatorio.py", 120),
     ("dracula_lote_81", "test_lote_dracula_81.py", 120),
     ("dracula_lote_82", "test_lote_dracula_82.py", 120),
     ("dracula_lote_83", "test_lote_dracula_83.py", 120),
@@ -499,6 +542,9 @@ SUITES = [
     ("libertadores_lote_31", "test_lote_libertadores_31.py", 120),
     ("libertadores_lote_32", "test_lote_libertadores_32.py", 120),
     ("libertadores_lote_33", "test_lote_libertadores_33.py", 120),
+    ("libertadores_destierro_declaracion", "test_destierro_declaracion_libertadores.py", 90),
+    ("libertadores_gurzil_pan", "test_gurzil_pan.py", 90),
+    ("libertadores_chakram_mano_mixta", "test_chakram_mano_mixta.py", 90),
     ("libertadores_lote_34", "test_lote_libertadores_34.py", 120),
     ("libertadores_lote_35", "test_lote_libertadores_35.py", 120),
     ("libertadores_lote_36", "test_lote_libertadores_36.py", 120),
@@ -660,6 +706,9 @@ SUITES = [
     ("bandido_127", "test_bandido_127.py", 120),
     ("continuas", "test_continuas.py", 120),
     ("frontera", "test_frontera.py", 180),
+    ("mulligan_dar", "test_mulligan_dar.py", 120),
+    ("onyria_garfio_prioridad", "test_garfio_prioridad.py", 120),
+    ("fision_nuclear", "test_fision_nuclear.py", 120),
     ("dano", "test_dano.py", 180),
     ("batalla", "test_batalla.py", 300),
     ("milestone1", "test_milestone1.py", 120),
@@ -726,9 +775,11 @@ def _limite_shard(limite: int, n: int) -> int:
 
 
 def _comando(nombre: str, archivo: str, args, shard=None,
-             ruta_json: str | None = None) -> list[str]:
+             ruta_json: str | None = None, lote_l4=None) -> list[str]:
     cmd = [sys.executable, os.path.join(RAIZ, "tests", archivo)]
     if nombre == "regresion":
+        if lote_l4 is not None:
+            cmd += ["--lote-l4", f"{lote_l4[0]}/{lote_l4[1]}"]
         if args.perfil == "lote":
             semillas = os.path.join(RAIZ, "tests", "semillas_cobertura.json")
             if os.path.exists(semillas):
@@ -758,7 +809,7 @@ def _ejecutar_tarea(tarea, args) -> dict:
     try:
         p = subprocess.run(
             _comando(nombre, archivo, args, tarea.get("shard"),
-                     tarea.get("json")),
+                     tarea.get("json"), tarea.get("lote_l4")),
             capture_output=True, text=True, encoding="utf-8",
             errors="replace", timeout=limite, env=env, check=False,
         )
@@ -1000,7 +1051,7 @@ def _imprimir_resumen(finales, pared: float) -> None:
           f"suites | suma {suma:.1f}s | pared {pared:.1f}s")
 
 
-def _main_paralelo(suites, args) -> int:
+def _main_paralelo(suites, args, checkpoint=None) -> int:
     """L4/L3 con `--jobs > 1`: regresion primero y resto en pool."""
     inicio = time.perf_counter()
     regresion = [s for s in suites if s[0] == "regresion"]
@@ -1012,12 +1063,28 @@ def _main_paralelo(suites, args) -> int:
     for nombre, archivo, limite in regresion:
         print(f"\n{'#' * 70}\n#  {nombre}  ({archivo})  [jobs={args.jobs}]\n"
               f"{'#' * 70}")
-        r = _ejecutar_tarea({
-            "tipo": "suite", "nombre": nombre, "archivo": archivo,
-            "limite": limite, "shard": None, "json": None,
-        }, args)
-        print(r["salida"])
-        singles[nombre] = r
+        tarea = {"tipo": "suite", "nombre": nombre, "archivo": archivo,
+                 "limite": limite, "shard": None, "json": None}
+        if checkpoint is None:
+            singles[nombre] = _ejecutar_tarea(tarea, args)
+            print(singles[nombre]["salida"])
+        else:
+            # 25 intervalos disjuntos, exactamente las 2500 semillas de L4.
+            # El subproceso de cada intervalo usa sus dos workers; no se solapa
+            # con otros intervalos ni con el pool de suites.
+            lotes = []
+            for k in range(25):
+                bloque = dict(tarea, lote_l4=(k, 25), limite=max(300, limite // 25 + 120))
+                r = checkpoint.recuperar(bloque)
+                previo = r is not None
+                if r is None:
+                    r = _ejecutar_tarea(bloque, args)
+                    checkpoint.registrar(bloque, r)
+                print(f"\n  [regresión {k + 1}/25{' recuperada' if previo else ''}] "
+                      f"{'OK' if r['ok'] else 'FALLA'}\n{r['salida']}", flush=True)
+                lotes.append(r)
+            singles[nombre] = {"ok": all(r["ok"] for r in lotes),
+                               "dt": sum(r["dt"] for r in lotes)}
 
     tmpdir = tempfile.mkdtemp(prefix="myl_suites_")
     try:
@@ -1025,16 +1092,25 @@ def _main_paralelo(suites, args) -> int:
         agrupadas = sum(1 for t in tareas if t["tipo"] == "grupo")
         print(f"\n{'#' * 70}\n#  {len(resto)} suites en {args.jobs} procesos "
               f"({len(tareas)} tareas, {agrupadas} grupos)\n{'#' * 70}")
-        with ProcessPoolExecutor(max_workers=max(1, args.jobs)) as ex:
-            futuros = {
-                ex.submit(
-                    _ejecutar_tarea if t["tipo"] == "suite" else _ejecutar_grupo,
-                    t, args): t
-                for t in tareas
-            }
+        def resultados(ex):
+            futuros = {}
+            for t in tareas:
+                previo = None if checkpoint is None else checkpoint.recuperar(t)
+                if previo is not None:
+                    yield previo, True
+                else:
+                    func = _ejecutar_tarea if t["tipo"] == "suite" else _ejecutar_grupo
+                    futuros[ex.submit(func, t, args)] = t
             for fut in as_completed(futuros):
-                t = futuros[fut]
                 r = fut.result()
+                if checkpoint is not None:
+                    checkpoint.registrar(futuros[fut], r)
+                yield r, False
+
+        with ProcessPoolExecutor(max_workers=max(1, args.jobs)) as ex:
+            for r, previo in resultados(ex):
+                if previo:
+                    print(f"  [checkpoint] {r['nombre']} recuperada.", flush=True)
                 if r["tipo"] == "grupo":
                     print(f"\n{'#' * 70}\n#  {r['nombre']}  "
                           f"({len(r['miembros'])} suites)\n{'#' * 70}")
@@ -1116,6 +1192,8 @@ def main(argv=None) -> int:
                         help="agrupa suites pequenas en workers persistentes")
     parser.add_argument("--sin-agrupar", dest="agrupar", action="store_false",
                         help="aisla cada suite en su propio proceso")
+    parser.add_argument("--checkpoint",
+                        help="directorio externo para continuar L4 sobre el mismo candidato")
     parser.add_argument("--actualizar-tiempos", action="store_true",
                         help="guarda la linea base de tiempos del perfil")
     parser.add_argument("--estricto-tiempos", action="store_true",
@@ -1124,15 +1202,17 @@ def main(argv=None) -> int:
     args.jobs = max(1, args.jobs)
     if args.agrupar is None:
         args.agrupar = args.perfil in ("lote", "nuevo", "libertadores", "onyria")
+    if args.checkpoint and (args.perfil != "completo" or args.suite or args.jobs < 2
+                            or args.actualizar_tiempos or args.estricto_tiempos):
+        parser.error("--checkpoint sólo admite L4 completo, jobs >= 2 y sin comparar tiempos estrictos")
 
     suites = list(SUITES)
     if args.suite:
         pedidas = set(args.suite)
+        desconocidas = pedidas - {s[0] for s in suites}
+        if desconocidas:
+            parser.error("Suites desconocidas: " + ", ".join(sorted(desconocidas)))
         suites = [s for s in suites if s[0] in pedidas]
-        if not suites:
-            print(f"No hay suites con esos nombres. Disponibles: "
-                  f"{', '.join(s[0] for s in SUITES[:20])}...")
-            return 2
     elif args.perfil == "smoke":
         suites = [s for s in suites if s[0] in SUITES_SMOKE]
     elif args.perfil == "lote":
@@ -1157,7 +1237,18 @@ def main(argv=None) -> int:
           f"fragmentar={'no' if args.sin_fragmentar else 'si'} | "
           f"agrupar={'si' if args.agrupar else 'no'}")
     if args.jobs > 1:
-        return _main_paralelo(suites, args)
+        checkpoint = None
+        if args.checkpoint:
+            try:
+                checkpoint = Checkpoint(args.checkpoint, RAIZ, {
+                    "perfil": args.perfil, "jobs": args.jobs, "agrupar": args.agrupar,
+                    "fragmentar": not args.sin_fragmentar, "suites": suites,
+                    "lotes_regresion": 25,
+                })
+            except (OSError, CheckpointError) as exc:
+                parser.error(str(exc))
+            print(f"Candidato L4: {checkpoint.candidato}", flush=True)
+        return _main_paralelo(suites, args, checkpoint)
     return _main_serie(suites, args)
 
 

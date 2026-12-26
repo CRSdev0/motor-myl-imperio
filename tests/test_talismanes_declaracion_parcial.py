@@ -46,12 +46,10 @@ def con_fragmento(cartas: dict):
 
 def cargar_con(cartas: dict):
     d = con_fragmento(cartas)
-    previo = game_mod.RUTA_PROGRAMAS
-    game_mod.RUTA_PROGRAMAS = d
     try:
-        return game_mod._cargar_programas(DB)
+        with catalogo._usar_catalogo_fixture(d):
+            return game_mod._cargar_programas(DB)
     finally:
-        game_mod.RUTA_PROGRAMAS = previo
         shutil.rmtree(d, ignore_errors=True)
 
 

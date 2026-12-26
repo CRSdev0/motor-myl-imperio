@@ -72,30 +72,43 @@ class Blajini1052(PlantillaDracula):
         self.assertTrue(flags & KW_EXHUMAR)
 
     def test_c1052_entrando_desde_cementerio_roba_dos_y_descarta(self):
-        g = partida_dracula(105201)
-        # El Castillo propio solo tiene Talismanes: las dos robadas no pasan el
-        # filtro `no_talisman` del "sube", asi que la subida toma `otro`.
-        relleno_dracula(g, P0, Zone.CASTILLO, 6, tipo=CardType.TALISMAN,
-                        excluir=(BLAJINI,))
-        con_castillo(g, P1, 6)
-        otro = poner(g, P0, ALIADO2, Zone.CEMENTERIO)
-        exhumado(g, P0, BLAJINI)
-        # Primero se ordenan los dos disparadores de entrada.
-        while g.elecciones and g.elecciones[0].tipo.value == "orden":
-            e = g.elecciones[0]
-            pend = [u for u in e.candidatos if u not in e.eleccion_uids]
-            g.aplicar(Action.elegir_orden(pend[0]))
-        # Ahora la primera eleccion es "Descarta hasta una" de las dos robadas.
-        descarte = list(g.elecciones[0].candidatos)[0]
-        responder_dracula(g, opcion="rival", elegir=[descarte, otro.uid])
-        # Roba 2 (Castillo 6 -> 4), Descarta 1 (mano 2 -> 1) y sube el Aliado
-        # del Cementerio (mano 1 -> 2).
-        self.assertEqual(len(g.state.jugadores[0].castillo), 4)
-        self.assertEqual(len(g.state.jugadores[0].mano), 2)
-        self.assertIn(descarte, [c.uid for c in g.state.jugadores[0].zona(
-            Zone.CEMENTERIO)])
-        self.assertIs(otro.zona, Zone.MANO)
-        self.assertEqual(len(g.state.jugadores[1].castillo), 3)
+        # Printed "Descarta hasta una": explicit cardinality after drawing.
+        for j in (P0, P1):
+            for cantidad in (0, 1):
+                with self.subTest(j=j, cantidad=cantidad):
+                    r=1-j
+                    g=partida_dracula(105201)
+                    relleno_dracula(g,j,Zone.CASTILLO,6,tipo=CardType.TALISMAN,
+                                     excluir=(BLAJINI,))
+                    con_castillo(g,r,6)
+                    otro=poner(g,j,ALIADO2,Zone.CEMENTERIO)
+                    exhumado(g,j,BLAJINI)
+                    while g.elecciones and g.elecciones[0].tipo.value=="orden":
+                        e=g.elecciones[0]
+                        pend=[u for u in e.candidatos if u not in e.eleccion_uids]
+                        g.aplicar(Action.elegir_orden(pend[0]))
+                    self.assertEqual(len(g.state.jugadores[j].castillo),4)
+                    self.assertEqual(len(g.state.jugadores[j].mano),2)
+                    q=g.elecciones[0]
+                    self.assertEqual((q.tipo.value,q.clave,q.parametro,q.jugador),
+                                     ("opcion","hasta","elige",j))
+                    self.assertEqual(set(q.opciones),{"0","1"})
+                    self.assertIn(Action.elegir_opcion(str(cantidad)),g.acciones_legales(j))
+                    g.aplicar(Action.elegir_opcion(str(cantidad)))
+                    if cantidad:
+                        q=g.elecciones[0]
+                        self.assertEqual(q.tipo.value,"cartas")
+                        self.assertEqual((q.minimo,q.maximo,q.jugador),(1,1,j))
+                        self.assertTrue(q.privada)
+                        descarte=q.candidatos[0]
+                        responder_dracula(g,opcion="rival",elegir=[descarte,otro.uid])
+                        self.assertIn(descarte,[c.uid for c in g.state.jugadores[j].zona(Zone.CEMENTERIO)])
+                    else:
+                        responder_dracula(g,opcion="rival",elegir=[otro.uid])
+                    self.assertEqual(len(g.state.jugadores[j].castillo),4)
+                    self.assertEqual(len(g.state.jugadores[j].mano),3-cantidad)
+                    self.assertIs(otro.zona,Zone.MANO)
+                    self.assertEqual(len(g.state.jugadores[r].castillo),3)
 
     def test_c1052_entrando_desde_mano_no_roba(self):
         g = partida_dracula(105202)

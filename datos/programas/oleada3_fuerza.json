@@ -265,7 +265,7 @@
    ],
    "completo": true,
    "completo_carta": true,
-   "pendiente": "Completa: Talisman que fija la Marca de los Justos del turno (E.MARCAJUSTOS / ECL-010: ganancias de Fuerza por efecto = min(2X, 4), cualquier otra modificacion por efecto bloqueada, continuas intactas; CP-089) y activada desde el Cementerio: un Aliado gana 1 de Fuerza por el turno."
+   "pendiente": "Completa: Talisman que fija la Marca de los Justos del turno (E.MARCAJUSTOS / ECL-010: ganancias de Fuerza por efecto = min(2X, 4), cualquier otra modificacion por efecto bloqueada, conserva las bonificaciones continuas anteriores y duplica las posteriores hasta 4 por instancia; FAQ 20-07-2026 / CP-089) y activada desde el Cementerio: un Aliado gana 1 de Fuerza por el turno."
   },
   "0087": {
    "nombre": "Abel",

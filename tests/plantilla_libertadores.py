@@ -61,10 +61,13 @@ def _clave_global(numero: int | str) -> str:
 
 def partida_libertadores(seed: int = 1) -> Game:
     """Partida determinista con la edicion Libertadores y su catalogo."""
+    # Las cartas sintéticas de algunos casos pertenecen a esta partida, no
+    # al catálogo común. CardDb.load reutiliza definiciones inmutables.
+    db = CardDb.load(RUTA_DB_LIBERTADORES)
     g = Game(
-        [construir_mazo(DB_LIBERTADORES, seed=seed, nombre="A"),
-         construir_mazo(DB_LIBERTADORES, seed=seed + 1, nombre="B")],
-        DB_LIBERTADORES,
+        [construir_mazo(db, seed=seed, nombre="A"),
+         construir_mazo(db, seed=seed + 1, nombre="B")],
+        db,
         seed=seed * 19,
         nombres=("A", "B"),
         programas_dir=DIR_PROGRAMAS_LIBERTADORES,
@@ -89,9 +92,9 @@ def partida_libertadores(seed: int = 1) -> Game:
     return g
 
 
-def def_de_libertadores(numero: int | str):
+def def_de_libertadores(numero: int | str, db: CardDb = DB_LIBERTADORES):
     clave = _clave_global(numero)
-    return next(d for d in DB_LIBERTADORES.all() if d.numero == clave)
+    return next(d for d in db.all() if d.numero == clave)
 
 
 def entrada_de_libertadores(numero: int | str) -> dict:
@@ -102,7 +105,7 @@ def colocar_libertadores(
     g: Game, jugador: int, numero: int | str, zona: Zone, *,
     controlador: int | None = None,
 ) -> CardInst:
-    d = def_de_libertadores(numero)
+    d = def_de_libertadores(numero, g.db)
     if controlador is None and zona.en_juego:
         controlador = jugador
     inst = CardInst(

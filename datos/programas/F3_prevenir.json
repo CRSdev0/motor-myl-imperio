@@ -131,6 +131,7 @@
       },
       {
        "id": "pagar_oro_y_buscar",
+       "condicion": {"tipo": "castillo_buscable"},
        "coste": {
         "tipo": "oro",
         "n": 1

@@ -1,4 +1,5 @@
 {
+  "_edicion": "dracula",
   "_nota": "Programas de carta para la Fase 6b. Cada entrada es una lista de disparadores; dentro, pasos con verbos (v) o constructores (op). El texto impreso de la carta va en 'texto' para que quien lo lea pueda verificar el programa contra el original sin abrir la base de datos. Si un programa no esta aqui, la carta NO hace su habilidad: es preferible a escribir un programa que mienta.",
   "_verbos": {
     "robar": "n=1. Roba del Castillo a la mano (ROBAR_Y_LIMITE, respeta el primer turno)",

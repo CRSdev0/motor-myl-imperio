@@ -138,13 +138,20 @@ def _oro_virtual_total(g, jugador):
 
 
 class TestF3GIntegridad(unittest.TestCase):
-    """Verifica que las 10 fichas de F3-G están marcadas completas."""
+    """Verifica fichas F3-G completas salvo las dos parciales de Espejo."""
 
     def test_fichas_f3g_completas_y_variante_paritaria(self):
         for cid in FICHAS_F3G:
             ent = entrada_de_onyria(cid)
-            self.assertTrue(ent.get("completo"), f"#{cid} completo debe ser True")
-            self.assertTrue(ent.get("completo_carta"), f"#{cid} completo_carta debe ser True")
+            if cid in (3149, 3248):
+                # Partial capability audit: do not certify every eligible donor.
+                self.assertIs(ent.get("completo"), False)
+                self.assertIs(ent.get("completo_carta"), False)
+                self.assertTrue(ent["pendiente"].startswith("Parcial:"))
+                self.assertTrue(ent["resolucion_talisman"])
+            else:
+                self.assertTrue(ent.get("completo"), f"#{cid} completo debe ser True")
+                self.assertTrue(ent.get("completo_carta"), f"#{cid} completo_carta debe ser True")
         base = entrada_de_onyria(3149)
         foil = entrada_de_onyria(3248)
         self.assertEqual(base["resolucion_talisman"], foil["resolucion_talisman"])

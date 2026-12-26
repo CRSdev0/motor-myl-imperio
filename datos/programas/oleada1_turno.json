@@ -71,13 +71,15 @@
         },
         {
          "clave": "mirar_mano_y_desterrar_talisman",
+         "condicion": {"tipo": "mano_rival_elegible", "tipo_carta": "talisman"},
          "pasos": [
           {
            "v": "mirar",
            "params": {
             "zona": "mano",
             "de": "rival",
-            "todas": true
+            "todas": true,
+            "continuar_si_mano_protegida": true
            }
           },
           {
@@ -129,13 +131,15 @@
         },
         {
          "clave": "mirar_mano_y_desterrar_talisman",
+         "condicion": {"tipo": "mano_rival_elegible", "tipo_carta": "talisman"},
          "pasos": [
           {
            "v": "mirar",
            "params": {
             "zona": "mano",
             "de": "rival",
-            "todas": true
+            "todas": true,
+            "continuar_si_mano_protegida": true
            }
           },
           {

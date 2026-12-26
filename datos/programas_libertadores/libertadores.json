@@ -19,14 +19,23 @@
             {
               "v": "poner_en_juego",
               "params": {
-                "n": 2,
-                "hasta": true,
-                "desde": "cementerio",
-                "alcance": "propio",
-                "conversion": {
-                  "sin_habilidad": true
+                "carta": {
+                  "ref": "mocha_dick_cem"
                 }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "mocha_dick_cem",
+              "clase": "carta",
+              "zonas": [
+                "cementerio"
+              ],
+              "de": "propio",
+              "filtro": "aliado",
+              "n": 2,
+              "minimo": 0
             }
           ]
         },
@@ -37,62 +46,21 @@
           "op": "elegir_entre",
           "opciones": [
             {
-              "id": "destruir",
+              "id": "destruir_rival",
+              "coste": {
+                "tipo": "accion",
+                "accion": "destruir",
+                "n": 1,
+                "filtro": "aliado",
+                "deja_referencia": true
+              },
               "programa": [
                 {
-                  "op": "registro_pasos",
-                  "accion": "abrir",
-                  "clave": "mocha_aliado"
-                },
-                {
-                  "v": "destruir",
+                  "v": "botar",
                   "params": {
-                    "n": 1,
-                    "a": "controlador",
-                    "filtro": "aliado"
+                    "n": "@referencia_coste.fuerza",
+                    "a": "rival"
                   }
-                },
-                {
-                  "op": "registro_pasos",
-                  "accion": "cerrar",
-                  "clave": "mocha_aliado"
-                },
-                {
-                  "op": "elegir_entre",
-                  "clave": "mocha_quien_bota",
-                  "texto": "elige quien Bota",
-                  "opciones": [
-                    {
-                      "clave": "propio",
-                      "pasos": [
-                        {
-                          "v": "botar",
-                          "params": {
-                            "n": {
-                              "tipo": "fuerza_carta_movida",
-                              "clave": "mocha_aliado"
-                            },
-                            "a": "propio"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "clave": "rival",
-                      "pasos": [
-                        {
-                          "v": "botar",
-                          "params": {
-                            "n": {
-                              "tipo": "fuerza_carta_movida",
-                              "clave": "mocha_aliado"
-                            },
-                            "a": "rival"
-                          }
-                        }
-                      ]
-                    }
-                  ]
                 },
                 {
                   "v": "robar",
@@ -103,61 +71,71 @@
               ]
             },
             {
-              "id": "descartar",
+              "id": "descartar_propio",
+              "coste": {
+                "tipo": "accion",
+                "accion": "descartar",
+                "n": 1,
+                "filtro": "aliado",
+                "deja_referencia": true
+              },
               "programa": [
                 {
-                  "op": "registro_pasos",
-                  "accion": "abrir",
-                  "clave": "mocha_aliado"
-                },
-                {
-                  "v": "descartar",
+                  "v": "botar",
                   "params": {
-                    "n": 1,
-                    "filtro": "aliado"
+                    "n": "@referencia_coste.fuerza",
+                    "a": "propio"
                   }
                 },
                 {
-                  "op": "registro_pasos",
-                  "accion": "cerrar",
-                  "clave": "mocha_aliado"
+                  "v": "robar",
+                  "params": {
+                    "n": 3
+                  }
+                }
+              ]
+            },
+            {
+              "id": "destruir_propio",
+              "coste": {
+                "tipo": "accion",
+                "accion": "destruir",
+                "n": 1,
+                "filtro": "aliado",
+                "deja_referencia": true
+              },
+              "programa": [
+                {
+                  "v": "botar",
+                  "params": {
+                    "n": "@referencia_coste.fuerza",
+                    "a": "propio"
+                  }
                 },
                 {
-                  "op": "elegir_entre",
-                  "clave": "mocha_quien_bota",
-                  "texto": "elige quien Bota",
-                  "opciones": [
-                    {
-                      "clave": "propio",
-                      "pasos": [
-                        {
-                          "v": "botar",
-                          "params": {
-                            "n": {
-                              "tipo": "fuerza_carta_movida",
-                              "clave": "mocha_aliado"
-                            },
-                            "a": "propio"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "clave": "rival",
-                      "pasos": [
-                        {
-                          "v": "botar",
-                          "params": {
-                            "n": {
-                              "tipo": "fuerza_carta_movida",
-                              "clave": "mocha_aliado"
-                            },
-                            "a": "rival"
-                          }
-                        }
-                      ]
-                    }
-                  ]
+                  "v": "robar",
+                  "params": {
+                    "n": 3
+                  }
+                }
+              ]
+            },
+            {
+              "id": "descartar_rival",
+              "coste": {
+                "tipo": "accion",
+                "accion": "descartar",
+                "n": 1,
+                "filtro": "aliado",
+                "deja_referencia": true
+              },
+              "programa": [
+                {
+                  "v": "botar",
+                  "params": {
+                    "n": "@referencia_coste.fuerza",
+                    "a": "rival"
+                  }
                 },
                 {
                   "v": "robar",
@@ -411,11 +389,23 @@
             {
               "v": "desterrar",
               "params": {
-                "n": 6,
-                "hasta": true,
-                "a": "rival",
-                "suma_coste_max": 6
+                "carta": {
+                  "ref": "ngenechan_suma_6"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "ngenechan_suma_6",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "rival",
+              "n": "todos",
+              "minimo": 0,
+              "suma_coste_max": 6
             }
           ]
         },
@@ -506,11 +496,23 @@
             {
               "v": "desterrar",
               "params": {
-                "n": 1,
-                "hasta": true,
-                "a": "rival",
-                "filtro": "no_oro"
+                "carta": {
+                  "ref": "millalobo_desterrar"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "millalobo_desterrar",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "rival",
+              "filtro": "no_oro",
+              "n": 1,
+              "minimo": 0
             }
           ]
         },
@@ -537,11 +539,23 @@
             {
               "v": "desterrar",
               "params": {
-                "n": 1,
-                "hasta": true,
-                "a": "rival",
-                "filtro": "no_oro"
+                "carta": {
+                  "ref": "millalobo_desterrar"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "millalobo_desterrar",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "rival",
+              "filtro": "no_oro",
+              "n": 1,
+              "minimo": 0
             }
           ]
         }
@@ -732,6 +746,7 @@
             "jugador": "propio",
             "n_atacantes": 1
           },
+          "condiciones": [{"tipo": "ataca_solo"}],
           "op": "secuencia",
           "pasos": [
             {
@@ -754,11 +769,10 @@
           "turno": "propio",
           "clave": "manuel_modo",
           "opcional": true,
-          "op": "elegir_entre",
           "texto": "Genera un Oro para Aliados o Baraja una carta de coste 3 o menos",
-          "opciones": [
+          "modos_declaracion": [
             {
-              "clave": "oro",
+              "id": "oro",
               "pasos": [
                 {
                   "v": "generar_oro",
@@ -773,15 +787,27 @@
               ]
             },
             {
-              "clave": "barajar",
+              "id": "barajar",
+              "objetivos_declaracion": [
+                {
+                  "clave": "manuel_barajar_c3",
+                  "clase": "carta",
+                  "zonas": [
+                    "en_juego"
+                  ],
+                  "de": "cualquiera",
+                  "filtro": "coste_3_o_menos",
+                  "n": 1,
+                  "minimo": 1
+                }
+              ],
               "pasos": [
                 {
                   "v": "barajar",
                   "params": {
-                    "n": 1,
-                    "objetivo": "en_juego",
-                    "filtro": "coste_3_o_menos",
-                    "controlador": "cualquiera"
+                    "carta": {
+                      "ref": "manuel_barajar_c3"
+                    }
                   }
                 }
               ]
@@ -842,10 +868,13 @@
         {
           "clave": "restr:chilpilla_aliados_no_anulados",
           "texto": "Tus Aliados no pueden ser Anulados.",
-          "objetivo": "aliado",
+          "objetivo": "carta",
           "prohibe": "ser_anulado",
           "alcance": "controlador",
-          "condiciones": []
+          "condiciones": [],
+          "filtro": {
+            "tipo": "aliado"
+          }
         },
         {
           "clave": "restr:chilpilla_aliados_no_barajados_oponente",
@@ -901,10 +930,23 @@
                 {
                   "v": "desterrar",
                   "params": {
-                    "n": 1,
-                    "a": "rival",
-                    "filtro": "no_oro"
+                    "carta": {
+                      "ref": "trauco_desterrar"
+                    }
                   }
+                }
+              ],
+              "objetivos_declaracion": [
+                {
+                  "clave": "trauco_desterrar",
+                  "clase": "carta",
+                  "zonas": [
+                    "en_juego"
+                  ],
+                  "de": "rival",
+                  "n": 1,
+                  "minimo": 1,
+                  "filtro": "no_oro"
                 }
               ]
             }
@@ -1075,6 +1117,7 @@
       "completo_carta": true,
       "pendiente": "Completa: al jugarlo se destierra; elige entre buscar una carta en tu Castillo, ponerla en tu mano, robar una y no poder jugar mas cartas este turno; o pagar dos Oros para barajar cartas de los Cementerios cuyos costes sumen hasta 4 y robar dos.",
       "resolucion_talisman": {
+        "destierro_al_declarar": true,
         "elige": 1,
         "destino_final": "destierro",
         "modos_declaracion": [
@@ -1120,7 +1163,7 @@
                   "cementerio"
                 ],
                 "de": "cualquiera",
-                "n": 6,
+                "n": "todos",
                 "minimo": 0,
                 "suma_coste_max": 4
               }
@@ -1158,19 +1201,13 @@
         {
           "evento": "fase_final",
           "clave": "fase_final:espada_ohiggins_destierra_y_roba",
+          "objetivos_declaracion": [
+            {"clave": "espada_final_cementerios", "clase": "carta", "zonas": ["cementerio"],
+             "de": "cualquiera", "n": 3, "minimo": 0}
+          ],
           "op": "secuencia",
           "pasos": [
-            {
-              "v": "desterrar",
-              "params": {
-                "n": 3,
-                "hasta": true,
-                "a": "ambos",
-                "zonas": [
-                  "cementerio"
-                ]
-              }
-            },
+            {"v": "desterrar", "params": {"carta": {"ref": "espada_final_cementerios"}, "zonas": ["cementerio"]}},
             {
               "v": "robar",
               "params": {
@@ -1257,11 +1294,9 @@
             {
               "v": "barajar",
               "params": {
-                "n": 1,
-                "objetivo": "en_juego",
-                "hasta": true,
-                "filtro": "coste_3_o_menos",
-                "controlador": "oponente"
+                "carta": {
+                  "ref": "cesares_barajar"
+                }
               }
             },
             {
@@ -1269,6 +1304,19 @@
               "params": {
                 "n": 2
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "cesares_barajar",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "rival",
+              "n": 1,
+              "minimo": 0,
+              "filtro": "coste_3_o_menos"
             }
           ]
         },
@@ -1280,11 +1328,9 @@
             {
               "v": "barajar",
               "params": {
-                "n": 1,
-                "objetivo": "en_juego",
-                "hasta": true,
-                "filtro": "coste_3_o_menos",
-                "controlador": "oponente"
+                "carta": {
+                  "ref": "cesares_barajar"
+                }
               }
             },
             {
@@ -1292,6 +1338,19 @@
               "params": {
                 "n": 2
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "cesares_barajar",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "rival",
+              "n": 1,
+              "minimo": 0,
+              "filtro": "coste_3_o_menos"
             }
           ]
         }
@@ -1420,11 +1479,23 @@
           "opcional": true,
           "condiciones": [
             {
+              "tipo": "fuente_en_zona",
+              "zonas": [
+                "mano"
+              ]
+            },
+            {
               "tipo": "oros_no_mas_que"
             }
           ],
-          "op": "secuencia",
-          "pasos": [
+          "op": "si",
+          "condicion": {
+            "tipo": "fuente_en_zona",
+            "zonas": [
+              "mano"
+            ]
+          },
+          "entonces": [
             {
               "v": "poner_en_juego",
               "params": {
@@ -1446,11 +1517,9 @@
         {
           "evento": "etb",
           "clave": "escarapela_modo",
-          "op": "elegir_entre",
-          "texto": "Roba dos cartas o busca un Aliado u Oro",
-          "opciones": [
+          "modos_declaracion": [
             {
-              "clave": "robar",
+              "id": "robar",
               "pasos": [
                 {
                   "v": "robar",
@@ -1461,7 +1530,10 @@
               ]
             },
             {
-              "clave": "buscar",
+              "id": "buscar",
+              "condicion": {
+                "tipo": "castillo_buscable"
+              },
               "pasos": [
                 {
                   "v": "buscar",
@@ -1617,11 +1689,23 @@
           "clave": "etb:husar_sombras_destierra_dos_coste_2",
           "v": "desterrar",
           "params": {
-            "n": 2,
-            "hasta": true,
-            "a": "rival",
-            "filtro": "coste_2_o_menos"
-          }
+            "carta": {
+              "ref": "husar_sombras_desterrar"
+            }
+          },
+          "objetivos_declaracion": [
+            {
+              "clave": "husar_sombras_desterrar",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "rival",
+              "n": 2,
+              "minimo": 0,
+              "filtro": "coste_2_o_menos"
+            }
+          ]
         }
       ],
       "continuas": [
@@ -1663,7 +1747,7 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa: una vez en tu turno genera un Oro para jugar Armas o Aliados Caballero por el turno; al entrar, puedes subir un Arma que controlas a la mano de su dueno para jugar un Arma de coste igual o menor desde tu mano sin pagar su coste.",
+      "pendiente": "Completa: una vez en tu turno genera un Oro para jugar Armas o Aliados Caballero por el turno; al entrar requiere un Arma en Mano antes de pagar Subir un Arma propia (FAQ Libertadores). Cancelar no devuelve el pago; al resolver se puede incluso jugar la que se subió si está en tu Mano, hasta el coste de la pagada.",
       "activadas": [
         {
           "clave": "activada:padre_patria_oro_armas_caballero",
@@ -1695,50 +1779,20 @@
           "evento": "etb",
           "clave": "etb:padre_patria_sube_arma_y_juega",
           "opcional": true,
-          "objetivos_declaracion": [
-            {
-              "clave": "arma",
-              "clase": "carta",
-              "zonas": [
-                "en_juego"
-              ],
-              "de": "propio",
-              "filtro": "arma",
-              "n": 1,
-              "minimo": 1
-            }
+          "condiciones": [
+            {"tipo": "carta_en_zona", "zona": "mano", "de": "arma", "n": 1}
           ],
+          "coste": {"tipo": "accion", "accion": "subir", "n": 1, "filtro": "arma"},
           "op": "secuencia",
           "pasos": [
-            {
-              "op": "registro_pasos",
-              "accion": "abrir",
-              "clave": "arma_subida"
-            },
-            {
-              "v": "subir",
-              "params": {
-                "carta": {
-                  "ref": "arma"
-                }
-              }
-            },
-            {
-              "op": "registro_pasos",
-              "accion": "cerrar",
-              "clave": "arma_subida"
-            },
+            {"op": "pagar_coste_disparador"},
             {
               "v": "jugar",
               "params": {
-                "origen": [
-                  "mano"
-                ],
+                "origen": ["mano"],
                 "filtro": "arma",
                 "sin_coste": true,
-                "coste_no_mayor_que": {
-                  "clave": "arma_subida"
-                },
+                "coste_no_mayor_que": "@referencia_coste.impreso",
                 "opcional": true
               }
             }
@@ -1967,14 +2021,27 @@
             {
               "v": "convertir",
               "params": {
-                "n": 1,
-                "filtro": "coste_3_o_menos",
-                "de": "rival",
+                "carta": {
+                  "ref": "pachamama_convertir"
+                },
                 "a": "totem",
                 "sin_habilidad": true,
                 "duracion": "permanente",
                 "control_si_hasta": 1
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "pachamama_convertir",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "rival",
+              "n": 1,
+              "minimo": 1,
+              "filtro": "coste_3_o_menos"
             }
           ]
         },
@@ -2226,10 +2293,9 @@
             {
               "v": "desterrar",
               "params": {
-                "n": 1,
-                "hasta": true,
-                "a": "ambos",
-                "filtro": "coste_2_o_menos"
+                "carta": {
+                  "ref": "camilo_desterrar"
+                }
               }
             },
             {
@@ -2244,6 +2310,19 @@
                   "mano"
                 ]
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "camilo_desterrar",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "cualquiera",
+              "n": 1,
+              "minimo": 0,
+              "filtro": "coste_2_o_menos"
             }
           ]
         }
@@ -2433,6 +2512,17 @@
             "de": "propio",
             "n": 1,
             "minimo": 1
+          },
+          {
+            "clave": "rancagua_desterrar",
+            "clase": "carta",
+            "zonas": [
+              "en_juego"
+            ],
+            "de": "cualquiera",
+            "n": 1,
+            "minimo": 0,
+            "filtro": "aliado_coste_3_o_menos_o_totem"
           }
         ],
         "programa": [
@@ -2445,10 +2535,9 @@
           {
             "v": "desterrar",
             "params": {
-              "n": 1,
-              "hasta": true,
-              "a": "ambos",
-              "filtro": "aliado_coste_3_o_menos_o_totem"
+              "carta": {
+                "ref": "rancagua_desterrar"
+              }
             }
           },
           {
@@ -2465,6 +2554,7 @@
                     "clave": "concedida:barajar_desterrar_tres_cementerios",
                     "texto": "Una vez en tu turno, puedes Barajar y/o Desterrar hasta tres cartas de los Cementerios.",
                     "una_vez_por_turno": true,
+                    "limite": "en_tu_turno",
                     "programa": [
                       {
                         "op": "repartir",
@@ -2497,7 +2587,9 @@
               }
             }
           }
-        ]
+        ],
+        "destierro_al_declarar": true,
+        "destino_si_anulado": "destierro"
       }
     },
     "2029": {
@@ -2558,6 +2650,7 @@
       "pendiente": "Completa (reimpresion de 2177 Abrazo de Maipu): Unica; al jugarse se destierra; si es Anulado genera un Oro por el turno; baraja cualquier cantidad de cartas del Cementerio y Destierro en el Castillo y roba tres.",
       "destino_final": "destierro",
       "resolucion_talisman": {
+        "destierro_al_declarar": true,
         "objetivos_declaracion": [],
         "programa": [
           {
@@ -2756,16 +2849,28 @@
           "clave": "etb:palacio_baraja_oponentes_suma_3",
           "v": "barajar",
           "params": {
-            "n": 3,
-            "hasta": true,
-            "objetivo": "en_juego",
-            "controlador": "oponente",
-            "suma_coste_max": 3
-          }
+            "carta": {
+              "ref": "palacio_barajar"
+            }
+          },
+          "objetivos_declaracion": [
+            {
+              "clave": "palacio_barajar",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "rival",
+              "n": 3,
+              "minimo": 0,
+              "suma_coste_max": 3
+            }
+          ]
         },
         {
           "evento": "jugada",
           "clave": "jugada:palacio_aliado_baraja_cementerio",
+          "opcional": true,
           "cuando": {
             "jugador": "propio",
             "tipos": [
@@ -2860,7 +2965,7 @@
               "v": "suprimir_dano",
               "params": {
                 "via": "combate",
-                "vigencia": "proximo_turno",
+                "vigencia": "inicio_turno_propio",
                 "alcance": "controlador"
               }
             }
@@ -3369,7 +3474,7 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa: al jugarse se destierra; roba dos cartas, elige un Aliado con habilidad que controles (referencia de coste y nombre), busca en el Castillo oponente un Aliado del mismo coste y distinto nombre, lo juega sin pagar su coste y baraja el Aliado elegido.",
+      "pendiente": "Completa: se destierra en A; roba dos, Baraja el Aliado declarado y busca en Castillo rival otro Aliado del mismo coste/nombre distinto, gratis. La referencia vigente se captura antes de mover.",
       "destino_final": "destierro",
       "resolucion_talisman": {
         "objetivos_declaracion": [
@@ -3406,16 +3511,11 @@
               "autorizar_jugar_desde_origen": true,
               "sin_pagar_coste_impreso": true
             }
-          },
-          {
-            "v": "barajar",
-            "params": {
-              "carta": {
-                "ref": "aliado"
-              }
-            }
           }
-        ]
+        ],
+        "destierro_al_declarar": true,
+        "destino_final": "destierro",
+        "destino_si_anulado": "destierro"
       }
     },
     "2043": {
@@ -3552,7 +3652,9 @@
               }
             }
           }
-        ]
+        ],
+        "destierro_al_declarar": true,
+        "destino_si_anulado": "destierro"
       }
     },
     "2045": {
@@ -4180,7 +4282,8 @@
             "filtro": "aliado_o_totem_coste_1",
             "sin_pagar_coste_impreso": true,
             "autorizar_jugar_desde_origen": true
-          }
+          },
+          "opcional": true
         }
       ],
       "restricciones": [
@@ -4326,12 +4429,33 @@
             {
               "v": "subir",
               "params": {
-                "n": 1,
-                "origen": "cementerio",
-                "destino": "mano",
-                "filtro": "aliado",
-                "a": "propio"
+                "carta": {
+                  "ref": "antu_aliado_cem"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "antu_aliado_cem",
+              "clase": "carta",
+              "zonas": [
+                "cementerio"
+              ],
+              "de": "propio",
+              "filtro": "aliado",
+              "excluir_fuente": true,
+              "n": 1,
+              "minimo": 1
+            }
+          ],
+          "condiciones": [
+            {
+              "tipo": "carta_en_zona",
+              "zona": "cementerio",
+              "de": "aliado",
+              "n": 1,
+              "excluir_fuente": true
             }
           ]
         }
@@ -4353,13 +4477,11 @@
           "una_vez_por_turno": true,
           "programa": [
             {
-              "op": "hasta",
-              "n": 3,
               "v": "barajar",
               "params": {
-                "n": 1,
-                "objetivo": "cementerio",
-                "de": "propio"
+                "carta": {
+                  "ref": "kuyen_cementerio"
+                }
               }
             },
             {
@@ -4367,6 +4489,18 @@
               "params": {
                 "n": 2
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "kuyen_cementerio",
+              "clase": "carta",
+              "zonas": [
+                "cementerio"
+              ],
+              "de": "propio",
+              "n": 3,
+              "minimo": 0
             }
           ]
         }
@@ -4435,14 +4569,16 @@
             "jugador": "propio",
             "propia": true
           },
-          "v": "buscar",
-          "params": {
-            "n": 1,
-            "origen": "castillo_propio",
-            "destino": "jugar",
-            "filtro": "copia_de_pincoy",
-            "autorizar_jugar_desde_origen": true
-          }
+          "op": "secuencia",
+          "pasos": [
+            {
+              "v": "jugar",
+              "params": {
+                "carta": "fuente",
+                "origen": "castillo"
+              }
+            }
+          ]
         },
         {
           "evento": "etb",
@@ -4566,15 +4702,17 @@
             "jugador": "propio",
             "propia": true
           },
-          "v": "buscar",
-          "params": {
-            "n": 1,
-            "origen": "castillo_propio",
-            "destino": "jugar",
-            "filtro": "copia_de_kanillu",
-            "autorizar_jugar_desde_origen": true,
-            "sin_pagar_coste_impreso": true
-          }
+          "op": "secuencia",
+          "pasos": [
+            {
+              "v": "jugar",
+              "params": {
+                "carta": "fuente",
+                "origen": "castillo",
+                "sin_coste": true
+              }
+            }
+          ]
         },
         {
           "evento": "etb",
@@ -4649,7 +4787,6 @@
         {
           "clave": "activada:santos_destierra_y_fuerza_por_coste",
           "texto": "Una vez por turno, puedes Desterrar una carta del Cementerio oponente y tus Aliados ganan Fuerza igual al coste de esa carta por el turno.",
-          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "programa": [
             {
@@ -4660,11 +4797,9 @@
             {
               "v": "desterrar",
               "params": {
-                "n": 1,
-                "zonas": [
-                  "cementerio"
-                ],
-                "a": "rival"
+                "carta": {
+                  "ref": "santos_carta"
+                }
               }
             },
             {
@@ -4686,6 +4821,18 @@
                   }
                 }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "santos_carta",
+              "clase": "carta",
+              "zonas": [
+                "cementerio"
+              ],
+              "de": "rival",
+              "n": 1,
+              "minimo": 1
             }
           ]
         }
@@ -5228,7 +5375,9 @@
             "a": [
               "Destierro"
             ],
-            "fuente_tipo": "aliado"
+            "fuente_tipo": "aliado",
+            "fuente_raza": "sacerdote",
+            "solo_efecto": true
           },
           "op": "secuencia",
           "pasos": [
@@ -5257,11 +5406,23 @@
           "clave": "etb:calchona_destruye_hasta_dos_suma_3",
           "v": "destruir",
           "params": {
-            "n": 2,
-            "hasta": true,
-            "a": "todos",
-            "suma_coste_max": 3
-          }
+            "carta": {
+              "ref": "calchona_destruir"
+            }
+          },
+          "objetivos_declaracion": [
+            {
+              "clave": "calchona_destruir",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "cualquiera",
+              "n": 2,
+              "minimo": 0,
+              "suma_coste_max": 3
+            }
+          ]
         },
         {
           "evento": "buscar",
@@ -5618,7 +5779,7 @@
                   "carta": {
                     "ref": "carta"
                   },
-                  "duracion": "turno"
+                  "duracion": "permanente"
                 }
               },
               {
@@ -5672,7 +5833,8 @@
               }
             }
           }
-        ]
+        ],
+        "destierro_al_declarar": true
       }
     },
     "2076": {
@@ -5776,32 +5938,57 @@
         {
           "clave": "macu?_modo",
           "texto": "Barajar o Desterrar",
+          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "opciones": [
             {
               "id": "barajar",
+              "objetivos_declaracion": [
+                {
+                  "clave": "objetivo",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "cualquiera",
+                  "n": 1,
+                  "minimo": 1,
+                  "movimiento_cementerio": "barajar"
+                }
+              ],
               "programa": [
                 {
                   "v": "barajar",
                   "params": {
-                    "n": 1,
-                    "objetivo": "cementerio",
-                    "de": "cualquiera"
+                    "carta": {
+                      "ref": "objetivo"
+                    }
                   }
                 }
               ]
             },
             {
               "id": "desterrar",
+              "objetivos_declaracion": [
+                {
+                  "clave": "objetivo",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "cualquiera",
+                  "n": 1,
+                  "minimo": 1,
+                  "movimiento_cementerio": "desterrar"
+                }
+              ],
               "programa": [
                 {
                   "v": "desterrar",
                   "params": {
-                    "n": 1,
-                    "zonas": [
-                      "cementerio"
-                    ],
-                    "a": "ambos"
+                    "carta": {
+                      "ref": "objetivo"
+                    }
                   }
                 }
               ]
@@ -6031,6 +6218,9 @@
             }
           ]
         }
+      ],
+      "inmunidades": [
+        "anular"
       ]
     },
     "2081": {
@@ -6057,18 +6247,18 @@
           },
           "programa": [
             {
-              "v": "buscar",
+              "v": "mostrar",
               "params": {
-                "n": 1,
-                "castillo": "propio",
-                "destino": "reserva",
-                "filtro": "oro"
-              }
-            },
-            {
-              "v": "barajar_castillo",
-              "params": {
-                "de": "propio"
+                "objetivo": "castillo",
+                "requisitos": [
+                  {
+                    "filtro": "oro",
+                    "n": 1,
+                    "destino": "juego"
+                  }
+                ],
+                "barajar_resto": true,
+                "motivo": "tesoro_marquesa"
               }
             }
           ]
@@ -6269,9 +6459,10 @@
         {
           "clave": "restr:rey_pajaros_baratos_no_anulados",
           "texto": "Tus Aliados de coste 1 o menos no pueden ser Anulados.",
-          "objetivo": "aliado",
+          "objetivo": "carta",
           "filtro": {
-            "coste_max": 1
+            "coste_max": 1,
+            "tipo": "aliado"
           },
           "prohibe": "ser_anulado",
           "alcance": "controlador",
@@ -6417,7 +6608,7 @@
                   "paso": "tamaya_busqueda",
                   "a_zona": "MANO"
                 },
-                "filtro": "dinosaurio"
+                "filtro": "nombre_dinosaurio"
               },
               "entonces": [
                 {
@@ -6431,10 +6622,18 @@
                           "v": "jugar",
                           "params": {
                             "origen": "mano",
-                            "filtro": "dinosaurio",
+                            "filtro": "nombre_dinosaurio",
                             "reduccion_coste": {
                               "cantidad": 1,
                               "minimo": 0
+                            },
+                            "carta": {
+                              "paso": "tamaya_busqueda",
+                              "de_zona": [
+                                "castillo",
+                                "cementerio"
+                              ],
+                              "a_zona": "mano"
                             }
                           }
                         }
@@ -6769,43 +6968,29 @@
           "texto": "Una vez por turno, puedes nombrar una carta que no sea Oro. Mira la Mano de tu oponente y elige entre Barajar una carta de ahi con ese nombre o que cartas con ese nombre no puedan ser jugadas hasta tu proximo turno.",
           "limite": "en_tu_turno",
           "una_vez_por_turno": true,
-          "opciones": [
+          "programa": [
             {
-              "id": "barajar_nombrada",
-              "programa": [
-                {
-                  "v": "nombrar",
-                  "params": {
-                    "efecto": "elegido",
-                    "excluir_tipo": "Oro"
-                  }
-                },
-                {
-                  "v": "barajar",
-                  "params": {
-                    "n": 1,
-                    "objetivo": "mano_rival",
-                    "filtro": "nombre_nombrado",
-                    "revelar_seleccion_filtrada": false
-                  }
-                }
-              ]
+              "v": "nombrar",
+              "params": {
+                "efecto": "solo_resolucion",
+                "excluir_tipo": "Oro"
+              }
             },
             {
-              "id": "prohibir_nombrada",
-              "programa": [
-                {
-                  "v": "nombrar",
-                  "params": {
-                    "efecto": "elegido",
-                    "excluir_tipo": "Oro",
-                    "prohibe_jugar": true,
-                    "prohibe_jugar_ambos": true,
-                    "prohibe_jugar_persistente": true,
-                    "duracion": "proximo_turno_propio"
-                  }
-                }
-              ]
+              "v": "mirar",
+              "params": {
+                "zona": "mano",
+                "de": "rival",
+                "todas": true,
+                "continuar_si_mano_protegida": true
+              }
+            },
+            {
+              "v": "elegir_barajar_o_prohibir_nombre",
+              "params": {
+                "duracion": "proximo_turno_propio",
+                "ambos": true
+              }
             }
           ]
         }
@@ -7070,7 +7255,8 @@
             "filtro": "nombre_chinivilu",
             "sin_pagar_coste_impreso": true,
             "autorizar_jugar_desde_origen": true
-          }
+          },
+          "opcional": true
         }
       ]
     },
@@ -7082,7 +7268,7 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa: al entrar, hasta dos Aliados cuyos costes sumen hasta 2 pierden su habilidad y no pueden Atacar ni Bloquear hasta la Fase Final del turno; puedes Barajarlo para generar un Oro por el turno para jugar Aliados o Tótem de coste 3 o más.",
+      "pendiente": "Completa: al entrar hasta dos Aliados suma coste 2 pierden habilidad y no pueden Atacar ni Bloquear hasta la proxima Fase Final del controlador del disparo, incluyendo la de este turno si es suyo; DAR 5.D.c. Conserva Barajarse para generar un Oro por el turno para jugar Aliados o Totem de coste 3 o mas.",
       "programa": [
         {
           "evento": "etb",
@@ -7109,7 +7295,7 @@
                 "carta": {
                   "ref": "aliados"
                 },
-                "duracion": "fin_de_turno"
+                "duracion": "hasta_final_propia"
               }
             },
             {
@@ -7119,7 +7305,7 @@
                   "ref": "aliados"
                 },
                 "estado": "no_ataque",
-                "duracion": "turno"
+                "duracion": "hasta_final_propia"
               }
             },
             {
@@ -7129,7 +7315,7 @@
                   "ref": "aliados"
                 },
                 "estado": "no_bloquea",
-                "duracion": "turno"
+                "duracion": "hasta_final_propia"
               }
             }
           ]
@@ -7489,18 +7675,20 @@
             "jugador": "propio",
             "propia": true
           },
-          "v": "buscar",
-          "params": {
-            "n": 1,
-            "origen": "castillo_propio",
-            "destino": "jugar",
-            "filtro": "copia_de_laftrache",
-            "autorizar_jugar_desde_origen": true,
-            "reduccion_coste": {
-              "cantidad": 1,
-              "minimo": 0
+          "op": "secuencia",
+          "pasos": [
+            {
+              "v": "jugar",
+              "params": {
+                "carta": "fuente",
+                "origen": "castillo",
+                "reduccion_coste": {
+                  "cantidad": 1,
+                  "minimo": 0
+                }
+              }
             }
-          }
+          ]
         },
         {
           "evento": "etb",
@@ -7583,7 +7771,7 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa: «Furia» impresa; al entrar mira cuatro cartas del tope del Castillo, pone una en la Mano y ordena el resto; si controlas dos o más Bandido, pone una segunda.",
+      "pendiente": "Completa: «Furia» impresa; al entrar muestra hasta cuatro cartas del tope del Castillo y pone una en la Mano; tomar otra es opcional si controlas dos o más Bandido; ordena las demás al tope.",
       "programa": [
         {
           "evento": "etb",
@@ -7602,25 +7790,17 @@
               },
               "entonces": [
                 {
-                  "v": "mirar",
+                  "v": "mostrar_liberona",
                   "params": {
-                    "n": 4,
-                    "zona": "castillo",
-                    "de": "propio",
-                    "a_mano": 2,
-                    "reparto_tope_fondo": true
+                    "adicional": true
                   }
                 }
               ],
               "si_no": [
                 {
-                  "v": "mirar",
+                  "v": "mostrar_liberona",
                   "params": {
-                    "n": 4,
-                    "zona": "castillo",
-                    "de": "propio",
-                    "a_mano": 1,
-                    "reparto_tope_fondo": true
+                    "adicional": false
                   }
                 }
               ]
@@ -7800,10 +7980,13 @@
         {
           "clave": "restr:husares_aliados_no_anulados",
           "texto": "Tus Aliados no pueden ser Anulados.",
-          "objetivo": "aliado",
+          "objetivo": "carta",
           "prohibe": "ser_anulado",
           "alcance": "controlador",
-          "condiciones": []
+          "condiciones": [],
+          "filtro": {
+            "tipo": "aliado"
+          }
         },
         {
           "clave": "restr:husares_heroes_no_salen_guerra",
@@ -7817,7 +8000,7 @@
           "condiciones": [
             {
               "tipo": "en_ventana",
-              "ventana": "guerra"
+              "ventana": "batalla"
             }
           ]
         }
@@ -7869,51 +8052,68 @@
             "vigilia_propia"
           ],
           "una_vez_por_turno": true,
-          "programa": [
+          "opciones": [
             {
-              "op": "elegir_entre",
-              "clave": "javiera_cementerio",
-              "texto": "elige el Cementerio",
-              "opciones": [
+              "id": "propio",
+              "objetivos_declaracion": [
                 {
-                  "clave": "propio",
-                  "pasos": [
-                    {
-                      "op": "hasta",
-                      "n": 3,
-                      "v": "desterrar",
-                      "params": {
-                        "zonas": [
-                          "cementerio"
-                        ],
-                        "a": "propio"
-                      }
+                  "clave": "javiera_cem_propio",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "propio",
+                  "n": 3,
+                  "minimo": 0
+                }
+              ],
+              "programa": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "carta": {
+                      "ref": "javiera_cem_propio"
                     }
-                  ]
+                  }
                 },
                 {
-                  "clave": "rival",
-                  "pasos": [
-                    {
-                      "op": "hasta",
-                      "n": 3,
-                      "v": "desterrar",
-                      "params": {
-                        "zonas": [
-                          "cementerio"
-                        ],
-                        "a": "rival"
-                      }
-                    }
-                  ]
+                  "v": "robar",
+                  "params": {
+                    "n": 1
+                  }
                 }
               ]
             },
             {
-              "v": "robar",
-              "params": {
-                "n": 1
-              }
+              "id": "rival",
+              "objetivos_declaracion": [
+                {
+                  "clave": "javiera_cem_rival",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "rival",
+                  "n": 3,
+                  "minimo": 0
+                }
+              ],
+              "programa": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "carta": {
+                      "ref": "javiera_cem_rival"
+                    }
+                  }
+                },
+                {
+                  "v": "robar",
+                  "params": {
+                    "n": 1
+                  }
+                }
+              ]
             }
           ]
         }
@@ -8175,27 +8375,14 @@
           ]
         }
       ],
-      "restricciones": [
+      "inmunidades_condicionales": [
         {
-          "clave": "restr:chonchon_no_anulado",
-          "texto": "Si buscaste en el Castillo oponente este turno o en tu turno anterior, no puede ser Anulado.",
-          "objetivo": "propia",
-          "prohibe": "ser_anulado",
-          "condiciones": [
-            {
-              "tipo": "busco_en_castillo_rival_reciente"
-            }
-          ]
-        },
-        {
-          "clave": "restr:chonchon_no_cancelado",
-          "texto": "Si buscaste en el Castillo oponente este turno o en tu turno anterior, su habilidad no puede ser cancelada.",
-          "objetivo": "propia",
-          "prohibe": "ser_cancelado",
-          "condiciones": [
-            {
-              "tipo": "busco_en_castillo_rival_reciente"
-            }
+          "condicion": {
+            "tipo": "busco_en_castillo_rival_reciente"
+          },
+          "inmunidades": [
+            "anular",
+            "cancelar"
           ]
         }
       ]
@@ -8435,6 +8622,13 @@
             "jugador": "propio"
           },
           "condiciones": [
+              {
+                "tipo": "turno_propio"
+              },
+              {
+                "tipo": "en_ventana",
+                "ventana": "vigilia"
+              },
             {
               "tipo": "busqueda_en",
               "castillo": "rival"
@@ -8548,7 +8742,7 @@
                 "carta": {
                   "ref": "carta"
                 },
-                "duracion": "turno"
+                "duracion": "permanente"
               }
             },
             {
@@ -8571,7 +8765,7 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa: Exhumar impresa; para jugar este Talisman, Destruye una carta que controles; elige una carta oponente de igual o menor coste, pierde su habilidad y es Destruida. La destruccion propia se modela como primer paso de la resolucion (mismo criterio que Jeremiel): si el Talisman se Anula, no llega a resolverse.",
+      "pendiente": "Completa: Exhumar impresa; coste de destruir propia fijado antes D, sin reembolso al anular; blanco rival de igual o menor coste. Pierde su habilidad sin duracion indicada (DAR abril 2026 7.5), luego es Destruida. El silencio permanece si sobrevive, se purga al salir de juego.",
       "resolucion_talisman": {
         "objetivos_declaracion": [
           {
@@ -8598,20 +8792,12 @@
         ],
         "programa": [
           {
-            "v": "destruir",
-            "params": {
-              "carta": {
-                "ref": "propia"
-              }
-            }
-          },
-          {
             "v": "perder_habilidad",
             "params": {
               "carta": {
                 "ref": "rival"
               },
-              "duracion": "fin_de_turno"
+              "duracion": "permanente"
             }
           },
           {
@@ -8850,14 +9036,13 @@
       ],
       "programa": [
         {
-          "evento": "entrada",
+          "evento": "jugada",
           "clave": "entrada:brown_bess_arma_fuerza_permanente",
           "cuando": {
             "jugador": "propio",
-            "origen": [
-              "Mano"
-            ],
-            "filtro": "arma"
+            "tipos": [
+              "arma"
+            ]
           },
           "opcional": true,
           "objetivos_declaracion": [
@@ -8888,8 +9073,7 @@
               }
             }
           ],
-          "una_vez_por_turno": false,
-          "frecuencia_entrada": "por_carta"
+          "una_vez_por_turno": false
         },
         {
           "evento": "cambio_portador",
@@ -9457,12 +9641,10 @@
       "max_copias": 1,
       "programa": [
         {
-          "evento": "salida",
-          "clave": "salida:kultrung_sube",
+          "evento": "carta_a_cementerio",
+          "clave": "carta_a_cementerio:kultrung_sube",
           "cuando": {
-            "a": [
-              "Cementerio"
-            ]
+            "propia": true
           },
           "opcional": true,
           "op": "secuencia",
@@ -9470,7 +9652,7 @@
             {
               "v": "subir",
               "params": {
-                "fuente_propia": true
+                "carta": "evento"
               }
             }
           ]
@@ -9497,6 +9679,12 @@
               }
             }
           ]
+        }
+      ],
+      "limites": [
+        {
+          "tipo": "controlar_copias",
+          "n": 1
         }
       ]
     },
@@ -10059,17 +10247,13 @@
             "mano"
           ],
           "coste": {
-            "tipo": "oro",
-            "n": 1
+            "tipo": "accion",
+            "accion": "poner_en_castillo",
+            "fuente": true,
+            "posicion": "fondo",
+            "oro": 1
           },
           "programa": [
-            {
-              "v": "poner_en_castillo",
-              "params": {
-                "carta": "fuente",
-                "posicion": "fondo"
-              }
-            },
             {
               "v": "prevenir_proximo_dano",
               "params": {}
@@ -10290,6 +10474,7 @@
           "clave": "activada:chuvino_baraja_mezcla_y_roba",
           "texto": "Una vez en tu turno, puedes Barajar hasta tres cartas de tu Cementerio y/o Mano y Robar una carta.",
           "una_vez_por_turno": true,
+          "limite": "en_tu_turno",
           "programa": [
             {
               "v": "barajar_mezcla_mano_cementerio",
@@ -10379,35 +10564,132 @@
             "fuente_tipo": "aliado",
             "jugador": "propio"
           },
-          "op": "elegir_entre",
-          "texto": "elige el Cementerio",
-          "opciones": [
+          "modos_declaracion": [
             {
-              "clave": "propio",
+              "id": "propio",
+              "objetivos_declaracion": [
+                {
+                  "clave": "sumpall_cem_propio",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "propio",
+                  "n": 2,
+                  "minimo": 2,
+                  "movimiento_cementerio": "desterrar"
+                }
+              ],
               "pasos": [
                 {
                   "v": "desterrar",
                   "params": {
-                    "n": 2,
+                    "carta": {
+                      "ref": "sumpall_cem_propio"
+                    },
                     "zonas": [
                       "cementerio"
-                    ],
-                    "a": "propio"
+                    ]
                   }
                 }
               ]
             },
             {
-              "clave": "rival",
+              "id": "rival",
+              "objetivos_declaracion": [
+                {
+                  "clave": "sumpall_cem_rival",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "rival",
+                  "n": 2,
+                  "minimo": 2,
+                  "movimiento_cementerio": "desterrar"
+                }
+              ],
               "pasos": [
                 {
                   "v": "desterrar",
                   "params": {
-                    "n": 2,
+                    "carta": {
+                      "ref": "sumpall_cem_rival"
+                    },
                     "zonas": [
                       "cementerio"
-                    ],
-                    "a": "rival"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "evento": "salida_aliado",
+          "clave": "sumpall_cementerio",
+          "cuando": {
+            "causa": "barajada",
+            "tipos": [
+              "aliado"
+            ],
+            "fuente_tipo": "aliado"
+          },
+          "modos_declaracion": [
+            {
+              "id": "propio",
+              "objetivos_declaracion": [
+                {
+                  "clave": "sumpall_cem_propio",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "propio",
+                  "n": 2,
+                  "minimo": 2,
+                  "movimiento_cementerio": "desterrar"
+                }
+              ],
+              "pasos": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "carta": {
+                      "ref": "sumpall_cem_propio"
+                    },
+                    "zonas": [
+                      "cementerio"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "rival",
+              "objetivos_declaracion": [
+                {
+                  "clave": "sumpall_cem_rival",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "rival",
+                  "n": 2,
+                  "minimo": 2,
+                  "movimiento_cementerio": "desterrar"
+                }
+              ],
+              "pasos": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "carta": {
+                      "ref": "sumpall_cem_rival"
+                    },
+                    "zonas": [
+                      "cementerio"
+                    ]
                   }
                 }
               ]
@@ -10557,7 +10839,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "requiere_jugada_pagable": true
         }
       ]
     },
@@ -10579,22 +10862,44 @@
             {
               "v": "subir",
               "params": {
-                "n": 1,
-                "hasta": true,
-                "origen": "cementerio",
-                "a": "propio",
-                "filtro": "arma"
+                "carta": {
+                  "ref": "vicente_arma"
+                }
               }
             },
             {
               "v": "subir",
               "params": {
-                "n": 1,
-                "hasta": true,
-                "origen": "cementerio",
-                "a": "propio",
-                "filtro": "aliado"
+                "carta": {
+                  "ref": "vicente_aliado"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "vicente_arma",
+              "clase": "carta",
+              "zonas": [
+                "cementerio"
+              ],
+              "de": "propio",
+              "n": 1,
+              "minimo": 1,
+              "filtro": "arma",
+              "en_medida_de_lo_posible": true
+            },
+            {
+              "clave": "vicente_aliado",
+              "clase": "carta",
+              "zonas": [
+                "cementerio"
+              ],
+              "de": "propio",
+              "n": 1,
+              "minimo": 1,
+              "filtro": "aliado",
+              "en_medida_de_lo_posible": true
             }
           ]
         }
@@ -10604,29 +10909,30 @@
           "clave": "activada:vicente_desterrarse_mostrar_aliado_bota",
           "texto": "Puedes Desterrar este Aliado y mostrar un Aliado de tu Mano para que tu oponente Bote cartas igual a la Fuerza de ese Aliado.",
           "coste": {
-            "tipo": "accion",
-            "accion": "desterrar",
-            "fuente": true
+            "tipo": "compuesto",
+            "seleccion_en": 1,
+            "acciones": [
+              {
+                "tipo": "accion",
+                "accion": "desterrar",
+                "fuente": true
+              },
+              {
+                "tipo": "accion",
+                "accion": "mostrar",
+                "n": 1,
+                "zona": "mano",
+                "filtro": "aliado",
+                "deja_referencia": true
+              }
+            ],
+            "texto": "Destierra la fuente y muestra un Aliado de tu mano"
           },
           "programa": [
             {
-              "v": "mostrar",
-              "params": {
-                "n": 1,
-                "objetivo": "mano",
-                "filtro": "aliado",
-                "elegir_de_mano": true,
-                "deja_referencia": true,
-                "destino": "mano",
-                "motivo": "vicente_mostrar_aliado"
-              }
-            },
-            {
               "v": "botar",
               "params": {
-                "n": {
-                  "tipo": "fuerza_mostrada"
-                },
+                "n": "@referencia_coste.fuerza",
                 "a": "rival"
               }
             }
@@ -11312,8 +11618,9 @@
               "tipo": "resultado_paso",
               "clave": "chivateo",
               "a_zona": "CEMENTERIO",
-              "dueno": "propio",
-              "n": 1
+              "n": 1,
+              "controlador": "propio",
+              "razon": "destruida"
             },
             "entonces": [
               {
@@ -11323,7 +11630,8 @@
                     "tipo": "resultado_paso",
                     "clave": "chivateo",
                     "a_zona": "CEMENTERIO",
-                    "dueno": "propio"
+                    "controlador": "propio",
+                    "razon": "destruida"
                   }
                 }
               }
@@ -11335,8 +11643,9 @@
               "tipo": "resultado_paso",
               "clave": "chivateo",
               "a_zona": "CEMENTERIO",
-              "dueno": "rival",
-              "n": 1
+              "n": 1,
+              "controlador": "rival",
+              "razon": "destruida"
             },
             "entonces": [
               {
@@ -11347,7 +11656,8 @@
                     "tipo": "resultado_paso",
                     "clave": "chivateo",
                     "a_zona": "CEMENTERIO",
-                    "dueno": "rival"
+                    "controlador": "rival",
+                    "razon": "destruida"
                   }
                 }
               }
@@ -11495,7 +11805,7 @@
                 "condicion": {
                   "tipo": "resultado_paso",
                   "clave": "laguna_buscado",
-                  "filtro": "dinosaurio",
+                  "filtro": "nombre_dinosaurio",
                   "cmp": ">=",
                   "n": 1
                 },
@@ -11547,7 +11857,7 @@
                 "condicion": {
                   "tipo": "resultado_paso",
                   "clave": "laguna_buscado",
-                  "filtro": "dinosaurio",
+                  "filtro": "nombre_dinosaurio",
                   "cmp": ">=",
                   "n": 1
                 },
@@ -11599,7 +11909,10 @@
               "a": "rival"
             }
           }
-        ]
+        ],
+        "destierro_al_declarar": true,
+        "destino_final": "destierro",
+        "destino_si_anulado": "destierro"
       },
       "activadas": [
         {
@@ -11610,7 +11923,8 @@
             "tipo": "accion",
             "accion": "desterrar",
             "n": 2,
-            "zona": "cementerio"
+            "zona": "cementerio",
+            "excluye_fuente": true
           },
           "programa": [
             {
@@ -11664,7 +11978,7 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa: reduce su coste en un Oro si controlas Armas; el portador gana 1 de Fuerza e Indestructible; en tu Vigilia, una vez por turno, el oponente muestra tantas cartas del tope de su Castillo como Fuerza tenga un Aliado que controles y las pone en su Cementerio.",
+      "pendiente": "Completa: reduce su coste en un Oro si controlas Armas; el portador gana 1 de Fuerza e Indesterrable; en tu Vigilia, una vez por turno, el oponente muestra tantas cartas del tope de su Castillo como Fuerza tenga un Aliado que controles y las pone en su Cementerio. Correccion documental local: imagen impresa LTD 151-157 V, SHA256 1BBD2BF3F8087EE340F3B30D22363D1C5F944377C5E994A832529F3F350DD739. Texto SQL original conservado; no se afirma una fe de erratas nominal.",
       "coste_propio": [
         {
           "clave": "coste:sable_corto_arma",
@@ -11684,7 +11998,7 @@
       "continuas": [
         {
           "clave": "cont:sable_corto_portador",
-          "texto": "El portador gana 1 de Fuerza e Indestructible.",
+          "texto": "El portador gana 1 de Fuerza e Indesterrable.",
           "ambito": "portador",
           "requiere_tipo": "arma",
           "condiciones": [],
@@ -11695,7 +12009,7 @@
             },
             {
               "tipo": "keyword",
-              "keyword": "indestructible"
+              "keyword": "indesterrable"
             }
           ]
         }
@@ -11859,13 +12173,23 @@
           "opcional": true,
           "v": "subir",
           "params": {
-            "n": 2,
-            "hasta": true,
-            "origen": "cementerio",
-            "destino": "mano",
-            "filtro": "aliado",
-            "a": "propio"
-          }
+            "carta": {
+              "ref": "reni_cem"
+            }
+          },
+          "objetivos_declaracion": [
+            {
+              "clave": "reni_cem",
+              "clase": "carta",
+              "zonas": [
+                "cementerio"
+              ],
+              "de": "propio",
+              "filtro": "aliado",
+              "n": 2,
+              "minimo": 0
+            }
+          ]
         }
       ],
       "continuas": [
@@ -11899,11 +12223,9 @@
         {
           "evento": "etb",
           "clave": "etb:trapelacucha_roba_o_sube",
-          "op": "elegir_entre",
-          "texto": "Roba una carta o sube hasta dos cartas de tu Cementerio.",
-          "opciones": [
+          "modos_declaracion": [
             {
-              "clave": "robar",
+              "id": "robar",
               "pasos": [
                 {
                   "v": "robar",
@@ -11914,16 +12236,27 @@
               ]
             },
             {
-              "clave": "subir",
+              "id": "subir",
+              "objetivos_declaracion": [
+                {
+                  "clave": "trapelacucha_recupera",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "propio",
+                  "filtro": "no_talisman",
+                  "n": 2,
+                  "minimo": 0
+                }
+              ],
               "pasos": [
                 {
                   "v": "subir",
                   "params": {
-                    "n": 2,
-                    "hasta": true,
-                    "origen": "cementerio",
-                    "a": "propio",
-                    "filtro": "no_talisman"
+                    "carta": {
+                      "ref": "trapelacucha_recupera"
+                    }
                   }
                 }
               ]
@@ -12072,14 +12405,23 @@
             {
               "v": "poner_en_juego",
               "params": {
-                "n": 2,
-                "hasta": true,
-                "desde": "cementerio",
-                "alcance": "propio",
-                "conversion": {
-                  "sin_habilidad": true
+                "carta": {
+                  "ref": "mocha_dick_cem"
                 }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "mocha_dick_cem",
+              "clase": "carta",
+              "zonas": [
+                "cementerio"
+              ],
+              "de": "propio",
+              "filtro": "aliado",
+              "n": 2,
+              "minimo": 0
             }
           ]
         },
@@ -12090,62 +12432,21 @@
           "op": "elegir_entre",
           "opciones": [
             {
-              "id": "destruir",
+              "id": "destruir_rival",
+              "coste": {
+                "tipo": "accion",
+                "accion": "destruir",
+                "n": 1,
+                "filtro": "aliado",
+                "deja_referencia": true
+              },
               "programa": [
                 {
-                  "op": "registro_pasos",
-                  "accion": "abrir",
-                  "clave": "mocha_aliado"
-                },
-                {
-                  "v": "destruir",
+                  "v": "botar",
                   "params": {
-                    "n": 1,
-                    "a": "controlador",
-                    "filtro": "aliado"
+                    "n": "@referencia_coste.fuerza",
+                    "a": "rival"
                   }
-                },
-                {
-                  "op": "registro_pasos",
-                  "accion": "cerrar",
-                  "clave": "mocha_aliado"
-                },
-                {
-                  "op": "elegir_entre",
-                  "clave": "mocha_quien_bota",
-                  "texto": "elige quien Bota",
-                  "opciones": [
-                    {
-                      "clave": "propio",
-                      "pasos": [
-                        {
-                          "v": "botar",
-                          "params": {
-                            "n": {
-                              "tipo": "fuerza_carta_movida",
-                              "clave": "mocha_aliado"
-                            },
-                            "a": "propio"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "clave": "rival",
-                      "pasos": [
-                        {
-                          "v": "botar",
-                          "params": {
-                            "n": {
-                              "tipo": "fuerza_carta_movida",
-                              "clave": "mocha_aliado"
-                            },
-                            "a": "rival"
-                          }
-                        }
-                      ]
-                    }
-                  ]
                 },
                 {
                   "v": "robar",
@@ -12156,61 +12457,71 @@
               ]
             },
             {
-              "id": "descartar",
+              "id": "descartar_propio",
+              "coste": {
+                "tipo": "accion",
+                "accion": "descartar",
+                "n": 1,
+                "filtro": "aliado",
+                "deja_referencia": true
+              },
               "programa": [
                 {
-                  "op": "registro_pasos",
-                  "accion": "abrir",
-                  "clave": "mocha_aliado"
-                },
-                {
-                  "v": "descartar",
+                  "v": "botar",
                   "params": {
-                    "n": 1,
-                    "filtro": "aliado"
+                    "n": "@referencia_coste.fuerza",
+                    "a": "propio"
                   }
                 },
                 {
-                  "op": "registro_pasos",
-                  "accion": "cerrar",
-                  "clave": "mocha_aliado"
+                  "v": "robar",
+                  "params": {
+                    "n": 3
+                  }
+                }
+              ]
+            },
+            {
+              "id": "destruir_propio",
+              "coste": {
+                "tipo": "accion",
+                "accion": "destruir",
+                "n": 1,
+                "filtro": "aliado",
+                "deja_referencia": true
+              },
+              "programa": [
+                {
+                  "v": "botar",
+                  "params": {
+                    "n": "@referencia_coste.fuerza",
+                    "a": "propio"
+                  }
                 },
                 {
-                  "op": "elegir_entre",
-                  "clave": "mocha_quien_bota",
-                  "texto": "elige quien Bota",
-                  "opciones": [
-                    {
-                      "clave": "propio",
-                      "pasos": [
-                        {
-                          "v": "botar",
-                          "params": {
-                            "n": {
-                              "tipo": "fuerza_carta_movida",
-                              "clave": "mocha_aliado"
-                            },
-                            "a": "propio"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "clave": "rival",
-                      "pasos": [
-                        {
-                          "v": "botar",
-                          "params": {
-                            "n": {
-                              "tipo": "fuerza_carta_movida",
-                              "clave": "mocha_aliado"
-                            },
-                            "a": "rival"
-                          }
-                        }
-                      ]
-                    }
-                  ]
+                  "v": "robar",
+                  "params": {
+                    "n": 3
+                  }
+                }
+              ]
+            },
+            {
+              "id": "descartar_rival",
+              "coste": {
+                "tipo": "accion",
+                "accion": "descartar",
+                "n": 1,
+                "filtro": "aliado",
+                "deja_referencia": true
+              },
+              "programa": [
+                {
+                  "v": "botar",
+                  "params": {
+                    "n": "@referencia_coste.fuerza",
+                    "a": "rival"
+                  }
                 },
                 {
                   "v": "robar",
@@ -12464,11 +12775,23 @@
             {
               "v": "desterrar",
               "params": {
-                "n": 6,
-                "hasta": true,
-                "a": "rival",
-                "suma_coste_max": 6
+                "carta": {
+                  "ref": "ngenechan_suma_6"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "ngenechan_suma_6",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "rival",
+              "n": "todos",
+              "minimo": 0,
+              "suma_coste_max": 6
             }
           ]
         },
@@ -12559,11 +12882,23 @@
             {
               "v": "desterrar",
               "params": {
-                "n": 1,
-                "hasta": true,
-                "a": "rival",
-                "filtro": "no_oro"
+                "carta": {
+                  "ref": "millalobo_desterrar"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "millalobo_desterrar",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "rival",
+              "filtro": "no_oro",
+              "n": 1,
+              "minimo": 0
             }
           ]
         },
@@ -12590,11 +12925,23 @@
             {
               "v": "desterrar",
               "params": {
-                "n": 1,
-                "hasta": true,
-                "a": "rival",
-                "filtro": "no_oro"
+                "carta": {
+                  "ref": "millalobo_desterrar"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "millalobo_desterrar",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "rival",
+              "filtro": "no_oro",
+              "n": 1,
+              "minimo": 0
             }
           ]
         }
@@ -12785,6 +13132,7 @@
             "jugador": "propio",
             "n_atacantes": 1
           },
+          "condiciones": [{"tipo": "ataca_solo"}],
           "op": "secuencia",
           "pasos": [
             {
@@ -12807,11 +13155,10 @@
           "turno": "propio",
           "clave": "manuel_modo",
           "opcional": true,
-          "op": "elegir_entre",
           "texto": "Genera un Oro para Aliados o Baraja una carta de coste 3 o menos",
-          "opciones": [
+          "modos_declaracion": [
             {
-              "clave": "oro",
+              "id": "oro",
               "pasos": [
                 {
                   "v": "generar_oro",
@@ -12826,15 +13173,27 @@
               ]
             },
             {
-              "clave": "barajar",
+              "id": "barajar",
+              "objetivos_declaracion": [
+                {
+                  "clave": "manuel_barajar_c3",
+                  "clase": "carta",
+                  "zonas": [
+                    "en_juego"
+                  ],
+                  "de": "cualquiera",
+                  "filtro": "coste_3_o_menos",
+                  "n": 1,
+                  "minimo": 1
+                }
+              ],
               "pasos": [
                 {
                   "v": "barajar",
                   "params": {
-                    "n": 1,
-                    "objetivo": "en_juego",
-                    "filtro": "coste_3_o_menos",
-                    "controlador": "cualquiera"
+                    "carta": {
+                      "ref": "manuel_barajar_c3"
+                    }
                   }
                 }
               ]
@@ -12895,10 +13254,13 @@
         {
           "clave": "restr:chilpilla_aliados_no_anulados",
           "texto": "Tus Aliados no pueden ser Anulados.",
-          "objetivo": "aliado",
+          "objetivo": "carta",
           "prohibe": "ser_anulado",
           "alcance": "controlador",
-          "condiciones": []
+          "condiciones": [],
+          "filtro": {
+            "tipo": "aliado"
+          }
         },
         {
           "clave": "restr:chilpilla_aliados_no_barajados_oponente",
@@ -12954,10 +13316,23 @@
                 {
                   "v": "desterrar",
                   "params": {
-                    "n": 1,
-                    "a": "rival",
-                    "filtro": "no_oro"
+                    "carta": {
+                      "ref": "trauco_desterrar"
+                    }
                   }
+                }
+              ],
+              "objetivos_declaracion": [
+                {
+                  "clave": "trauco_desterrar",
+                  "clase": "carta",
+                  "zonas": [
+                    "en_juego"
+                  ],
+                  "de": "rival",
+                  "n": 1,
+                  "minimo": 1,
+                  "filtro": "no_oro"
                 }
               ]
             }
@@ -13138,6 +13513,7 @@
         }
       ],
       "resolucion_talisman": {
+        "destierro_al_declarar": true,
         "objetivos_declaracion": [],
         "programa": [
           {
@@ -13237,19 +13613,13 @@
         {
           "evento": "fase_final",
           "clave": "fase_final:espada_ohiggins_destierra_y_roba",
+          "objetivos_declaracion": [
+            {"clave": "espada_final_cementerios", "clase": "carta", "zonas": ["cementerio"],
+             "de": "cualquiera", "n": 3, "minimo": 0}
+          ],
           "op": "secuencia",
           "pasos": [
-            {
-              "v": "desterrar",
-              "params": {
-                "n": 3,
-                "hasta": true,
-                "a": "ambos",
-                "zonas": [
-                  "cementerio"
-                ]
-              }
-            },
+            {"v": "desterrar", "params": {"carta": {"ref": "espada_final_cementerios"}, "zonas": ["cementerio"]}},
             {
               "v": "robar",
               "params": {
@@ -13341,6 +13711,9 @@
             }
           ]
         }
+      ],
+      "inmunidades": [
+        "anular"
       ]
     },
     "2180": {
@@ -13363,11 +13736,23 @@
           "opcional": true,
           "condiciones": [
             {
+              "tipo": "fuente_en_zona",
+              "zonas": [
+                "mano"
+              ]
+            },
+            {
               "tipo": "oros_no_mas_que"
             }
           ],
-          "op": "secuencia",
-          "pasos": [
+          "op": "si",
+          "condicion": {
+            "tipo": "fuente_en_zona",
+            "zonas": [
+              "mano"
+            ]
+          },
+          "entonces": [
             {
               "v": "poner_en_juego",
               "params": {
@@ -13389,11 +13774,9 @@
         {
           "evento": "etb",
           "clave": "escarapela_modo",
-          "op": "elegir_entre",
-          "texto": "Roba dos cartas o busca un Aliado u Oro",
-          "opciones": [
+          "modos_declaracion": [
             {
-              "clave": "robar",
+              "id": "robar",
               "pasos": [
                 {
                   "v": "robar",
@@ -13404,7 +13787,10 @@
               ]
             },
             {
-              "clave": "buscar",
+              "id": "buscar",
+              "condicion": {
+                "tipo": "castillo_buscable"
+              },
               "pasos": [
                 {
                   "v": "buscar",
@@ -13483,13 +13869,13 @@
       "completo": true,
       "completo_carta": true,
       "pendiente": "Completa: jugable al comienzo de cualquier Fase y no puede ser Anulado; destierra un Aliado de coste 1 o menos o de Fuerza 2 o menos y roba tantas cartas como su coste.",
-      "momentos_jugar": [
-        "cualquier_fase"
-      ],
       "inmunidades": [
         "anular"
       ],
       "resolucion_talisman": {
+        "momentos": [
+          "cualquier_fase"
+        ],
         "objetivos_declaracion": [
           {
             "clave": "aliado",
@@ -13577,7 +13963,9 @@
               "n": 1
             }
           }
-        ]
+        ],
+        "destierro_al_declarar": true,
+        "destino_si_anulado": "destierro"
       }
     },
     "2184": {
@@ -13588,7 +13976,7 @@
       "errata": "Fe de Erratas Julio 2026, item 30",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa: no puede ser Anulado ni su habilidad cancelada; no puedes controlar mas copias; al entrar nombras un tipo que no sea Oro ni Aliado y ese tipo cuesta un Oro adicional mientras esta en juego; tus Aliados ganan 1 de Fuerza.",
+      "pendiente": "Oficial Fe de Erratas Julio 2026 p16 item30, LTD 175 SP: No puede ser Anulado; su ETB puede ser Cancelado, no cancela continuas. Divergencia documentada: texto SQLite local agrega ni su habilidad cancelada sin respaldo; se conserva SQLite byte a byte, programa aplica fuente oficial. No puedes controlar mas copias; recargo mientras en juego; tus Aliados ganan 1 de Fuerza.",
       "unica_en_juego": true,
       "continuas": [
         {
@@ -13611,13 +13999,6 @@
           "objetivo": "propia",
           "prohibe": "ser_anulado",
           "condiciones": []
-        },
-        {
-          "clave": "restr:plaza_sp_no_cancelado",
-          "texto": "Su habilidad no puede ser cancelada.",
-          "objetivo": "propia",
-          "prohibe": "ser_cancelado",
-          "condiciones": []
         }
       ],
       "programa": [
@@ -13635,6 +14016,9 @@
             "recargo_oro": 1
           }
         }
+      ],
+      "inmunidades": [
+        "anular"
       ]
     },
     "2185": {
@@ -13668,6 +14052,13 @@
             "vigilia_propia"
           ],
           "una_vez_por_turno": true,
+          "condiciones": [
+            {
+              "tipo": "carta_en_mano_jugable",
+              "filtro": "aliado",
+              "sin_coste": true
+            }
+          ],
           "coste": {
             "tipo": "accion",
             "accion": "pagar",
@@ -13735,10 +14126,24 @@
           "una_vez_por_turno": true,
           "v": "barajar",
           "params": {
-            "n": 1,
-            "objetivo": "en_juego",
-            "filtro": "coste_2_o_menos"
-          }
+            "carta": {
+              "ref": "ignacio_baraja_publica"
+            }
+          },
+          "opcional": true,
+          "objetivos_declaracion": [
+            {
+              "clave": "ignacio_baraja_publica",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "cualquiera",
+              "filtro": "coste_2_o_menos",
+              "n": 1,
+              "minimo": 1
+            }
+          ]
         }
       ]
     },
@@ -14457,10 +14862,10 @@
       "completo": true,
       "completo_carta": true,
       "pendiente": "Completa: jugable al comienzo de cualquier Fase; tu oponente muestra su Mano y tu Descartas una carta de ahi que no sea Oro; si la carta es de coste 2 o menos, Roba una carta.",
-      "momentos_jugar": [
-        "cualquier_fase"
-      ],
       "resolucion_talisman": {
+        "momentos": [
+          "cualquier_fase"
+        ],
         "objetivos_declaracion": [],
         "programa": [
           {
@@ -14621,10 +15026,9 @@
             {
               "v": "barajar",
               "params": {
-                "n": 3,
-                "objetivo": "cementerio",
-                "de": "cualquiera",
-                "hasta": true
+                "carta": {
+                  "ref": "grau_cementerios"
+                }
               }
             },
             {
@@ -14632,6 +15036,18 @@
               "params": {
                 "n": 2
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "grau_cementerios",
+              "clase": "carta",
+              "zonas": [
+                "cementerio"
+              ],
+              "de": "cualquiera",
+              "n": 3,
+              "minimo": 0
             }
           ]
         }
@@ -14681,10 +15097,10 @@
       "completo": true,
       "completo_carta": true,
       "pendiente": "Completa: jugable al comienzo de cualquier Fase; convierte una carta de cualquier Cementerio en un Aliado de Fuerza 0 con la habilidad «Indestructible. Tus Aliados pierden 2 de Fuerza» y ponlo en la Linea de Defensa oponente.",
-      "momentos_jugar": [
-        "cualquier_fase"
-      ],
       "resolucion_talisman": {
+        "momentos": [
+          "cualquier_fase"
+        ],
         "objetivos_declaracion": [],
         "programa": [
           {
@@ -15060,16 +15476,27 @@
         "anular"
       ],
       "resolucion_talisman": {
-        "objetivos_declaracion": [],
+        "objetivos_declaracion": [
+          {
+            "clave": "armas_totems",
+            "clase": "carta",
+            "zonas": [
+              "en_juego"
+            ],
+            "de": "cualquiera",
+            "filtro": "arma_o_totem",
+            "n": 2,
+            "minimo": 0,
+            "suma_coste_max": 4
+          }
+        ],
         "programa": [
           {
             "v": "desterrar",
             "params": {
-              "n": 2,
-              "hasta": true,
-              "a": "ambos",
-              "filtro": "arma_o_totem",
-              "suma_coste_max": 4
+              "carta": {
+                "ref": "armas_totems"
+              }
             }
           }
         ]
@@ -15084,8 +15511,7 @@
           "coste": {
             "tipo": "accion",
             "accion": "desterrar",
-            "fuente": true,
-            "oro": 1
+            "fuente": true
           },
           "objetivos_declaracion": [
             {
@@ -15121,8 +15547,7 @@
           "coste": {
             "tipo": "accion",
             "accion": "desterrar",
-            "fuente": true,
-            "oro": 1
+            "fuente": true
           },
           "objetivos_declaracion": [
             {
@@ -15144,7 +15569,7 @@
                 "carta": {
                   "ref": "carta"
                 },
-                "duracion": "proximo_turno"
+                "duracion": "solo_siguiente_turno"
               }
             }
           ]
@@ -15270,14 +15695,7 @@
           ],
           "programa": [
             {
-              "v": "buscar",
-              "params": {
-                "n": 1,
-                "castillo": "propio",
-                "tope": 6,
-                "destino": "reserva",
-                "filtro": "oro"
-              }
+              "v": "mirar_patria_vieja"
             }
           ]
         }
@@ -15360,8 +15778,24 @@
             "filtro": "talisman"
           },
           "coste": {
-            "tipo": "oro",
-            "n": 1
+            "tipo": "compuesto",
+            "seleccion_en": 1,
+            "acciones": [
+              {
+                "tipo": "accion",
+                "accion": "convertir_oro_sin_habilidad",
+                "fuente": true,
+                "oro": 1
+              },
+              {
+                "tipo": "accion",
+                "accion": "mostrar",
+                "n": 2,
+                "zona": "mano",
+                "filtro": "aliado"
+              }
+            ],
+            "texto": "Convierte este Oro, paga un Oro y muestra dos Aliados"
           },
           "condiciones": [
             {
@@ -15373,6 +15807,9 @@
               "filtro": {
                 "tipo": "aliado"
               }
+            },
+            {
+              "tipo": "turno_propio"
             }
           ],
           "objetivos_declaracion": [
@@ -15386,26 +15823,6 @@
             }
           ],
           "programa": [
-            {
-              "v": "convertir",
-              "params": {
-                "carta": "fuente",
-                "a": "oro",
-                "sin_habilidad": true,
-                "duracion": "permanente"
-              }
-            },
-            {
-              "v": "mostrar",
-              "params": {
-                "n": 2,
-                "objetivo": "mano",
-                "filtro": "aliado",
-                "elegir_de_mano": true,
-                "destino": "mano",
-                "motivo": "primer_escudo_dos_aliados"
-              }
-            },
             {
               "v": "anular",
               "params": {
@@ -15461,8 +15878,8 @@
                     "restriccion": {
                       "accion": "jugar_carta",
                       "tipos": [
-                        "Arma",
-                        "Tótem"
+                        "Armas",
+                        "Tótems"
                       ],
                       "coste_impreso_min": 2
                     }
@@ -15787,7 +16204,7 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa: no se puede Anular ni cancelar su habilidad; 1/Vigilia propia convierte hasta un Aliado y hasta un Totem de coste 3 o menos en Armas sin habilidad y las porta en portadores propios libres (AMB-352); 1/turno respuesta Paso D bota 2 para prevenir que una carta salga del juego.",
+      "pendiente": "Completa: no se puede Anular ni cancelar su habilidad; 1/Vigilia propia convierte hasta un Aliado sin limite de coste y hasta un Totem de coste 3 o menos en Armas sin habilidad y las porta en portadores propios libres (AMB-352); 1/turno respuesta Paso D bota 2 para prevenir que una carta salga del juego.",
       "inmunidades": [
         "anular",
         "cancelar"
@@ -15814,7 +16231,7 @@
                 "linea_ataque"
               ],
               "de": "cualquiera",
-              "filtro": "aliado_coste_3_o_menos",
+              "filtro": "aliado",
               "n": 1,
               "minimo": 0
             },
@@ -15980,6 +16397,19 @@
           "opciones": [
             {
               "id": "carta_coste_3",
+              "objetivos_declaracion": [
+                {
+                  "clave": "carta",
+                  "clase": "carta",
+                  "zonas": [
+                    "en_juego"
+                  ],
+                  "de": "cualquiera",
+                  "filtro": "coste_3_o_menos",
+                  "n": 1,
+                  "minimo": 1
+                }
+              ],
               "programa": [
                 {
                   "op": "registro_pasos",
@@ -15989,9 +16419,9 @@
                 {
                   "v": "desterrar",
                   "params": {
-                    "n": 1,
-                    "a": "ambos",
-                    "filtro": "coste_3_o_menos"
+                    "carta": {
+                      "ref": "carta"
+                    }
                   }
                 },
                 {
@@ -16178,7 +16608,9 @@
               }
             ]
           }
-        ]
+        ],
+        "destierro_al_declarar": true,
+        "destino_si_anulado": "destierro"
       }
     },
     "2216": {
@@ -16409,7 +16841,9 @@
       "completo_carta": true,
       "pendiente": "Completa: al jugarlo elige efectos (interpretacion: al menos uno, como exige el motor) y Destierra este Talisman; cada jugador Baraja un Aliado de coste 1 o menos que controle; paga un Oro para Desterrar un Arma o Totem; paga un Oro para Robar tres cartas.",
       "resolucion_talisman": {
+        "destierro_al_declarar": true,
         "destino_final": "destierro",
+        "destino_si_anulado": "destierro",
         "elige": {
           "min": 1,
           "max": 3
@@ -16598,33 +17032,54 @@
         {
           "evento": "fase_final",
           "clave": "fase_final:pintura_sagrada_cementerio",
-          "op": "elegir_entre",
-          "texto": "Baraja o Destierra una carta de un Cementerio.",
-          "opciones": [
+          "opcional": true,
+          "modos_declaracion": [
             {
-              "clave": "barajar",
+              "id": "barajar",
+              "objetivos_declaracion": [
+                {
+                  "clave": "pintura_cem",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "cualquiera",
+                  "n": 1,
+                  "minimo": 1
+                }
+              ],
               "pasos": [
                 {
                   "v": "barajar",
                   "params": {
-                    "n": 1,
-                    "objetivo": "cementerio",
-                    "de": "cualquiera"
+                    "carta": {
+                      "ref": "pintura_cem"
+                    }
                   }
                 }
               ]
             },
             {
-              "clave": "desterrar",
+              "id": "desterrar",
+              "objetivos_declaracion": [
+                {
+                  "clave": "pintura_cem",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "cualquiera",
+                  "n": 1,
+                  "minimo": 1
+                }
+              ],
               "pasos": [
                 {
                   "v": "desterrar",
                   "params": {
-                    "n": 1,
-                    "a": "ambos",
-                    "zonas": [
-                      "cementerio"
-                    ]
+                    "carta": {
+                      "ref": "pintura_cem"
+                    }
                   }
                 }
               ]
@@ -16649,25 +17104,40 @@
         {
           "evento": "etb",
           "clave": "etb:ahu_tongariki_baraja_o_roba",
-          "op": "elegir_entre",
           "texto": "Baraja una carta de coste 2 o menos o Roba dos cartas.",
-          "opciones": [
+          "modos_declaracion": [
             {
-              "clave": "barajar",
+              "id": "barajar",
+              "objetivos_declaracion": [
+                {
+                  "clave": "ahu_barajar_carta",
+                  "clase": "carta",
+                  "zonas": [
+                    "linea_defensa",
+                    "linea_ataque",
+                    "linea_apoyo",
+                    "reserva_oro",
+                    "oro_pagado"
+                  ],
+                  "de": "cualquiera",
+                  "filtro": "coste_2_o_menos",
+                  "n": 1,
+                  "minimo": 1
+                }
+              ],
               "pasos": [
                 {
                   "v": "barajar",
                   "params": {
-                    "n": 1,
-                    "objetivo": "en_juego",
-                    "a": "cualquiera",
-                    "filtro": "coste_2_o_menos"
+                    "carta": {
+                      "ref": "ahu_barajar_carta"
+                    }
                   }
                 }
               ]
             },
             {
-              "clave": "robar",
+              "id": "robar",
               "pasos": [
                 {
                   "v": "robar",
@@ -16860,20 +17330,48 @@
               "minimo": 1
             }
           ],
-          "programa": [
+          "opciones": [
             {
-              "v": "desterrar",
-              "params": {
-                "carta": {
-                  "ref": "obj"
+              "id": "castillo_rival",
+              "texto": "Destierra un Aliado o Totem y cinco cartas del tope del Castillo rival.",
+              "programa": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "carta": {
+                      "ref": "obj"
+                    }
+                  }
+                },
+                {
+                  "v": "desterrar_tope",
+                  "params": {
+                    "n": 5,
+                    "a": "rival"
+                  }
                 }
-              }
+              ]
             },
             {
-              "v": "desterrar_tope_castillo_elegido",
-              "params": {
-                "n": 5
-              }
+              "id": "castillo_propio",
+              "texto": "Destierra un Aliado o Totem y cinco cartas del tope del Castillo propio.",
+              "programa": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "carta": {
+                      "ref": "obj"
+                    }
+                  }
+                },
+                {
+                  "v": "desterrar_tope",
+                  "params": {
+                    "n": 5,
+                    "a": "propio"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -17260,10 +17758,9 @@
             {
               "v": "desterrar",
               "params": {
-                "n": 2,
-                "hasta": true,
-                "a": "ambos",
-                "suma_coste_max": 2
+                "carta": {
+                  "ref": "ivi_costo_dos"
+                }
               }
             },
             {
@@ -17272,12 +17769,24 @@
                 "n": 2
               }
             }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "ivi_costo_dos",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "cualquiera",
+              "n": 2,
+              "minimo": 0,
+              "suma_coste_max": 2
+            }
           ]
         },
         {
           "clave": "activada:ivi_atua_baraja_y_bloquea_ataque",
           "texto": "Una vez por turno, puedes Barajar una carta de tu Mano para que los Aliados oponentes no puedan atacar hasta tu proximo turno.",
-          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "coste": {
             "tipo": "accion",
@@ -17291,9 +17800,13 @@
               "params": {
                 "n": 0,
                 "a": "rival",
-                "duracion": "proximo_turno"
+                "duracion": "proximo_turno_propio"
               }
             }
+          ],
+          "momentos": [
+            "vigilia_propia",
+            "guerra"
           ]
         }
       ]
@@ -17413,7 +17926,8 @@
               "duracion": "proximo_turno_oponente"
             }
           }
-        ]
+        ],
+        "destierro_al_declarar": true
       }
     },
     "2234": {
@@ -17519,12 +18033,7 @@
           "op": "secuencia",
           "pasos": [
             {
-              "v": "convertir",
-              "params": {
-                "carta": "fuente",
-                "a": "oro",
-                "sin_habilidad": true
-              }
+              "op": "pagar_coste_disparador"
             },
             {
               "v": "perder_habilidad",
@@ -17541,7 +18050,49 @@
                 "n": 2
               }
             }
-          ]
+          ],
+          "coste": {
+            "tipo": "accion",
+            "accion": "convertir_oro_sin_habilidad",
+            "fuente": true
+          }
+        },
+        {
+          "evento": "mano_por_oro",
+          "clave": "mano_por_oro:tukuturi_oro_oponente",
+          "opcional": true,
+          "cuando": {
+            "jugador": "rival",
+            "fuente_tipo": [
+              "oro"
+            ]
+          },
+          "op": "secuencia",
+          "pasos": [
+            {
+              "op": "pagar_coste_disparador"
+            },
+            {
+              "v": "perder_habilidad",
+              "params": {
+                "todas": true,
+                "de": "cualquiera",
+                "filtro": "oro",
+                "duracion": "fin_de_turno"
+              }
+            },
+            {
+              "v": "robar",
+              "params": {
+                "n": 2
+              }
+            }
+          ],
+          "coste": {
+            "tipo": "accion",
+            "accion": "convertir_oro_sin_habilidad",
+            "fuente": true
+          }
         }
       ]
     },
@@ -17612,10 +18163,9 @@
             {
               "v": "barajar",
               "params": {
-                "n": 1,
-                "objetivo": "en_juego",
-                "controlador": "cualquiera",
-                "filtro": "no_oro"
+                "carta": {
+                  "ref": "cristo_baraja"
+                }
               }
             },
             {
@@ -17641,6 +18191,19 @@
                   }
                 }
               ]
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "cristo_baraja",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "cualquiera",
+              "filtro": "no_oro",
+              "n": 1,
+              "minimo": 1
             }
           ]
         }
@@ -17730,7 +18293,8 @@
       "pendiente": "Completa: Exhumar y Furia impresas; cuando lo juegues puedes Botar cuatro cartas para reducirlo un Oro; cuando ataca puedes Desterrar hasta dos cartas cuyos costes sumen 3 o menos; una vez por turno Baraja hasta tres cartas de tu Cementerio y Roba dos.",
       "reduccion_por_botar": {
         "minimo": 0,
-        "por_oro": 4
+        "por_oro": 4,
+        "tope": 1
       },
       "programa": [
         {
@@ -17852,7 +18416,7 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa: no puede ser Anulado (`inmunidades: [anular]`); reduce su coste en 1 por cada Aliado en juego, minimo 0; hasta tres Aliados con coste total <= 3 pierden su habilidad, tienen Fuerza 0 y no pueden salir del juego (estado `no_sale`, interpretacion conservadora de ?no pueden ser Destruidos?) por el turno.",
+      "pendiente": "Completa: no puede ser Anulado; reduce su coste por los Aliados en juego; hasta tres Aliados cuyos costes sumen 3 o menos pierden su habilidad, tienen Fuerza 0 y no pueden ser Destruidos este turno (estado indestructible; otras salidas no impedidas).",
       "coste_propio": [
         {
           "clave": "coste:depredar_aliados_en_juego",
@@ -17910,7 +18474,7 @@
               "carta": {
                 "ref": "aliados"
               },
-              "estado": "no_sale",
+              "estado": "indestructible",
               "duracion": "turno"
             }
           }
@@ -17963,50 +18527,62 @@
           "evento": "fase_final",
           "turno": "propio",
           "clave": "fase_final:shoki_destierra_dos_roba",
-          "op": "secuencia",
-          "pasos": [
+          "modos_declaracion": [
             {
-              "op": "elegir_entre",
-              "clave": "shoki_cementerio",
-              "texto": "elige un Cementerio",
-              "opciones": [
+              "id": "propio",
+              "objetivos_declaracion": [
                 {
-                  "clave": "propio",
-                  "pasos": [
-                    {
-                      "v": "desterrar",
-                      "params": {
-                        "n": 2,
-                        "a": "propio",
-                        "zonas": [
-                          "cementerio"
-                        ]
-                      }
-                    }
-                  ]
-                },
+                  "clave": "shoki_cem_propio",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "propio",
+                  "n": 2,
+                  "minimo": 2,
+                  "en_medida_de_lo_posible": true,
+                  "movimiento_cementerio": "desterrar"
+                }
+              ],
+              "pasos": [
                 {
-                  "clave": "rival",
-                  "pasos": [
-                    {
-                      "v": "desterrar",
-                      "params": {
-                        "n": 2,
-                        "a": "rival",
-                        "zonas": [
-                          "cementerio"
-                        ]
-                      }
+                  "v": "desterrar",
+                  "params": {
+                    "carta": {
+                      "ref": "shoki_cem_propio"
                     }
-                  ]
+                  },
+                  "shoki_luego_roba": true
                 }
               ]
             },
             {
-              "v": "robar",
-              "params": {
-                "n": 1
-              }
+              "id": "rival",
+              "objetivos_declaracion": [
+                {
+                  "clave": "shoki_cem_rival",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "rival",
+                  "n": 2,
+                  "minimo": 2,
+                  "en_medida_de_lo_posible": true,
+                  "movimiento_cementerio": "desterrar"
+                }
+              ],
+              "pasos": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "carta": {
+                      "ref": "shoki_cem_rival"
+                    }
+                  },
+                  "shoki_luego_roba": true
+                }
+              ]
             }
           ]
         }
@@ -18081,7 +18657,7 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa: Exhumar impresa; al entrar busca en un Castillo una carta por cada Aliado que controles mas una y las Destierra; una vez por turno, puedes Destruir uno de tus Aliados para que una carta de coste 3 o menos pierda su habilidad por el turno o para Robar dos cartas.",
+      "pendiente": "Completa: Exhumar impresa; entrada busca en un Castillo por Aliados propios mas uno y Destierra. Una vez por turno, Destruir uno de tus Aliados para cancelar una habilidad en curso de carta coste 3 o menos, o Robar dos cartas; grupo compartido. Imagen impresa JO-045 SHA718D480571EC9C754D4CE9F4DDD02B591EF7BA7DB422AC9FA62B88FC57BF0B7D y DAR 8 Cancelar.",
       "programa": [
         {
           "evento": "etb",
@@ -18128,8 +18704,8 @@
       ],
       "activadas": [
         {
-          "clave": "activada:rey_amarillo_silenciar",
-          "texto": "Una vez por turno, puedes Destruir uno de tus Aliados para que una carta de coste 3 o menos pierda su habilidad por el turno.",
+          "clave": "activada:rey_amarillo_cancelar",
+          "texto": "Una vez por turno, puedes Destruir uno de tus Aliados para cancelar la habilidad de una carta de coste 3 o menos.",
           "una_vez_por_turno": true,
           "grupo_limite": "rey_amarillo_sacrificio",
           "coste": {
@@ -18140,12 +18716,10 @@
           },
           "objetivos_declaracion": [
             {
-              "clave": "carta",
-              "clase": "carta",
-              "zonas": [
-                "en_juego"
-              ],
+              "clave": "habilidad",
+              "clase": "habilidad_en_curso",
               "de": "cualquiera",
+              "zonas_fuente": "cualquiera",
               "filtro": "coste_3_o_menos",
               "n": 1,
               "minimo": 1
@@ -18153,15 +18727,17 @@
           ],
           "programa": [
             {
-              "v": "perder_habilidad",
+              "v": "cancelar",
               "params": {
                 "carta": {
-                  "ref": "carta"
-                },
-                "duracion": "fin_de_turno"
+                  "ref": "habilidad"
+                }
               }
             }
-          ]
+          ],
+          "respuesta": {
+            "categoria": "cancelar"
+          }
         },
         {
           "clave": "activada:rey_amarillo_robar_dos",
@@ -18322,7 +18898,9 @@
                 },
                 {
                   "clave": "mano",
+                  "condicion": {"tipo": "mano_rival_elegible", "tipo_carta": "talisman"},
                   "pasos": [
+                      {"v": "mirar", "params": {"zona": "mano", "de": "rival", "todas": true, "continuar_si_mano_protegida": true}},
                     {
                       "v": "desterrar",
                       "params": {
@@ -18373,7 +18951,9 @@
                 },
                 {
                   "clave": "mano",
+                  "condicion": {"tipo": "mano_rival_elegible", "tipo_carta": "talisman"},
                   "pasos": [
+                      {"v": "mirar", "params": {"zona": "mano", "de": "rival", "todas": true, "continuar_si_mano_protegida": true}},
                     {
                       "v": "desterrar",
                       "params": {
@@ -18454,27 +19034,29 @@
         ],
         "programa": [
           {
-            "v": "barajar",
-            "params": {
-              "n": {
-                "tipo": "coste_carta",
-                "carta": {
-                  "ref": "carta"
-                }
-              },
-              "objetivo": "mano",
-              "de": "propio"
-            }
-          },
-          {
             "v": "anular",
             "params": {
               "carta": {
                 "ref": "carta"
               }
             }
+          },
+          {
+            "v": "barajar",
+            "params": {
+              "n": {
+                "tipo": "coste_carta_anulada",
+                "objetivo": "carta"
+              },
+              "objetivo": "mano",
+              "de": "propio"
+            },
+            "ligado_a_anulacion": "carta"
           }
-        ]
+        ],
+        "destierro_al_declarar": true,
+        "destino_final": "destierro",
+        "destino_si_anulado": "destierro"
       }
     },
     "2247": {
@@ -18519,15 +19101,6 @@
               ],
               "programa": [
                 {
-                  "v": "convertir",
-                  "params": {
-                    "carta": "fuente",
-                    "a": "oro",
-                    "sin_habilidad": true,
-                    "duracion": "permanente"
-                  }
-                },
-                {
                   "v": "prevenir",
                   "params": {
                     "carta": {
@@ -18535,7 +19108,13 @@
                     }
                   }
                 }
-              ]
+              ],
+              "coste": {
+                "tipo": "accion",
+                "accion": "convertir_oro_sin_habilidad",
+                "fuente": true,
+                "texto": "Convierte este Drácula en un Oro sin habilidad"
+              }
             },
             {
               "id": "anulacion",
@@ -18550,20 +19129,11 @@
                   "evento": "anular",
                   "de": "cualquiera",
                   "origen": "cualquiera",
-                  "filtro": "aliado_coste_1_o_menos",
+                  "filtro": "aliado_coste_b1_1_dracula_reimp",
                   "n": 1
                 }
               ],
               "programa": [
-                {
-                  "v": "convertir",
-                  "params": {
-                    "carta": "fuente",
-                    "a": "oro",
-                    "sin_habilidad": true,
-                    "duracion": "permanente"
-                  }
-                },
                 {
                   "v": "prevenir",
                   "params": {
@@ -18572,7 +19142,13 @@
                     }
                   }
                 }
-              ]
+              ],
+              "coste": {
+                "tipo": "accion",
+                "accion": "convertir_oro_sin_habilidad",
+                "fuente": true,
+                "texto": "Convierte este Drácula en un Oro sin habilidad"
+              }
             }
           ]
         },
@@ -18620,6 +19196,9 @@
           "objetivo": "habilidades_de_si_misma",
           "prohibe": "ser_cancelado"
         }
+      ],
+      "inmunidades": [
+        "cancelar"
       ]
     },
     "2248": {
@@ -18662,7 +19241,7 @@
               "params": {
                 "n": 1,
                 "filtro": "no_oro",
-                "duracion": "turno"
+                "duracion": "proximo_turno_propio"
               }
             },
             {
@@ -18858,7 +19437,8 @@
             "castillo": "propio",
             "destino": "mano",
             "filtro": "nombre_pebre"
-          }
+          },
+          "opcional": true
         }
       ],
       "activadas": [
@@ -19215,20 +19795,53 @@
           "evento": "etb",
           "clave": "etb:horda_tenebris_pone_oro",
           "opcional": true,
-          "op": "secuencia",
-          "pasos": [
+          "modos_declaracion": [
             {
-              "v": "poner_en_juego",
-              "params": {
-                "n": 1,
-                "desde": [
-                  "mano",
-                  "cementerio"
-                ],
-                "alcance": "propio",
-                "filtro": "oro",
-                "hasta": true
-              }
+              "id": "mano",
+              "condicion": {
+                "tipo": "carta_en_zona",
+                "zona": "mano",
+                "de": "oro",
+                "n": 1
+              },
+              "pasos": [
+                {
+                  "v": "poner_en_juego",
+                  "params": {
+                    "n": 1,
+                    "desde": "mano",
+                    "alcance": "propio",
+                    "filtro": "oro"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "cementerio",
+              "objetivos_declaracion": [
+                {
+                  "clave": "horda_oro_cem",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "propio",
+                  "filtro": "oro",
+                  "n": 1,
+                  "minimo": 1
+                }
+              ],
+              "pasos": [
+                {
+                  "v": "poner_en_juego",
+                  "params": {
+                    "carta": {
+                      "ref": "horda_oro_cem"
+                    },
+                    "desde": "cementerio"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -19237,7 +19850,6 @@
         {
           "clave": "activada:horda_tenebris_bota_y_sube",
           "texto": "Una vez por turno, puedes Botar tres cartas para subir hasta una carta de coste 2 o menos a la mano de su dueno y hasta una carta que no sea Talisman de tu Cementerio a tu Mano.",
-          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "coste": {
             "tipo": "accion",
@@ -19248,22 +19860,43 @@
             {
               "v": "subir",
               "params": {
-                "n": 1,
-                "hasta": true,
-                "origen": "cementerio",
-                "a": "ambos",
-                "filtro": "coste_2_o_menos"
+                "carta": {
+                  "ref": "horda_sube_mesa"
+                }
               }
             },
             {
               "v": "subir",
               "params": {
-                "n": 1,
-                "hasta": true,
-                "origen": "cementerio",
-                "a": "propio",
-                "filtro": "no_talisman"
+                "carta": {
+                  "ref": "horda_sube_cem_propio"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "horda_sube_mesa",
+              "clase": "carta",
+              "zonas": [
+                "en_juego",
+                "cementerio"
+              ],
+              "de": "cualquiera",
+              "filtro": "coste_2_o_menos",
+              "n": 1,
+              "minimo": 0
+            },
+            {
+              "clave": "horda_sube_cem_propio",
+              "clase": "carta",
+              "zonas": [
+                "cementerio"
+              ],
+              "de": "propio",
+              "filtro": "no_talisman",
+              "n": 1,
+              "minimo": 0
             }
           ]
         }
@@ -19346,7 +19979,8 @@
               "clase": "habilidad_en_curso",
               "de": "rival",
               "n": 1,
-              "minimo": 1
+              "minimo": 1,
+              "zonas_fuente": "cualquiera"
             }
           ],
           "programa": [

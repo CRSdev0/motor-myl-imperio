@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from myl.engine import Action, GameError, Zone  # noqa: E402
 from myl.engine import efectos as E  # noqa: E402
 from myl.engine.keywords import (  # noqa: E402
-    KW_EXHUMAR, KW_FURIA, KW_INDESTRUCTIBLE, KW_UNICA,
+    KW_EXHUMAR, KW_FURIA, KW_INDESTRUCTIBLE, KW_INDESTERRABLE, KW_UNICA,
 )
 from myl.engine.timing import TP  # noqa: E402
 from plantilla_onyria import (  # noqa: E402
@@ -268,7 +268,8 @@ class LoteOnyria18(unittest.TestCase):
         e = entrada_de_onyria(num)
         self.assertTrue(e["completo_carta"])
         self.assertEqual(e["inmunidades"], ["anular"])
-        self.assertEqual(e["momentos_jugar"], ["cualquier_fase"])
+        self.assertEqual(e["momentos_jugar"],
+                         ["cualquier_fase", "cualquier_fase_oponente"])
 
     def _probar_casa_opio_coste(self, num):
         g = partida_onyria(1)
@@ -288,8 +289,40 @@ class LoteOnyria18(unittest.TestCase):
         responder_onyria(g)
         p0 = g.state.jugadores[P0]
         self.assertEqual(p0.oro_virtual, 1)
+        # Fe de Erratas Imperio: Tótems y Armas, no Aliados.
         self.assertEqual(p0.creditos_oro_virtual[-1].restriccion.tipos,
-                         ("Aliados", "Armas"))
+                         ("Armas", "Tótems"))
+        # Credit type checked at actual declaration/payment, not just metadata.
+        for num_jugada, legal in ((3114,True),(3254,True),(3128,False)):
+            with self.subTest(casa=num, carta=num_jugada):
+                q=partida_onyria(2)
+                fuente=colocar_onyria(q,P0,num,Zone.LINEA_APOYO)
+                portador=colocar_onyria(q,P0,ALIADO_2,Zone.LINEA_DEFENSA)
+                neutralizar_onyria(q,def_de_onyria(ALIADO_2))
+                obj=colocar_onyria(q,P0,num_jugada,Zone.MANO)
+                _activo(q)
+                q.disparar_evento_lote(
+                    "jugada",[fuente],hecho={"tipo":"aliado","jugador_abs":P1})
+                responder_onyria(q)
+                jugador=q.state.jugadores[P0]
+                self.assertEqual(jugador.oro_virtual,1)
+                self.assertEqual(len(jugador.reserva_oro),0)
+                acciones=[a for a in q.acciones_legales(P0)
+                          if a.tipo.name=="JUGAR_CARTA" and a.uid==obj.uid]
+                self.assertEqual(bool(acciones),legal)
+                if legal:
+                    if num_jugada==3114:
+                        self.assertTrue(any(a.objetivo==portador.uid for a in acciones))
+                        accion=next(a for a in acciones if a.objetivo==portador.uid)
+                    else:
+                        accion=acciones[0]
+                    q.aplicar(accion)
+                    responder_onyria(q)
+                    self.assertEqual(jugador.oro_virtual,0)
+                    self.assertTrue(obj.zona.en_juego)
+                else:
+                    self.assertIs(obj.zona,Zone.MANO)
+                    self.assertEqual(jugador.oro_virtual,1)
 
     def _probar_casa_opio_habilidad(self, num):
         g = partida_onyria(1)
@@ -301,6 +334,14 @@ class LoteOnyria18(unittest.TestCase):
         g.disparar_habilidad_usada(otra, P1)
         responder_onyria(g)
         self.assertEqual(g.state.jugadores[P0].oro_virtual, 1)
+        p0=g.state.jugadores[P0]
+        self.assertEqual(p0.creditos_oro_virtual[-1].restriccion.tipos,
+                         ("Armas", "Tótems"))
+        # Shared once per turn between the printed rival play and use events.
+        g.disparar_evento_lote(
+            "jugada", [casa], hecho={"tipo": "aliado", "jugador_abs": P1})
+        responder_onyria(g)
+        self.assertEqual(p0.oro_virtual,1)
 
     def test_c3117_no_anulable_y_cualquier_fase(self):
         self._probar_casa_opio_estatica(CASA_OPIO)
@@ -431,9 +472,22 @@ class LoteOnyria18(unittest.TestCase):
     def test_c3268_unica_e_indestructible(self):
         e = entrada_de_onyria(3268)
         self.assertTrue(e["completo_carta"])
-        flags = def_de_onyria(3268).texto_flags
+        # Official INM-059 front, SHA 6BB2AF916342CFE6ECF8EDCB276E3EDE9FA9E2FFAC78B35BB5BFEC43BCB3E6D4.
+        flags=def_de_onyria(3268).texto_flags
         self.assertTrue(flags & KW_UNICA)
-        self.assertTrue(flags & KW_INDESTRUCTIBLE)
+        self.assertTrue(flags & KW_INDESTERRABLE)
+        self.assertFalse(flags & KW_INDESTRUCTIBLE)
+        for j in (P0,P1):
+            with self.subTest(jugador=j):
+                g=partida_onyria(12+j)
+                inst=colocar_onyria(g,j,3268,Zone.LINEA_DEFENSA)
+                causa=colocar_onyria(g,1-j,3251,Zone.MANO)
+                self.assertFalse(g.puede_desterrar(inst,fuente=causa))
+                self.assertTrue(g.puede_destruir(inst,fuente=causa))
+                self.assertEqual(E.desterrar(g,1-j,carta=inst.uid,fuente=causa,a="rival"),[])
+                self.assertTrue(inst.zona.en_juego)
+                self.assertIn(inst.uid,E.destruir(g,1-j,carta=inst.uid,fuente=causa))
+                self.assertIs(inst.zona,Zone.CEMENTERIO)
 
     def test_c3268_aliados_oponentes_fuerza_1_sin_modificadores(self):
         g = partida_onyria(1)

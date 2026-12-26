@@ -111,6 +111,8 @@ def _responder_opcional(g, aceptar=True):
 def _declarar_ataque(g, atacante):
     atacante.turno_entrada_juego = 0
     g.state.tp = TP.INICIO_BATALLA
+    g.auto_avanzar()
+    assert g.state.tp is TP.DECLARAR_ATAQUE
     g.aplicar(Action.atacar((atacante.uid,)))
     _pasar_respuestas(g)
 
@@ -335,19 +337,29 @@ class TestCthulhu(unittest.TestCase):
         dest_rival_antes = len(g.state.jugadores[P1].destierro)
         cast_rival_antes = len(g.state.jugadores[P1].castillo)
 
+        # DAR A: choose both public zones and CEM identities before D.
         acts = activaciones_onyria(g, cth, P0)
-        self.assertEqual(len(acts), 1)
-        g.aplicar(acts[0])
-        _pasar_respuestas(g)
-        _elegir_opcion(g, "Castillo oponente")
-        self.assertEqual(len(g.state.jugadores[P1].destierro), dest_rival_antes + 2)
-        self.assertEqual(len(g.state.jugadores[P1].castillo), cast_rival_antes - 2)
-        _elegir_opcion(g, "cementerio_oponente")
+        roots = g._activadas_de(cth)
+        modes = {roots[0 if a.objetivo is None else a.objetivo]["opcion"]: a for a in acts}
+        self.assertEqual(set(modes), {
+            "castillo_propio__cem_propio", "castillo_propio__cem_rival",
+            "castillo_rival__cem_propio", "castillo_rival__cem_rival",
+        })
+        g.aplicar(modes["castillo_rival__cem_rival"])
         self.assertTrue(g.elecciones)
+        self.assertEqual(g.elecciones[0].tipo.name, "CARTAS")
         self.assertEqual(g.elecciones[0].maximo, 4)
         self.assertEqual(g.elecciones[0].minimo, 0)
+        self.assertEqual(set(g.elecciones[0].candidatos), {c.uid for c in cem_rival})
+        self.assertEqual(len(g.state.jugadores[P1].destierro), dest_rival_antes)
+        self.assertEqual(len(g.state.jugadores[P1].castillo), cast_rival_antes)
+        self.assertEqual(len(g.state.jugadores[P1].cementerio), 5)
         _elegir_cartas(g, tuple(c.uid for c in cem_rival[:4]))
+        self.assertEqual(len(g.state.jugadores[P1].destierro), dest_rival_antes + 2)
+        self.assertEqual(len(g.state.jugadores[P1].castillo), cast_rival_antes + 2)
         self.assertEqual(len(g.state.jugadores[P1].cementerio), 1)
+        self.assertIs(cem_rival[4].zona, Zone.CEMENTERIO)
+        self.assertTrue(all(c.zona is Zone.CASTILLO for c in cem_rival[:4]))
         self.assertEqual(len(activaciones_onyria(g, cth, P0)), 0)
 
     def test_c3009_exhumar_y_etb_convierte_suma_3_gana_control(self):
@@ -444,8 +456,10 @@ class TestInti(unittest.TestCase):
         _relleno_castillos(g, 6)
         _oros(g, P0, 5)
         inti = colocar_onyria(g, P0, 3267, Zone.MANO)
+        # Official INM-058 front, SHA 88040D86787F8DCA72876F589658DCF32C3A74BD2D0D6A7DA8E706972FEBC7F3.
         self.assertTrue(_tiene_kw(g, inti, K.KW_UNICA))
-        self.assertTrue(_tiene_kw(g, inti, K.KW_INDESTRUCTIBLE))
+        self.assertTrue(_tiene_kw(g, inti, K.KW_INDESTERRABLE))
+        self.assertFalse(_tiene_kw(g, inti, K.KW_INDESTRUCTIBLE))
         # Con 2 Tótem: aún NO tiene inmunidad condicional a anular
         t1 = colocar_onyria(g, P0, TOTEM_C1, Zone.LINEA_APOYO)
         t2 = colocar_onyria(g, P0, TOTEM_C1, Zone.LINEA_APOYO)
@@ -471,6 +485,13 @@ class TestInti(unittest.TestCase):
         self.assertTrue(t1.zona.en_juego)
         self.assertTrue(t2.zona.en_juego)
         self.assertTrue(t3.zona.en_juego)
+        causa=colocar_onyria(g,P1,3251,Zone.MANO)
+        self.assertFalse(g.puede_desterrar(inti,fuente=causa))
+        self.assertTrue(g.puede_destruir(inti,fuente=causa))
+        self.assertEqual(E.desterrar(g,P1,carta=inti.uid,fuente=causa,a="rival"),[])
+        self.assertTrue(inti.zona.en_juego)
+        self.assertIn(inti.uid,E.destruir(g,P1,carta=inti.uid,fuente=causa))
+        self.assertIs(inti.zona,Zone.CEMENTERIO)
 
     def test_c3267_activada_totem_en_juego_rival_y_cementerio_propio(self):
         # Caso A: activar habilidad activada de un Tótem OPONENTE en juego (#3033 Londres)
@@ -636,13 +657,15 @@ class TestLiderDelComite(unittest.TestCase):
 
         # Sacamos a Líder del Comité del juego: silencio y prohibición DEBEN persistir
         g.state.mover(lider, Zone.DESTIERRO, razon="test_salida")
-        self.assertTrue(C.silenciada(g, moby_mesa))
+        self.assertFalse(C.silenciada(g, moby_mesa))
         prohibida, _ = g.jugada_prohibida_por_nombre(P1, moby_mano)
-        self.assertTrue(prohibida)
+        self.assertFalse(prohibida)
 
         # En el próximo turno (turno 3, turno de P1): sigue silenciada y prohibida
         g.state.turno = 3
         g.state.turno_de = P1
+        g.state.tp = TP.AGRUPACION
+        g.auto_avanzar()
         self.assertTrue(C.silenciada(g, moby_mesa))
         self.assertTrue(g.jugada_prohibida_por_nombre(P1, moby_mano)[0])
 

@@ -63,18 +63,18 @@ test_cp040_salida_que_vacia_castillo_derrota_sin_barajar (tests.test_mostrar_aud
 ERROR: test_cp039_castillo_solo_protegida_sin_derrota (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_castillo_solo_protegida_sin_derrota) (filtro=None)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1660, in test_cp039_castillo_solo_protegida_sin_derrota
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1660, in test_cp039_castillo_solo_protegida_sin_derrota
     res = mostrar(g, 0, n=1, filtro=filtro, destino="mano")
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4185, in mostrar
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4185, in mostrar
     return _continuar_mostrar_destinos(
         game, jugador, propietario, seleccionadas, 0, reveladas, [],
         requiere_barajar, motivo,
         diferir_etb=_perfil_mostrar_tenshi(grupos, tipo_actual),
     )
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4258, in _continuar_mostrar_destinos
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4258, in _continuar_mostrar_destinos
     st.mover(carta, destino, razon=motivo)
     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\state.py", line 529, in mover
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\state.py", line 529, in mover
     raise ErrorDeInvariante(
     ...<2 lines>...
     )
@@ -84,18 +84,18 @@ myl.engine.state.ErrorDeInvariante: mover(): la carta 101 (Activar Tenshi Z) est
 ERROR: test_cp039_filtro_que_la_protegida_cumpliria (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_filtro_que_la_protegida_cumpliria)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1595, in test_cp039_filtro_que_la_protegida_cumpliria
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1595, in test_cp039_filtro_que_la_protegida_cumpliria
     res = mostrar(g, 0, n=1, filtro="talisman", destino="mano")
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4185, in mostrar
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4185, in mostrar
     return _continuar_mostrar_destinos(
         game, jugador, propietario, seleccionadas, 0, reveladas, [],
         requiere_barajar, motivo,
         diferir_etb=_perfil_mostrar_tenshi(grupos, tipo_actual),
     )
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4258, in _continuar_mostrar_destinos
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4258, in _continuar_mostrar_destinos
     st.mover(carta, destino, razon=motivo)
     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\state.py", line 529, in mover
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\state.py", line 529, in mover
     raise ErrorDeInvariante(
     ...<2 lines>...
     )
@@ -105,18 +105,18 @@ myl.engine.state.ErrorDeInvariante: mover(): la carta 101 (Activar Tenshi Z) est
 ERROR: test_cp039_n_fijo_resuelve_en_la_medida_de_lo_posible (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_n_fijo_resuelve_en_la_medida_de_lo_posible)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1607, in test_cp039_n_fijo_resuelve_en_la_medida_de_lo_posible
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1607, in test_cp039_n_fijo_resuelve_en_la_medida_de_lo_posible
     res = mostrar(g, 0, n=3, destino="mano")
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4185, in mostrar
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4185, in mostrar
     return _continuar_mostrar_destinos(
         game, jugador, propietario, seleccionadas, 0, reveladas, [],
         requiere_barajar, motivo,
         diferir_etb=_perfil_mostrar_tenshi(grupos, tipo_actual),
     )
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4258, in _continuar_mostrar_destinos
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4258, in _continuar_mostrar_destinos
     st.mover(carta, destino, razon=motivo)
     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\state.py", line 529, in mover
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\state.py", line 529, in mover
     raise ErrorDeInvariante(
     ...<2 lines>...
     )
@@ -126,18 +126,18 @@ myl.engine.state.ErrorDeInvariante: mover(): la carta 101 (Activar Tenshi Z) est
 ERROR: test_cp039_regresion_error_de_invariante_al_seleccionar_protegida (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_regresion_error_de_invariante_al_seleccionar_protegida) (filtro=None)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1620, in test_cp039_regresion_error_de_invariante_al_seleccionar_protegida
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1620, in test_cp039_regresion_error_de_invariante_al_seleccionar_protegida
     res = mostrar(g, 0, n=1, filtro=filtro, destino="mano")
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4185, in mostrar
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4185, in mostrar
     return _continuar_mostrar_destinos(
         game, jugador, propietario, seleccionadas, 0, reveladas, [],
         requiere_barajar, motivo,
         diferir_etb=_perfil_mostrar_tenshi(grupos, tipo_actual),
     )
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4258, in _continuar_mostrar_destinos
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4258, in _continuar_mostrar_destinos
     st.mover(carta, destino, razon=motivo)
     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\state.py", line 529, in mover
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\state.py", line 529, in mover
     raise ErrorDeInvariante(
     ...<2 lines>...
     )
@@ -147,18 +147,18 @@ myl.engine.state.ErrorDeInvariante: mover(): la carta 101 (Activar Tenshi Z) est
 ERROR: test_cp039_regresion_error_de_invariante_al_seleccionar_protegida (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_regresion_error_de_invariante_al_seleccionar_protegida) (filtro='talisman')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1620, in test_cp039_regresion_error_de_invariante_al_seleccionar_protegida
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1620, in test_cp039_regresion_error_de_invariante_al_seleccionar_protegida
     res = mostrar(g, 0, n=1, filtro=filtro, destino="mano")
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4185, in mostrar
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4185, in mostrar
     return _continuar_mostrar_destinos(
         game, jugador, propietario, seleccionadas, 0, reveladas, [],
         requiere_barajar, motivo,
         diferir_etb=_perfil_mostrar_tenshi(grupos, tipo_actual),
     )
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4258, in _continuar_mostrar_destinos
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4258, in _continuar_mostrar_destinos
     st.mover(carta, destino, razon=motivo)
     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\state.py", line 529, in mover
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\state.py", line 529, in mover
     raise ErrorDeInvariante(
     ...<2 lines>...
     )
@@ -168,23 +168,23 @@ myl.engine.state.ErrorDeInvariante: mover(): la carta 101 (Activar Tenshi Z) est
 ERROR: test_cp039_seleccionada_que_pasa_a_protegida_no_se_mueve_ni_sustituye (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_seleccionada_que_pasa_a_protegida_no_se_mueve_ni_sustituye) (destino='mano')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1703, in test_cp039_seleccionada_que_pasa_a_protegida_no_se_mueve_ni_sustituye
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1703, in test_cp039_seleccionada_que_pasa_a_protegida_no_se_mueve_ni_sustituye
     res = mostrar(g, 0, requisitos=[
         {"filtro": "aliado", "destino": "mano"},
         {"filtro": "oro", "destino": destino},
     ])
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4185, in mostrar
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4185, in mostrar
     return _continuar_mostrar_destinos(
         game, jugador, propietario, seleccionadas, 0, reveladas, [],
         requiere_barajar, motivo,
         diferir_etb=_perfil_mostrar_tenshi(grupos, tipo_actual),
     )
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4258, in _continuar_mostrar_destinos
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4258, in _continuar_mostrar_destinos
     st.mover(carta, destino, razon=motivo)
     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1527, in envoltura
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1527, in envoltura
     resultado = original(inst, destino, **kw)
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\state.py", line 529, in mover
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\state.py", line 529, in mover
     raise ErrorDeInvariante(
     ...<2 lines>...
     )
@@ -194,25 +194,25 @@ myl.engine.state.ErrorDeInvariante: mover(): la carta 102 (Vigilantes) está sie
 ERROR: test_cp040_reanudacion_revalida_identidad_capturada (tests.test_mostrar_auditoria.BR11Cierre.test_cp040_reanudacion_revalida_identidad_capturada)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1893, in test_cp040_reanudacion_revalida_identidad_capturada
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1893, in test_cp040_reanudacion_revalida_identidad_capturada
     r = aplicar_programa(g, [{"op": "mostrar_reanudar", "params": {
         "jugador": 0, "propietario": 0, "seleccionadas": seleccion,
         "indice": 0, "reveladas": [b.uid], "movidas": [], "barajar": True,
         "motivo": "fixture:q6_reanudar",
     }}], 0)
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 7884, in aplicar_programa
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 7884, in aplicar_programa
     resultado = _aplicar_programa_en_contexto(
         game, programa, jugador, **params,
     )
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 7938, in _aplicar_programa_en_contexto
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 7938, in _aplicar_programa_en_contexto
     r = _aplicar_paso(game, paso, jugador, **params_efectivos)
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 6885, in _aplicar_paso
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 6885, in _aplicar_paso
     resultado = _continuar_mostrar_destinos(
         game, p["jugador"], p["propietario"], p["seleccionadas"],
     ...<2 lines>...
         errores=p.get("errores"),
     )
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4233, in _continuar_mostrar_destinos
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\myl\engine\efectos.py", line 4233, in _continuar_mostrar_destinos
     uid, destino_nombre = seleccionadas[posicion]
     ^^^^^^^^^^^^^^^^^^^
 ValueError: too many values to unpack (expected 2)
@@ -221,7 +221,7 @@ ValueError: too many values to unpack (expected 2)
 FAIL: test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote (tests.test_mostrar_auditoria.BR11Cierre.test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote) (actor=0, primero_veto=True)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1968, in test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1968, in test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote
     self.assertEqual(res["movidas"], [c.uid for c in cartas])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: [101] != [101, 102]
@@ -237,7 +237,7 @@ First extra element 1:
 FAIL: test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote (tests.test_mostrar_auditoria.BR11Cierre.test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote) (actor=0, primero_veto=False)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1970, in test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1970, in test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote
     self.assertEqual(len(criterios(g, "CP-020")), 1)
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: 0 != 1
@@ -246,7 +246,7 @@ AssertionError: 0 != 1
 FAIL: test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote (tests.test_mostrar_auditoria.BR11Cierre.test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote) (actor=1, primero_veto=True)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1968, in test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1968, in test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote
     self.assertEqual(res["movidas"], [c.uid for c in cartas])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: [101] != [101, 102]
@@ -262,7 +262,7 @@ First extra element 1:
 FAIL: test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote (tests.test_mostrar_auditoria.BR11Cierre.test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote) (actor=1, primero_veto=False)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1970, in test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1970, in test_cp038_continua_nueva_de_integrante_no_bloquea_al_lote
     self.assertEqual(len(criterios(g, "CP-020")), 1)
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: 0 != 1
@@ -271,7 +271,7 @@ AssertionError: 0 != 1
 FAIL: test_cp038_dos_etb_un_orden_y_un_barajado (tests.test_mostrar_auditoria.BR11Cierre.test_cp038_dos_etb_un_orden_y_un_barajado) (actor=0)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 2065, in test_cp038_dos_etb_un_orden_y_un_barajado
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 2065, in test_cp038_dos_etb_un_orden_y_un_barajado
     self.assertEqual(exterior, [actor])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: [] != [0]
@@ -289,7 +289,7 @@ First extra element 0:
 FAIL: test_cp038_dos_etb_un_orden_y_un_barajado (tests.test_mostrar_auditoria.BR11Cierre.test_cp038_dos_etb_un_orden_y_un_barajado) (actor=1)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 2065, in test_cp038_dos_etb_un_orden_y_un_barajado
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 2065, in test_cp038_dos_etb_un_orden_y_un_barajado
     self.assertEqual(exterior, [actor])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: [] != [1]
@@ -307,7 +307,7 @@ First extra element 0:
 FAIL: test_cp038_dos_oros_lote_y_etb_tras_cierre (tests.test_mostrar_auditoria.BR11Cierre.test_cp038_dos_oros_lote_y_etb_tras_cierre) (actor=0, de='propio')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1931, in test_cp038_dos_oros_lote_y_etb_tras_cierre
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1931, in test_cp038_dos_oros_lote_y_etb_tras_cierre
     self.assertEqual(exterior, [actor])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: [] != [0]
@@ -325,7 +325,7 @@ First extra element 0:
 FAIL: test_cp038_dos_oros_lote_y_etb_tras_cierre (tests.test_mostrar_auditoria.BR11Cierre.test_cp038_dos_oros_lote_y_etb_tras_cierre) (actor=0, de='rival')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1931, in test_cp038_dos_oros_lote_y_etb_tras_cierre
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1931, in test_cp038_dos_oros_lote_y_etb_tras_cierre
     self.assertEqual(exterior, [actor])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: [] != [0]
@@ -343,7 +343,7 @@ First extra element 0:
 FAIL: test_cp038_dos_oros_lote_y_etb_tras_cierre (tests.test_mostrar_auditoria.BR11Cierre.test_cp038_dos_oros_lote_y_etb_tras_cierre) (actor=1, de='propio')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1931, in test_cp038_dos_oros_lote_y_etb_tras_cierre
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1931, in test_cp038_dos_oros_lote_y_etb_tras_cierre
     self.assertEqual(exterior, [actor])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: [] != [1]
@@ -361,7 +361,7 @@ First extra element 0:
 FAIL: test_cp038_dos_oros_lote_y_etb_tras_cierre (tests.test_mostrar_auditoria.BR11Cierre.test_cp038_dos_oros_lote_y_etb_tras_cierre) (actor=1, de='rival')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1931, in test_cp038_dos_oros_lote_y_etb_tras_cierre
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1931, in test_cp038_dos_oros_lote_y_etb_tras_cierre
     self.assertEqual(exterior, [actor])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: [] != [1]
@@ -379,7 +379,7 @@ First extra element 0:
 FAIL: test_cp038_instrucciones_separadas_secuenciales_etb_al_final (tests.test_mostrar_auditoria.BR11Cierre.test_cp038_instrucciones_separadas_secuenciales_etb_al_final)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 2040, in test_cp038_instrucciones_separadas_secuenciales_etb_al_final
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 2040, in test_cp038_instrucciones_separadas_secuenciales_etb_al_final
     self.assertEqual(orden, ["exterior", "etb"])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: ['etb', 'exterior'] != ['exterior', 'etb']
@@ -395,7 +395,7 @@ First differing element 0:
 FAIL: test_cp038_lote_que_vacia_castillo_derrota_sin_etb (tests.test_mostrar_auditoria.BR11Cierre.test_cp038_lote_que_vacia_castillo_derrota_sin_etb) (actor=0)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 2013, in test_cp038_lote_que_vacia_castillo_derrota_sin_etb
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 2013, in test_cp038_lote_que_vacia_castillo_derrota_sin_etb
     self.assertIs(b.zona, Zone.ORO_PAGADO)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: <Zone.MANO: 'Mano'> is not <Zone.ORO_PAGADO: 'Oro Pagado'>
@@ -404,7 +404,7 @@ AssertionError: <Zone.MANO: 'Mano'> is not <Zone.ORO_PAGADO: 'Oro Pagado'>
 FAIL: test_cp038_lote_que_vacia_castillo_derrota_sin_etb (tests.test_mostrar_auditoria.BR11Cierre.test_cp038_lote_que_vacia_castillo_derrota_sin_etb) (actor=1)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 2013, in test_cp038_lote_que_vacia_castillo_derrota_sin_etb
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 2013, in test_cp038_lote_que_vacia_castillo_derrota_sin_etb
     self.assertIs(b.zona, Zone.ORO_PAGADO)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: <Zone.MANO: 'Mano'> is not <Zone.ORO_PAGADO: 'Oro Pagado'>
@@ -413,7 +413,7 @@ AssertionError: <Zone.MANO: 'Mano'> is not <Zone.ORO_PAGADO: 'Oro Pagado'>
 FAIL: test_cp038_un_oro_etb_tras_exterior_sin_cp020 (tests.test_mostrar_auditoria.BR11Cierre.test_cp038_un_oro_etb_tras_exterior_sin_cp020)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1991, in test_cp038_un_oro_etb_tras_exterior_sin_cp020
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1991, in test_cp038_un_oro_etb_tras_exterior_sin_cp020
     self.assertEqual(orden, ["exterior"])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: [] != ['exterior']
@@ -429,7 +429,7 @@ First extra element 0:
 FAIL: test_cp039_castillo_solo_protegida_sin_derrota (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_castillo_solo_protegida_sin_derrota) (filtro='oro')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1661, in test_cp039_castillo_solo_protegida_sin_derrota
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1661, in test_cp039_castillo_solo_protegida_sin_derrota
     self.assertEqual(res["reveladas"], [])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: [101] != []
@@ -445,7 +445,7 @@ First extra element 0:
 FAIL: test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo) (actor=0, objetivo='castillo')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1750, in test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1750, in test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo
     self.assertIs(fuente.zona, Zone.CEMENTERIO)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: <Zone.CASTILLO: 'Castillo'> is not <Zone.CEMENTERIO: 'Cementerio'>
@@ -454,7 +454,7 @@ AssertionError: <Zone.CASTILLO: 'Castillo'> is not <Zone.CEMENTERIO: 'Cementerio
 FAIL: test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo) (actor=0, objetivo='castillo_propio')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1753, in test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1753, in test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo
     self.assertNotIn(fuente.uid, [
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
         e.datos["uid"] for e in eventos(g, "mostrar_carta")
@@ -467,7 +467,7 @@ AssertionError: 101 unexpectedly found in [101, 103, 104]
 FAIL: test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo) (actor=1, objetivo='castillo')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1750, in test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1750, in test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo
     self.assertIs(fuente.zona, Zone.CEMENTERIO)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: <Zone.CASTILLO: 'Castillo'> is not <Zone.CEMENTERIO: 'Cementerio'>
@@ -476,7 +476,7 @@ AssertionError: <Zone.CASTILLO: 'Castillo'> is not <Zone.CEMENTERIO: 'Cementerio
 FAIL: test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo) (actor=1, objetivo='castillo_propio')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1753, in test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1753, in test_cp039_jugada_desde_castillo_propio_sin_veto_preventivo
     self.assertNotIn(fuente.uid, [
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
         e.datos["uid"] for e in eventos(g, "mostrar_carta")
@@ -489,7 +489,7 @@ AssertionError: 101 unexpectedly found in [101, 103, 104]
 FAIL: test_cp039_protegida_en_tope_no_se_revela_ni_cuenta (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_protegida_en_tope_no_se_revela_ni_cuenta) (actor=0, de='propio')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1574, in test_cp039_protegida_en_tope_no_se_revela_ni_cuenta
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1574, in test_cp039_protegida_en_tope_no_se_revela_ni_cuenta
     self.assertEqual(res["reveladas"], [a.uid, b.uid])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: [101, 102, 103] != [102, 103]
@@ -511,7 +511,7 @@ First extra element 2:
 FAIL: test_cp039_protegida_en_tope_no_se_revela_ni_cuenta (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_protegida_en_tope_no_se_revela_ni_cuenta) (actor=0, de='rival')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1574, in test_cp039_protegida_en_tope_no_se_revela_ni_cuenta
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1574, in test_cp039_protegida_en_tope_no_se_revela_ni_cuenta
     self.assertEqual(res["reveladas"], [a.uid, b.uid])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: [101, 102, 103] != [102, 103]
@@ -533,7 +533,7 @@ First extra element 2:
 FAIL: test_cp039_protegida_en_tope_no_se_revela_ni_cuenta (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_protegida_en_tope_no_se_revela_ni_cuenta) (actor=1, de='propio')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1574, in test_cp039_protegida_en_tope_no_se_revela_ni_cuenta
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1574, in test_cp039_protegida_en_tope_no_se_revela_ni_cuenta
     self.assertEqual(res["reveladas"], [a.uid, b.uid])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: [101, 102, 103] != [102, 103]
@@ -555,7 +555,7 @@ First extra element 2:
 FAIL: test_cp039_protegida_en_tope_no_se_revela_ni_cuenta (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_protegida_en_tope_no_se_revela_ni_cuenta) (actor=1, de='rival')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1574, in test_cp039_protegida_en_tope_no_se_revela_ni_cuenta
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1574, in test_cp039_protegida_en_tope_no_se_revela_ni_cuenta
     self.assertEqual(res["reveladas"], [a.uid, b.uid])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: [101, 102, 103] != [102, 103]
@@ -577,7 +577,7 @@ First extra element 2:
 FAIL: test_cp039_protegidas_interiores_conservan_hueco (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_protegidas_interiores_conservan_hueco)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1643, in test_cp039_protegidas_interiores_conservan_hueco
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1643, in test_cp039_protegidas_interiores_conservan_hueco
     self.assertEqual(res["reveladas"], [a.uid, b.uid, c.uid])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: [101, 102, 103, 104, 105] != [101, 103, 105]
@@ -599,7 +599,7 @@ First extra element 3:
 FAIL: test_cp039_seleccionada_que_pasa_a_protegida_no_se_mueve_ni_sustituye (tests.test_mostrar_auditoria.BR11Cierre.test_cp039_seleccionada_que_pasa_a_protegida_no_se_mueve_ni_sustituye) (destino='oro_pagado')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1712, in test_cp039_seleccionada_que_pasa_a_protegida_no_se_mueve_ni_sustituye
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1712, in test_cp039_seleccionada_que_pasa_a_protegida_no_se_mueve_ni_sustituye
     self.assertEqual(len(criterios(g, "CP-039")), 1)
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: 0 != 1
@@ -608,7 +608,7 @@ AssertionError: 0 != 1
 FAIL: test_cp040_ausente_y_copia_nueva_indistinguibles_en_publico (tests.test_mostrar_auditoria.BR11Cierre.test_cp040_ausente_y_copia_nueva_indistinguibles_en_publico)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1835, in test_cp040_ausente_y_copia_nueva_indistinguibles_en_publico
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1835, in test_cp040_ausente_y_copia_nueva_indistinguibles_en_publico
     self.assertIs(b.zona, Zone.MANO if modo == "ausente" else Zone.CASTILLO)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: <Zone.MANO: 'Mano'> is not <Zone.CASTILLO: 'Castillo'>
@@ -617,7 +617,7 @@ AssertionError: <Zone.MANO: 'Mano'> is not <Zone.CASTILLO: 'Castillo'>
 FAIL: test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua (tests.test_mostrar_auditoria.BR11Cierre.test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua) (actor=0, de='propio', destino='mano')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
     self.assertIs(b.zona, Zone.CASTILLO)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: <Zone.MANO: 'Mano'> is not <Zone.CASTILLO: 'Castillo'>
@@ -626,7 +626,7 @@ AssertionError: <Zone.MANO: 'Mano'> is not <Zone.CASTILLO: 'Castillo'>
 FAIL: test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua (tests.test_mostrar_auditoria.BR11Cierre.test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua) (actor=0, de='propio', destino='oro_pagado')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
     self.assertIs(b.zona, Zone.CASTILLO)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: <Zone.ORO_PAGADO: 'Oro Pagado'> is not <Zone.CASTILLO: 'Castillo'>
@@ -635,7 +635,7 @@ AssertionError: <Zone.ORO_PAGADO: 'Oro Pagado'> is not <Zone.CASTILLO: 'Castillo
 FAIL: test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua (tests.test_mostrar_auditoria.BR11Cierre.test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua) (actor=0, de='rival', destino='mano')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
     self.assertIs(b.zona, Zone.CASTILLO)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: <Zone.MANO: 'Mano'> is not <Zone.CASTILLO: 'Castillo'>
@@ -644,7 +644,7 @@ AssertionError: <Zone.MANO: 'Mano'> is not <Zone.CASTILLO: 'Castillo'>
 FAIL: test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua (tests.test_mostrar_auditoria.BR11Cierre.test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua) (actor=0, de='rival', destino='oro_pagado')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
     self.assertIs(b.zona, Zone.CASTILLO)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: <Zone.ORO_PAGADO: 'Oro Pagado'> is not <Zone.CASTILLO: 'Castillo'>
@@ -653,7 +653,7 @@ AssertionError: <Zone.ORO_PAGADO: 'Oro Pagado'> is not <Zone.CASTILLO: 'Castillo
 FAIL: test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua (tests.test_mostrar_auditoria.BR11Cierre.test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua) (actor=1, de='propio', destino='mano')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
     self.assertIs(b.zona, Zone.CASTILLO)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: <Zone.MANO: 'Mano'> is not <Zone.CASTILLO: 'Castillo'>
@@ -662,7 +662,7 @@ AssertionError: <Zone.MANO: 'Mano'> is not <Zone.CASTILLO: 'Castillo'>
 FAIL: test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua (tests.test_mostrar_auditoria.BR11Cierre.test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua) (actor=1, de='propio', destino='oro_pagado')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
     self.assertIs(b.zona, Zone.CASTILLO)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: <Zone.ORO_PAGADO: 'Oro Pagado'> is not <Zone.CASTILLO: 'Castillo'>
@@ -671,7 +671,7 @@ AssertionError: <Zone.ORO_PAGADO: 'Oro Pagado'> is not <Zone.CASTILLO: 'Castillo
 FAIL: test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua (tests.test_mostrar_auditoria.BR11Cierre.test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua) (actor=1, de='rival', destino='mano')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
     self.assertIs(b.zona, Zone.CASTILLO)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: <Zone.MANO: 'Mano'> is not <Zone.CASTILLO: 'Castillo'>
@@ -680,7 +680,7 @@ AssertionError: <Zone.MANO: 'Mano'> is not <Zone.CASTILLO: 'Castillo'>
 FAIL: test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua (tests.test_mostrar_auditoria.BR11Cierre.test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua) (actor=1, de='rival', destino='oro_pagado')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\Zek\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
+  File "RUTA_LOCAL\Desktop\Pruebas_Anonimo\tests\test_mostrar_auditoria.py", line 1807, in test_cp040_copia_nueva_no_se_mueve_y_mostrar_continua
     self.assertIs(b.zona, Zone.CASTILLO)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: <Zone.ORO_PAGADO: 'Oro Pagado'> is not <Zone.CASTILLO: 'Castillo'>

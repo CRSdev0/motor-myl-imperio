@@ -266,6 +266,8 @@ class Karnstein1205(PlantillaDracula):
         g = partida_dracula(1205005)
         karnstein = entra(g, KARNSTEIN, Zone.LINEA_APOYO)
         t0 = colocar_dracula(g, P0, 1169, Zone.MANO)
+        # Este Talismán es el doble de prueba que se redefine abajo; no es Trempulcahue real.
+        g.habilidades[t0.def_id].pop("coste_jugada", None)
         g.habilidades.setdefault(t0.def_id, {"nombre": "fixture", "texto": ""})[
             "resolucion_talisman"] = {
                 "objetivos_declaracion": [],

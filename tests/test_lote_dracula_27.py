@@ -58,20 +58,18 @@ class Sarcofago1014(PlantillaDracula):
         self.assertEqual(act["coste"],
                          {"tipo": "accion", "accion": "descartar", "n": 1})
         barajar, subir = act["programa"]
-        self.assertEqual(barajar["v"], "barajar")
-        self.assertEqual(barajar["params"]["n"], 3)
-        self.assertEqual(barajar["params"]["objetivo"], "cementerio")
-        self.assertTrue(barajar["params"]["hasta"])
-        self.assertEqual(subir["v"], "subir")
-        self.assertEqual(subir["params"]["n"], 1)
-        self.assertTrue(subir["params"]["hasta"])
-        self.assertEqual(subir["params"]["filtro"],
-                         "aliado_coste_2_o_menos")
+        b, s = act["objetivos_declaracion"]
+        self.assertEqual(barajar, {"v": "barajar", "params": {"carta": {"ref": b["clave"]}}})
+        self.assertEqual(subir, {"v": "subir", "params": {"carta": {"ref": s["clave"]}}})
+        self.assertEqual((b["zonas"], b["de"], b["minimo"], b["n"]),
+                         (["cementerio"], "cualquiera", 0, 3))
+        self.assertEqual((s["zonas"], s["de"], s["minimo"], s["n"], s["filtro"]),
+                         (["cementerio"], "propio", 0, 1, "aliado_coste_2_o_menos"))
         restr = e["restricciones"][0]
         self.assertEqual(restr["prohibe"], "ser_desterrado")
         self.assertEqual(restr["objetivo_zona"], "cementerio")
         self.assertEqual(restr["fuentes_bloqueadas"], "oponente")
-        self.assertEqual(restr["filtro"], {"tipo": "con_exhumar"})
+        self.assertEqual(restr["filtro"], {"tipo": "aliado_con_exhumar"})
 
     def test_c1014_etb_roba_una(self):
         g = partida_dracula(101401)
@@ -99,20 +97,25 @@ class Sarcofago1014(PlantillaDracula):
         acc = [a for a in activaciones_dracula(g, sarcofago, P0)
                if a.objetivo == 0 or a.objetivo is None]
         g.aplicar(acc[0])
-        for _ in range(20):
+        for clave, cartas, limites in (
+            ("sarcofago_baraja_cem", tuple(c.uid for c in propios), (0, 3)),
+            ("sarcofago_sube_aliado", (aliado.uid,), (0, 1)),
+        ):
+            e = g.elecciones[0]
+            self.assertIn(clave, e.clave)
+            self.assertEqual((e.minimo, e.maximo), limites)
+            self.assertTrue(set(cartas) <= set(e.candidatos))
+            g.aplicar(Action.elegir_cartas(cartas))
+            if (g.elecciones and g.elecciones[0].clave == e.clave
+                    and tuple(g.elecciones[0].eleccion_uids) == cartas):
+                g.aplicar(Action.elegir_cartas(cartas))
+        for _ in range(6):
             if not g.elecciones:
                 break
-            e = g.elecciones[0]
-            if e.clave.startswith("barajar"):
-                quiero = tuple(c.uid for c in propios)
-            elif e.clave.startswith("subir"):
-                quiero = (aliado.uid,)
-            else:
-                break
-            g.aplicar(Action.elegir_cartas(quiero))
-            if (g.elecciones and g.elecciones[0].clave == e.clave
-                    and tuple(g.elecciones[0].eleccion_uids) == quiero):
-                g.aplicar(Action.elegir_cartas(quiero))
+            self.assertEqual(g.elecciones[0].tipo.value, "respuesta")
+            g.aplicar(Action.no_responder())
+        self.assertFalse(g.elecciones)
+        self.assertTrue(all(c.zona is Zone.CASTILLO for c in propios))
         self.assertIs(aliado.zona, Zone.MANO)
         self.assertEqual(len(g.state.jugadores[0].castillo), 7)
         self.assertIs(descarte[0].zona, Zone.CEMENTERIO)

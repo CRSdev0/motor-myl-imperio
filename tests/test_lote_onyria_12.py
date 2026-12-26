@@ -136,24 +136,31 @@ class LoteOnyria12(unittest.TestCase):
         self._probar_montanas_observer(3076)
 
     # ------------------------------------------------------------ 3054
-    def test_c3054_etb_juega_talisman_de_la_mano_y_lo_destierra(self):
+    def _probar_cheshire_nautilus(self, origen):
         g = partida_onyria(1)
         cheshire = colocar_onyria(g, P0, 3054, Zone.MANO)
-        talisman = colocar_onyria(g, P0, TALISMAN, Zone.MANO)
+        talisman = colocar_onyria(g, P0, TALISMAN, origen)
+        # Nautilus ahora declara una carta propia en A (no resolver 0%).
+        # Elegir otra carta, no Cheshire, y verificar el efecto concreto.
+        mia = colocar_onyria(g, P0, ALIADO_1, Zone.LINEA_DEFENSA)
+        rival = colocar_onyria(g, P1, ALIADO_1, Zone.LINEA_DEFENSA)
+        neutralizar_onyria(g, def_de_onyria(ALIADO_1))
         _oro(g, P0, 2)
         jugar_onyria(g, cheshire)
-        responder_onyria(g, elegir=[talisman.uid])
+        disponible = g.state.jugadores[P0].n_oro_disponible
+        responder_onyria(g, opcion="mano" if origen is Zone.MANO else "cementerio",
+                         elegir=[talisman.uid,mia.uid,rival.uid])
         self.assertIs(talisman.zona, Zone.DESTIERRO)
         self.assertIs(cheshire.zona, Zone.LINEA_DEFENSA)
+        self.assertIs(mia.zona, Zone.CASTILLO)
+        self.assertIs(rival.zona, Zone.CASTILLO)
+        self.assertEqual(g.state.jugadores[P0].n_oro_disponible,disponible)
+
+    def test_c3054_etb_juega_talisman_de_la_mano_y_lo_destierra(self):
+        self._probar_cheshire_nautilus(Zone.MANO)
 
     def test_c3054_etb_juega_talisman_del_cementerio(self):
-        g = partida_onyria(1)
-        cheshire = colocar_onyria(g, P0, 3054, Zone.MANO)
-        talisman = colocar_onyria(g, P0, TALISMAN, Zone.CEMENTERIO)
-        _oro(g, P0, 2)
-        jugar_onyria(g, cheshire)
-        responder_onyria(g, opcion="cementerio", elegir=[talisman.uid])
-        self.assertIs(talisman.zona, Zone.DESTIERRO)
+        self._probar_cheshire_nautilus(Zone.CEMENTERIO)
 
     def test_c3054_salida_baraja_carta_oponente_de_coste_3(self):
         g = partida_onyria(1)
@@ -192,7 +199,7 @@ class LoteOnyria12(unittest.TestCase):
         self.assertEqual(len(g.state.jugadores[P1].castillo), 2)
         self.assertTrue(keywords_efectivas(hombre) & KW_IMBLOQUEABLE)
 
-    def test_c3060_sustituto_con_mareo_no_se_ofrece_ni_bota(self):
+    def test_c3060_sustituto_con_mareo_objetivo_valido_agrupa_y_bota(self):
         g = partida_onyria(1)
         hombre = colocar_onyria(g, P0, 3060, Zone.LINEA_DEFENSA)
         sustituto = colocar_onyria(g, P0, ALIADO, Zone.LINEA_DEFENSA)
@@ -202,11 +209,14 @@ class LoteOnyria12(unittest.TestCase):
         _activo(g, P0)
         g.state.tp = TP.DECLARAR_ATAQUE
         g._declarar_ataque([hombre.uid])
-        self.assertFalse(g.elecciones)
-        self.assertEqual(g.atacantes, [hombre.uid])
-        self.assertIs(hombre.zona, Zone.LINEA_ATAQUE)
+        # FAQ nominal Hombre Invisible: puede seleccionar al Aliado que
+        # no tenga Furia en su turno de entrada, y resolver el resto.
+        self.assertTrue(g.elecciones)
+        responder_onyria(g, elegir=[sustituto.uid])
+        self.assertEqual(g.atacantes, [])
+        self.assertIs(hombre.zona, Zone.LINEA_DEFENSA)
         self.assertIs(sustituto.zona, Zone.LINEA_DEFENSA)
-        self.assertEqual(len(g.state.jugadores[P1].castillo), 4)
+        self.assertEqual(len(g.state.jugadores[P1].castillo), 2)
 
     def test_c3060_atacante_no_agrupable_no_sustituye_ni_bota(self):
         g = partida_onyria(1)

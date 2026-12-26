@@ -103,6 +103,7 @@
        "op": "destruir_en",
        "params": {
         "a": "rival",
+        "atribuir_fuente_fision": true,
         "filtro": "aliado_coste_2_o_menos"
        }
       }

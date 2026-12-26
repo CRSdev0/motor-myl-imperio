@@ -984,6 +984,40 @@ class P8bDiadema(PlantillaCartas):
         g, di, x = self._escena(2972, oros=0)
         self.assertNotIn(Action.habilidad(di.uid), g.acciones_legales())
 
+
+    def test_c112_p8b_no_compromete_el_ultimo_oro_sin_recursos_para_jugar(self):
+        from myl.engine.game import GameError
+        g, di, x = self._escena(910523, coste_aliado=1, oros=1)
+        accion = Action.habilidad(di.uid)
+        oro = tuple(c.uid for c in g.state.jugadores[P0].reserva_oro)
+        self.assertNotIn(accion, g.acciones_legales())
+        with self.assertRaises(GameError):
+            g.aplicar(accion)
+        self.assertIs(di.zona, Zone.MANO)
+        self.assertIs(x.zona, Zone.MANO)
+        self.assertEqual(tuple(c.uid for c in g.state.jugadores[P0].reserva_oro), oro)
+        self.assertFalse(eventos(g, "coste_pagado"))
+
+    def test_c112_p8b_no_se_ofrece_sin_aliado_o_totem_pagable(self):
+        g, di, x = self._escena(910524, oros=3)
+        g.state.mover(x, Zone.CASTILLO, index="fondo", razon="fixture")
+        self.assertNotIn(Action.habilidad(di.uid), g.acciones_legales())
+
+    def test_c112_p8b_no_se_ofrece_si_la_carta_compatible_sigue_siendo_cara(self):
+        g, di, x = self._escena(910525, coste_aliado=4, oros=3)
+        self.assertNotIn(Action.habilidad(di.uid), g.acciones_legales())
+
+    def test_c112_p8b_con_dos_oros_ofrece_y_cobra_ambos_sin_anulacion(self):
+        g, di, x = self._escena(910526, coste_aliado=2, oros=2)
+        accion = Action.habilidad(di.uid)
+        self.assertIn(accion, g.acciones_legales())
+        g.aplicar(accion)
+        resolver_todo(g, carta=x)
+        self.assertIs(di.zona, Zone.CASTILLO)
+        self.assertIs(x.zona, Zone.LINEA_DEFENSA)
+        self.assertEqual([e.datos["coste"] for e in eventos(g, "coste_pagado")], [1, 1])
+        self.assertEqual(len(g.state.jugadores[P0].reserva_oro), 0)
+
     def test_c112_p8b_baraja_paga_un_oro_y_juega_reduciendo_un_oro(self):
         g, di, x = self._escena(2973, coste_aliado=2)
         g.aplicar(Action.habilidad(di.uid))

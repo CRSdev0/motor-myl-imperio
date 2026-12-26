@@ -34,20 +34,23 @@ class LoteLibertadores56(unittest.TestCase):
 
     def test_c2111_proteccion_tras_buscar_en_castillo_rival(self):
         g = partida_libertadores(1)
-        chon = colocar_libertadores(g, P0, 2111, Zone.LINEA_DEFENSA)
-        self.assertFalse(C.prohibido_por_verbo(g, chon, "ser_anulado"))
+        # Una inmunidad condicional de A se consulta en la zona de origen.
+        # El motor nuevo captura esta inmunidad en jugada y ETB del marco;
+        # no debe depender de una continua que exige estar ya en juego.
+        chon = colocar_libertadores(g, P0, 2111, Zone.MANO)
+        self.assertEqual(g.inmunidades_condicionales_de(chon,P0),frozenset())
+        g.registrar_busqueda_efectuada(P0, {"origen": "castillo_propio"})
+        self.assertEqual(g.inmunidades_condicionales_de(chon,P0),frozenset())
         g.registrar_busqueda_efectuada(P0, {"origen": "castillo_rival"})
-        self.assertTrue(C.prohibido_por_verbo(g, chon, "ser_anulado"))
-        self.assertTrue(C.prohibido_por_verbo(g, chon, "ser_cancelado"))
+        self.assertEqual(g.inmunidades_condicionales_de(chon,P0),frozenset({"anular","cancelar"}))
 
     def test_c2111_configuracion(self):
         e = entrada_de_libertadores(2111)
         self.assertEqual(len(e["programa"][0]["modos_declaracion"]), 2)
-        self.assertEqual(len(e["restricciones"]), 2)
-        self.assertEqual(e["restricciones"][0]["prohibe"], "ser_anulado")
-        self.assertEqual(
-            e["restricciones"][0]["condiciones"][0]["tipo"],
-            "busco_en_castillo_rival_reciente")
+        self.assertEqual(e["inmunidades_condicionales"], [
+            {"condicion":{"tipo":"busco_en_castillo_rival_reciente"},
+             "inmunidades":["anular","cancelar"]}])
+        self.assertFalse(e.get("restricciones"))
 
 
 if __name__ == "__main__":

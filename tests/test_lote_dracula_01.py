@@ -212,9 +212,16 @@ class SirPersival1149(PlantillaDracula):
         self.assertEqual(etb["evento"], "etb")
         paso = etb["pasos"][0]
         self.assertEqual(paso["v"], "barajar")
-        self.assertEqual(paso["params"]["objetivo"], "en_juego")
-        self.assertEqual(paso["params"]["controlador"], "oponente")
-        self.assertEqual(paso["params"]["filtro"], "aliado")
+        self.assertEqual(paso["params"], {"carta": {"ref": "persival_aliado"}})
+        (blanco,) = etb["objetivos_declaracion"]
+        self.assertEqual(blanco["clave"], "persival_aliado")
+        self.assertEqual(blanco["clase"], "carta")
+        self.assertEqual(blanco["de"], "rival")
+        self.assertEqual(blanco["filtro"], "aliado")
+        self.assertEqual((blanco["n"], blanco["minimo"]), (1, 1))
+        self.assertEqual(set(blanco["zonas"]), {
+            "linea_defensa", "linea_ataque", "linea_apoyo", "reserva_oro", "oro_pagado"
+        })
 
     def test_c1149_etb_baraja_un_aliado_oponente(self):
         g = partida_dracula(114901)
@@ -254,8 +261,16 @@ class DragonDeMagma1154(PlantillaDracula):
         self.assertEqual(etb["evento"], "etb")
         paso = etb["pasos"][0]
         self.assertEqual(paso["v"], "destruir")
-        self.assertEqual(paso["params"]["a"], "rival")
-        self.assertEqual(paso["params"]["filtro"], "aliado")
+        self.assertEqual(paso["params"], {"carta": {"ref": "magma_aliado"}})
+        (blanco,) = etb["objetivos_declaracion"]
+        self.assertEqual(blanco["clave"], "magma_aliado")
+        self.assertEqual(blanco["clase"], "carta")
+        self.assertEqual(blanco["de"], "rival")
+        self.assertEqual(blanco["filtro"], "aliado")
+        self.assertEqual((blanco["n"], blanco["minimo"]), (1, 1))
+        self.assertEqual(set(blanco["zonas"]), {
+            "linea_defensa", "linea_ataque", "linea_apoyo", "reserva_oro", "oro_pagado"
+        })
 
     def test_c1154_etb_destruye_un_aliado_oponente(self):
         g = partida_dracula(115401)

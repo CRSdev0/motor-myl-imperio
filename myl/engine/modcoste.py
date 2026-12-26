@@ -235,7 +235,25 @@ def _cont_cartas_jugadas_rival_turno(game, jugador, carta, params) -> int:
         game.state.rival(jugador), "este", "jugada")
 
 
+def _cont_coste_total_controladas(game, jugador, carta, params) -> int:
+    """Suma el coste efectivo en juego de todas las cartas que controla ``jugador``
+    (Oros sin coste aportan 0)."""
+    st = game.state
+    j = st.jugadores[jugador]
+    total = 0
+    for z in (Zone.LINEA_DEFENSA, Zone.LINEA_ATAQUE, Zone.LINEA_APOYO,
+              Zone.RESERVA_ORO, Zone.ORO_PAGADO):
+        for c in j.zona(z):
+            if c.def_id < 0:
+                continue
+            val = coste_en_juego(game, c)
+            if val is not None:
+                total += val
+    return total
+
+
 CONTADORES_COSTE: dict[str, Callable[..., int]] = {
+    "coste_total_controladas": _cont_coste_total_controladas,
     "cartas_jugadas_rival_turno": _cont_cartas_jugadas_rival_turno,
     "fuerza_total_aliados": _cont_fuerza_total_aliados,
     "cartas_en_mano": _cont_cartas_en_mano,
@@ -557,6 +575,15 @@ def _ajuste_continuas(game: "Game", carta: CardInst, jugador_ref: int,
                 str(z).casefold() for z in zonas}:
             continue
         clave = str(decl.get("clave", "modificador_coste"))
+        # Balaur: el Oro adicional afecta a la persona que declara, no
+        # altera el coste de la carta. La protección de Muma impide el de
+        # una fuente rival, tanto al jugar como al usar habilidades.
+        if (clave in {"coste:balaur_jugar_coste_0",
+                      "coste:balaur_habilidades_fuera_o_coste_0"}
+                and jugador_ref in (0,1)
+                and fuente.jugador_de_juego==game.state.rival(jugador_ref)
+                and game.jugador_protegido(jugador_ref)):
+            continue
         if not _carta_cumple_objetivo(game, fuente, decl, carta, jugador_ref):
             continue
         dueno = fuente.jugador_de_juego
@@ -622,13 +649,15 @@ def reduccion_jugar_continua(game: "Game", inst: CardInst, jugador: int, *,
 
 def coste_en_juego(game: "Game", inst: CardInst, *,
                    registrar: bool = False) -> int | None:
-    """Coste de una carta EN JUEGO: impreso mas modificadores continuos.
+    """Coste vigente: característica de la carta y modificadores continuos.
 
-    ``None`` si la carta no tiene coste impreso (un Oro) o no esta en juego
-    (fuera de juego no hay continuas: el coste es el impreso).
+    Una conversión puede fijar explícitamente un coste. La definición
+    efectiva ya lo representa mientras la copia esté en juego; fuera se
+    conserva el impreso, sin auras. Las cartas que son Oro no tienen coste.
     """
-    d = game.db.get(inst.def_id)
-    if game.state.tipo_efectivo(inst) is CardType.ORO:
+    d = (game.state.definicion_efectiva(inst) if inst.zona.en_juego
+         else game.db.get(inst.def_id))
+    if d.tipo is CardType.ORO:
         return None            # E.COSTE0: un Oro no tiene coste
     base = d.coste_oro
     if base is None or not inst.zona.en_juego or inst.controller is None:

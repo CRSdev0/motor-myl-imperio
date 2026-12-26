@@ -85,6 +85,12 @@ def grupo_por_nombre(db, *prefijos: str) -> frozenset[str]:
 #: reales de las cartas, y si el scraper cambiara un nombre, el grupo se
 #: actualiza solo en vez de quedarse obsoleto en silencio.
 _GRUPOS: dict[str, frozenset[str]] = {}
+_PREFIJOS_GRUPO = {
+    "Sello": ("primer sello", "segundo sello", "tercer sello", "cuarto sello",
+              "quinto sello", "sexto sello", "septimo sello"),
+    "Monte": ("monte herm", "monte meguido"),
+    "Palad": ("palad",),
+}
 
 
 def construir_grupos(db) -> None:
@@ -178,6 +184,14 @@ class Contexto:
     #: reentrada (coste adicional, disparador pendiente) no amplíe la búsqueda
     #: al resto del Castillo.
     tope_castillo: tuple | None = None
+    #: Fuente causal de Misiles para comprobar inmunidad antes de mover un Oro
+    #: desde Castillo a Reserva; nunca forma parte de la vista del agente.
+    fuente_buscar_a_reserva: object | None = None
+    # Fuente efectiva capturada si Buscar destierra por habilidad de Aliado.
+    fuente_buscar_a_destierro: object | None = None
+    # #1029: esta busqueda destierra desde Castillo y consume cupo real.
+    hijos_destierra_castillo: bool = False
+    fuente_ignis_para_jugar: object | None = None
 
     def para_carta(self, game, instancia) -> "Contexto":
         """Copia el contexto asociado a una candidata concreta."""
@@ -248,7 +262,7 @@ def coste_min(n: int) -> Filtro:
 
 
 def coste_0_o_sin_pagar(d, c) -> bool:
-    """``de coste 0 o jugada sin pagar su coste`` (Sacrificio Solar #272/#290).
+    """``de coste 0 o jugada sin pagar su coste este turno`` (Sacrificio Solar).
 
     El texto une dos supuestos con un "o": la carta impresa cuesta 0, **o** la
     copia concreta se jugó sin pagar su coste impreso
@@ -260,7 +274,10 @@ def coste_0_o_sin_pagar(d, c) -> bool:
     if d.coste_oro == 0:
         return True
     inst = getattr(c, "instancia", None)
-    return bool(getattr(inst, "jugada_sin_coste_impreso", False))
+    g = getattr(c, "game", None)
+    return (g is not None and inst is not None
+            and inst.jugada_sin_coste_impreso
+            and inst.turno_jugada_sin_coste_impreso == g.state.turno)
 
 
 def no_tipo(*nombres: str) -> Filtro:
@@ -315,7 +332,12 @@ def del_grupo(nombre_grupo: str) -> Filtro:
    habria que reconstruir todos los filtros a mano.
     """
     def f(d: CardDef, _c: Contexto) -> bool:
-        return d.nombre in grupo(nombre_grupo)
+        # La definición que se filtra ya pertenece a la partida. No depender
+        # del último catálogo usado en el proceso (p. ej. inspector de edición
+        # monocollección ejecutado mientras se juega una partida mixta).
+        prefijos = _PREFIJOS_GRUPO.get(nombre_grupo)
+        return (d.nombre.lower().startswith(prefijos) if prefijos is not None
+                else d.nombre in grupo(nombre_grupo))
     return f
 
 
@@ -371,10 +393,16 @@ def de_nombre(raiz: str) -> Filtro:
     clave = AQ.normalizar(raiz)
     grupo = AQ.ARQUETIPOS.get(clave, frozenset())
 
+    import re as _re
+    _pat = _re.compile(rf"\b{_re.escape(clave)}\b") if clave else None
+
     def f(d: CardDef, c: Contexto) -> bool:
         numero = getattr(d, 'id', None)
-        if numero is not None and d.numero.lstrip('0') in {str(n) for n in grupo}:
+        if grupo and numero is not None and d.numero.lstrip('0') in {str(n) for n in grupo}:
             return True
+        if not grupo and _pat is not None and getattr(d, 'nombre', None):
+            if _pat.search(AQ.normalizar(d.nombre)):
+                return True
         # Renombre en instancia (Valefor -> "Azi").
         inst = getattr(c, 'instancia', None)
         if inst is not None and getattr(inst, 'nombre_efectivo', None):
@@ -661,7 +689,43 @@ def registrar_filtro(nombre: str, f: Filtro) -> None:
 
 
 def filtro_por_nombre(nombre: str) -> Filtro:
+    # #2062: un coste publico, fijado por la rama de origen antes de D.
+    if isinstance(nombre,str) and nombre.startswith("calfucura_2062_igual:"):
+        try: coste=int(nombre.split(":",1)[1])
+        except ValueError: raise KeyError("coste Calfucura invalido")
+        if coste<0:raise KeyError("coste Calfucura invalido")
+        return y(tipo("Aliado"),coste_exacto(coste))
+    # Desafiar #2042: referencia publica congelada antes de Barajar.
+    # El formato escalar permite reanudar Buscar tras Ofrenda sin retener la copia.
+    if isinstance(nombre, str) and nombre.startswith("desafiar_2042:"):
+        try:
+            _, coste_s, nombre_hex = nombre.split(":")
+            coste = int(coste_s)
+            clave = bytes.fromhex(nombre_hex).decode("utf-8")
+        except (ValueError, UnicodeDecodeError):
+            raise KeyError("referencia Desafiar no valida")
+        if coste < 0 or not clave or clave != clave_nombre(clave):
+            raise KeyError("referencia Desafiar no valida")
+        def _f_desafiar(d: CardDef, c: Contexto) -> bool:
+            return (d.tipo is CardType.ALIADO and d.coste_oro == coste
+                    and clave_nombre(d.nombre) != clave)
+        return _f_desafiar
     if nombre not in _REGISTRO:
+        if isinstance(nombre, str) and nombre.startswith("nombre_") and len(nombre) > 7:
+            return de_nombre(nombre[7:])
+        if isinstance(nombre, str) and nombre.startswith("aliado_razas_") and len(nombre) > 13:
+            import unicodedata as _ud
+            def _norm_r(s: str) -> str:
+                return "".join(
+                    ch for ch in _ud.normalize("NFD", s.casefold())
+                    if _ud.category(ch) != "Mn"
+                ).strip()
+            objetivos = {_norm_r(p) for p in nombre[13:].split("_") if p}
+            def _f_razas(d: CardDef, c: Contexto) -> bool:
+                if d.tipo is not CardType.ALIADO:
+                    return False
+                return any(_norm_r(r) in objetivos for r in razas_de(d))
+            return _f_razas
         raise KeyError(
             f"filtro desconocido: {nombre!r}. Registrados: {sorted(_REGISTRO)}"
         )
@@ -784,6 +848,10 @@ def _aliado_coste_3_o_menos_o_totem(d: CardDef, c: Contexto) -> bool:
 registrar_filtro("aliado_coste_3_o_menos_o_totem",
                  _aliado_coste_3_o_menos_o_totem)
 registrar_filtro("arma_o_totem", tipo("Arma", "Tótem"))
+registrar_filtro("talisman_coste_1_o_menos",
+                 y(tipo("Talismán"), coste_max(1)))
+registrar_filtro("arma_o_totem_coste_2_o_menos",
+                 y(tipo("Arma", "Tótem"), coste_max(2)))
 registrar_filtro("arma_o_totem_coste_3_o_menos",
                  y(tipo("Arma", "Tótem"), coste_max(3)))
 registrar_filtro("arma_o_totem_coste_2_o_mas",
@@ -909,7 +977,15 @@ def _aliado_fuerza_menor_o_igual_que_fuente(d: CardDef, c: Contexto) -> bool:
             break
     if fuente is None:
         return False
-    return c.game.fuerza_efectiva(c.instancia) <= c.game.fuerza_efectiva(fuente)
+    if fuente.zona.en_juego:
+        f_fuente = c.game.fuerza_efectiva(fuente)
+    else:
+        lki = getattr(c.game, "_datos_origen_salida", {}).get(fuente.uid) or {}
+        if "fuerza_efectiva" in lki and lki["fuerza_efectiva"] is not None:
+            f_fuente = int(lki["fuerza_efectiva"])
+        else:
+            f_fuente = c.game.db.get(fuente.def_id).fuerza or 0
+    return c.game.fuerza_efectiva(c.instancia) <= f_fuente
 
 
 registrar_filtro("aliado_fuerza_menor_o_igual_que_fuente",
@@ -958,6 +1034,7 @@ registrar_filtro("faerie", de_raza("faerie"))
 registrar_filtro("aliado_faerie", y(tipo("Aliado"), de_raza("faerie")))
 registrar_filtro("hero", de_raza("heroe"))
 registrar_filtro("aliado_heroe", y(tipo("Aliado"), de_raza("heroe")))
+registrar_filtro("ony_3272_heroe_no_odiseo", y(tipo("Aliado"), de_raza("heroe"), no_nombre("Odiseo")))
 registrar_filtro("guerrero", de_raza("guerrero"))
 registrar_filtro("sacerdote", de_raza("sacerdote"))
 # F4 edicion 168 (#2066 Huenchur): «un Aliado Sacerdote de tu mano».
@@ -1010,12 +1087,70 @@ registrar_filtro("nombre_dracula", _nombre_contiene("Dr\u00e1cula"))
 registrar_filtro("nombre_las_novias", con_nombre("Las Novias de Dr\u00e1cula"))
 registrar_filtro("oro_o_azi", o(tipo("Oro"), de_nombre("azi")))
 registrar_filtro("nombre_titan", de_nombre("titan"))
+registrar_filtro("nombre_tenshi", de_nombre("tenshi"))
+registrar_filtro("nombre_ignis", de_nombre("ignis"))
+# FAQ Imperio Titanes, Ignis Desatado: puede buscar Aniquilar Titanes.
+# Sólo la búsqueda de Ignis; no añadirlo globalmente al arquetipo Titán.
+registrar_filtro("carta_ignis_o_titan",
+                 o(de_nombre("ignis"), de_nombre("titan"), de_nombre_exacto("Aniquilar Titanes")))
+registrar_filtro("aliado_titan_o_ignis", y(tipo("Aliado"), o(de_nombre("titan"), de_nombre("ignis"))))
+registrar_filtro("talisman_coste_2_o_mas", y(tipo("Talismán"), coste_min(2)))
+def _fuera_del_juego(d: CardDef, c: Contexto) -> bool:
+    inst = getattr(c, "instancia", None)
+    return inst is not None and not inst.zona.en_juego
+registrar_filtro("fuera_del_juego", _fuera_del_juego)
+registrar_filtro("oro_o_coste_0", o(tipo("Oro"), coste_exacto(0)))
+registrar_filtro("oro_o_coste_1_o_menos", o(tipo("Oro"), coste_max(1)))
+def _no_oro_no_dueno(d: CardDef, c: Contexto) -> bool:
+    if d.tipo is CardType.ORO:
+        return False
+    inst = getattr(c, "instancia", None)
+    return (inst is not None and inst.zona.en_juego
+            and inst.controller is not None and inst.controller != inst.owner)
+registrar_filtro("no_oro_no_dueno", _no_oro_no_dueno)
 registrar_filtro("nombre_bandido", de_nombre("bandido"))
+
+# Interpretacion local Imperio: Neira (LTD 055-157 R) concuerda por nombre
+# para el aura de Szgany #1094. No amplia el arquetipo para otros efectos.
+_bandido_previo_aura_szgany = filtro_por_nombre("nombre_bandido")
+_nombre_neira_aura_szgany = de_nombre_exacto("Bandido Neira")
+
+
+def _bandido_aura_szgany(d: CardDef, c: Contexto) -> bool:
+    if _bandido_previo_aura_szgany(d, c):
+        return True
+    edicion = c.game.db.ediciones.get(d.edicion_id, {}) if c.game is not None else {}
+    return (
+        d.tipo is CardType.ALIADO
+        and c.instancia is not None
+        and c.instancia.zona.en_juego
+        and str(d.numero).lstrip("0") == "2061"
+        and edicion.get("slug") == "libertadores"
+        and _nombre_neira_aura_szgany(d, c)
+    )
+
+
+registrar_filtro("bandido_aura_szgany", _bandido_aura_szgany)
+
 # F4 edicion 168 (#2102 Rosa Pincheira): «busca un Pincheira».
 registrar_filtro("nombre_pincheira", _nombre_contiene("Pincheira"))
 registrar_filtro("nombre_dinosaurio", _nombre_contiene("Dinosaurio"))
 registrar_filtro("aliado_holmes", y(tipo("Aliado"), _nombre_contiene("Holmes")))
+registrar_filtro("aliado_sherlock_holmes_exacto", y(tipo("Aliado"), de_nombre_exacto("Sherlock Holmes")))
 registrar_filtro("atacando_ahora", atacando_ahora())
+
+def _atacante_cancelable(d: CardDef, c: Contexto) -> bool:
+    """El ataque existe ahora y no hay prohibición de cancelarlo. PURA."""
+    from . import continuas as C
+    from .cards import estado_temporal
+    inst,game=getattr(c,"instancia",None),getattr(c,"game",None)
+    if inst is None or game is None or inst.uid not in game.atacantes:
+        return False
+    return not (C.prohibido_por_verbo(game,inst,"cancelar_ataque")
+                or estado_temporal(inst,"no_cancelar_ataque")
+                or C.no_cancelar_ataque(game,inst))
+
+registrar_filtro("atacante_cancelable", _atacante_cancelable)
 registrar_filtro("aliado_no_dinosaurio",
                  y(tipo("Aliado"), no(_nombre_contiene("Dinosaurio"))))
 registrar_filtro("aliado_pincheira",
@@ -1041,8 +1176,9 @@ def mismo_coste_distinto_nombre_que_referencia() -> Filtro:
     def f(d: CardDef, c: Contexto) -> bool:
         base = c.referencia
         if base is None:
-            return _deja_pasar(d, c)
-        return d.coste_oro == base.coste_oro and d.nombre != base.nombre
+            return False
+        return (d.tipo is CardType.ALIADO and d.coste_oro == base.coste_oro
+                and clave_nombre(d.nombre) != clave_nombre(base.nombre))
 
     return f
 
@@ -1188,6 +1324,7 @@ def _con_exhumar(d, c):
 
 
 registrar_filtro("con_exhumar", _con_exhumar)
+registrar_filtro("aliado_con_exhumar", y(tipo("Aliado"), _con_exhumar))
 registrar_filtro(
     "aliado_coste_2_o_menos_con_exhumar",
     y(tipo("Aliado"), coste_max(2), _con_exhumar),
@@ -1261,6 +1398,16 @@ registrar_filtro(
 )
 registrar_filtro("distinto_tipo_entre_ellas", distinto_tipo_de_las_elegidas())
 registrar_filtro("aliado_y_arma_distintos", tipos_distintos_entre_ellas("Aliado", "Arma"))
+registrar_filtro("aliado_y_totem_distintos", tipos_distintos_entre_ellas("Aliado", "Tótem"))
+
+def _aliado_y_talisman_coste_2_distintos(d, c):
+    return (d.coste_oro is not None and d.coste_oro >= 2
+            and _killbird_tipos(d, c))
+
+_killbird_tipos = tipos_distintos_entre_ellas("Aliado", "Talismán")
+_aliado_y_talisman_coste_2_distintos._relacion_buscar = "distinto_tipo"
+registrar_filtro("aliado_y_talisman_coste_2_distintos", _aliado_y_talisman_coste_2_distintos)
+
 registrar_filtro("mismo_nombre_entre_ellas", mismo_nombre_entre_ellas())
 registrar_filtro("mismo_tipo_entre_ellas", mismo_tipo_entre_ellas())
 
@@ -1372,6 +1519,7 @@ registrar_filtro("oro_no_aurora_de_chile", _oro_no_aurora_de_chile)
 # F4 edicion 168 (#2251/#2254 Empanada, Pebre, Anticucho, Terremoto): busquedas
 # por NOMBRE impreso exacto dentro de la familia gastronomica.
 registrar_filtro("nombre_pebre", _nombre_contiene("Pebre"))
+registrar_filtro("nombre_plaga_ratas_exacto", de_nombre_exacto("Plaga de Ratas"))
 registrar_filtro("nombre_chinivilu", _nombre_contiene("Chinivilu"))
 registrar_filtro(
     "nombre_terremoto_o_pie_de_cueca",
@@ -1402,6 +1550,7 @@ registrar_filtro("aliado_coste_1_no_rey_de_los_pajaros",
 registrar_filtro("aliado_coste_3", y(tipo("Aliado"), coste_exacto(3)))
 registrar_filtro("aliado_coste_2", y(tipo("Aliado"), coste_exacto(2)))
 registrar_filtro("aliado_coste_1", y(tipo("Aliado"), coste_exacto(1)))
+registrar_filtro("aliado_coste_b1_1_dracula_reimp", y(tipo("Aliado"), coste_exacto(1)))
 registrar_filtro("arma_coste_2_o_menos", y(tipo("Arma"), coste_max(2)))
 registrar_filtro("arma_coste_1", y(tipo("Arma"), coste_exacto(1)))
 registrar_filtro("aliado_o_totem_coste_3_o_mas", y(tipo("Aliado", "Tótem"), coste_min(3)))
@@ -1652,3 +1801,40 @@ def cartas_validas(db, filas: Iterable, filtro: Filtro, ctx: Contexto | None = N
         if filtro(db.get(f.def_id),
                   c.para_carta(c.game, f) if c.game is not None else c)
     ]
+
+def _coste_o_fuerza_0(d: CardDef, c: Contexto) -> bool:
+    if type(d.coste_oro) is int and d.coste_oro == 0:
+        return True
+    if c.game is not None and c.instancia is not None:
+        return c.game.fuerza_efectiva(c.instancia) == 0
+    return type(d.fuerza) is int and d.fuerza == 0
+
+registrar_filtro("coste_o_fuerza_0", _coste_o_fuerza_0)
+
+def _aliado_coste_0_o_sin_pagar(d: CardDef, c: Contexto) -> bool:
+    if d.tipo is not CardType.ALIADO:
+        return False
+    if type(d.coste_oro) is int and d.coste_oro == 0:
+        return True
+    if c.game is not None:
+        for m in getattr(c.game, "en_curso", ()):
+            if getattr(m, "sin_pagar_coste", False):
+                if c.instancia is None or getattr(m, "uid", None) == c.instancia.uid:
+                    return True
+    return False
+
+registrar_filtro("aliado_coste_0_o_sin_pagar", _aliado_coste_0_o_sin_pagar)
+
+registrar_filtro("aliado_o_totem_coste_2_o_mas", y(tipo("Aliado", "Tótem"), coste_min(2)))
+
+registrar_filtro("fuera_del_juego_o_oro", o(filtro_por_nombre("fuera_del_juego"), tipo("Oro")))
+
+registrar_filtro("aliado_alfa", lambda d, c: d.tipo is CardType.ALIADO and "alfa" in (d.nombre or "").casefold())
+registrar_filtro("aliado_o_arma_coste_2_o_menos", lambda d, c: d.tipo in (CardType.ALIADO, CardType.ARMA) and (d.coste_oro if d.coste_oro is not None else 0) <= 2)
+registrar_filtro("dueno_propio", lambda d, c: c.instancia is not None and c.instancia.owner == (c.jugador if getattr(c, "jugador", None) is not None else 0))
+
+registrar_filtro("ignis_o_titan", lambda d, c: d.tipo is CardType.ALIADO and ("ignis" in (d.nombre or "").casefold() or "titán" in (d.nombre or "").casefold() or "titan" in (d.nombre or "").casefold()))
+registrar_filtro("angel_eterno_o_totem_coste_3_o_menos", lambda d, c: (d.coste_oro if d.coste_oro is not None else 0) <= 3 and (d.tipo is CardType.TOTEM or (d.tipo is CardType.ALIADO and any(r in (d.raza or "").casefold() for r in ("ángel", "angel", "eterno")))))
+
+registrar_filtro("leyaden", lambda d, c: (d.nombre or "").strip().casefold() == "leyaden")
+registrar_filtro("arma_o_caballero", lambda d, c: d.tipo is CardType.ARMA or (d.tipo is CardType.ALIADO and "caballero" in (d.raza or "").casefold()))

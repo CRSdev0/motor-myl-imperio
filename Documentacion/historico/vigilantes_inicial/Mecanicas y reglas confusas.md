@@ -125,9 +125,9 @@ Verificado con Mano mixta y Mano solo de cartas ajenas creadas mediante la búsq
 
 - DAR local: `docs/dar/DAR_General_2026-04.txt`.
 - Consulta y respuesta sobre Buscar en Castillo rival: aportadas por el usuario en esta conversación.
-- Aclaración sobre Descartar cartas ajenas: `C:/Users/Zek/.codex/attachments/24c4394d-794c-408c-8c98-8b18169e4c8d/Texto pegado.txt`.
-- Información inicial del especialista sobre Buscar: `C:/Users/Zek/.codex/attachments/8c7bd710-a788-4cf3-bcb0-bed85a2dc6f7/Texto pegado.txt`.
-- Dictamen del especialista sobre cartas que están siendo jugadas: `C:\Users\Zek\.codex\attachments\96847a0a-ff62-4fd0-b6ab-8b083221428a\Texto pegado.txt`.
+- Aclaración sobre Descartar cartas ajenas: `RUTA_LOCAL/.codex/attachments/24c4394d-794c-408c-8c98-8b18169e4c8d/Texto pegado.txt`.
+- Información inicial del especialista sobre Buscar: `RUTA_LOCAL/.codex/attachments/8c7bd710-a788-4cf3-bcb0-bed85a2dc6f7/Texto pegado.txt`.
+- Dictamen del especialista sobre cartas que están siendo jugadas: `RUTA_LOCAL\.codex\attachments\96847a0a-ff62-4fd0-b6ab-8b083221428a\Texto pegado.txt`.
 
 El usuario excluyó el Mazo Soporte del alcance actual del proyecto. Su ausencia no debe considerarse un requisito pendiente para cerrar Buscar dentro de ese alcance.
 

@@ -60,12 +60,7 @@ class LinajeMaldito1202(PlantillaDracula):
     def test_c1202_entrada_del_catalogo(self):
         e = self.assert_entrada(LINAJE, completo_carta=True)
         resolucion = e["resolucion_talisman"]
-        (ranura,) = resolucion["objetivos_declaracion"]
-        self.assertEqual(ranura["clave"], "aliados")
-        self.assertEqual(ranura["de"], "cualquiera")
-        self.assertEqual(ranura["filtro"], "aliado")
-        self.assertEqual(ranura["n"], 2)
-        self.assertEqual(ranura["minimo"], 0)
+        self.assertFalse(resolucion.get("objetivos_declaracion"))
         (tirada, rama) = resolucion["programa"]
         self.assertEqual(tirada["v"], "tirar_dados")
         self.assertEqual(tirada["params"]["caras"], 6)
@@ -78,18 +73,8 @@ class LinajeMaldito1202(PlantillaDracula):
                          {"n": 4, "zonas": ["tope_castillo"], "a": "rival"})
         self.assertEqual([p["params"]["via"] for p in rama["si_no"]
                           if p["v"] == "suprimir_dano"], ["directo"])
-        verbos = [p["v"] for p in rama["si_no"]]
-        self.assertIn("modificar_fuerza", verbos)
-        self.assertIn("conceder_keyword", verbos)
-        fuerza = next(p for p in rama["si_no"]
-                      if p["v"] == "modificar_fuerza")["params"]
-        self.assertEqual(fuerza["duracion"], "turno")
-        furia = next(p for p in rama["si_no"]
-                     if p["v"] == "conceder_keyword")["params"]
-        self.assertEqual(furia["keyword"], "furia")
-        # DAR 7.5: sin duracion expresa la keyword es indefinida; solo la
-        # Fuerza es siempre por el turno.
-        self.assertEqual(furia["duracion"], "permanente")
+        self.assertEqual([p["v"] for p in rama["si_no"]],
+                         ["suprimir_dano", "linaje_maldito_beneficio"])
 
     def _partida(self, semilla, *, cartas_rival=10, aliados=True):
         g = partida_dracula(semilla)
@@ -100,6 +85,38 @@ class LinajeMaldito1202(PlantillaDracula):
             elegir = [poner(g, P0, ALIADO_P0, Zone.LINEA_DEFENSA).uid,
                       poner(g, P1, ALIADO_P1, Zone.LINEA_DEFENSA).uid]
         return g, elegir
+
+
+    def test_c1202_declara_aliados_despues_dado_y_no_antes_de_D(self):
+        from myl.engine import Action
+        from myl.engine.marcos import MarcoJugada
+        for semilla, impar in ((SEMILLA_PAR,False),(SEMILLA_IMPAR,True)):
+            with self.subTest(impar=impar):
+                g, elegir = self._partida(semilla)
+                g.modo_ventana_respuesta = "siempre"
+                tarjeta = colocar_dracula(g, P0, LINAJE, Zone.MANO)
+                jugar_dracula(g, tarjeta)
+                p = g.elecciones[0]
+                self.assertEqual(p.tipo.value, "respuesta")
+                m = g._marco_por_id(p.marco)
+                self.assertIsInstance(m, MarcoJugada)
+                self.assertEqual(m.objetivos, ())
+                self.assertEqual(dados(g), [])
+                while g.elecciones and g.elecciones[0].tipo.value=="respuesta":
+                    g.aplicar(Action.no_responder())
+                if impar:
+                    self.assertEqual(dados(g), [[1]])
+                    el = g.elecciones[0]
+                    self.assertEqual(el.clave, "linaje_maldito:aliados:0")
+                    self.assertEqual((el.minimo, el.maximo), (0,2))
+                    self.assertEqual(set(el.candidatos), set(elegir))
+                    # La misma pareja recibe ambos beneficios: no segundo selector.
+                    responder_dracula(g, elegir=elegir)
+                    self.assertEqual(len([e for e in g.log.events
+                        if e.tipo=="keyword_concedida" and e.datos.get("cartas")]),1)
+                else:
+                    self.assertEqual(dados(g), [[4]])
+                    self.assertFalse(g.elecciones)
 
     def test_c1202_par_suprime_dano_de_combate(self):
         g, elegir = self._partida(SEMILLA_PAR)

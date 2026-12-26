@@ -1,7 +1,7 @@
 # Informe final de la auditoría 4b7af04
 
 Revisión 2026-11-05. Punto de partida: `4b7af04` y la carpeta
-`C:\Users\Zek\Desktop\Auditoria_Motor_Copia` (informe y evidencia).
+`RUTA_LOCAL\Desktop\Auditoria_Motor_Copia` (informe y evidencia).
 
 Se lee junto con `Documentacion/jugabilidad/AUDITORIA_TRIAGE.md`,
 `PREGUNTAS_USUARIO.md` y `Documentacion/jugabilidad/DICTAMEN_167_RUGIDO.md`.

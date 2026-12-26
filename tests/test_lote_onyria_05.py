@@ -20,7 +20,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from myl.engine import Action, Zone  # noqa: E402
 from myl.engine import continuas as C  # noqa: E402
-from myl.engine.keywords import KW_INDESTRUCTIBLE  # noqa: E402
+from myl.engine.keywords import KW_INDESTRUCTIBLE, KW_INDESTERRABLE  # noqa: E402
+from myl.engine import efectos as E  # noqa: E402
 from myl.engine.timing import TP  # noqa: E402
 from plantilla_onyria import (  # noqa: E402
     activaciones_onyria, activar_onyria, colocar_onyria, def_de_onyria,
@@ -96,7 +97,17 @@ class LoteOnyria05(unittest.TestCase):
         neutralizar_onyria(g2, def_de_onyria(ALIADO))
         self.assertEqual(g.fuerza_efectiva(aliado),
                          g2.fuerza_efectiva(base) + 1)
-        self.assertTrue(C.keywords_con_auras(g, aliado) & KW_INDESTRUCTIBLE)
+        # Stable historical test identifier; official INM-079 front says
+        # Indesterrable, SHA CE34430604C945646AFBBCE60EB40857B4D32C438077D426F26D61885CF46551.
+        self.assertTrue(C.keywords_con_auras(g, aliado) & KW_INDESTERRABLE)
+        self.assertFalse(C.keywords_con_auras(g, aliado) & KW_INDESTRUCTIBLE)
+        causa = colocar_onyria(g, P1, 3251, Zone.MANO)  # Jauria, both verbs.
+        self.assertFalse(g.puede_desterrar(aliado, fuente=causa))
+        self.assertTrue(g.puede_destruir(aliado, fuente=causa))
+        self.assertEqual(E.desterrar(g,P1,carta=aliado.uid,fuente=causa,a="rival"), [])
+        self.assertTrue(aliado.zona.en_juego)
+        self.assertIn(aliado.uid,E.destruir(g,P1,carta=aliado.uid,fuente=causa))
+        self.assertIs(aliado.zona,Zone.CEMENTERIO)
 
     def test_c3288_fase_final_roba_una(self):
         g = partida_onyria(1)

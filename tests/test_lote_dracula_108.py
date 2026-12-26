@@ -2,7 +2,7 @@
 
 Clausulas:
 1. No puedes controlar mas copias (limite de ENTRADA).
-2. Al entrar o salir, un Aliado o Totem propio gana Indestructible o
+2. Al entrar o salir, un Aliado o Totem de cualquier controlador gana Indestructible o
    Indesterrable mientras siga en juego.
 3. El dano directo de tus Totems aumenta en 2 (aura continua).
 """
@@ -61,7 +61,11 @@ class MinaMurray1068(PlantillaDracula):
                              ["indestructible", "indesterrable"])
             for modo in paso["modos_declaracion"]:
                 (ranura,) = modo["objetivos_declaracion"]
-                self.assertEqual(ranura["de"], "propio")
+                self.assertEqual(ranura["de"], "cualquiera")
+                self.assertEqual(ranura["zonas"], ["en_juego"])
+                self.assertEqual((ranura["minimo"],ranura["n"]),(1,1))
+                self.assertEqual(modo["pasos"][0]["params"]["carta"], {"ref":ranura["clave"]})
+                self.assertEqual(modo["pasos"][0]["params"]["keyword"], modo["id"])
                 self.assertEqual(ranura["filtro"], "aliado_o_totem")
                 self.assertEqual(modo["pasos"][0]["v"], "conceder_keyword")
                 self.assertEqual(
@@ -156,6 +160,100 @@ class MinaMurray1068(PlantillaDracula):
         jugar_mina(g, mina, "indestructible", totem)
         activar_dracula(g, totem)
         self.assertEqual(len(g.state.jugadores[P1].castillo), antes - 3)
+
+    def _keyword_objetivo_ambos_lados(self, j, evento, lado, tipo, modo):
+        from myl.engine import GameError
+        from myl.engine.marcos import MarcoJugada,MarcoHabilidad,MarcoEvento
+        r=1-j;g=partida_dracula(1082001+j+10*(evento=="salida")
+                                +20*(lado=="rival")+40*(tipo=="totem")+80*(modo=="indesterrable"))
+        for k in (j,r):
+            relleno_dracula(g,k,Zone.CASTILLO,6,excluir=(MINA,TOTEM,ALIADO,1019))
+        g.state.turno_de=g.state.activo=j;g.state.inactivo=r;g.state.tp=TP.VIGILIA_LIBRE
+        mina=colocar_dracula(g,j,MINA,Zone.MANO if evento=="etb" else Zone.LINEA_DEFENSA)
+        g.registrar_habilidades_de(mina)
+        candidatos={(k,"aliado"):colocar_dracula(g,k,ALIADO,Zone.LINEA_DEFENSA) for k in (j,r)}
+        candidatos.update({(k,"totem"):colocar_dracula(g,k,TOTEM,Zone.LINEA_APOYO) for k in (j,r)})
+        oro=colocar_dracula(g,j,1019,Zone.RESERVA_ORO)
+        oro_r=colocar_dracula(g,r,1019,Zone.RESERVA_ORO)
+        oculta=colocar_dracula(g,r,ALIADO,Zone.MANO)
+        target=candidatos[(r if lado=="rival" else j,tipo)]
+        kw=KW_INDESTRUCTIBLE if modo=="indestructible" else KW_INDESTERRABLE
+        base={x.uid:bool(C.keywords_con_auras(g,x)&kw) for x in candidatos.values()}
+        self.assertFalse(base[target.uid])
+        g.modo_ventana_respuesta="siempre"
+        if evento=="etb":jugar_dracula(g,mina)
+        else:E.destruir(g,r,carta=mina.uid)
+        # The physical exit is an actual FX destroy, not injected trigger;
+        # initial played-card/prevention windows may precede its own A.
+        for _ in range(12):
+            if not g.elecciones or g.elecciones[0].tipo.value!="respuesta":break
+            prev=g._marco_por_id(g.elecciones[0].marco)
+            self.assertTrue(isinstance(prev,MarcoEvento) or isinstance(prev,MarcoJugada) and prev.uid==mina.uid)
+            g.aplicar(Action.no_responder())
+        self.assertIs(mina.zona,Zone.LINEA_DEFENSA if evento=="etb" else Zone.CEMENTERIO)
+        zona_oro_pagado_en_A=oro.zona
+        self.assertIs(zona_oro_pagado_en_A,Zone.ORO_PAGADO if evento=="etb" else Zone.RESERVA_ORO)
+        e=g.elecciones[0]
+        self.assertEqual((e.tipo.value,e.parametro,e.jugador),("opcion","modo",j))
+        self.assertEqual(set(e.opciones),{"indestructible","indesterrable"})
+        g.aplicar(Action.elegir_opcion(modo))
+        e=g.elecciones[0]
+        self.assertEqual((e.tipo.value,e.jugador,e.minimo,e.maximo),("cartas",j,1,1))
+        self.assertFalse(e.privada)
+        self.assertTrue({x.uid for x in candidatos.values()}<=set(e.candidatos))
+        self.assertFalse({oro.uid,oro_r.uid,oculta.uid}&set(e.candidatos))
+        # Verify exact denied selection is pure, not just absent from menu.
+        def firma():
+            return (g.state.turno,g.state.tp,g.rng.getstate(),len(g.log.events),
+                    tuple((c.uid,c.identidad_copia,c.controller,z.value) for p in g.state.jugadores for z in Zone for c in p.zona(z)),
+                    tuple((x.clave,x.jugador,tuple(x.candidatos),tuple(x.eleccion_uids)) for x in g.elecciones))
+        for u in (oro.uid,oro_r.uid,oculta.uid):
+            antes=firma()
+            with self.assertRaises(GameError):g.aplicar(Action.elegir_cartas((u,)))
+            self.assertEqual(firma(),antes)
+        self.assertFalse(C.keywords_con_auras(g,target)&kw)
+        a=Action.elegir_cartas((target.uid,));g.aplicar(a)
+        if g.elecciones and g.elecciones[0] is e:
+            self.assertEqual(set(e.eleccion_uids),{target.uid});g.aplicar(a)
+        self.assertEqual(g.elecciones[0].tipo.value,"respuesta")
+        m=g._marco_por_id(g.elecciones[0].marco)
+        self.assertIsInstance(m,MarcoHabilidad)
+        self.assertEqual((m.fuente,m.controlador,m.clave),(mina.uid,j,evento+":mina_aliado_o_totem_keyword"))
+        self.assertFalse(m.en_e)
+        (p,)=g._pasos_previstos(m)
+        self.assertEqual((p["v"],p["params"]["keyword"]),("conceder_keyword",modo))
+        ref=p["params"]["carta"]
+        self.assertEqual(ref["ref"],"objetivo")
+        # Exact token consumed at E: no inference from numeric frame ID.
+        capturas=g._objetivos_decl[ref["_decl"]]["objetivo"]
+        self.assertEqual(len(capturas),1)
+        self.assertEqual((capturas[0]["uid"],capturas[0]["identidad_copia"]),(target.uid,g.state.identidad_copia(target)))
+        self.assertFalse(C.keywords_con_auras(g,target)&kw)
+        responder_dracula(g)
+        self.assertTrue(C.keywords_con_auras(g,target)&kw)
+        for x in candidatos.values():
+            if x is not target:self.assertEqual(bool(C.keywords_con_auras(g,x)&kw),base[x.uid])
+        self.assertIs(oro.zona,zona_oro_pagado_en_A)
+        self.assertIs(oro_r.zona,Zone.RESERVA_ORO)
+        self.assertIs(oculta.zona,Zone.MANO)
+
+    def test_c1068_etb_ambos_controladores_modos_y_tipos_A_D_E(self):
+        for j in (P0,P1):
+            # Prior P0 tests only own; this additionally checks offered scope,
+            # timed choice and rejected Oro/Mano. Cross both modes/types.
+            for lado,tipo,modo in (("rival","aliado","indestructible"),
+                    ("rival","totem","indesterrable"),("propio","totem","indestructible"),
+                    ("propio","aliado","indesterrable")):
+                with self.subTest(j=j,lado=lado,tipo=tipo,modo=modo):
+                    self._keyword_objetivo_ambos_lados(j,"etb",lado,tipo,modo)
+
+    def test_c1068_salida_ambos_controladores_modos_y_tipos_A_D_E(self):
+        for j in (P0,P1):
+            for lado,tipo,modo in (("rival","totem","indestructible"),
+                    ("rival","aliado","indesterrable"),("propio","aliado","indestructible"),
+                    ("propio","totem","indesterrable")):
+                with self.subTest(j=j,lado=lado,tipo=tipo,modo=modo):
+                    self._keyword_objetivo_ambos_lados(j,"salida",lado,tipo,modo)
 
 
 if __name__ == "__main__":

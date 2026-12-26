@@ -60,11 +60,13 @@ class VladEmpalador1006(PlantillaDracula):
                          {"jugador": "propio", "tipos": ["aliado"]})
         self.assertEqual(salida["condiciones"], [{"tipo": "turno_propio"}])
         self.assertTrue(salida["una_vez_por_turno"])
-        barajar = salida["pasos"][0]["params"]
-        self.assertTrue(barajar["hasta"])
-        self.assertEqual(barajar["objetivo"], "en_juego")
-        self.assertEqual(barajar["controlador"], "cualquiera")
-        self.assertEqual(barajar["filtro"], "coste_3_o_menos")
+        self.assertTrue(salida["opcional"])
+        (ranura,) = salida["objetivos_declaracion"]
+        self.assertEqual((ranura["zonas"],ranura["de"],ranura["filtro"]),
+                         (["en_juego"],"cualquiera","coste_3_o_menos"))
+        self.assertEqual((ranura["minimo"],ranura["n"]), (0,1))
+        self.assertEqual(salida["pasos"][0],
+                         {"v":"barajar","params":{"carta":{"ref":ranura["clave"]}}})
         self.assertEqual(salida["pasos"][1]["params"],
                          {"n": 3, "a": "rival"})
 
@@ -110,9 +112,31 @@ class VladEmpalador1006(PlantillaDracula):
         relleno_dracula(g, P1, Zone.CASTILLO, 10)
         E.destruir(g, P0, carta=aliado.uid, a="propio")
         resolver_opcionales(g, elegir_barajar=[objetivo.uid])
-        elecciones = [e for e in eventos_dracula(g, "barajar_en_juego_elegido")]
-        self.assertTrue(elecciones)
-        self.assertIn(objetivo.uid, elecciones[-1].datos.get("barajadas", []))
+        decl = [e for e in eventos_dracula(g,"objetivos_declarados")
+                if e.datos.get("clave")=="salida_aliado:vlad_empalador_baraja_y_bota"]
+        self.assertTrue(decl)
+        self.assertEqual([x["uid"] for x in decl[-1].datos["objetivos"]], [objetivo.uid])
+        movimientos=[e for e in eventos_dracula(g,"mover")
+                     if e.datos.get("carta")==objetivo.uid
+                     and e.datos.get("a")==Zone.CASTILLO.value]
+        self.assertTrue(movimientos)
+        self.assertEqual(movimientos[-1].datos.get("dueno"), P1)
+        self.assertEqual(objetivo.owner, P1)
+        # Puede ser Botada tras barajarse: no exigir que siga en Castillo.
+        self.assertIn(objetivo.zona, (Zone.CASTILLO, Zone.CEMENTERIO))
+
+    def test_vlad_declina_disparada_entera_segun_contrato_existente(self):
+        for numero in (VLAD, VLAD_REIMPRESION):
+            with self.subTest(numero=numero):
+                g=partida_dracula(1006012+numero)
+                entra(g,numero)
+                aliado=poner(g,P0,ALIADO_2,Zone.LINEA_DEFENSA)
+                relleno_dracula(g,P1,Zone.CASTILLO,10)
+                E.destruir(g,P0,carta=aliado.uid,a="propio")
+                self.assertTrue(g.elecciones)
+                g.aplicar(Action.elegir_cartas(()))
+                responder_dracula(g)
+                self.assertEqual(len(g.state.jugadores[P1].castillo),10)
 
     def test_c1006_una_vez_por_turno(self):
         g = partida_dracula(1006005)

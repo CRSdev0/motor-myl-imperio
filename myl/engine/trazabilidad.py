@@ -99,7 +99,8 @@ def resumen_partida_desde_game(game) -> dict[str, Any]:
         "esquema": "resumen-trazabilidad-criterios-v2",
         "partida_id": game.partida_id,
         "resultado": {
-            "finalizada": ganador is not None,
+            "finalizada": game.terminada,
+            **({"duelo_nulo": True} if game.state.duelo_nulo else {}),
             "ganador": ganador,
             "perdedor": perdedor,
         },

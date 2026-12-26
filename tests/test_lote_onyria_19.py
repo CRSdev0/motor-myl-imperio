@@ -77,8 +77,69 @@ class LoteOnyria19(unittest.TestCase):
                for _ in range(3)]
         for _ in range(3):
             colocar_onyria(g, P0, ALIADO, Zone.CASTILLO)
+        from myl.engine.marcos import MarcoJugada
+        g.modo_ventana_respuesta = "siempre"
         jugar_onyria(g, ritual)
-        responder_onyria(g, elegir=[cem[0].uid])
+        # Selecciones A públicas distintas bajo el mismo presupuesto 2.
+        e = g.elecciones[0]
+        self.assertTrue(e.clave.endswith(":ritual_barajar"))
+        self.assertFalse(e.privada)
+        self.assertEqual((e.minimo, e.maximo), (0, 2))
+        self.assertEqual(set(e.candidatos), {c.uid for c in cem})
+        g.aplicar(Action.elegir_cartas((cem[0].uid,)))
+        if g.elecciones and g.elecciones[0] is e:
+            g.aplicar(Action.elegir_cartas((cem[0].uid,)))
+        e = g.elecciones[0]
+        self.assertTrue(e.clave.endswith(":ritual_desterrar"))
+        self.assertFalse(e.privada)
+        self.assertEqual((e.minimo, e.maximo), (0, 1))
+        self.assertNotIn(cem[0].uid, e.candidatos)
+        self.assertIn(cem[1].uid, e.candidatos)
+        g.aplicar(Action.elegir_cartas((cem[1].uid,)))
+        if g.elecciones and g.elecciones[0] is e:
+            g.aplicar(Action.elegir_cartas((cem[1].uid,)))
+        # Los dos objetivos fueron fijados antes de respuesta, no en E.
+        e = g.elecciones[0]
+        self.assertEqual(e.tipo.value, "respuesta")
+        marco = g._marco_por_id(e.marco)
+        self.assertIsInstance(marco, MarcoJugada)
+        self.assertEqual(marco.uid, ritual.uid)
+        self.assertEqual({(x["ref"], x["uid"]) for x in marco.objetivos},
+                         {("ritual_barajar", cem[0].uid),
+                          ("ritual_desterrar", cem[1].uid)})
+        self.assertEqual(marco.coste_pagado, 1)
+        self.assertTrue(all(c.zona is Zone.CEMENTERIO for c in cem))
+        # Después de D no debe reabrir un selector de esos objetivos públicos.
+        marca = len(g.state.log.events)
+        while g.elecciones:
+            self.assertEqual(g.elecciones[0].tipo.value, "respuesta")
+            g.aplicar(Action.no_responder())
+        eventos = g.state.log.events[marca:]
+        # Barajar antes de Robar permite legítimamente volver a robar esa
+        # misma carta. Probar la secuencia y el UID exactos, no solo zona final.
+        barajadas = [(i,ev) for i,ev in enumerate(eventos) if ev.tipo == "mover"
+                     and ev.datos.get("carta") == cem[0].uid
+                     and ev.datos.get("de") == Zone.CEMENTERIO.value
+                     and ev.datos.get("a") == Zone.CASTILLO.value]
+        desterradas = [(i,ev) for i,ev in enumerate(eventos) if ev.tipo == "mover"
+                       and ev.datos.get("carta") == cem[1].uid
+                       and ev.datos.get("de") == Zone.CEMENTERIO.value
+                       and ev.datos.get("a") == Zone.DESTIERRO.value]
+        robos = [(i,ev) for i,ev in enumerate(eventos) if ev.tipo == "robar"
+                 and ev.jugador == P0]
+        self.assertEqual(len(barajadas), 1)
+        self.assertEqual(len(desterradas), 1)
+        self.assertEqual(len(robos), 1)
+        self.assertEqual(robos[0][1].datos["n"], 1)
+        self.assertLess(barajadas[0][0], robos[0][0])
+        self.assertLess(desterradas[0][0], robos[0][0])
+        robada = robos[0][1].datos["cartas"]
+        self.assertEqual(len(robada), 1)
+        self.assertEqual([c.uid for c in g.state.jugadores[P0].mano], robada)
+        self.assertIs(cem[0].zona, Zone.MANO if cem[0].uid in robada else Zone.CASTILLO)
+        self.assertIs(cem[1].zona, Zone.DESTIERRO)
+        self.assertIs(cem[2].zona, Zone.CEMENTERIO)
+        self.assertIs(ritual.zona, Zone.CEMENTERIO)
         self.assertEqual(len(g.state.jugadores[P0].zona(Zone.CEMENTERIO)), 2)
         self.assertEqual(len(g.state.jugadores[P0].zona(Zone.CASTILLO)), 3)
         self.assertEqual(len(g.state.jugadores[P0].zona(Zone.MANO)), 1)
@@ -209,16 +270,52 @@ class LoteOnyria19(unittest.TestCase):
         self.assertIs(buscada.zona, Zone.MANO)
         self.assertEqual(g.state.jugadores[P0].n_oro_total(""), oro_antes - 1)
 
+    def _declarar_poe_en_A_B_D(self, g, poe, oros):
+        from myl.engine.marcos import MarcoJugada
+        j, r = poe.owner, 1 - poe.owner
+        p = g.state.jugadores[j]
+        antes = tuple(x.uid for x in g.state.jugadores[r].castillo)
+        pagado = len(p.oro_pagado)
+        reserva = len(p.reserva_oro)
+        g.modo_ventana_respuesta = "siempre"
+        jugar_onyria(g, poe)
+        if reserva:
+            e = g.elecciones[0]
+            self.assertEqual(e.tipo.value, "opcion")
+            self.assertEqual(e.parametro, "_modo_talisman")
+            self.assertEqual(tuple(e.opciones), tuple(str(n) for n in range(reserva + 1)))
+            self.assertEqual(len(p.oro_pagado), pagado)  # A sin cobro parcial.
+            g.aplicar(Action.elegir_opcion(str(oros)))
+        else:
+            self.assertEqual(oros, 0)
+        if g.elecciones and g.elecciones[0].tipo.value == "cartas":
+            e = g.elecciones[0]
+            self.assertEqual(e.parametro, "_oro_fisico_elegido")
+            self.assertEqual(e.minimo, oros)
+            self.assertEqual(e.maximo, oros)
+            g.aplicar(Action.elegir_cartas(tuple(e.candidatos[:oros])))
+            # La selección múltiple puede exigir confirmar el conjunto.
+            if g.elecciones and g.elecciones[0] is e:
+                g.aplicar(Action.elegir_cartas(tuple(e.candidatos[:oros])))
+        self.assertTrue(g.elecciones)
+        e = g.elecciones[0]
+        self.assertEqual(e.tipo.value, "respuesta")
+        self.assertEqual(e.jugador, r)
+        marco = g._marco_por_id(e.marco)
+        self.assertIsInstance(marco, MarcoJugada)
+        self.assertEqual(marco.uid, poe.uid)
+        self.assertEqual(marco.coste_b1, 0)
+        self.assertEqual(marco.coste_pagado, oros)
+        self.assertEqual(len(p.oro_pagado), pagado + oros)
+        self.assertEqual(tuple(x.uid for x in g.state.jugadores[r].castillo), antes)
+        return marco
+
     def _jugar_poe(self, num, oros):
         g = partida_onyria(1)
         poe = colocar_onyria(g, P0, num, Zone.MANO)
         _oro(g, P0, oros)
         _activo(g, P0)
-        jugar_onyria(g, poe)
-        e = g.elecciones[0]
-        self.assertEqual(e.clave, f"pagar_hasta:{P0}")
-        self.assertEqual(e.minimo, 0)
-        g.aplicar(Action.elegir_cartas(tuple(e.candidatos[:oros])))
+        self._declarar_poe_en_A_B_D(g, poe, oros)
         responder_onyria(g)
         return g, poe
 
@@ -238,9 +335,7 @@ class LoteOnyria19(unittest.TestCase):
         self._tope(g, P1, cartas)
         _activo(g, P0)
         mano = len(g.state.jugadores[P0].zona(Zone.MANO)) - 1  # Poe sale
-        jugar_onyria(g, poe)
-        if g.elecciones:
-            g.aplicar(Action.elegir_cartas(()))
+        self._declarar_poe_en_A_B_D(g, poe, 0)
         responder_onyria(g)
         self.assertEqual(len(g.state.jugadores[P1].zona(Zone.DESTIERRO)), 2)
         self.assertEqual(len(g.state.jugadores[P0].zona(Zone.MANO)), mano)
@@ -259,9 +354,7 @@ class LoteOnyria19(unittest.TestCase):
             colocar_onyria(g, P0, ALIADO, Zone.CASTILLO)
         _activo(g, P0)
         mano = len(g.state.jugadores[P0].zona(Zone.MANO)) - 1  # Poe sale
-        jugar_onyria(g, poe)
-        e = g.elecciones[0]
-        g.aplicar(Action.elegir_cartas(tuple(e.candidatos[:1])))
+        self._declarar_poe_en_A_B_D(g, poe, 1)
         responder_onyria(g)
         self.assertEqual(len(g.state.jugadores[P1].zona(Zone.DESTIERRO)), 3)
         self.assertEqual(len(g.state.jugadores[P0].zona(Zone.MANO)), mano + 2)
@@ -274,13 +367,37 @@ class LoteOnyria19(unittest.TestCase):
                   for _ in range(6)]
         self._tope(g, P1, cartas)
         _activo(g, P0)
-        jugar_onyria(g, poe)
-        e = g.elecciones[0]
-        self.assertEqual(len(e.candidatos), 3)
-        g.aplicar(Action.elegir_cartas(tuple(e.candidatos)))
+        self._declarar_poe_en_A_B_D(g, poe, 3)
         responder_onyria(g)
         self.assertEqual(len(g.state.jugadores[P1].zona(Zone.DESTIERRO)), 5)
         self.assertEqual(g.state.jugadores[P0].oro_virtual, 0)
+
+    def test_c3330_pago4_anulable_por_coste_b1_y_no_reembolsado(self):
+        for j in (P0, P1):
+            with self.subTest(asiento=j):
+                r = 1 - j
+                g = partida_onyria(1)
+                poe = colocar_onyria(g, j, 3330, Zone.MANO)
+                ciempies = colocar_onyria(g, r, 3384, Zone.MANO)
+                _oro(g, j, 4)
+                _oro(g, r, def_de_onyria(3384).coste_oro or 0)
+                cartas = [colocar_onyria(g, r, ALIADO, Zone.CASTILLO)
+                          for _ in range(7)]
+                self._tope(g, r, cartas)
+                _activo(g, j)
+                mano = len(g.state.jugadores[j].mano) - 1
+                self._declarar_poe_en_A_B_D(g, poe, 4)
+                # Ciempiés SP anula cartas de coste<=3. N=4 no cambia B1=0.
+                aa = [a for a in g.acciones_legales(r)
+                      if a.tipo.name == "JUGAR_CARTA" and a.uid == ciempies.uid]
+                self.assertTrue(aa)
+                g.aplicar(aa[0])
+                responder_onyria(g, elegir=(poe.uid,))
+                self.assertEqual(len(g.state.jugadores[j].oro_pagado), 4)
+                self.assertEqual(len(g.state.jugadores[j].mano), mano)
+                self.assertTrue(all(x.zona is Zone.CASTILLO for x in cartas))
+                self.assertIs(poe.zona, Zone.CEMENTERIO)
+                self.assertIs(ciempies.zona, Zone.CEMENTERIO)
 
     # ------------------------------------------------------------ 3347
     def _jugar_flechero(self, g, flechero, modo):
@@ -310,18 +427,50 @@ class LoteOnyria19(unittest.TestCase):
             [ev for ev in g.state.log.events if "barajar" in ev.tipo], [])
 
     def test_c3347_nombra_carta_y_genera_oro(self):
-        g = partida_onyria(1)
-        flechero = colocar_onyria(g, P0, 3347, Zone.MANO)
-        conocida = colocar_onyria(g, P1, 29, Zone.MANO)  # Nautilus
-        self._jugar_flechero(g, flechero, "nombrar")
-        nombres = g.elecciones[0]
-        self.assertEqual(nombres.parametro, "nombre")
-        self.assertIn("Nautilus", nombres.opciones)
-        g.aplicar(Action.elegir_opcion("Nautilus"))
-        responder_onyria(g)
-        self.assertEqual(g.state.jugadores[P0].oro_virtual, 1)
-        self.assertEqual(g.jugada_prohibida_por_nombre(P1, conocida),
-                         (True, None))
+        for j in (P0, P1):
+            with self.subTest(asiento=j):
+                r = 1 - j
+                g = partida_onyria(1)
+                flechero = colocar_onyria(g, j, 3347, Zone.MANO)
+                conocida = colocar_onyria(g, r, 29, Zone.MANO)  # Nautilus
+                # Nautilus requiere carta propia en juego. Control de oferta
+                # no confundir falta de objetivos u Oro con prohibición nominal.
+                colocar_onyria(g, r, ALIADO, Zone.LINEA_DEFENSA)
+                colocar_onyria(g, j, ALIADO, Zone.LINEA_DEFENSA)
+                _oro(g, r, def_de_onyria(29).coste_oro or 0)
+                for k in (j, r):
+                    for _ in range(4):
+                        colocar_onyria(g, k, ALIADO, Zone.CASTILLO)
+                self._jugar_flechero(g, flechero, "nombrar")
+                nombres = g.elecciones[0]
+                self.assertEqual(nombres.parametro, "nombre")
+                self.assertIn("Nautilus", nombres.opciones)
+                g.aplicar(Action.elegir_opcion("Nautilus"))
+                responder_onyria(g)
+                self.assertEqual(g.state.jugadores[j].oro_virtual, 1)
+                # Texto impreso: "en su próximo turno", no el actual.
+                self.assertEqual(g.jugada_prohibida_por_nombre(r, conocida),
+                                 (False, None))
+                tp, prioridad = g.state.tp, g.state.prioridad
+                g.state.tp, g.state.prioridad = TP.GUERRA_TALISMANES, r
+                self.assertTrue(any(a.tipo.name == "JUGAR_CARTA" and a.uid == conocida.uid
+                                    for a in g.acciones_legales(r)))
+                g.state.tp, g.state.prioridad = tp, prioridad
+                # Cierre c de la Fase Final: ahí caduca Oro ordinario.
+                self.assertEqual(g.state.jugadores[j].oro_virtual, 1)
+                g._concluir_efectos_de_turno()
+                self.assertEqual(g.state.jugadores[j].oro_virtual, 0)
+                g._avanzar_turno()
+                self.assertEqual(g.state.turno_de, r)
+                self.assertEqual(g.jugada_prohibida_por_nombre(r, conocida),
+                                 (True, None))
+                self.assertEqual(g.state.jugadores[j].oro_virtual, 0)
+                g._concluir_efectos_de_turno()
+                self.assertEqual(g.state.jugadores[j].oro_virtual, 0)
+                g._avanzar_turno()
+                self.assertEqual(g.state.turno_de, j)
+                self.assertEqual(g.jugada_prohibida_por_nombre(r, conocida),
+                                 (False, None))
 
     # ------------------------------------------------------------ 3376
     def test_c3376_otros_aliados_ganan_uno(self):

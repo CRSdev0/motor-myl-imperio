@@ -17,7 +17,7 @@ Se consultó si B ya debe estar en Oro Pagado mientras el ETB de A abre una elec
 
 ## Procedencia y confiabilidad
 
-Se recibió la respuesta transcrita en el chat y el [informe aportado](justificacion_especialista_C_buscar_dos_oros_entrada_por_lote.md). El informe se copió sin alterar su contenido desde `C:/Users/Zek/Downloads/myl_buscar_dos_oros_entrada_por_lote.md`, cambiando únicamente su nombre en el archivo de destino; el original se conserva.
+Se recibió la respuesta transcrita en el chat y el [informe aportado](justificacion_especialista_C_buscar_dos_oros_entrada_por_lote.md). El informe se copió sin alterar su contenido desde `RUTA_LOCAL/Downloads/myl_buscar_dos_oros_entrada_por_lote.md`, cambiando únicamente su nombre en el archivo de destino; el original se conserva.
 
 Por petición del usuario no se leyó ni auditó exhaustivamente el informe. Las fuentes y afirmaciones atribuidas al DAR no fueron verificadas independientemente en esta incorporación. El enlace aportado por C es [aclaraciones de interacciones de Imperio](https://blog.myl.cl/ultimas-aclaraciones-de-interacciones-para-el-formato-imperio/). No se presenta como ruling oficial exacto del caso.
 

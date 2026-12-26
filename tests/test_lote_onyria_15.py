@@ -85,13 +85,30 @@ class LoteOnyria15(unittest.TestCase):
         self.assertEqual(g.state.jugadores[P0].oro_virtual, oro)
 
     def _probar_horla_etb(self, num):
-        g, horla, _aliado = self._montar_horla(num)
-        jugar_onyria(g, horla)
-        e = g.elecciones[0]
-        self.assertEqual(e.parametro, "seleccion")
-        g.aplicar(Action.elegir_cartas((e.candidatos[0],)))
-        self.assertEqual(
-            len(g.state.jugadores[P0].zona(Zone.DESTIERRO)), 1)
+        for lado, dueno in (("castillo_propio", P0), ("castillo_rival", P1)):
+            with self.subTest(lado=lado):
+                g, horla, _aliado = self._montar_horla(num)
+                relleno_onyria(g, P1, Zone.CASTILLO, 4)
+                objetivo=colocar_onyria(g, dueno, ALIADO, Zone.CASTILLO)
+                testigo=colocar_onyria(g, 1-dueno, ALIADO, Zone.CASTILLO)
+                jugar_onyria(g, horla)
+                e=g.elecciones[0]
+                self.assertEqual(e.parametro,"modo")
+                self.assertEqual(set(e.opciones),{"castillo_propio","castillo_rival"})
+                self.assertFalse(e.privada)
+                g.aplicar(Action.elegir_opcion(lado))
+                while g.elecciones and g.elecciones[0].tipo.value=="respuesta":
+                    g.aplicar(Action.no_responder())
+                e=g.elecciones[0]
+                self.assertEqual(e.parametro,"seleccion")
+                self.assertTrue(e.privada)
+                self.assertEqual(e.dueno_castillo,dueno)
+                self.assertIn(objetivo.uid,e.candidatos)
+                self.assertNotIn(testigo.uid,e.candidatos)
+                g.aplicar(Action.elegir_cartas((objetivo.uid,)))
+                self.assertIs(objetivo.zona,Zone.DESTIERRO)
+                self.assertIs(testigo.zona,Zone.CASTILLO)
+                self.assertEqual(len(g.state.jugadores[dueno].zona(Zone.DESTIERRO)),1)
 
     def test_c3147_observa_destierro_por_aliado_y_juega_gratis(self):
         e = entrada_de_onyria(HORLA)
@@ -232,24 +249,56 @@ class LoteOnyria15(unittest.TestCase):
 
     # ------------------------------------------------------------ 3349
     def test_c3349_activada_destruye_carta_de_coste_tres_y_baraja_tres(self):
-        g = partida_onyria(1)
-        nefertiti = colocar_onyria(g, P0, NEFERTITI, Zone.LINEA_DEFENSA)
-        victima = colocar_onyria(g, P1, ALIADO_2, Zone.LINEA_DEFENSA)
-        cementerios = [colocar_onyria(g, P0, ALIADO, Zone.CEMENTERIO)
-                       for _ in range(2)]
-        ajenas = [colocar_onyria(g, P1, ALIADO, Zone.CEMENTERIO)
-                  for _ in range(2)]
-        _activo(g)
-        g.aplicar(activaciones_onyria(g, nefertiti, P0)[0])
-        g.aplicar(Action.elegir_opcion("destruir"))
-        g.aplicar(Action.elegir_opcion("1"))
-        responder_onyria(g, elegir=[victima.uid] +
-                         [c.uid for c in cementerios + ajenas[:1]])
-        self.assertIsNot(victima.zona, Zone.LINEA_DEFENSA)
-        self.assertIn(victima.zona, (Zone.CEMENTERIO, Zone.CASTILLO))
-        self.assertEqual(
-            len(g.state.jugadores[P0].zona(Zone.CASTILLO)) +
-            len(g.state.jugadores[P1].zona(Zone.CASTILLO)), 3)
+        # Modos de activada explícitos, no una elección tardía de E.
+        # La carta recién destruida no integra el lote CEM ya declarado.
+        from myl.engine.marcos import MarcoHabilidad
+        for jugador in (P0, P1):
+            for modo in ("destruir", "barajar"):
+                with self.subTest(jugador=jugador, modo=modo):
+                    rival=1-jugador
+                    g=partida_onyria(1)
+                    g.modo_ventana_respuesta="siempre"
+                    nefertiti=colocar_onyria(g,jugador,NEFERTITI,Zone.LINEA_DEFENSA)
+                    victima=colocar_onyria(g,rival,ALIADO_2,Zone.LINEA_DEFENSA)
+                    cementerios=[colocar_onyria(g,jugador,ALIADO,Zone.CEMENTERIO) for _ in range(2)]
+                    ajenas=[colocar_onyria(g,rival,ALIADO,Zone.CEMENTERIO) for _ in range(2)]
+                    elegidas=cementerios+ajenas[:1]
+                    uids_cem={c.uid for c in elegidas}
+                    _activo(g,jugador)
+                    declaradas=g._activadas_de(nefertiti)
+                    acciones=activaciones_onyria(g,nefertiti,jugador)
+                    opciones={declaradas[a.objetivo or 0].get("opcion"):a for a in acciones}
+                    self.assertIn("barajar",opciones);self.assertIn("destruir",opciones)
+                    g.aplicar(opciones[modo])
+                    d=False
+                    for _ in range(40):
+                        self.assertTrue(g.elecciones)
+                        pending=g.elecciones[0]
+                        if pending.tipo.value=="respuesta":
+                            m=g._marco_por_id(pending.marco)
+                            if isinstance(m,MarcoHabilidad) and m.fuente==nefertiti.uid:
+                                self.assertEqual({q["uid"] for q in m.objetivos},uids_cem|{victima.uid})
+                                self.assertIs(victima.zona,Zone.LINEA_DEFENSA)
+                                self.assertTrue(all(c.zona is Zone.CEMENTERIO for c in elegidas))
+                                d=True;break
+                            g.aplicar(Action.no_responder())
+                        elif pending.tipo.value=="cartas":
+                            if victima.uid in pending.candidatos:
+                                g.aplicar(Action.elegir_cartas((victima.uid,)))
+                            else:
+                                self.assertTrue(uids_cem<=set(pending.candidatos))
+                                g.aplicar(Action.elegir_cartas(tuple(sorted(uids_cem))))
+                        else:
+                            self.fail(f"selector de activada inesperado {pending.tipo}")
+                    self.assertTrue(d,"no llegó a D de Nefertiti")
+                    # El disparador opcional de entrada al CEM se prueba de
+                    # manera separada abajo; declinar aquí aísla esta activada.
+                    responder_onyria(g,aceptar=False)
+                    self.assertIs(victima.zona,Zone.CEMENTERIO if modo=="destruir" else Zone.CASTILLO)
+                    self.assertTrue(all(c.zona is Zone.CASTILLO for c in elegidas))
+                    self.assertIs(ajenas[1].zona,Zone.CEMENTERIO)
+                    self.assertEqual(sum(len(p.castillo) for p in g.state.jugadores),3 if modo=="destruir" else 4)
+                    self.assertFalse(activaciones_onyria(g,nefertiti,jugador))
 
     def test_c3349_dispara_dos_veces_al_cementerio_rival(self):
         g = partida_onyria(1)

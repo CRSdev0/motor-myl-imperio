@@ -170,12 +170,14 @@ class AuditoriaBotar(unittest.TestCase):
 
         movidas = botar(g, 1, n=4, a="cada_jugador")
 
-        self.assertEqual(movidas, [c.uid for c in primero])
+        # El FAQ exige rondas simultáneas, no que un jugador bota todo primero.
+        self.assertEqual(movidas, [c.uid for par in zip(primero, rival[:2]) for c in par])
         self.assertEqual(g.st.ganador, 1)
         self.assertEqual(g.st.log.events[-1].tipo, "fin")
         self.assertEqual(g.st.log.events[-1].datos["motivo"], "castillo_vacio_al_botar")
-        self.assertEqual(len(g.st.jugadores[1].castillo), 10)
-        self.assertTrue(all(c.zona is Zone.CASTILLO for c in rival))
+        self.assertEqual(len(g.st.jugadores[1].castillo), 8)
+        self.assertTrue(all(c.zona is Zone.CEMENTERIO for c in rival[:2]))
+        self.assertTrue(all(c.zona is Zone.CASTILLO for c in rival[2:]))
 
     def test_botar_cantidad_dinamica(self):
         g = nueva()

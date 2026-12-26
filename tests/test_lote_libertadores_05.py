@@ -101,7 +101,9 @@ class LoteLibertadores05(unittest.TestCase):
         self.assertIs(aliado.zona, Zone.MANO)
         e = entrada_de_libertadores(2086)
         cond = e["programa"][0]["pasos"][3]["condicion"]
-        self.assertEqual(cond["filtro"], "dinosaurio")
+        # El nombre impreso Dinosaurio (no raza) identifica la familia.
+        # Controles multi-edicion de Dinosaurio real se ejecutan en Tamaya-Fuerte.
+        self.assertEqual(cond["filtro"], "nombre_dinosaurio")
 
 
 if __name__ == "__main__":

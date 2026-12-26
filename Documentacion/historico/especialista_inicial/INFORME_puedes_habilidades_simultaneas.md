@@ -1,6 +1,6 @@
 # «Puedes» y habilidades disparadas simultáneas (Imperio)
 
-**Fuente principal:** [DAR_General_2026-04.txt](file:///c:/Users/Zek/Desktop/Pruebas_Anonimo/docs/dar/DAR_General_2026-04.txt) (Revisión Abril 2026). Las referencias `L###` son líneas de ese `.txt`.
+**Fuente principal:** [DAR_General_2026-04.txt](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/docs/dar/DAR_General_2026-04.txt) (Revisión Abril 2026). Las referencias `L###` son líneas de ese `.txt`.
 **Fuentes de cartas:** `Especialista/analisis_detallado_cartas.txt` (texto de carta tal como está en el archivo local; **no verificado contra carta física**).
 
 ## Etiquetas

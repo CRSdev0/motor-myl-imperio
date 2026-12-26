@@ -44,10 +44,13 @@ CAMPOS_COMPORTAMIENTO = (
 
 def partida_dracula(seed: int = 1) -> Game:
     """Partida determinista con la edicion Dracula y su catalogo."""
+    # Las cartas sintéticas de algunos casos pertenecen a esta partida, no
+    # al catálogo común. CardDb.load reutiliza definiciones inmutables.
+    db = CardDb.load(os.path.join(RAIZ, "myl_dracula.sqlite"))
     g = Game(
-        [construir_mazo(DB_DRACULA, seed=seed, nombre="A"),
-         construir_mazo(DB_DRACULA, seed=seed + 1, nombre="B")],
-        DB_DRACULA,
+        [construir_mazo(db, seed=seed, nombre="A"),
+         construir_mazo(db, seed=seed + 1, nombre="B")],
+        db,
         seed=seed * 19,
         nombres=("A", "B"),
         programas_dir=DIR_PROGRAMAS_DRACULA,
@@ -75,9 +78,9 @@ def partida_dracula(seed: int = 1) -> Game:
     return g
 
 
-def def_de_dracula(numero: int | str):
+def def_de_dracula(numero: int | str, db: CardDb = DB_DRACULA):
     n = str(numero).lstrip("0")
-    return next(d for d in DB_DRACULA.all()
+    return next(d for d in db.all()
                 if d.numero.lstrip("0") == n)
 
 
@@ -91,7 +94,7 @@ def colocar_dracula(
     g: Game, jugador: int, numero: int | str, zona: Zone, *,
     controlador: int | None = None,
 ) -> CardInst:
-    d = def_de_dracula(numero)
+    d = def_de_dracula(numero, g.db)
     if controlador is None and zona.en_juego:
         controlador = jugador
     inst = CardInst(

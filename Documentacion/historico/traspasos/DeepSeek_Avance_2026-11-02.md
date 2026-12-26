@@ -208,7 +208,7 @@ R19 **sigue saltando**. Prueba: `test_reduccion_anulada_no_es_bug_de_cobro` en
   patrón dio −51 % en `regresion` en octubre). Condición innegociable: **comparar el
   `EventLog` de un centenar de semillas antes/después y exigir que sea idéntico**, además de
   `test_paso_d` sin regenerar huellas. El banco de medida está en
-  `C:\Users\Zek\Documents\deepseek-harness\default-workspace\bench_regresion.py` (fuera del repo).
+  `RUTA_LOCAL\Documents\deepseek-harness\default-workspace\bench_regresion.py` (fuera del repo).
 
 ### 5.5 Otros detalles útiles
 

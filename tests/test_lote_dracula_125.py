@@ -79,12 +79,15 @@ class PlagaInmunda1089(PlantillaDracula):
         etb = e["programa"][0]
         self.assertEqual(etb["evento"], "etb")
         self.assertTrue(etb["opcional"])
-        poner = etb["pasos"][0]["params"]
-        self.assertEqual((poner["n"], poner["hasta"], poner["desde"],
-                          poner["alcance"]),
-                         (2, True, "cementerio", "propio"))
-        self.assertEqual(poner["conversion"],
-                         {"a": "aliado", "fuerza": 1, "sin_habilidad": True})
+        paso = etb["pasos"][0]
+        self.assertEqual(paso, {"v": "poner_en_juego",
+                                "params": {"carta": {"ref": "plaga_inmunda_cem"}}})
+        (publico,) = etb["objetivos_declaracion"]
+        self.assertEqual(publico, {"clave": "plaga_inmunda_cem", "clase": "carta",
+                                   "zonas": ["cementerio"], "de": "propio",
+                                   "n": 2, "minimo": 0})
+        # F1 sin habilidad sigue exigido en la prueba conductual ETB
+        # siguiente, con dos impresiones reales y un tercer control.
         restr = e["restricciones"][0]
         self.assertEqual(restr["prohibe"],
                          "limite_salidas_aliados_por_efecto")
@@ -143,8 +146,12 @@ class PlagaInmunda1089(PlantillaDracula):
         fuente = fuente_rival(g)
         tropa = aliados(g)
         movidas = g.destruir_varias(tropa, razon="destruida", fuente=fuente)
-        self.assertEqual(len(movidas), 2)
-        self.assertEqual(sum(c.zona.en_juego for c in tropa), 2)
+        self.assertEqual(movidas, [])
+        self.assertEqual(sum(c.zona.en_juego for c in tropa), 4)
+        self.assertEqual(g.elecciones[0].jugador, P1)
+        responder_dracula(g, elegir=[c.uid for c in tropa[2:]])
+        self.assertEqual([c.zona for c in tropa],
+                         [Zone.LINEA_DEFENSA] * 2 + [Zone.CEMENTERIO] * 2)
 
     def test_c1089_el_tercero_y_siguientes_quedan_bloqueados(self):
         g, plaga = base(1252002)
@@ -219,8 +226,11 @@ class PlagaInmunda1089(PlantillaDracula):
         tropa = aliados(g)
         movidas = g.desterrar_varias(tropa, razon="desterrada",
                                      fuente=fuente)
-        self.assertEqual(len(movidas), 2)
-        self.assertEqual(sum(c.zona.en_juego for c in tropa), 2)
+        self.assertEqual(movidas, [])
+        self.assertEqual(g.elecciones[0].jugador, P1)
+        responder_dracula(g, elegir=[c.uid for c in tropa[2:]])
+        self.assertEqual([c.zona for c in tropa],
+                         [Zone.LINEA_DEFENSA] * 2 + [Zone.DESTIERRO] * 2)
 
     def test_c1089_tope_en_subir(self):
         g, plaga = base(1252011)
@@ -228,8 +238,11 @@ class PlagaInmunda1089(PlantillaDracula):
         tropa = aliados(g)
         movidas = g.subir_varias(tropa, razon="subida_a_mano",
                                  fuente=fuente)
-        self.assertEqual(len(movidas), 2)
-        self.assertEqual(sum(c.zona is Zone.MANO for c in tropa), 2)
+        self.assertEqual(movidas, [])
+        self.assertEqual(g.elecciones[0].jugador, P1)
+        responder_dracula(g, elegir=[c.uid for c in tropa[2:]])
+        self.assertEqual([c.zona for c in tropa],
+                         [Zone.LINEA_DEFENSA] * 2 + [Zone.MANO] * 2)
 
     def test_c1089_tope_en_barajar(self):
         g, plaga = base(1252012)
@@ -254,14 +267,41 @@ class PlagaInmunda1089(PlantillaDracula):
         self.assertEqual(estados.count("resuelto"), 2)
         self.assertEqual(estados.count("bloqueado"), 2)
 
+    def test_c1089_elige_antes_de_barajar_lote(self):
+        g, _ = base(1252019)
+        fuente = fuente_rival(g)
+        tropa = aliados(g)
+        self.assertEqual(E._barajar_lote_mesa(
+            g, P1, tropa, fuente=fuente, razon="barajada"), [])
+        self.assertEqual(g.elecciones[0].jugador, P1)
+        self.assertTrue(all(c.zona.en_juego for c in tropa))
+        responder_dracula(g, elegir=[c.uid for c in tropa[2:]])
+        self.assertEqual([c.zona for c in tropa],
+                         [Zone.LINEA_DEFENSA] * 2 + [Zone.CASTILLO] * 2)
+
+    def test_c1089_elige_antes_de_ordenar_lote_de_castillo(self):
+        g, _ = base(1252020)
+        fuente = fuente_rival(g)
+        tropa = aliados(g)
+        resultado = g.resolver_varios_poner_en_castillo(
+            tropa, "fondo", jugador=P1, fuente=fuente)
+        self.assertEqual(resultado["estado"], "pendiente_plaga")
+        self.assertEqual(g.elecciones[0].jugador, P1)
+        self.assertTrue(all(c.zona.en_juego for c in tropa))
+        responder_dracula(g, elegir=[c.uid for c in tropa[2:]])
+        self.assertEqual([c.zona for c in tropa],
+                         [Zone.LINEA_DEFENSA] * 2 + [Zone.CASTILLO] * 2)
+
     def test_c1089_la_plaga_puede_ser_una_de_las_dos_que_salen(self):
         g, plaga = base(1252014)
         fuente = fuente_rival(g)
         tropa = aliados(g, n=3)
         movidas = g.destruir_varias(
             [plaga] + tropa, razon="destruida", fuente=fuente)
-        self.assertEqual(len(movidas), 2)
+        self.assertEqual(movidas, [])
+        responder_dracula(g, elegir=[plaga.uid, tropa[-1].uid])
         self.assertIs(plaga.zona, Zone.CEMENTERIO)
+        self.assertIs(tropa[-1].zona, Zone.CEMENTERIO)
         self.assertEqual(sum(c.zona.en_juego for c in tropa), 2)
 
     def test_c1089_efecto_oponente_real_solo_dos(self):
@@ -270,8 +310,20 @@ class PlagaInmunda1089(PlantillaDracula):
         g.state.inactivo = P0
         tropa = aliados(g, n=3)
         dragon = colocar_dracula(g, P1, 1157, Zone.MANO)  # ETB: destruye <=2
+        propio = aliados(g, P1, n=1)[0]
         jugar_dracula(g, dragon)
-        responder_dracula(g)
+        self.assertTrue(g.elecciones)
+        eleccion = g.elecciones[0]
+        self.assertTrue(eleccion.clave.startswith("plaga_salidas:"))
+        self.assertEqual(eleccion.jugador, P1)
+        self.assertEqual((eleccion.minimo, eleccion.maximo), (2, 2))
+        self.assertEqual(set(eleccion.candidatos), {c.uid for c in [plaga, *tropa]})
+        self.assertTrue(all(c.zona.en_juego for c in [plaga, propio, *tropa]))
+        responder_dracula(g, elegir=[tropa[1].uid, tropa[2].uid])
+        self.assertIs(propio.zona, Zone.CEMENTERIO)
+        self.assertTrue(plaga.zona.en_juego)
+        self.assertEqual([c.zona for c in tropa],
+                         [Zone.LINEA_DEFENSA, Zone.CEMENTERIO, Zone.CEMENTERIO])
         self.assertEqual(sum(c.zona.en_juego for c in [plaga] + tropa), 2)
         self.assertEqual(sum(c.zona is Zone.CEMENTERIO
                              for c in [plaga] + tropa), 2)
@@ -296,8 +348,12 @@ class PlagaInmunda1089(PlantillaDracula):
         g, plaga = base(1252017)
         fuente = fuente_rival(g, Zone.CEMENTERIO)
         tropa = aliados(g)
-        self.assertEqual(len(g.destruir_varias(
-            tropa, razon="destruida", fuente=fuente)), 2)
+        self.assertEqual(g.destruir_varias(
+            tropa, razon="destruida", fuente=fuente), [])
+        self.assertEqual(g.elecciones[0].jugador, P1)
+        responder_dracula(g, elegir=[c.uid for c in tropa[2:]])
+        self.assertEqual([c.zona for c in tropa],
+                         [Zone.LINEA_DEFENSA] * 2 + [Zone.CEMENTERIO] * 2)
 
 
 if __name__ == "__main__":

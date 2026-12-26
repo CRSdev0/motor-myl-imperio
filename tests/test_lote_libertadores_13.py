@@ -64,19 +64,54 @@ class LoteLibertadores13(unittest.TestCase):
         self.assertTrue(cards.estado_temporal(carrera, "no_sale"))
 
     def test_c2107_vigilia_destierra_tres_y_roba(self):
-        g = partida_libertadores(1)
-        javiera = colocar_libertadores(g, P0, 2107, Zone.LINEA_DEFENSA)
-        for _ in range(3):
-            colocar_libertadores(g, P0, 2001, Zone.CEMENTERIO)
-        for _ in range(4):
-            colocar_libertadores(g, P0, 2001, Zone.CASTILLO)
-        g.aplicar([a for a in activaciones_libertadores(g, javiera)
-                   if a.objetivo == 1][0])
-        g.aplicar(Action.elegir_opcion("propio"))
-        g.aplicar(Action.elegir_opcion("2"))
-        responder_libertadores(g)
-        self.assertEqual(len(g.state.jugadores[P0].zona(Zone.DESTIERRO)), 2)
-        self.assertEqual(len(g.state.jugadores[P0].zona(Zone.MANO)), 1)
+        from myl.engine.marcos import MarcoHabilidad
+        for j in (P0,P1):
+            for rival in (False, True):
+                with self.subTest(j=j, rival=rival):
+                    g=partida_libertadores(1)
+                    g.modo_ventana_respuesta="siempre"
+                    g.state.turno_de=g.state.activo=j
+                    g.state.inactivo=1-j
+                    javiera=colocar_libertadores(g,j,2107,Zone.LINEA_DEFENSA)
+                    dueno=1-j if rival else j
+                    cartas=[colocar_libertadores(g,dueno,2001,Zone.CEMENTERIO) for _ in range(3)]
+                    otra=colocar_libertadores(g,1-dueno,2001,Zone.CEMENTERIO)
+                    for _ in range(4):
+                        colocar_libertadores(g,j,2001,Zone.CASTILLO)
+                        colocar_libertadores(g,1-j,2018,Zone.CASTILLO)
+                    indice=2 if rival else 1
+                    a=next(a for a in activaciones_libertadores(g,javiera,j) if a.objetivo==indice)
+                    g.aplicar(a)
+                    self.assertTrue(g.elecciones)
+                    selec=g.elecciones[0]
+                    self.assertEqual(selec.tipo.value,"cartas")
+                    self.assertNotIn(otra.uid,selec.candidatos)
+                    self.assertEqual(set(selec.candidatos),{c.uid for c in cartas})
+                    objetivos=tuple(c.uid for c in cartas[:2])
+                    esperados=set(objetivos)
+                    for _ in range(4):
+                        if not g.elecciones or g.elecciones[0] is not selec:
+                            break
+                        opciones=g.acciones_legales()
+                        directa=next((a for a in opciones if a.tipo.name=="ELEGIR_CARTAS" and set(a.uids)==esperados),None)
+                        if directa is None:
+                            directa=next((a for a in opciones if a.tipo.name=="ELEGIR_CARTAS"
+                                and set(selec.eleccion_uids)<set(a.uids)<=esperados),None)
+                        self.assertIsNotNone(directa)
+                        g.aplicar(directa)
+                    self.assertIsNot(g.elecciones[0],selec)
+                    self.assertEqual(g.elecciones[0].tipo.value,"respuesta")
+                    m=g._marco_por_id(g.elecciones[0].marco)
+                    self.assertIsInstance(m,MarcoHabilidad)
+                    self.assertEqual({c["uid"] for c in m.objetivos},set(objetivos))
+                    self.assertTrue(all(c.zona is Zone.CEMENTERIO for c in cartas))
+                    self.assertEqual(len(g.state.jugadores[j].mano),0)
+                    responder_libertadores(g)
+                    self.assertTrue(all(c.zona is Zone.DESTIERRO for c in cartas[:2]))
+                    self.assertIs(cartas[2].zona, Zone.CEMENTERIO)
+                    self.assertIs(otra.zona, Zone.CEMENTERIO)
+                    self.assertEqual(len(g.state.jugadores[j].mano),1)
+                    self.assertFalse(any(a.objetivo in (1,2) for a in activaciones_libertadores(g,javiera,j)))
 
     # ------------------------------------------------------------ 2140
     def test_c2140_etb_dos_aliados_oponentes_fuerza_0(self):
@@ -109,6 +144,35 @@ class LoteLibertadores13(unittest.TestCase):
             len(g.state.jugadores[P0].zona(Zone.DESTIERRO)), 2)
         self.assertEqual(
             len(g.state.jugadores[P1].zona(Zone.DESTIERRO)), 0)
+
+
+    def test_c2140_barajado_de_mesa_fuente_propia_y_rival(self):
+        # Fixture de efecto real, observador salida_aliado. Reproducido
+        # por VAR-2140 en DisparosP0-v3 candidata3, no duplicar movida Mano.
+        for j in (0,1):
+            for kind in ("propio","mesa_rival","fuente_rival","solo_uno"):
+                with self.subTest(j=j,kind=kind):
+                    g=partida_libertadores(1);r=1-j
+                    colocar_libertadores(g,j,2140,Zone.LINEA_DEFENSA)
+                    fuente=colocar_libertadores(g,r if kind=="fuente_rival" else j,2018,Zone.LINEA_DEFENSA)
+                    barajada=colocar_libertadores(g,r if kind=="mesa_rival" else j,2001,Zone.LINEA_DEFENSA)
+                    c1=colocar_libertadores(g,r,2001,Zone.CEMENTERIO)
+                    c2=colocar_libertadores(g,r,2045,Zone.CEMENTERIO) if kind!="solo_uno" else None
+                    decoy=colocar_libertadores(g,j,2001,Zone.CEMENTERIO)
+                    g.state.turno_de=g.state.activo=j;g.state.inactivo=r
+                    g.state.tp=TP.VIGILIA_LIBRE
+                    E.barajar(g,r if kind=="fuente_rival" else j,carta=barajada.uid,objetivo="en_juego",de="cualquiera",fuente=fuente)
+                    responder_libertadores(g,opcion="rival",elegir=[c.uid for c in (c1,c2) if c])
+                    self.assertIs(barajada.zona,Zone.CASTILLO)
+                    if kind in ("propio","mesa_rival"):
+                        self.assertIs(c1.zona,Zone.DESTIERRO);self.assertIs(c2.zona,Zone.DESTIERRO)
+                    elif kind=="solo_uno":
+                        # DAR, movimientos en medida posible: una carta
+                        # en el Cementerio elegido se destierra, nunca
+                        # complementar con otro Cementerio.
+                        self.assertIs(c1.zona,Zone.DESTIERRO)
+                    else:self.assertIs(c1.zona,Zone.CEMENTERIO)
+                    self.assertIs(decoy.zona,Zone.CEMENTERIO)
 
 
 if __name__ == "__main__":

@@ -38,7 +38,51 @@ class LoteLibertadores16(unittest.TestCase):
     def test_c2182_no_puede_ser_anulado(self):
         e = entrada_de_libertadores(2182)
         self.assertEqual(e["inmunidades"], ["anular"])
-        self.assertEqual(e["momentos_jugar"], ["cualquier_fase"])
+        from myl.engine.timing import TP
+        from myl.engine import Action
+        # El contrato declarativo está en la resolución del Talismán, no en la raíz.
+        momentos = e.get("resolucion_talisman", {}).get("momentos", e.get("momentos_jugar"))
+        self.assertEqual(momentos, ["cualquier_fase"])
+        for j in (0, 1):
+            for comienzo in (True, False):
+                with self.subTest(j=j, comienzo=comienzo):
+                    g = partida_libertadores(1)
+                    tal = colocar_libertadores(g, j, 2182, Zone.MANO)
+                    atacante=colocar_libertadores(g, j, 2018, Zone.LINEA_DEFENSA)
+                    atacante.turno_entrada_juego=g.state.turno-1
+                    colocar_libertadores(g, 1-j, 2022, Zone.LINEA_DEFENSA)
+                    colocar_libertadores(g, 1-j, 2018, Zone.MANO)
+                    for _ in range(8):
+                        g.state.oro_de_prueba(j)
+                        colocar_libertadores(g, j, 2001, Zone.CASTILLO)
+                        colocar_libertadores(g, 1-j, 2001, Zone.CASTILLO)
+                    g.state.turno_de = g.state.activo = j
+                    g.state.inactivo = 1-j
+                    # Snapshot válido de C1 anterior/posterior a la ventana,
+                    # igual a sondas momentos-controles-v3 y startatk:
+                    # atacar es legal, una carta de comienzo de fase ya no.
+                    g.state.tp = TP.INICIO_ATAQUE if comienzo else TP.DECLARAR_ATAQUE
+                    if comienzo:
+                        g.auto_avanzar()
+                        self.assertEqual(g.state.ventana_fase, "ataque_inicio")
+                    else:
+                        atacante.turno_entrada_juego=0
+                        self.assertIsNone(g.state.ventana_fase)
+                        ataque=Action.atacar((atacante.uid,))
+                        self.assertIn(ataque,g.acciones_legales())
+                        from myl.engine import GameError
+                        def snap():
+                            return (g.rng.getstate(), g.state.tp, g.quien_decide(),
+                                    tuple((c.uid,c.zona,c.controller) for p in g.state.jugadores for c in p.todas()),
+                                    tuple(p.oro_virtual for p in g.state.jugadores))
+                        anterior=snap()
+                        with self.assertRaises(GameError):
+                            g.aplicar(Action.jugar(tal.uid))
+                        self.assertEqual(snap(),anterior)
+                        self.assertIn(ataque,g.acciones_legales())
+                    self.assertEqual(g.quien_decide(), j)
+                    ofrecidas = [a for a in g.acciones_legales() if a.tipo == Action.jugar(tal.uid).tipo and a.uid == tal.uid]
+                    self.assertEqual(bool(ofrecidas), comienzo)
 
     # ------------------------------------------------------------ 2213
     def test_c2213_etb_bota_tres_y_baraja_oponente_barato(self):

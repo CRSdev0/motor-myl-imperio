@@ -1,7 +1,7 @@
 """Lote 72 de la edicion Dracula: #1061 REINA ANA.
 
 Clausulas:
-1. Cuando sea Barajado desde tu mano, puedes jugar una copia del Castillo
+1. Cuando sea Barajado desde tu mano, puedes jugar esa misma copia del Castillo
    reduciendo su coste en un Oro.
 2. Cuando entre o salga del juego, Roba una carta.
 3. Al entrar o salir, los jugadores Barajan una carta de su mano.
@@ -53,13 +53,14 @@ class ReinaAna1061(PlantillaDracula):
         self.assertEqual(eventos, ["movida", "etb", "salida"])
         movida = e["programa"][0]
         self.assertEqual(movida["cuando"], {"de": ["Mano"],
-                                            "causa": "barajada"})
+                                            "causa": "barajada", "propia": True})
         self.assertTrue(movida["opcional"])
-        buscar = movida["pasos"][0]["params"]
-        self.assertEqual(buscar["origen"], "castillo_propio")
-        self.assertEqual(buscar["destino"], "jugar")
-        self.assertEqual(buscar["filtro"], "copia_de_reina_ana")
-        self.assertEqual(buscar["reduccion_coste"],
+        paso = movida["pasos"][0]
+        self.assertEqual(paso["v"], "jugar")
+        jugar = paso["params"]
+        self.assertEqual(jugar["origen"], "castillo")
+        self.assertEqual(jugar["carta"], "fuente")
+        self.assertEqual(jugar["reduccion_coste"],
                          {"cantidad": 1, "minimo": 0})
         for clave in ("etb", "salida"):
             paso = next(p for p in e["programa"] if p["evento"] == clave)
@@ -86,6 +87,35 @@ class ReinaAna1061(PlantillaDracula):
         pagos = g.st.log.of_type("coste_pagado")
         self.assertTrue(pagos)
         self.assertEqual(pagos[-1].datos["coste"], 1)
+
+    def test_c1061_no_observa_barajada_de_otra_carta(self):
+        for quien in (P0, P1):
+            g = partida_dracula(1061991 + quien)
+            reina = colocar_dracula(g, P0, REINA, Zone.LINEA_DEFENSA)
+            g.registrar_habilidades_de(reina)
+            otra = poner(g, quien, ALIADO, Zone.MANO)
+            relleno_dracula(g, quien, Zone.CASTILLO, 4)
+            E.barajar(g, quien, n=1, objetivo="mano", carta=otra.uid)
+            self.assertIs(otra.zona, Zone.CASTILLO)
+            self.assertIs(reina.zona, Zone.LINEA_DEFENSA)
+            self.assertFalse(g.st.log.of_type("movida_dispara"))
+            self.assertFalse(g.elecciones)
+
+    def test_c1061_no_juega_otra_copia_y_etb_no_dispara_movida(self):
+        g, reina = con_reina_en_mano(1061993)
+        otra = colocar_dracula(g, P0, REINA, Zone.CASTILLO)
+        for _ in range(2):
+            g.state.oro_de_prueba(P0)
+        aliado = poner(g, P0, ALIADO, Zone.LINEA_DEFENSA)
+        propia = poner(g, P0, ALIADO_2, Zone.MANO)
+        ajena = poner(g, P1, ALIADO, Zone.MANO)
+        E.barajar(g, P0, n=1, objetivo="mano", carta=reina.uid)
+        responder_dracula(g, elegir=[aliado.uid, propia.uid, ajena.uid])
+        self.assertIs(reina.zona, Zone.LINEA_DEFENSA)
+        self.assertFalse(otra.zona.en_juego)
+        movidas=g.st.log.of_type("movida_dispara")
+        self.assertEqual([e.datos["carta"] for e in movidas],[reina.uid])
+        self.assertFalse(any("movida_carta" in e.datos for e in movidas))
 
     def test_c1061_sin_oro_para_la_reduccion_no_la_juega(self):
         g, reina = con_reina_en_mano(1061002)

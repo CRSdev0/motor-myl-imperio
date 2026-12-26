@@ -150,17 +150,25 @@ class IntervencionDivina138(PlantillaCartas):
 
 class FisionNuclear254(PlantillaCartas):
     def test_c254_entrada_del_catalogo(self):
-        # Pendiente de decisión del usuario: falta el coste alternativo
-        # «Desterrar una carta de su mano» (AMB-175 sin canonizar).
+        # FAQ 25-02-2026: el verbo agrupa protección personal y peaje
+        # por efecto. Quedan puntos de cobro sin cubrir, no es completa.
         e = self.assert_entrada(254, completo_carta=False)
         self.assertTrue(e.get("pendiente"))
         r = e["resolucion_talisman"]
         self.assertEqual(r["destino_final"], "destierro")
         self.assertEqual([p["v"] for p in r["programa"]],
-                         ["proteger_jugador", "proteger_cartas", "retardar"])
-        ret = r["programa"][2]["params"]
+                         ["proteger_cartas_fision", "retardar"])
+        ret = r["programa"][1]["params"]
         self.assertEqual((ret["evento"], ret["cuando"]),
                          ("fase_final", "proximo_oponente"))
+        (diferido,) = ret["programa"]
+        self.assertEqual(diferido["op"], "elegir_entre")
+        barajar, robar = diferido["opciones"]
+        self.assertEqual((barajar["clave"], robar["clave"]), ("barajar", "robar"))
+        self.assertEqual(barajar["pasos"], [{"v": "barajar", "params": {
+            "n": 1, "objetivo": "en_juego", "filtro": "coste_2_o_menos",
+            "controlador": "cualquiera"}}])
+        self.assertEqual(robar["pasos"], [{"v": "robar", "params": {"n": 2}}])
 
     def test_c254_protege_al_jugador_frente_a_efectos_oponentes(self):
         g, t = preparar(254, 2541)

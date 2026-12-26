@@ -238,15 +238,65 @@ class LoteOnyria02(unittest.TestCase):
                          (base[0] + 1, base[1] + 1))
 
     def test_c3305_fase_final_desterrar_para_desterrar_dos(self):
+        from myl.engine import Action
+        from myl.engine.marcos import MarcoHabilidad
         e = entrada_de_onyria(3305)
         trig = e["programa"][0]
         self.assertEqual(trig["evento"], "fase_final")
         self.assertEqual(trig["turno"], "propio")
         self.assertEqual(trig["coste"]["accion"], "desterrar")
         self.assertEqual(trig["coste"]["zona"], "cementerio")
-        self.assertEqual(trig["pasos"][1]["v"], "desterrar")
-        self.assertEqual(trig["pasos"][1]["params"]["a"], "rival")
-
+        ranura, = trig["objetivos_declaracion"]
+        self.assertEqual(ranura["de"], "rival")
+        self.assertEqual(ranura["zonas"], ["cementerio"])
+        self.assertEqual((ranura["n"], ranura["minimo"]), (2, 0))
+        self.assertEqual(trig["pasos"][0], {"op": "pagar_coste_disparador"})
+        self.assertEqual(trig["pasos"][1],
+                         {"v":"desterrar", "params":{"carta":{"ref": ranura["clave"]}}})
+        # Además de estructura, demostrar pago propio antes D y dos blancos
+        # rivales exactos; la tercera carta no se toca.
+        for jugador in (P0, P1):
+            with self.subTest(jugador=jugador):
+                rival = 1-jugador
+                g = partida_onyria(1)
+                g.modo_ventana_respuesta = "siempre"
+                udjat = colocar_onyria(g, jugador, 3305, Zone.ORO_PAGADO)
+                pago = colocar_onyria(g, jugador, ALIADO, Zone.CEMENTERIO)
+                cartas = [colocar_onyria(g, rival, ALIADO, Zone.CEMENTERIO) for _ in range(3)]
+                objetivos = {c.uid for c in cartas[:2]}
+                _activo(g, jugador)
+                g.state.tp = TP.FASE_FINAL_LIBRE
+                g.disparar_evento_lote("fase_final", [udjat])
+                encontrado = False
+                for _ in range(40):
+                    self.assertTrue(g.elecciones)
+                    e = g.elecciones[0]
+                    if e.tipo.value == "respuesta":
+                        m = g._marco_por_id(e.marco)
+                        if isinstance(m, MarcoHabilidad) and m.fuente == udjat.uid:
+                            self.assertEqual({q["uid"] for q in m.objetivos}, objetivos)
+                            self.assertIs(pago.zona, Zone.DESTIERRO)
+                            self.assertTrue(all(c.zona is Zone.CEMENTERIO for c in cartas))
+                            encontrado = True
+                            break
+                        g.aplicar(Action.no_responder())
+                    elif e.parametro in ("declaracion_disparadores", "declaracion_salida"):
+                        g.aplicar(Action.elegir_cartas(tuple(e.candidatos)))
+                    elif e.tipo.value == "cartas":
+                        if pago.uid in e.candidatos:
+                            g.aplicar(Action.elegir_cartas((pago.uid,)))
+                        else:
+                            self.assertTrue(objetivos <= set(e.candidatos))
+                            g.aplicar(Action.elegir_cartas(tuple(sorted(objetivos))))
+                    elif e.tipo.value == "opcion":
+                        g.aplicar(Action.elegir_opcion(e.opciones[0]))
+                    else:
+                        self.fail(f"selector inesperado {e.tipo}")
+                self.assertTrue(encontrado, "no llegó a D de Udjat")
+                responder_onyria(g)
+                self.assertIs(pago.zona, Zone.DESTIERRO)
+                self.assertTrue(all(c.zona is Zone.DESTIERRO for c in cartas[:2]))
+                self.assertIs(cartas[2].zona, Zone.CEMENTERIO)
 
 if __name__ == "__main__":
     unittest.main()

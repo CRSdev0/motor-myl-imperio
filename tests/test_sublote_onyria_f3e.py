@@ -371,49 +371,63 @@ class TestSeptimus(unittest.TestCase):
         self.assertFalse(C.silenciada(g, a2_rival))
 
     def test_c3048_activada_vigilia_modal_destruir_mano_y_cementerio(self):
-        # Modo 1: Destruir 1 carta en juego
-        g = partida_onyria(seed=122)
-        _vigilia(g, P0, turno=2)
-        sept = _colocar_aliado_listo(g, P0, 3048)
-        obj = _colocar_aliado_listo(g, P1, ALIADO_C3)
-        _neutralizar(g, obj)
-        _activar(g, P0, sept, "activada:septimus_vigilia_modal")
-        g.aplicar(Action.elegir_opcion("destruir"))
-        g.aplicar(Action.elegir_cartas([obj.uid]))
-        _cerrar_ventanas(g)
-        self.assertEqual(obj.zona, Zone.CEMENTERIO)
-        self.assertEqual(
-            [a for a in activaciones_onyria(g, sept, P0)
-             if _clave_de(g, sept, a) == "activada:septimus_vigilia_modal"],
-            [],
-        )
+        from myl.engine.marcos import MarcoHabilidad
+        def abrir_modo(g,c,j,modo):
+            decls=g._activadas_de(c)
+            aa=[a for a in activaciones_onyria(g,c,j)
+                if _clave_de(g,c,a)=="activada:septimus_vigilia_modal"
+                and modo in (decls[0 if a.objetivo is None else a.objetivo].get("opcion"),
+                             decls[0 if a.objetivo is None else a.objetivo].get("opcion_id"),
+                             decls[0 if a.objetivo is None else a.objetivo].get("id"))]
+            self.assertEqual(len(aa),1,(modo,decls))
+            g.aplicar(aa[0])
+        def marco(g,c):
+            self.assertTrue(g.elecciones)
+            self.assertEqual(g.elecciones[0].tipo.name,"RESPUESTA")
+            m=g._marco_por_id(g.elecciones[0].marco)
+            self.assertIsInstance(m,MarcoHabilidad)
+            self.assertEqual(m.fuente,c.uid)
+            return m
 
-        # Modo 2: jugar 1 carta de coste <= 4 de Mano sin pagar su coste
-        g2 = partida_onyria(seed=123)
-        _vigilia(g2, P0, turno=2)
-        sept2 = _colocar_aliado_listo(g2, P0, 3048)
-        a4 = colocar_onyria(g2, P0, ALIADO_C4, Zone.MANO)
-        _neutralizar(g2, a4)
-        _activar(g2, P0, sept2, "activada:septimus_vigilia_modal")
-        g2.aplicar(Action.elegir_opcion("jugar_mano"))
-        _cerrar_ventanas(g2)
-        if g2.elecciones:
-            g2.aplicar(Action.elegir_cartas([a4.uid]))
-            _cerrar_ventanas(g2)
-        self.assertEqual(a4.zona, Zone.LINEA_DEFENSA)
-
-        # Modo 3: jugar 1 carta de coste <= 4 de Cementerio sin pagar su coste
-        g3 = partida_onyria(seed=124)
-        _vigilia(g3, P0, turno=2)
-        sept3 = _colocar_aliado_listo(g3, P0, 3048)
-        a3_cem = colocar_onyria(g3, P0, ALIADO_C3, Zone.CEMENTERIO)
-        _neutralizar(g3, a3_cem)
-        _activar(g3, P0, sept3, "activada:septimus_vigilia_modal")
-        g3.aplicar(Action.elegir_opcion("jugar_cementerio"))
-        if g3.elecciones:
-            g3.aplicar(Action.elegir_cartas([a3_cem.uid]))
-        _cerrar_ventanas(g3)
-        self.assertEqual(a3_cem.zona, Zone.LINEA_DEFENSA)
+        for j in (P0,P1):
+            for modo in ("destruir","jugar_mano","jugar_cementerio"):
+                with self.subTest(jugador=j,modo=modo):
+                    g=partida_onyria(seed=122)
+                    _vigilia(g,j,turno=2);g.modo_ventana_respuesta="siempre"
+                    sept=_colocar_aliado_listo(g,j,3048)
+                    if modo=="destruir":
+                        obj=_colocar_aliado_listo(g,1-j,ALIADO_C3)
+                        _neutralizar(g,obj)
+                        otra=_colocar_aliado_listo(g,1-j,ALIADO_C3)
+                    else:
+                        zona=Zone.MANO if modo=="jugar_mano" else Zone.CEMENTERIO
+                        n=ALIADO_C4 if zona is Zone.MANO else ALIADO_C3
+                        obj=colocar_onyria(g,j,n,zona)
+                        _neutralizar(g,obj)
+                    abrir_modo(g,sept,j,modo)
+                    if modo!="jugar_mano":
+                        # En mesa/Cementerio objetivo público declarado en A,
+                        # no opción duplicada en E.
+                        if g.elecciones and g.elecciones[0].tipo.name=="CARTAS":
+                            self.assertIn(obj.uid,g.elecciones[0].candidatos)
+                            g.aplicar(Action.elegir_cartas([obj.uid]))
+                        m=marco(g,sept)
+                        self.assertIn(obj.uid,[c["uid"] for c in m.objetivos])
+                    else:
+                        m=marco(g,sept)
+                        self.assertNotIn(obj.uid,[c["uid"] for c in m.objetivos])
+                    self.assertIs(obj.zona,Zone.LINEA_DEFENSA if modo=="destruir" else zona)
+                    _cerrar_ventanas(g)
+                    if g.elecciones and g.elecciones[0].tipo.name=="CARTAS":
+                        # Sólo Mano puede exigir selección después de D.
+                        self.assertEqual(modo,"jugar_mano")
+                        self.assertIn(obj.uid,g.elecciones[0].candidatos)
+                        g.aplicar(Action.elegir_cartas([obj.uid]))
+                        _cerrar_ventanas(g)
+                    self.assertEqual(obj.zona,Zone.CEMENTERIO if modo=="destruir" else Zone.LINEA_DEFENSA)
+                    if modo=="destruir":self.assertIs(otra.zona,Zone.LINEA_DEFENSA)
+                    self.assertEqual([a for a in activaciones_onyria(g,sept,j)
+                        if _clave_de(g,sept,a)=="activada:septimus_vigilia_modal"],[])
 
 
 class TestLongJohnSilver(unittest.TestCase):
@@ -824,15 +838,32 @@ class TestConanDoyle(unittest.TestCase):
             if a.tipo is ActionType.JUGAR_CARTA and a.uid == conan.uid
         ]
         self.assertTrue(acts_ff)
+        # No hay Aliados propios en Mano: solo modo Cementerio. Una
+        # opcion inexistente no debe ser elegida artificialmente.
+        self.assertIs(a_propio.zona, Zone.CEMENTERIO)
+        _oros(g, P1, 1)
+        f_an = colocar_onyria(g, P1, TALISMAN_C1, Zone.MANO)
+        g.modo_ventana_respuesta = "siempre"
         g.aplicar(acts_ff[0])
-        g.aplicar(Action.elegir_opcion("cementerio"))
-        if g.elecciones:
+        if g.elecciones and g.elecciones[0].tipo.name == "CARTAS":
+            self.assertEqual(set(g.elecciones[0].candidatos), {a_propio.uid})
             g.aplicar(Action.elegir_cartas([a_propio.uid]))
-        if g.en_curso:
-            f_an = colocar_onyria(g, P1, TALISMAN_C1, Zone.MANO)
-            self.assertFalse(g.puede_anular_marco(g.en_curso[-1], fuente=f_an)[0])
+        self.assertTrue(g.elecciones)
+        self.assertEqual(g.elecciones[0].tipo.name, "RESPUESTA")
+        m = g._marco_por_id(g.elecciones[0].marco)
+        self.assertEqual(m.uid, conan.uid)
+        self.assertEqual(m.coste_pagado, 1)
+        self.assertEqual({(x["ref"], x["uid"]) for x in m.objetivos},
+                         {("aliado", a_propio.uid)})
+        self.assertIs(a_propio.zona, Zone.CEMENTERIO)
+        self.assertFalse(g.puede_anular_marco(m, fuente=f_an)[0])
+        self.assertFalse(any(a.tipo is ActionType.JUGAR_CARTA and a.uid == f_an.uid
+                             for a in g.acciones_legales(P1)))
         _cerrar_ventanas(g)
         self.assertEqual(a_propio.zona, Zone.LINEA_DEFENSA)
+        self.assertEqual(a_propio.controller, P0)
+        self.assertEqual(len(g.state.jugadores[P0].oro_pagado), 1)
+        self.assertEqual(conan.zona, Zone.CEMENTERIO)
 
         # También funciona en Fase Final propia, modo Mano
         g2 = partida_onyria(seed=192)

@@ -88,10 +88,18 @@ class Rafael003(PlantillaCartas):
         self.assertEqual(coste["n"], 1)
         tipos = [c["tipo"] for c in coste["condicion"]]
         self.assertEqual(tipos, ["controlas_al_menos", "fuente_en_zona"])
-        modal = e["programa"][0]["pasos"][0]
-        self.assertEqual(modal["op"], "elegir_entre")
-        self.assertEqual([o["clave"] for o in modal["opciones"]],
-                         ["barajar", "robar"])
+        disparada = e["programa"][0]
+        self.assertEqual(disparada["evento"], "etb")
+        modos = disparada["modos_declaracion"]
+        self.assertEqual([m["id"] for m in modos], ["barajar", "robar"])
+        barajar, robar = modos
+        blancos = barajar["objetivos_declaracion"]
+        self.assertEqual(len(blancos), 1)
+        self.assertEqual((blancos[0]["clase"], blancos[0]["zonas"],
+                          blancos[0]["filtro"], blancos[0]["minimo"], blancos[0]["n"]),
+                         ("carta", ["en_juego"], "coste_3_o_menos", 0, 1))
+        self.assertEqual(robar["pasos"], [{"v": "robar", "params": {"n": 2}}])
+        self.assertFalse(robar.get("objetivos_declaracion"))
         activada = e["activadas"][0]
         self.assertEqual(activada["coste"],
                          {"tipo": "accion", "accion": "barajar",
@@ -169,32 +177,48 @@ class Rafael003(PlantillaCartas):
     # ------------------------------------------------------------------
     def test_c003_etb_elige_robar_dos(self):
         g = montar(9307)
+        g.modo_ventana_respuesta = "siempre"
         r = colocar(g, P0, RAFAEL, Zone.MANO)
         for _ in range(2):
             g.state.oro_de_prueba(P0)
         mano = len(g.state.jugadores[P0].mano)
         g.aplicar(Action.jugar(r.uid))
-        self.assertEqual(g.elecciones[0].clave, "rafael_modal")
+        cerrar_ventanas(g)  # D de jugar el Aliado, no el D de su entrada.
+        self.assertEqual(g.quien_decide(), P0)
+        self.assertEqual(g.elecciones[0].tipo.value, "opcion")
+        self.assertEqual({a.eleccion for a in g.acciones_legales(P0)},
+                         {"barajar", "robar"})
         g.aplicar(Action.elegir_opcion("robar"))
+        self.assertEqual(g.elecciones[0].tipo.value, "respuesta")
+        self.assertEqual(len(g.state.jugadores[P0].mano), mano - 1)
         resolver(g)
         self.assertEqual(len(g.state.jugadores[P0].mano), mano - 1 + 2)
 
     def test_c003_etb_elige_barajar_hasta_una_carta_de_coste_3_o_menos(self):
         g = montar(9308)
+        g.modo_ventana_respuesta = "siempre"
         r = colocar(g, P0, RAFAEL, Zone.MANO)
         objetivo = colocar(g, P0, ALIADO, Zone.LINEA_DEFENSA)
-        caro = colocar(g, P1, 162, Zone.LINEA_DEFENSA)   # coste 2 (sí vale)
+        no_elegido = colocar(g, P1, 162, Zone.LINEA_DEFENSA)
         for _ in range(2):
             g.state.oro_de_prueba(P0)
         g.aplicar(Action.jugar(r.uid))
-        g.aplicar(Action.elegir_opcion("barajar"))
         cerrar_ventanas(g)
+        self.assertEqual(g.elecciones[0].tipo.value, "opcion")
+        g.aplicar(Action.elegir_opcion("barajar"))
         e = g.elecciones[0]
-        self.assertEqual((e.minimo, e.maximo), (0, 1))   # "hasta"
+        self.assertEqual(e.tipo.value, "cartas")
+        self.assertEqual(g.quien_decide(), P0)
+        self.assertEqual((e.minimo, e.maximo), (0, 1))
+        self.assertIn(objetivo.uid, e.candidatos)
         g.aplicar(Action.elegir_cartas((objetivo.uid,)))
+        self.assertEqual(g.elecciones[0].tipo.value, "respuesta")
+        marco = g._marco_ambito_actual()
+        self.assertEqual([o["uid"] for o in marco.objetivos], [objetivo.uid])
+        self.assertIs(objetivo.zona, Zone.LINEA_DEFENSA)
         resolver(g)
         self.assertIs(objetivo.zona, Zone.CASTILLO)
-        self.assertIs(caro.zona, Zone.LINEA_DEFENSA)
+        self.assertIs(no_elegido.zona, Zone.LINEA_DEFENSA)
 
     def test_c003_etb_puede_barajar_cero(self):
         g = montar(9309)

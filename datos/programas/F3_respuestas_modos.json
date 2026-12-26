@@ -126,7 +126,7 @@
    },
    "completo": true,
    "completo_carta": true,
-   "pendiente": "Carta completa (ECL-009 Q15, CP-081/CP-083): solo en el Paso D de un marco del oponente; «y Destiérralo» es condición de juego (destino final Destierro, también si se anula, ECL-005 Q8.2). Modo 1: prevé que una carta que controles sea afectada y Roba una carta (el Robar se resuelve aunque la prevención no actúe). Modo 2: prevé un efecto que fuera a afectarte (alcance mínimo, ECL-009 adopción punto 2: no te afecta ninguna parte que te afectaría; el resto se resuelve; pasos que afectan al jugador: Botar, Descartar o Robar a tu oponente o a cada jugador, y mirar su Mano), busca un Aliado en tu Castillo y ponlo en tu mano."
+   "pendiente": "Carta completa (ECL-009 Q15, CP-081/CP-083): solo en el Paso D de un marco del oponente; «y Destiérralo» es condición de juego (destino final Destierro, también si se anula, ECL-005 Q8.2). Modo 1: prevé que una carta que controles sea afectada y Roba una carta (el Robar se resuelve aunque la prevención no actúe). Modo 2: prevé un efecto que fuera a afectarte (alcance mínimo, ECL-009 adopción punto 2: no te afecta ninguna parte que te afectaría; el resto se resuelve; pasos que afectan al jugador: Botar, Descartar o Robar a tu oponente o a cada jugador, mirar su Mano e imponer el recargo de afectar a los Aliados como Manuel Rodriguez, FAQ Imperio), busca un Aliado en tu Castillo y ponlo en tu mano."
   },
   "0023": {
    "nombre": "Fuego Purificador",

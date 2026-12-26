@@ -58,9 +58,12 @@ class HusarCazador1053(PlantillaDracula):
         self.assertEqual([p["evento"] for p in e["programa"]],
                          ["etb", "ataque"])
         (act,) = e["activadas"]
-        self.assertEqual(act["programa"][0]["v"], "buscar")
-        self.assertEqual(act["programa"][0]["params"]["destino"],
-                         "jugar")
+        self.assertEqual(act["programa"][0]["v"], "jugar")
+        (captura,) = act["objetivos_declaracion"]
+        self.assertEqual((captura["zonas"], captura["de"], captura["filtro"]),
+                         (["cementerio"], "propio", "arma"))
+        self.assertEqual(act["programa"][0]["params"], {
+            "carta": {"ref": captura["clave"]}, "sin_coste": False})
         self.assertEqual(e["continuas"][0]["efectos"],
                          [{"tipo": "capacidad_armas", "n": 2}])
 
@@ -98,6 +101,7 @@ class HusarCazador1053(PlantillaDracula):
         arma = poner(g, P0, ARMA, Zone.CEMENTERIO)
         g.state.oro_de_prueba(P0)
         activar_dracula(g, c, 0, arma.uid, c.uid)
+        self.assertFalse(any(e.tipo.startswith("buscar_") for e in g.log.events))
         self.assertIs(arma.zona, Zone.LINEA_APOYO)
         self.assertIn(arma.uid, c.armas)
         self.assertEqual(len(g.state.jugadores[0].oro_pagado), 1)

@@ -157,15 +157,13 @@ class Murcielago1035(PlantillaDracula):
         self.assertEqual(robo["pasos"][0]["params"]["n"], 2)
         (activada,) = e["activadas"]
         self.assertTrue(activada["una_vez_por_turno"])
-        elegir = activada["programa"][0]
-        self.assertEqual(elegir["op"], "elegir_entre")
-        claves = [o["clave"] for o in elegir["opciones"]]
+        claves = [o["id"] for o in activada["opciones"]]
         self.assertEqual(claves, ["propio", "rival"])
-        for opcion in elegir["opciones"]:
-            botar = opcion["pasos"][0]
+        for opcion in activada["opciones"]:
+            botar = opcion["programa"][0]
             self.assertEqual(botar["v"], "botar")
             self.assertEqual(botar["params"]["n"]["distintos"], "fuerza")
-            self.assertEqual(botar["params"]["a"], opcion["clave"])
+            self.assertEqual(botar["params"]["a"], opcion["id"])
 
     # --- clausula 1: perdida de Fuerza --------------------------------
     def test_c1035_pierde_tanta_fuerza_como_aliados_controlas(self):
@@ -328,7 +326,7 @@ class Murcielago1035(PlantillaDracula):
         g, murcielago = self._montar_fuerzas(
             133020, [(P0, ALIADO_1), (P0, ALIADO_2), (P1, ALIADO_4)])
         acts = activaciones(g, P0, murcielago.uid)
-        self.assertEqual(len(acts), 1)
+        self.assertEqual(len(acts), 2)
         antes = len(g.state.jugadores[P0].castillo)
         g.aplicar(acts[0])
         resolver(g, quien="propio")
@@ -351,7 +349,7 @@ class Murcielago1035(PlantillaDracula):
         acts = activaciones(g, P0, murcielago.uid)
         antes_p0 = len(g.state.jugadores[P0].castillo)
         antes_p1 = len(g.state.jugadores[P1].castillo)
-        g.aplicar(acts[0])
+        g.aplicar(acts[1])
         resolver(g, quien="rival")
         self.assertEqual(len(g.state.jugadores[P0].castillo), antes_p0)
         self.assertEqual(len(g.state.jugadores[P1].castillo), antes_p1 - 4)

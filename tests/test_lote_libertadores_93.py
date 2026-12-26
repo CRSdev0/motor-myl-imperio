@@ -88,9 +88,19 @@ class LoteLibertadores93(unittest.TestCase):
         self.assertEqual(e["programa"][0]["v"], "robar")
         opciones = e["activadas"][0]["opciones"]
         self.assertEqual([o["id"] for o in opciones], ["cancelacion", "anulacion"])
+        self.assertIn("cancelar", e["inmunidades"])
         for op in opciones:
-            self.assertEqual(op["programa"][0]["v"], "convertir")
-            self.assertTrue(op["programa"][0]["params"]["sin_habilidad"])
+            # La conversion es coste B, no un efecto E tras una respuesta.
+            self.assertEqual(op["coste"]["tipo"], "accion")
+            self.assertEqual(op["coste"]["accion"], "convertir_oro_sin_habilidad")
+            self.assertIs(op["coste"]["fuente"], True)
+            self.assertEqual(op["programa"], [{"v": "prevenir",
+                "params": {"carta": {"ref": "objeto"}}}])
+            self.assertEqual(len(op["objetivos_declaracion"]), 1)
+            obj = op["objetivos_declaracion"][0]
+            self.assertEqual(obj["clase"], "accion_prevenible")
+            self.assertEqual(obj["evento"], "cancelar" if op["id"] == "cancelacion" else "anular")
+            self.assertEqual(obj.get("filtro"), None if op["id"] == "cancelacion" else "aliado_coste_b1_1_dracula_reimp")
         self.assertEqual(e["activadas"][1]["zona"], ["mano", "cementerio"])
 
 

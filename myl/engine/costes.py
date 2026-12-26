@@ -83,7 +83,7 @@ ACCIONES_COSTE: dict[str, Zone | tuple[Zone, ...]] = {
 #: además de Subir y Poner en Castillo (D.COSTEDECL / D.AUTOCOSTE, oleada 1).
 ACCIONES_COSTE_DECLARABLES = (
     "descartar", "barajar", "desterrar", "botar", "destruir", "pagar",
-    "mostrar",
+    "mostrar", "convertir_oro_sin_habilidad",
 )
 
 
@@ -177,6 +177,8 @@ class Coste:
     #: en la zona del coste (el Cementerio) y NO se consume como recurso. Es
     #: distinto de ``fuente_propia`` (esa sí la consume).
     excluye_fuente: bool = False
+    #: #4151/#4152: mostrar N cartas de un mismo tipo o coste de la mano.
+    mismo_tipo_o_coste: bool = False
     #: D.COSTEDECL (#220 Grimorio): «Puedes pagar este Oro y Barajar una carta
     #: de tu mano». Además de la acción declarada (solo Barajar), la propia
     #: fuente se paga como Oro: se mueve de la Reserva al Oro Pagado. No se
@@ -670,6 +672,7 @@ def _preparar_plan_oro(
     oro_fisico_uids: tuple[int, ...] | None = None,
     oro_fisico_copias: tuple[int | None, ...] | None = None,
     accion_oro: str = "jugar_carta",
+    carta_jugada: CardInst | None = None,
 ):
     """Valida el componente Oro completo antes de cobrar o preparar cartas."""
     from .oro_virtual import normalizar_asignacion_oro_virtual
@@ -697,6 +700,7 @@ def _preparar_plan_oro(
         coste.oro, filtro_oro, coste_impreso=coste_impreso,
         razas_carta=razas_carta,
         seleccion=seleccion, accion=accion_oro,
+        carta_jugada=game._clave_oro_jugada(carta_jugada),
     )
     if plan.motivo and not (
             permitir_eleccion and plan.requiere_eleccion
@@ -936,8 +940,24 @@ def coste_activacion_declarado(
 
 
 
-def _normalizar_zona_coste(zona: Any) -> Zone:
-    """Zona declarada en datos (texto o ``Zone``) normalizada a ``Zone``."""
+def _normalizar_zona_coste(zona: Any) -> Zone | tuple[Zone, ...]:
+    """Zona declarada en datos (texto, ``Zone`` o secuencia) normalizada."""
+    if isinstance(zona, (list, tuple)):
+        salida: list[Zone] = []
+        for item in zona:
+            if isinstance(item, str) and item.strip().lower() in ("en_juego", "en juego"):
+                for z_ej in ZONAS_COSTE_SUBIR:
+                    if z_ej not in salida:
+                        salida.append(z_ej)
+            else:
+                z_item = _normalizar_zona_coste(item)
+                if isinstance(z_item, tuple):
+                    for z_ej in z_item:
+                        if z_ej not in salida:
+                            salida.append(z_ej)
+                elif z_item not in salida:
+                    salida.append(z_item)
+        return tuple(salida)
     if isinstance(zona, Zone):
         return zona
     if not isinstance(zona, str):
@@ -1025,10 +1045,14 @@ def _coste_accion_declarado(
     API común (`_zonas_para`).
     """
     accion = declaracion["accion"]
+    if accion == "convertir_oro_sin_habilidad" and (
+            declaracion.get("fuente") is not True
+            or set(declaracion) - {"tipo","accion","fuente","texto","n","oro"}):
+        raise CosteNoPagable("Convertir como coste exige la propia fuente Oro")
     permitidas = {"tipo", "accion", "n", "oro", "zona", "filtro", "fuente",
                   "deja_referencia", "texto", "o_en_juego", "solo_en_juego",
                   "portador", "otra", "excluye_fuente", "pagar_fuente",
-                  "pagar_coste_de"}
+                  "pagar_coste_de", "mismo_tipo_o_coste"}
     desconocidas = set(declaracion) - permitidas
     if desconocidas:
         raise CosteNoPagable(
@@ -1074,8 +1098,10 @@ def _coste_accion_declarado(
     if accion == "pagar" and not fuente and n < 2 and filtro is None:
         raise CosteNoPagable(
             "«pagar» sin fuente exige n >= 2 o un filtro")
-    if deja_ref and accion not in ("descartar", "barajar", "destruir"):
-        raise CosteNoPagable("solo Descartar/Barajar/Destruir pueden dejar referencia")
+    if deja_ref and accion not in ("descartar", "barajar", "destruir", "mostrar"):
+        raise CosteNoPagable("solo Descartar/Barajar/Destruir/Mostrar pueden dejar referencia")
+    if deja_ref and accion == "mostrar" and n != 1:
+        raise CosteNoPagable("Mostrar como coste de referencia exige exactamente una carta")
     o_en_juego = declaracion.get("o_en_juego", False)
     if type(o_en_juego) is not bool:
         raise CosteNoPagable("o_en_juego debe ser un booleano estricto")
@@ -1150,6 +1176,7 @@ def _coste_accion_declarado(
         texto=texto, fuente_propia=fuente, o_en_juego=o_en_juego,
         solo_en_juego=solo_en_juego, portador=portador, otra=otra,
         excluye_fuente=excluye_fuente, pagar_fuente=pagar_fuente,
+        mismo_tipo_o_coste=bool(declaracion.get("mismo_tipo_o_coste", False)),
         pagar_coste_de=(pagar_coste_de.strip()
                         if isinstance(pagar_coste_de, str) else None),
     )
@@ -1264,6 +1291,10 @@ def _seleccionar_desterrar_castillo(
 
 def _zonas_para(coste: Coste) -> tuple[Zone, ...] | None:
     """Devuelve el alcance legal del coste o None si la zona no es válida."""
+    if coste.accion == "barajar" and isinstance(coste.zona, (list, tuple, set, frozenset)):
+        permitidas_b = (Zone.MANO, Zone.CEMENTERIO, Zone.DESTIERRO, *ZONAS_COSTE_SUBIR)
+        zonas_b = [z for z in coste.zona if isinstance(z, Zone) and z in permitidas_b]
+        return tuple(dict.fromkeys(zonas_b)) if zonas_b else None
     por_defecto = ACCIONES_COSTE.get(coste.accion or "")
     if coste.zona is None:
         if por_defecto is None:
@@ -1302,6 +1333,17 @@ def _zonas_para(coste: Coste) -> tuple[Zone, ...] | None:
         except ValueError:
             return None
         return (z,) if z in (Zone.MANO, Zone.CEMENTERIO) else None
+    if coste.accion == "barajar" and isinstance(coste.zona, (list, tuple, set, frozenset)):
+        zonas_b = []
+        permitidas_b = (Zone.MANO, Zone.CEMENTERIO, Zone.DESTIERRO, *ZONAS_COSTE_SUBIR)
+        for valor in coste.zona:
+            try:
+                z = valor if isinstance(valor, Zone) else Zone(str(valor))
+            except ValueError:
+                return None
+            if z in permitidas_b and z not in zonas_b:
+                zonas_b.append(z)
+        return tuple(zonas_b) if zonas_b else None
     if coste.accion == "destruir":
         if isinstance(coste.zona, (list, tuple, set, frozenset)):
             zonas = []
@@ -1347,7 +1389,8 @@ def _zonas_para(coste: Coste) -> tuple[Zone, ...] | None:
 # ---------------------------------------------------------------------------
 
 ACCIONES_FUENTE_PROPIA = ("descartar", "barajar", "desterrar", "destruir",
-                          "pagar", "subir", "poner_en_castillo", "mostrar")
+                          "pagar", "subir", "poner_en_castillo", "mostrar",
+                          "convertir_oro_sin_habilidad")
 
 
 def _validar_forma_fuente_propia(coste: Coste) -> None:
@@ -1483,6 +1526,17 @@ def _seleccionar_fuente(game: Game, jugador: int, coste: Coste,
                 "Duelo Mágico: no puedes Descartar más de una carta de tu "
                 "Mano por turno"
             )
+    elif accion == "convertir_oro_sin_habilidad":
+        from .efectos import _params_conversion, _puede_convertirse
+        if (zona not in (Zone.RESERVA_ORO, Zone.ORO_PAGADO)
+                or st.tipo_efectivo(fuente) is not CardType.ORO
+                or coste.otra is not None):
+            raise CosteNoPagable("solo se convierte como coste el propio Oro en juego")
+        regla = _params_conversion({"a":"oro","sin_habilidad":True})
+        # Una inmunidad a efectos oponentes no exime del coste propio;
+        # el predicado sigue rechazando una conversión prohibida o sin cambio.
+        if not _puede_convertirse(game, fuente, None, regla):
+            raise CosteNoPagable("este Oro no puede convertirse sin habilidad")
     elif accion == "mostrar":
         if zona is not Zone.MANO:
             raise CosteNoPagable("solo se muestra la fuente desde la Mano")
@@ -1685,6 +1739,10 @@ def _candidatas_subir_coste(
                     inst, fuente=None, revisar_prohibicion_mano=False,
                 )
                 if not puede:
+                    continue
+                # Los Oros artificiales no tienen definición para filtros
+                # de carta (como el filtro «Arma» de Padre de la Patria).
+                if inst.def_id < 0 and filtro is not None:
                     continue
                 if not _evaluar_filtro_subir(game, inst, filtro):
                     continue
@@ -2827,9 +2885,35 @@ def _normalizar_seleccion_descartar(coste: Coste) -> tuple[int, ...] | None:
     return _normalizar_seleccion_estricta(coste)
 
 
+def _cumple_mismo_tipo_o_coste(game: Game, grupo: list[CardInst]) -> bool:
+    if not grupo:
+        return True
+    tipos = {game.state.tipo_efectivo(c) for c in grupo}
+    if len(tipos) == 1:
+        return True
+    costes_oro = {game.db.get(c.def_id).coste_oro for c in grupo}
+    return len(costes_oro) == 1 and None not in costes_oro
+
+
+def _hay_grupo_mismo_tipo_o_coste(game: Game, candidatas: list[CardInst], n: int) -> bool:
+    from collections import Counter
+    if n <= 1:
+        return len(candidatas) >= n
+    tipos = Counter(game.state.tipo_efectivo(c) for c in candidatas)
+    if any(cnt >= n for cnt in tipos.values()):
+        return True
+    costes_oro = Counter(
+        game.db.get(c.def_id).coste_oro
+        for c in candidatas
+        if game.db.get(c.def_id).coste_oro is not None
+    )
+    return any(cnt >= n for cnt in costes_oro.values())
+
+
 def _seleccionar_descartar(
     coste: Coste, candidatas: list[CardInst], *,
     consulta_existencia: bool = False,
+    game: Game | None = None,
 ) -> list[CardInst] | None:
     """Valida una selección explícita o comprueba que existe una legal.
 
@@ -2848,6 +2932,11 @@ def _seleccionar_descartar(
             f"{len(candidatas)}"
         )
 
+    if (getattr(coste, "mismo_tipo_o_coste", False) and game is not None
+            and not _hay_grupo_mismo_tipo_o_coste(game, candidatas, coste.n)):
+        raise CosteNoPagable(
+            f"el coste exige mostrar {coste.n} carta(s) del mismo tipo o coste"
+        )
     por_uid = {c.uid: c for c in candidatas}
     uids = _normalizar_seleccion_descartar(coste)
     if uids is None:
@@ -2867,7 +2956,13 @@ def _seleccionar_descartar(
         raise CosteNoPagable(
             f"la selección {uids} incluye cartas que no pueden pagar descartar"
         )
-    return [por_uid[uid] for uid in uids]
+    elegidas = [por_uid[uid] for uid in uids]
+    if (getattr(coste, "mismo_tipo_o_coste", False) and game is not None
+            and not _cumple_mismo_tipo_o_coste(game, elegidas)):
+        raise CosteNoPagable(
+            "las cartas mostradas deben compartir un mismo tipo o coste"
+        )
+    return elegidas
 
 
 def _candidatas_pagar(game: Game, jugador: int,
@@ -2927,8 +3022,14 @@ def _candidatas_barajar(game: Game, jugador: int,
                 if game.state.puede_salir_del_juego(c)
                 # el Oro de prueba (def_id < 0) no tiene definición que filtrar
                 and (filtro is None or c.def_id >= 0))
+    from . import continuas as C
     return [c for c in origen
             if puede_interactuar(c)
+            # LIB #2002/#2168: a Caballero with an Arma cannot pay Barajar.
+            # The dedicated cost filter is shared only by these two prints.
+            # Keep legal Armas, bare Caballeros and all unrelated cost routes.
+            and (coste.filtro != "arma_o_aliado_caballero"
+                 or not C.prohibido_por_verbo(game,c,"ser_barajado",controlador=jugador))
             and (filtro is None or filtro(
                 game.state.definicion_efectiva(c),
                 _F.Contexto(game=game, instancia=c),
@@ -3228,7 +3329,19 @@ def validar_pago_accion(game: Game, jugador: int, coste: Coste, *,
                     and not (tope_compuesto
                              and _es_tope_castillo_compuesto(sub_con_sel))):
                 uids_parte = {c.uid for c in parte_usadas}
-                if consumidas & uids_parte:
+                # Kirin: las dos instrucciones de su coste son sobre el
+                # mismo Oro. Pagar es un traslado dentro del juego, no gastar
+                # dos cartas; la conversión es válida en ambas zonas.
+                pagar_y_convertir_fuente = (
+                    len(coste.acciones) == 2 and indice == 1
+                    and sub_con_sel.accion == "convertir_oro_sin_habilidad"
+                    and sub_con_sel.fuente_propia and sub_con_sel.n == 1
+                    and coste.acciones[0].accion == "pagar"
+                    and coste.acciones[0].fuente_propia and coste.acciones[0].n == 1
+                    and fuente is not None
+                    and uids_parte == consumidas == {fuente.uid}
+                )
+                if consumidas & uids_parte and not pagar_y_convertir_fuente:
                     raise CosteNoPagable(
                         "el coste compuesto requiere cartas distintas entre "
                         "sus partes"
@@ -3290,6 +3403,7 @@ def puede_pagar_accion(
     coste_impreso: int | None = None, razas_carta=None,
     fuente: CardInst | None = None,
     accion_oro: str = "jugar_carta",
+    carta_jugada: CardInst | None = None,
 ) -> tuple[bool, str]:
     """¿Se puede pagar este coste ENTERO? (DAR 7.1)
 
@@ -3309,6 +3423,7 @@ def puede_pagar_accion(
                 filtro_oro=filtro_oro, coste_impreso=coste_impreso,
                 razas_carta=razas_carta, fuente=fuente,
                 accion_oro=accion_oro,
+                carta_jugada=carta_jugada,
             )
             if not ok:
                 return False, motivo
@@ -3324,6 +3439,7 @@ def puede_pagar_accion(
                 game, jugador, sub, filtro_oro=filtro_oro,
                 coste_impreso=coste_impreso, razas_carta=razas_carta,
                 fuente=fuente, accion_oro=accion_oro,
+                carta_jugada=carta_jugada,
             )
             if not ok:
                 return False, f"parte {indice + 1}: {motivo}"
@@ -3341,6 +3457,7 @@ def puede_pagar_accion(
             game, jugador, coste, filtro_oro=filtro_oro,
             coste_impreso=coste_impreso, razas_carta=razas_carta,
             permitir_eleccion=True, accion_oro=accion_oro,
+            carta_jugada=carta_jugada,
         )
     except (CosteNoPagable, TypeError, ValueError) as exc:
         return False, str(exc)
@@ -3524,7 +3641,7 @@ def puede_pagar_accion(
                     candidatas = [c for c in candidatas
                                   if c.uid != fuente.uid]
                 elegidas = _seleccionar_descartar(
-                    coste, candidatas, consulta_existencia=True,
+                    coste, candidatas, consulta_existencia=True, game=game,
                 )
             except CosteNoPagable as exc:
                 return False, str(exc)
@@ -3606,6 +3723,7 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
                  razas_carta=None,
                  accion_oro: str = "jugar_carta",
                  seleccion_oro_virtual=None,
+                 carta_jugada: CardInst | None = None,
                  _plan_subir: _PlanPagoSubir | None = None,
                  _antes_de_resolver_subir: Callable[[], None] | None = None,
                  _plan_poner: _PlanPagoPonerEnCastillo | None = None,
@@ -3613,6 +3731,8 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
                      [], tuple[bool, str],
                  ] | None = None,
                  _al_comprometer_poner: Callable[[], None] | None = None,
+                 _oro_fisico_uids: tuple | None = None,
+                 _oro_fisico_copias: tuple | None = None,
                  ) -> CostePagado:
     """Paga el coste COMPLETO y devuelve que se consumio.
 
@@ -3632,6 +3752,7 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
             game, jugador, coste, filtro_oro=filtro_oro,
             coste_impreso=coste_impreso, razas_carta=razas_carta,
             fuente=fuente, accion_oro=accion_oro,
+            carta_jugada=carta_jugada,
         )
         if not ok:
             raise CosteNoPagable(motivo)
@@ -3644,11 +3765,12 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
                 coste_impreso=coste_impreso, razas_carta=razas_carta,
                 accion_oro=accion_oro,
                 seleccion_oro_virtual=seleccion_oro_virtual,
+                carta_jugada=carta_jugada,
             )
             pagado.cartas.extend(parte_oro.cartas)
             pagado.oro += parte_oro.oro
         for indice, sub in enumerate(coste.acciones):
-            if game.state.ganador is not None:
+            if game.state.terminada:
                 pagado.estado = "pagado_derrota"
                 break
             sub_sel = coste.seleccion if indice == coste.seleccion_en else None
@@ -3660,6 +3782,7 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
                 seleccion_oro_virtual=(
                     seleccion_oro_virtual
                     if indice == coste.seleccion_en else None),
+                carta_jugada=carta_jugada,
             )
             pagado.cartas.extend(parte.cartas)
             pagado.oro += parte.oro
@@ -3667,10 +3790,10 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
                 pagado.referencia = parte.referencia
             if parte.fuerza_referencia is not None:
                 pagado.fuerza_referencia = parte.fuerza_referencia
-            if game.state.ganador is not None:
+            if game.state.terminada:
                 pagado.estado = "pagado_derrota"
                 break
-        if game.state.ganador is not None:
+        if game.state.terminada:
             pagado.estado = "pagado_derrota"
         return pagado
     from .oro_virtual import normalizar_razas_contexto
@@ -3704,14 +3827,15 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
             oro_fisico_uids=(
                 _plan_subir.oro_fisico_uids if _plan_subir is not None
                 else _plan_poner.oro_fisico_uids if _plan_poner is not None
-                else None
+                else _oro_fisico_uids
             ),
             oro_fisico_copias=(
                 _plan_subir.oro_fisico_copias if _plan_subir is not None
                 else _plan_poner.oro_fisico_copias if _plan_poner is not None
-                else None
+                else _oro_fisico_copias
             ),
             accion_oro=accion_oro,
+            carta_jugada=carta_jugada,
         )
     except CosteNoPagable as exc:
         if _plan_subir is not None or _plan_poner is not None:
@@ -3803,7 +3927,7 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
         elegibles = _candidatas_descartar(game, jugador, coste)
         if coste.excluye_fuente and fuente is not None:
             elegibles = [c for c in elegibles if c.uid != fuente.uid]
-        usadas = _seleccionar_descartar(coste, elegibles) or []
+        usadas = _seleccionar_descartar(coste, elegibles, game=game) or []
     elif coste.accion == "barajar":
         zonas_coste = _zonas_para(coste)
         if zonas_coste not in ((Zone.MANO,), (Zone.RESERVA_ORO,)):
@@ -3976,13 +4100,13 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
                 seleccion_oro_virtual=plan_oro.asignaciones,
                 _plan_oro_virtual=plan_oro.plan_virtual,
                 _oro_fisico_uids=plan_oro.oro_fisico_uids,
-                _oro_fisico_copias=plan_oro.oro_fisico_copias):
+                _oro_fisico_copias=plan_oro.oro_fisico_copias, carta_jugada=carta_jugada):
             raise CosteNoPagable(f"no se pudo pagar {coste.oro} de Oro")
     if oro_extra_desterrar > 0:
         if not game._pagar_coste(
                 jugador, oro_extra_desterrar, -1,
                 motivo="peaje_desterrar_cementerio",
-                accion_oro=accion_oro):
+                accion_oro=accion_oro, carta_jugada=carta_jugada):
             raise CosteNoPagable(
                 f"no se pudo pagar {oro_extra_desterrar} de Oro adicional por desterrar"
             )
@@ -4027,7 +4151,7 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
                     seleccion_oro_virtual=plan_oro.asignaciones,
                     _plan_oro_virtual=plan_oro.plan_virtual,
                     _oro_fisico_uids=plan_poner.oro_fisico_uids,
-                    _oro_fisico_copias=plan_poner.oro_fisico_copias):
+                    _oro_fisico_copias=plan_poner.oro_fisico_copias, carta_jugada=carta_jugada):
                 raise CosteNoPagable(
                     f"no se pudo pagar {coste.oro} de Oro"
                 )
@@ -4096,6 +4220,7 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
                     oro_fisico_uids=plan_poner.oro_fisico_uids,
                     oro_fisico_copias=plan_poner.oro_fisico_copias,
                     accion_oro=accion_oro,
+                    carta_jugada=carta_jugada,
                 )
             # Todas las selecciones y ambos componentes del pago ya se
             # validaron. Comprometer ahora, antes de cobrar Oro físico (que
@@ -4115,7 +4240,7 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
                         ),
                         _plan_oro_virtual=plan_oro_confirmado.plan_virtual,
                         _oro_fisico_uids=plan_poner.oro_fisico_uids,
-                        _oro_fisico_copias=plan_poner.oro_fisico_copias):
+                        _oro_fisico_copias=plan_poner.oro_fisico_copias, carta_jugada=carta_jugada):
                     return f"no se pudo pagar {coste.oro} de Oro"
             st.log.add(
                 "coste_accion", jugador, accion="poner_en_castillo",
@@ -4144,7 +4269,7 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
                 "el plan de poner_en_castillo no pudo confirmarse antes del pago: "
                 f"{resultado.get('errores') or resultado.get('estado')}"
             )
-        if st.ganador is not None:
+        if st.terminada:
             res.estado = "pagado_derrota"
         elif resultado.get("errores"):
             res.estado = "pagado_fallido"
@@ -4177,7 +4302,7 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
                 f"{res.cartas} -> {resultado.subidas}"
             )
         res.resolucion_subir = resultado
-        if st.ganador is not None:
+        if st.terminada:
             res.estado = "pagado_derrota"
         elif resultado.errores:
             res.estado = "pagado_fallido"
@@ -4256,6 +4381,18 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
             )
         return res
 
+    if coste.accion == "convertir_oro_sin_habilidad":
+        from .efectos import _params_conversion, _convertir_cartas
+        regla = _params_conversion({"a":"oro","sin_habilidad":True})
+        res.cartas = [c.uid for c in usadas]
+        hechas = _convertir_cartas(game,jugador,usadas,fuente=fuente,
+                                   params=regla,forzar=True,avisar=False)
+        if hechas != res.cartas:
+            raise RuntimeError("una conversión de coste no coincide con el pago validado")
+        st.log.add("coste_accion",jugador,accion=coste.accion,n=1,
+                   cartas=res.cartas,oro=coste.oro,texto=coste.texto or None)
+        return res
+
     if coste.accion == "pagar":
         # «Puedes pagarlo» / «paga tres Escudo Nacional»: los Oros fisicos
         # pasan de la Reserva al Oro Pagado.
@@ -4274,6 +4411,11 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
 
     if coste.accion == "mostrar":
         res.cartas = [c.uid for c in usadas]
+        if coste.deja_referencia and len(usadas) == 1:
+            # Vicente #2143: referencia de la carta mostrada, capturada como
+            # coste antes de respuestas. En Mano/Cementerio rige fuerza impresa.
+            res.referencia = st.definicion_efectiva(usadas[0])
+            res.fuerza_referencia = max(0, res.referencia.fuerza or 0)
         for c in usadas:
             st.revelar_publicamente(
                 c, motivo="coste_mostrar", jugador=jugador,
@@ -4407,7 +4549,7 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
             jugador].botadas_desterradas_castillo_este_turno += len(usadas)
         registrar_aviso_cp009()
 
-    if coste.accion == "botar" and st.ganador is None:
+    if coste.accion == "botar" and not st.terminada:
         # Botar como COSTE sigue siendo dano, y el dano se comprueba igual.
         # "puedes Botar dos cartas para jugarlo sin pagar su coste" (Azazel #133)
         # y "puedes Botar tres cartas para jugarlo desde tu Cementerio" (Belfegor

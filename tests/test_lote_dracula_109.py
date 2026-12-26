@@ -134,24 +134,21 @@ class Romualdito1187(PlantillaDracula):
         e = self.assert_entrada(ROM, completo_carta=True)
         (trig,) = e["programa"]
         self.assertEqual((trig["evento"], trig["turno"]),
-                         ("comienzo_vigilia", "propio"))
+                         ("comienzo_vigilia", "ambos"))
         cond = trig["condiciones"][0]
         self.assertEqual(cond["zona"], "reserva_oro")
         self.assertTrue(cond["negar"])
         self.assertTrue(cond["excluir_fuente"])
-        castillo, cementerio = trig["pasos"]
-        self.assertEqual(castillo["op"], "elegir_entre")
-        self.assertEqual([o["clave"] for o in castillo["opciones"]],
-                         ["propio", "rival"])
-        de = castillo["opciones"][0]["pasos"][0]["params"]
-        self.assertEqual((de["n"], de["zonas"], de["a"]),
-                         (2, ["tope_castillo"], "controlador"))
-        self.assertEqual(
-            castillo["opciones"][1]["pasos"][0]["params"]["a"], "rival")
-        self.assertEqual(
-            (cementerio["params"]["n"], cementerio["params"]["zonas"],
-             cementerio["params"]["a"], cementerio["params"]["hasta"]),
-            (1, ["cementerio"], "ambos", True))
+        modos=trig["modos_declaracion"]
+        self.assertEqual([o["id"] for o in modos], ["propio","rival"])
+        for m,lado in zip(modos,("controlador","rival")):
+            (ranura,)=m["objetivos_declaracion"]
+            self.assertEqual((ranura["zonas"],ranura["de"],ranura["n"],ranura["minimo"]),
+                             (["cementerio"],"cualquiera",1,0))
+            castillo,cem=m["pasos"]
+            self.assertEqual(castillo,{"v":"desterrar","params":{
+                "n":2,"zonas":["tope_castillo"],"a":lado}})
+            self.assertEqual(cem,{"v":"desterrar","params":{"carta":{"ref":ranura["clave"]}}})
         (act,) = e["activadas"]
         self.assertEqual(act["respuesta"], {"categoria": "prevenir"})
         (ranura,) = act["objetivos_declaracion"]
@@ -160,8 +157,10 @@ class Romualdito1187(PlantillaDracula):
         self.assertEqual(ranura["verbos"],
                          ["destruir", "convertir", "ganar_control",
                           "intercambiar_control"])
-        self.assertEqual(act["programa"][0]["v"], "convertir")
-        self.assertEqual(act["programa"][1]["v"], "prevenir")
+        self.assertEqual(act["coste"]["tipo"], "accion")
+        self.assertEqual(act["coste"]["accion"], "convertir_oro_sin_habilidad")
+        self.assertEqual(act["coste"]["fuente"], True)
+        self.assertEqual(act["programa"], [{"v": "prevenir", "params": {"carta": {"ref": "aliado"}}}])
 
     # ------------------------------------------------------------------
     # Clausula 1: Vigilia

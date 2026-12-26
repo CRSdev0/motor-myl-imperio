@@ -6,6 +6,8 @@ inexistentes y perfiles vacíos. No ejecuta ninguna suite.
 from __future__ import annotations
 
 import os
+from contextlib import redirect_stderr
+from io import StringIO
 import sys
 import unittest
 from argparse import Namespace
@@ -41,6 +43,13 @@ class RegistroSuites(unittest.TestCase):
         self.assertTrue(run_all._es_dracula(
             "lote_dracula_01", "test_lote_dracula_01.py"))
         self.assertFalse(run_all._es_dracula("costes", "test_costes.py"))
+
+    def test_el_runner_rechaza_nombre_incorrecto_aunque_haya_otra_suite_valida(self):
+        log = StringIO()
+        with redirect_stderr(log), self.assertRaises(SystemExit) as fallo:
+            run_all.main(["--suite", "costes", "--suite", "nombre_inexistente"])
+        self.assertEqual(fallo.exception.code, 2)
+        self.assertIn("nombre_inexistente", log.getvalue())
 
     def test_shards_nunca_exceden_los_trabajos_pedidos(self):
         args = Namespace(sin_fragmentar=False, jobs=10, perfil="completo")

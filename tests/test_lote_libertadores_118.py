@@ -43,13 +43,20 @@ def _cerrar_paso_d(g, max_pasos: int = 12) -> None:
 
 
 def _avanzar_a_ataque(g) -> None:
-    for _ in range(10):
-        if g.state.tp is TP.DECLARAR_ATAQUE:
-            return
+    for _ in range(16):
+        if not g.elecciones:
+            g.auto_avanzar()
         if g.elecciones and g.elecciones[0].tipo.value == "respuesta":
             g.aplicar(Action.no_responder())
             continue
-        g.aplicar(Action.pasar())
+        if g.state.tp is TP.DECLARAR_ATAQUE and g.state.ventana_fase is None:
+            return
+        candidatos = [a for a in g.acciones_legales() if a.tipo in (
+            ActionType.CERRAR_VENTANA_ORO, ActionType.CERRAR_VENTANA_FASE,
+            ActionType.CERRAR_VIGILIA)]
+        assert candidatos, (g.state.tp,g.elecciones)
+        g.aplicar(candidatos[0])
+    raise AssertionError("no llego a Paso C1")
 
 
 def _pasar_al_siguiente_turno(g, max_pasos: int = 80) -> None:

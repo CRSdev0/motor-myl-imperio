@@ -87,6 +87,25 @@ class VentanaVigilia(PlantillaCartas):
         self.assertEqual(ofrecidas, {cartas["guerrillero"].uid})
         self.assertNotIn(otro.uid, ofrecidas)
 
+    def test_no_se_puede_jugar_aliado_ordinario_por_api_en_ventana(self):
+        from myl.engine.game import GameError
+
+        g, cartas = montar(seed=9122)
+        otro = colocar(g, P0, ALIADO_SIN_VENTANA, Zone.MANO)
+        oferta = g.acciones_legales(P0)
+        self.assertNotIn(Action.jugar(otro.uid), oferta)
+        p = g.state.jugadores[P0]
+        antes = (g.state.tp, g.state.ventana_fase, len(g.log.events),
+                 len(p.oro_pagado), g._criterio_secuencia_accion, g.rng.getstate())
+        with self.assertRaises(GameError):
+            g.aplicar(Action.jugar(otro.uid))
+        self.assertEqual(antes, (g.state.tp, g.state.ventana_fase, len(g.log.events),
+                                 len(p.oro_pagado), g._criterio_secuencia_accion, g.rng.getstate()))
+        self.assertEqual(oferta, g.acciones_legales(P0))
+        self.assertIs(otro.zona, Zone.MANO)
+        jugar(g, cartas["guerrillero"].uid)
+        self.assertIs(cartas["guerrillero"].zona, Zone.LINEA_DEFENSA)
+
     def test_jugar_la_carta_resuelve_el_etb_y_cierra_la_ventana(self):
         g, cartas = montar(seed=913)
         mano_antes = len(g.state.jugadores[P0].mano)
@@ -148,15 +167,23 @@ class VentanasDeFase(PlantillaCartas):
         g.auto_avanzar()
         return g, c
 
-    def test_agrupacion_abre_la_ventana_y_luego_agrupa(self):
+    def test_agrupacion_agrupa_y_luego_abre_la_ventana(self):
         g, c = self._montar(920, ["agrupacion_propia"], TP.AGRUPACION)
         self.assertEqual(g.state.ventana_fase, "agrupacion_propia")
+        # DAR 5.A.1-3: agrupar, disparar/resolver, y solo entonces jugar.
+        tipos = [e.tipo for e in g.state.log.events]
+        self.assertEqual(tipos.count("agrupar"), 1)
+        self.assertEqual(tipos.count("inicio_turno"), 1)
+        self.assertLess(tipos.index("agrupar"), tipos.index("inicio_turno"))
+        self.assertLess(tipos.index("inicio_turno"),
+                        tipos.index("ventana_fase_abierta"))
         jugar(g, c.uid)
         self.assertIs(c.zona, Zone.LINEA_DEFENSA)
         self.assertIsNone(g.state.ventana_fase)
-        self.assertNotIn("inicio_turno", [e.tipo for e in g.state.log.events])
         g.auto_avanzar()
-        self.assertIn("inicio_turno", [e.tipo for e in g.state.log.events])
+        tipos = [e.tipo for e in g.state.log.events]
+        self.assertEqual(tipos.count("inicio_turno"), 1)
+        self.assertEqual(tipos.count("agrupar"), 1)
         self.assertIsNot(g.state.tp, TP.AGRUPACION)
 
     def test_agrupacion_no_ofrece_cartas_de_la_vigilia(self):

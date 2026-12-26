@@ -75,20 +75,17 @@ class MaldicionVudu1232(PlantillaDracula):
         self.assertEqual(cancelar["id"], "cancelar_habilidad")
         self.assertEqual(cancelar["respuesta"], {"categoria": "cancelar"})
         self.assertEqual(libre["id"], "perder_habilidad")
-        (fase,) = e["programa"]
-        self.assertEqual(fase["evento"], "fase_final")
-        self.assertEqual(fase["turno"], "propio")
-        self.assertEqual(fase["desde_zonas"], ["Cementerio"])
-        paso = fase["pasos"][0]
-        self.assertEqual(paso["v"], "poner_en_oro_pagado")
-        self.assertEqual(paso["params"]["desde"], "reserva_oro")
+        # FAQ Imperio Nyssara vs Maldicion Vudu: es un efecto ya resuelto,
+        # no una disparada del Talismán abandonado en un Cementerio.
+        self.assertFalse(e.get("programa"))
         (act,) = e["activadas"]
         self.assertEqual(act["zona"], "cementerio")
         self.assertEqual(act["coste"],
                          {"tipo": "accion", "accion": "desterrar",
                           "fuente": True})
         self.assertEqual([o["id"] for o in act["opciones"]],
-                         ["barajar", "desterrar"])
+                         ["barajar_propio", "barajar_rival",
+                          "desterrar_propio", "desterrar_rival"])
 
 
     def test_c1232_solo_en_turno_propio(self):
@@ -139,7 +136,7 @@ class MaldicionVudu1232(PlantillaDracula):
         g.state.inactivo = P0
         self.assertEqual(ofertas_jugar(g, P0, tal), [])
 
-    def test_c1232_fase_final_mueve_todos_los_oros(self):
+    def test_c1232_fase_final_sin_jugar_no_mueve(self):
         g = partida_dracula(1071006)
         tal = colocar_dracula(g, P0, VUDU, Zone.CEMENTERIO)
         o1 = colocar_dracula(g, P0, ORO, Zone.RESERVA_ORO)
@@ -151,10 +148,28 @@ class MaldicionVudu1232(PlantillaDracula):
         g.state.inactivo = P1
         g.state.tp = TP.VIGILIA_LIBRE
         a_fase_final(g)
-        self.assertEqual(list(g.state.jugadores[P0].reserva_oro), [])
+        self.assertEqual({c.uid for c in g.state.jugadores[P0].reserva_oro},
+                         {o1.uid, o2.uid})
         self.assertEqual({c.uid for c in g.state.jugadores[P0].oro_pagado},
-                         {o1.uid, o2.uid, ya.uid})
+                         {ya.uid})
         self.assertIs(tal.zona, Zone.CEMENTERIO)
+
+    def test_c1232_resuelta_mueve_en_final_incluso_si_sale(self):
+        g, tal = montar(1071013)
+        objetivo = colocar_dracula(g, P1, ALIADO, Zone.LINEA_DEFENSA)
+        g.registrar_habilidades_de(objetivo)
+        o1 = colocar_dracula(g, P0, ORO, Zone.RESERVA_ORO)
+        o2 = colocar_dracula(g, P0, ORO, Zone.RESERVA_ORO)
+        jugar_dracula(g, tal)
+        responder_dracula(g, opcion="perder_habilidad", elegir=[objetivo.uid])
+        self.assertIs(tal.zona, Zone.CEMENTERIO)
+        self.assertIs(o1.zona, Zone.RESERVA_ORO)
+        self.assertIs(o2.zona, Zone.RESERVA_ORO)
+        g.state.mover(tal, Zone.DESTIERRO, razon="fixture fuente sale")
+        a_fase_final(g)
+        self.assertIs(tal.zona, Zone.DESTIERRO)
+        self.assertIs(o1.zona, Zone.ORO_PAGADO)
+        self.assertIs(o2.zona, Zone.ORO_PAGADO)
 
     def test_c1232_fase_final_sin_oros(self):
         g = partida_dracula(1071007)
@@ -204,7 +219,7 @@ class MaldicionVudu1232(PlantillaDracula):
     def test_c1232_activada_barajar_desde_el_cementerio(self):
         g, tal, c1, c2 = self._en_cementerio(1071010)
         self.assertEqual(sorted(a.objetivo for a in
-                                activaciones_dracula(g, tal)), [0, 1])
+                                activaciones_dracula(g, tal)), [0, 1, 2, 3])
         activar_dracula(g, tal, 0, elegir=[c1.uid])
         self.assertIs(tal.zona, Zone.DESTIERRO)
         self.assertIs(c1.zona, Zone.CASTILLO)
@@ -212,7 +227,7 @@ class MaldicionVudu1232(PlantillaDracula):
 
     def test_c1232_activada_desterrar_desde_el_cementerio(self):
         g, tal, c1, c2 = self._en_cementerio(1071011)
-        activar_dracula(g, tal, 1, elegir=[c2.uid])
+        activar_dracula(g, tal, 3, elegir=[c2.uid])
         self.assertIs(tal.zona, Zone.DESTIERRO)
         self.assertIs(c2.zona, Zone.DESTIERRO)
 

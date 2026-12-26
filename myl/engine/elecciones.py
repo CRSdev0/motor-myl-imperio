@@ -191,6 +191,26 @@ class EleccionPendiente:
     #: instantánea de controladores tomada justo antes de moverlas. Las
     #: elecciones de búsqueda/mano no lo activan.
     afecta_cartas: bool = False
+    #: Testigo host de ETB propio opcional: token, fuente, copia y regla.
+    #: Nunca se publica ni decide juego; no forma parte de comparaciones.
+    declaracion_etb_propio: tuple | None = field(default=None, repr=False, compare=False)
+    #: Metadatos de destinos del reparto del Castillo ya validado. No cambia
+    #: elecciones, orden, identidad, legalidad ni referencias históricas.
+    reparto_castillo_lab: tuple | None = field(default=None, repr=False, compare=False)
+    #: Marcador de una seleccion de cartas previamente mostradas. Solo LAB.
+    mostradas_lab: str | None = field(default=None, repr=False, compare=False)
+    #: Solo F06/Drácula: testigo público condicionado al retorno de Muma.
+    regreso_muma_lab: dict = field(default_factory=dict, repr=False, compare=False)
+    #: Testigo privado de cinco disparos LIB; no se serializa ni cambia reglas.
+    disparos_lib_focal_lab: dict = field(default_factory=dict, repr=False, compare=False)
+    #: Testigo de fuente publica Oruga en su declaracion/orden. Solo host.
+    disparos_ony_oruga_lab: dict = field(default_factory=dict, repr=False, compare=False)
+    #: Private capture witnesses of the three Libertadores self-shuffle tasks.
+    barajadas_lib_exactas_lab: dict = field(default_factory=dict, repr=False, compare=False)
+    #: Testigo separado para una declaración opcional al hacer daño de combate.
+    declaracion_dano_propio: tuple | None = field(default=None, repr=False, compare=False)
+    #: Testigo privado del host para ordinales posteriores de Harker.
+    harker_nombrar_lab: tuple | None = field(default=None, repr=False, compare=False)
 
     def completar(self, game: Any) -> list[int]:
         """Ejecuta la eleccion: mueve las cartas elegidas y devuelve sus uids.

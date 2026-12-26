@@ -46,7 +46,7 @@ class LoteLibertadores33(unittest.TestCase):
         paso = e["activadas"][0]["programa"][1]
         self.assertEqual(paso["v"], "suprimir_dano")
         self.assertEqual(paso["params"]["via"], "combate")
-        self.assertEqual(paso["params"]["vigencia"], "proximo_turno")
+        self.assertEqual(paso["params"]["vigencia"], "inicio_turno_propio")
 
 
 if __name__ == "__main__":

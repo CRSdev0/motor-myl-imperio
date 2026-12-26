@@ -371,18 +371,23 @@ class TestDescubrirDisfraz(unittest.TestCase):
         _neutralizar(g, otro_castillo)
 
         g.aplicar(Action.jugar(disfraz.uid))
-        # Elegir Aliado objetivo en juego
+        # El Castillo es declaracion publica A, antes del modelo y de D.
         self.assertTrue(g.elecciones)
+        modo=g.elecciones[0]
+        self.assertEqual(modo.parametro,"_modo_talisman")
+        self.assertFalse(modo.privada)
+        self.assertEqual(set(modo.opciones),{"castillo_propio","castillo_rival"})
+        g.aplicar(Action.elegir_opcion("castillo_rival"))
+        self.assertTrue(g.elecciones)
+        self.assertIn(modelo_rival.uid,g.elecciones[0].candidatos)
+        self.assertNotIn(copia_en_castillo_rival.uid,g.elecciones[0].candidatos)
         g.aplicar(Action.elegir_cartas([modelo_rival.uid]))
         _cerrar_ventanas(g)
-        # Elegir el Castillo donde buscar (castillo_rival)
-        self.assertTrue(g.elecciones)
-        if g.elecciones[0].tipo.name == "OPCION":
-            g.aplicar(Action.elegir_opcion("castillo_rival"))
-            _cerrar_ventanas(g)
-        # Buscar copia en Castillo (propio o rival): solo aparece la copia por nombre
+        # Buscar copia privada E solo en el Castillo declarado.
         self.assertTrue(g.elecciones)
         pend = g.elecciones[0]
+        self.assertTrue(pend.privada)
+        self.assertEqual(pend.dueno_castillo,P1)
         self.assertIn(copia_en_castillo_rival.uid, pend.candidatos)
         self.assertNotIn(otro_castillo.uid, pend.candidatos)
         g.aplicar(Action.elegir_cartas([copia_en_castillo_rival.uid]))
@@ -391,6 +396,8 @@ class TestDescubrirDisfraz(unittest.TestCase):
         self.assertEqual(disfraz.zona, Zone.DESTIERRO)
         self.assertEqual(copia_en_castillo_rival.zona, Zone.LINEA_DEFENSA)
         self.assertEqual(copia_en_castillo_rival.controller, P0)
+        self.assertIs(otro_castillo.zona,Zone.CASTILLO)
+        self.assertIs(modelo_rival.zona,Zone.LINEA_DEFENSA)
         # Pagó 2 (Talismán) + 1 (copia coste 3 - 2 = 1) = 3 Oros
         self.assertEqual(len(g.state.jugadores[P0].reserva_oro), 0)
 
@@ -518,13 +525,26 @@ class TestJuradoDescontento(unittest.TestCase):
         totem_ok = colocar_onyria(g, P1, TOTEM_C2, Zone.LINEA_APOYO)
         _neutralizar(g, totem_ok)
 
+        # No hay cartas ajenas controladas: solo el modo desterrar_totem
+        # es legal y el motor puede capturarlo sin selector de modo.
+        g.modo_ventana_respuesta = "siempre"
         g.aplicar(Action.jugar(jurado.uid))
-        self.assertTrue(g.elecciones)
-        g.aplicar(Action.elegir_opcion("desterrar_totem"))
         if g.elecciones and g.elecciones[0].tipo.name == "CARTAS":
+            self.assertEqual(set(g.elecciones[0].candidatos), {totem_ok.uid})
             g.aplicar(Action.elegir_cartas([totem_ok.uid]))
+        self.assertTrue(g.elecciones)
+        self.assertEqual(g.elecciones[0].tipo.name, "RESPUESTA")
+        m = g._marco_por_id(g.elecciones[0].marco)
+        self.assertEqual(m.uid, jurado.uid)
+        self.assertEqual(m.coste_pagado, 1)
+        self.assertEqual({(x["ref"], x["uid"]) for x in m.objetivos},
+                         {("totem", totem_ok.uid)})
+        self.assertEqual(totem_ok.zona, Zone.LINEA_APOYO)
         _cerrar_ventanas(g)
         self.assertEqual(totem_ok.zona, Zone.DESTIERRO)
+        self.assertEqual(jurado.zona, Zone.CEMENTERIO)
+        self.assertEqual(len(g.state.jugadores[P0].destierro), 0)
+        self.assertEqual(len(g.state.jugadores[P1].destierro), 1)
 
         # Parte B: Anular Tótem coste <= 3 en Paso D
         g2 = partida_onyria()
