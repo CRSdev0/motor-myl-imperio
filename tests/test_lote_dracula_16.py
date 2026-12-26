@@ -33,6 +33,9 @@ class DagaBebedora1219(PlantillaDracula):
                          {"tipo": "keyword", "keyword": "imbloqueable"})
         etb = e["programa"][0]
         self.assertTrue(etb["opcional"])
+        self.assertEqual(etb["coste"], {"tipo":"accion","accion":"desterrar",
+                                        "zona":"castillo","n":2})
+        self.assertEqual(etb["pasos"][0]["op"], "pagar_coste_disparador")
         self.assertEqual(etb["pasos"][1]["params"]["filtro"],
                          "mismo_nombre")
 

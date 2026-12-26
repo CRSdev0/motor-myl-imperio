@@ -1,199 +1,170 @@
-"""F4 D.CANT/D.COSTE: #092 Samael.
-
-Un test por cláusula:
-
-* Exhumar (impresa);
-* al entrar en juego: Destierra hasta una carta de coste 1 o menos, hasta dos
-  cartas de un Cementerio y las dos cartas del fondo de tu Castillo;
-* las cartas oponentes en juego reducen su coste en un Oro.
-
-Interpretación de IA (EDE), no ruling oficial.
-"""
-
+"""#092 Samael: contrato público en A/D/E y efectos desde el juego real."""
 from __future__ import annotations
 
-import os
-import sys
-import unittest
+from plantilla_cartas import Action, PlantillaCartas, Zone, colocar, partida, relleno
+from myl.engine import GameError
+from myl.engine.cards import tiene_exhumar
+from tools import laboratorio_ia_estricto as E
+from tools.sesion_agente_estricto import SesionEstricta
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-from plantilla_cartas import (  # noqa: E402
-    Action, PlantillaCartas, Zone, colocar, partida, relleno,
-)
-from test_cartas_oleada3_fuerza import responder  # noqa: E402
-
-from myl.engine.cards import tiene_exhumar  # noqa: E402
-
-P0, P1 = 0, 1
-SAMAEL = 92
-BARATO = -1
-CARO = 33
-ORO = 227
+SAMAEL=92
+BARATO=-1
+CARO=33
+ORO=227
 
 
-def montar(seed=8200):
-    g = partida(seed)
-    relleno(g, P0, Zone.CASTILLO, 20, permitir_conectadas=True)
-    relleno(g, P1, Zone.CASTILLO, 20, permitir_conectadas=True)
-    g.state.turno_de = g.state.activo = P0
-    g.state.inactivo = P1
+def montar(seed=8200,j=0):
+    g=partida(seed)
+    for n in (0,1):
+        relleno(g,n,Zone.CASTILLO,20,permitir_conectadas=True)
+    g.state.turno_de=g.state.activo=j
+    g.state.inactivo=1-j
     return g
 
 
-def elegir(g, uids):
-    """Selecciona y, si la eleccion 'hasta' quedo parcial, confirma.
+def elegir(g,uids):
+    p=g.elecciones[0];sel=tuple(uids)
+    g.aplicar(Action.elegir_cartas(sel));E._auto(g)
+    if sel and g.elecciones and g.elecciones[0] is p:
+        g.aplicar(Action.elegir_cartas(sel));E._auto(g)
 
-    Con una seleccion vacia no hay nada que confirmar, y NO se debe reaplicar:
-    la siguiente eleccion de la secuencia es otra distinta.
-    """
-    uids = tuple(uids)
-    pend = g.elecciones[0] if g.elecciones else None
-    g.aplicar(Action.elegir_cartas(uids))
-    if pend is None or not uids:
-        return
-    if (g.elecciones and g.elecciones[0] is pend
-            and tuple(g.elecciones[0].eleccion_uids) == uids):
-        g.aplicar(Action.elegir_cartas(uids))
+
+def snapshot(g):
+    return E.huella(g),g.rng.getstate(),E._contar_estado(g)
+
+
+def pase(g):
+    g.aplicar(Action.no_responder());E._auto(g)
 
 
 class Samael092(PlantillaCartas):
+    def inicia(self,g,j):
+        g.modo_ventana_respuesta="siempre"
+        s=colocar(g,j,SAMAEL,Zone.MANO);g.state.oro_de_prueba(j)
+        g.aplicar(Action.jugar(s.uid));E._auto(g)
+        for actor in (1-j,j):
+            self.assertEqual(g.quien_decide(),actor)
+            self.assertEqual(g.elecciones[0].tipo.value,"respuesta")
+            pase(g)
+        p=g.elecciones[0]
+        self.assertEqual(p.tipo.value,"opcion","el ETB permitió responder antes del modo")
+        self.assertEqual(g.quien_decide(),j)
+        self.assertEqual(set(p.opciones), {f"cem_{a}_cast_{b}" for a in ("propio","rival") for b in ("propio","rival")})
+        return s
+
+    def modo(self,g,cementerio="propio",castillo="propio"):
+        g.aplicar(Action.elegir_opcion(f"cem_{cementerio}_cast_{castillo}"));E._auto(g)
+
+    def declara(self,g,mesa=(),cem=()):
+        for suf,uids in ((":samael_mesa",mesa),(":samael_cem_",cem)):
+            p=g.elecciones[0]
+            if suf in p.clave:
+                self.assertEqual(p.minimo,0)
+                self.assertEqual(p.maximo,1 if suf==":samael_mesa" else 2)
+                elegir(g,uids)
+            else:
+                self.assertFalse(uids,"desapareció una elección esperada")
+
+    def responde(self,g,j,blancos,cementerio,castillo,entre=None):
+        for pos,quien in enumerate((1-j,j)):
+            self.assertEqual(g.elecciones[0].tipo.value,"respuesta")
+            self.assertEqual(g.quien_decide(),quien)
+            o=SesionEstricta(g,quien).observar()
+            d=o["responde_a"];self.assertEqual(d["modo"],"samael_desterrar_lote")
+            self.assertEqual(d["cementerio_asiento"],cementerio)
+            self.assertEqual(d["castillo_asiento"],castillo)
+            self.assertEqual(d["cantidad_fondo"],2)
+            self.assertEqual(len(d["objetivos_publicos"]),blancos-pos if entre else blancos)
+            self.assertNotIn("mano",o["vista"]["jugadores"][1-quien])
+            self.assertNotIn("castillo",o["vista"]["jugadores"][castillo])
+            pase(g)
+            if pos==0 and entre:entre()
+
     def test_c092_entrada_del_catalogo(self):
-        # Dictamen 2026-11-06: «un Castillo» permite elegir propio o rival.
-        e = self.assert_entrada(SAMAEL, completo_carta=True)
-        pasos = e["programa"][0]["pasos"]
-        self.assertEqual([p["v"] if "v" in p else p["op"] for p in pasos],
-                         ["desterrar", "desterrar", "elegir_entre"])
-        self.assertEqual(pasos[0]["params"]["filtro"], "coste_1_o_menos")
-        self.assertTrue(pasos[0]["params"]["hasta"])
-        self.assertEqual(pasos[1]["params"]["zonas"], ["cementerio"])
-        self.assertTrue(pasos[1]["params"]["hasta"])
-        opciones = {o["clave"]: o for o in pasos[2]["opciones"]}
-        self.assertEqual(set(opciones), {"propio", "rival"})
-        for clave, quien in (("propio", "controlador"), ("rival", "rival")):
-            params = opciones[clave]["pasos"][0]["params"]
-            self.assertEqual(params["zonas"], ["fondo_castillo"])
-            self.assertEqual(params["a"], quien)
-            self.assertEqual(params["n"], 2)
-        mod = e["modificadores_coste"][0]
-        self.assertEqual(mod["aplica"], "en_juego")
-        self.assertEqual(mod["efecto"], "reducir")
-        self.assertEqual(mod["n"], 1)
-        self.assertEqual(mod["objetivo"], {"quien": "oponentes"})
+        e=self.assert_entrada(SAMAEL,completo_carta=True)
+        mod=e["modificadores_coste"][0]
+        self.assertEqual((mod["aplica"],mod["efecto"],mod["n"],mod["objetivo"]),
+                         ("en_juego","reducir",1,{"quien":"oponentes"}))
+        g=montar();self.inicia(g,0)
 
     def test_c092_tiene_exhumar(self):
-        g = montar(8201)
-        inst = colocar(g, P0, SAMAEL, Zone.MANO)
-        self.assertTrue(tiene_exhumar(inst))
+        self.assertTrue(tiene_exhumar(colocar(montar(),0,SAMAEL,Zone.MANO)))
 
     def test_c092_exhumar_permite_jugarlo_del_cementerio(self):
-        g = montar(8202)
-        inst = colocar(g, P0, SAMAEL, Zone.CEMENTERIO)
-        g.state.oro_de_prueba(P0)
-        ofrecidas = [a for a in g.acciones_legales(P0)
-                     if a.tipo.name == "JUGAR_CARTA" and a.uid == inst.uid]
-        self.assertTrue(ofrecidas)
-        self.assertTrue(ofrecidas[0].via_exhumar)
+        g=montar();c=colocar(g,0,SAMAEL,Zone.CEMENTERIO);g.state.oro_de_prueba(0)
+        self.assertTrue(any(a.via_exhumar for a in g.acciones_legales(0) if a.tipo.name=="JUGAR_CARTA" and a.uid==c.uid))
 
     def test_c092_etb_destierra_hasta_una_carta_de_coste_1(self):
-        g = montar(8203)
-        s = colocar(g, P0, SAMAEL, Zone.MANO)
-        g.state.oro_de_prueba(P0)
-        barato = colocar(g, P1, BARATO, Zone.LINEA_DEFENSA)
-        caro = colocar(g, P1, CARO, Zone.LINEA_DEFENSA)
-        g.aplicar(Action.jugar(s.uid))
-        e = g.elecciones[0]
-        self.assertEqual(e.minimo, 0)
-        self.assertIn(barato.uid, e.candidatos)
-        self.assertNotIn(caro.uid, e.candidatos)
-        elegir(g, (barato.uid,))
-        self.assertIs(barato.zona, Zone.DESTIERRO)
-        self.assertIs(caro.zona, Zone.LINEA_DEFENSA)
+        g=montar(8203)
+        barato=colocar(g,1,BARATO,Zone.LINEA_DEFENSA);caro=colocar(g,1,CARO,Zone.LINEA_DEFENSA)
+        oro=colocar(g,1,ORO,Zone.RESERVA_ORO)
+        self.inicia(g,0);self.modo(g)
+        p=g.elecciones[0]
+        self.assertIn(barato.uid,p.candidatos)
+        self.assertNotIn(caro.uid,p.candidatos)
+        self.assertNotIn(oro.uid,p.candidatos)
+        self.declara(g,(barato.uid,))
+        self.assertIs(barato.zona,Zone.LINEA_DEFENSA)
+        self.responde(g,0,1,0,0)
+        self.assertIs(barato.zona,Zone.DESTIERRO)
+        self.assertIs(caro.zona,Zone.LINEA_DEFENSA)
 
     def test_c092_etb_destierra_hasta_dos_de_un_cementerio(self):
-        g = montar(8204)
-        s = colocar(g, P0, SAMAEL, Zone.MANO)
-        g.state.oro_de_prueba(P0)
-        c1 = colocar(g, P0, BARATO, Zone.CEMENTERIO)
-        c2 = colocar(g, P0, BARATO, Zone.CEMENTERIO)
-        c3 = colocar(g, P0, BARATO, Zone.CEMENTERIO)
-        # Consume la primera clausula sin objetivo de coste 1 en juego.
-        g.aplicar(Action.jugar(s.uid))
-        if g.elecciones and g.elecciones[0].clave.startswith("desterrar"):
-            elegir(g, ())
-        self.assertTrue(g.elecciones)
-        self.assertEqual(g.elecciones[0].minimo, 0)
-        elegir(g, (c1.uid, c2.uid))
-        self.assertIs(c1.zona, Zone.DESTIERRO)
-        self.assertIs(c2.zona, Zone.DESTIERRO)
-        self.assertIs(c3.zona, Zone.CEMENTERIO)
+        g=montar(8204)
+        c=[colocar(g,0,BARATO,Zone.CEMENTERIO) for _ in range(3)]
+        ajena=colocar(g,1,BARATO,Zone.CEMENTERIO)
+        self.inicia(g,0);self.modo(g)
+        if g.elecciones[0].clave.endswith(":samael_mesa"):elegir(g,())
+        p=g.elecciones[0]
+        self.assertEqual((p.minimo,p.maximo),(0,2))
+        self.assertNotIn(ajena.uid,p.candidatos)
+        antes=snapshot(g)
+        with self.assertRaises(GameError):g.aplicar(Action.elegir_cartas((c[0].uid,ajena.uid)))
+        self.assertEqual(snapshot(g),antes)
+        self.declara(g,cem=(c[0].uid,c[1].uid))
+        self.assertTrue(all(x.zona is Zone.CEMENTERIO for x in c))
+        self.responde(g,0,2,0,0)
+        self.assertTrue(all(x.zona is Zone.DESTIERRO for x in c[:2]))
+        self.assertIs(c[2].zona,Zone.CEMENTERIO)
 
-    def _salta_hasta_la_eleccion_de_castillo(self, g):
-        for _ in range(2):
-            if not g.elecciones:
-                break
-            if g.elecciones[0].tipo.value != "cartas":
-                break
-            elegir(g, ())
-        self.assertTrue(g.elecciones)
-        self.assertEqual(g.elecciones[0].tipo.value, "opcion")
+    def fondo(self,j,quien,seed,solo_una=False):
+        g=montar(seed,j)
+        p=g.state.jugadores[quien]
+        if solo_una:
+            while len(p.castillo)>1:g.state.mover(p.castillo[0],Zone.DESTIERRO,razon="fixture_c092")
+        b0=len(p.castillo);b1=len(g.state.jugadores[1-quien].castillo)
+        elegidas=list(p.castillo)[-2:]
+        self.inicia(g,j);self.modo(g,"propio","propio" if quien==j else "rival")
+        self.declara(g)
+        self.assertEqual(len(p.castillo),b0)
+        self.responde(g,j,0,j,quien)
+        self.assertEqual(len(p.castillo),b0-len(elegidas))
+        self.assertEqual(len(g.state.jugadores[1-quien].castillo),b1)
+        self.assertTrue(all(x.zona is Zone.DESTIERRO for x in elegidas))
 
     def test_c092_etb_destierra_las_dos_del_fondo_del_castillo_propio(self):
-        g = montar(8205)
-        s = colocar(g, P0, SAMAEL, Zone.MANO)
-        g.state.oro_de_prueba(P0)
-        fondo = list(g.state.jugadores[P0].castillo)[-2:]
-        antes = len(g.state.jugadores[P0].castillo)
-        g.aplicar(Action.jugar(s.uid))
-        # Clausulas 1 y 2: no desterrar nada. La 3 elige Castillo.
-        self._salta_hasta_la_eleccion_de_castillo(g)
-        g.aplicar(Action.elegir_opcion("propio"))
-        self.assertEqual(len(g.state.jugadores[P0].castillo), antes - 2)
-        for c in fondo:
-            self.assertIs(c.zona, Zone.DESTIERRO)
+        self.fondo(0,0,8205)
 
     def test_c092_etb_puede_elegir_el_castillo_oponente(self):
-        g = montar(8207)
-        s = colocar(g, P0, SAMAEL, Zone.MANO)
-        g.state.oro_de_prueba(P0)
-        fondo_rival = list(g.state.jugadores[P1].castillo)[-2:]
-        castillo_propio = len(g.state.jugadores[P0].castillo)
-        rival_antes = len(g.state.jugadores[P1].castillo)
-        g.aplicar(Action.jugar(s.uid))
-        self._salta_hasta_la_eleccion_de_castillo(g)
-        g.aplicar(Action.elegir_opcion("rival"))
-        self.assertEqual(len(g.state.jugadores[P0].castillo), castillo_propio)
-        self.assertEqual(len(g.state.jugadores[P1].castillo), rival_antes - 2)
-        for c in fondo_rival:
-            self.assertIs(c.zona, Zone.DESTIERRO)
+        self.fondo(1,0,8207)
 
     def test_c092_etb_con_una_sola_carta_en_el_fondo_no_falla(self):
-        g = montar(8208)
-        s = colocar(g, P0, SAMAEL, Zone.MANO)
-        g.state.oro_de_prueba(P0)
-        p0 = g.state.jugadores[P0]
-        while len(p0.castillo) > 1:
-            g.state.mover(p0.castillo[0], Zone.DESTIERRO, razon="test")
-        ultima = list(p0.castillo)[-1]
-        g.aplicar(Action.jugar(s.uid))
-        for _ in range(2):
-            if not g.elecciones:
-                break
-            elegir(g, ())
-        if g.elecciones and g.elecciones[0].tipo.value == "opcion":
-            g.aplicar(Action.elegir_opcion("propio"))
-        self.assertIs(ultima.zona, Zone.DESTIERRO)
+        self.fondo(0,0,8208,True)
+
+    def test_c092_una_copia_nueva_no_sustituye_al_blanco_declarado(self):
+        g=montar(8209,1)
+        b=colocar(g,0,BARATO,Zone.LINEA_DEFENSA)
+        self.inicia(g,1);self.modo(g)
+        self.declara(g,mesa=(b.uid,))
+        def vuelta():
+            g.state.mover(b,Zone.CEMENTERIO,razon="fixture_c092")
+            g.state.mover(b,Zone.LINEA_DEFENSA,razon="fixture_c092")
+        self.responde(g,1,1,1,1,entre=vuelta)
+        self.assertIs(b.zona,Zone.LINEA_DEFENSA)
 
     def test_c092_las_cartas_oponentes_cuestan_un_oro_menos(self):
-        g = montar(8206)
-        colocar(g, P0, SAMAEL, Zone.LINEA_DEFENSA)
-        caro = colocar(g, P1, CARO, Zone.LINEA_DEFENSA)
-        propio = colocar(g, P0, BARATO, Zone.LINEA_DEFENSA)
-        base = g.db.get(caro.def_id).coste_oro
-        self.assertEqual(g.coste_en_juego(caro), base - 1)
-        self.assertEqual(g.coste_en_juego(propio),
-                         g.db.get(propio.def_id).coste_oro)
-
-
-if __name__ == "__main__":
-    unittest.main()
+        g=montar(8206);colocar(g,0,SAMAEL,Zone.LINEA_DEFENSA)
+        c=colocar(g,1,CARO,Zone.LINEA_DEFENSA);p=colocar(g,0,CARO,Zone.LINEA_DEFENSA)
+        base=g.db.get(c.def_id).coste_oro
+        self.assertEqual(g.coste_en_juego(c),base-1)
+        self.assertEqual(g.coste_en_juego(p),base)

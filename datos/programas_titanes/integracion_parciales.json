@@ -1,0 +1,159 @@
+{
+  "_nota": "Fronteras de cobertura revisadas; los resultados parciales no se habilitan para el piloto acotado.",
+  "cartas": {},
+  "extensiones": {
+    "4121": {
+      "pendiente": "Validación por API de los tres modos: daño directo/combate durante turno, robo y Barajar a Castillo desde mesa.",
+      "concedidas": {
+        "totem_destruccion_urbana": {
+          "texto": "Puedes Destruirlo para no recibir daño este turno, Robar dos cartas o Barajar una carta de coste 2 o menos.",
+          "activadas": [
+            {
+              "clave": "act:totem_destruccion_urbana_modal",
+              "texto": "Puedes Destruirlo para no recibir daño este turno, Robar dos cartas o Barajar una carta de coste 2 o menos.",
+              "coste": {
+                "tipo": "accion",
+                "accion": "destruir",
+                "n": 1,
+                "fuente": true
+              },
+              "opciones": [
+                {
+                  "id": "no_dano",
+                  "programa": [
+                    {
+                      "v": "suprimir_dano",
+                      "params": {
+                        "via": "todo",
+                        "alcance": "controlador",
+                        "vigencia": "fin_turno"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "robar_2",
+                  "programa": [
+                    {
+                      "v": "robar",
+                      "params": {
+                        "n": 2,
+                        "a": "propio"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "barajar_c2",
+                  "objetivos_declaracion": [
+                    {
+                      "clave": "urbana_barajar",
+                      "clase": "carta",
+                      "zonas": [
+                        "en_juego"
+                      ],
+                      "de": "cualquiera",
+                      "filtro": "coste_2_o_menos",
+                      "n": 1,
+                      "minimo": 1,
+                      "excluir_fuente": true
+                    }
+                  ],
+                  "programa": [
+                    {
+                      "v": "barajar",
+                      "params": {
+                        "carta": {
+                          "ref": "urbana_barajar"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "4181": {
+      "pendiente": "Validación por API de los tres modos: daño directo/combate durante turno, robo y Barajar a Castillo desde mesa.",
+      "concedidas": {
+        "totem_destruccion_urbana": {
+          "texto": "Puedes Destruirlo para no recibir daño este turno, Robar dos cartas o Barajar una carta de coste 2 o menos.",
+          "activadas": [
+            {
+              "clave": "act:totem_destruccion_urbana_modal",
+              "texto": "Puedes Destruirlo para no recibir daño este turno, Robar dos cartas o Barajar una carta de coste 2 o menos.",
+              "coste": {
+                "tipo": "accion",
+                "accion": "destruir",
+                "n": 1,
+                "fuente": true
+              },
+              "opciones": [
+                {
+                  "id": "no_dano",
+                  "programa": [
+                    {
+                      "v": "suprimir_dano",
+                      "params": {
+                        "via": "todo",
+                        "alcance": "controlador",
+                        "vigencia": "fin_turno"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "robar_2",
+                  "programa": [
+                    {
+                      "v": "robar",
+                      "params": {
+                        "n": 2,
+                        "a": "propio"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "barajar_c2",
+                  "objetivos_declaracion": [
+                    {
+                      "clave": "urbana_barajar",
+                      "clase": "carta",
+                      "zonas": [
+                        "en_juego"
+                      ],
+                      "de": "cualquiera",
+                      "filtro": "coste_2_o_menos",
+                      "n": 1,
+                      "minimo": 1,
+                      "excluir_fuente": true
+                    }
+                  ],
+                  "programa": [
+                    {
+                      "v": "barajar",
+                      "params": {
+                        "carta": {
+                          "ref": "urbana_barajar"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "4308": {
+      "completo": false,
+      "completo_carta": false,
+      "pendiente": "Replay de Aliado en test nativo; Talismán con objetivos nuevos y compensaciones al anular pendientes de validación."
+    }
+  }
+}

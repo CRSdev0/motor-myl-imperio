@@ -7,9 +7,7 @@ Clausulas:
 3. Una vez por turno, busca hasta dos cartas de distinto tipo en cada Castillo
    y ponlas en el Cementerio y/o Destierro de su dueno.
 
-El motor no admite un destino compuesto en `buscar` ni una eleccion de destino
-por carta sin anidar elecciones: se ofrecen las cuatro combinaciones de destino
-por Castillo (propio x rival). Ver `DRACULA_DECISIONES.md`, lote 85.
+La búsqueda y la asignación de destinos son dos decisiones independientes.
 """
 
 from __future__ import annotations
@@ -21,6 +19,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from plantilla_dracula import (  # noqa: E402
+    Action,
     PlantillaDracula, Zone, activaciones_dracula, colocar_dracula,
     def_de_dracula, neutralizar_dracula, partida_dracula, relleno_dracula,
     responder_dracula,
@@ -59,7 +58,7 @@ class LordRuthven1215(PlantillaDracula):
             self.assertTrue(rama["opcional"])
             self.assertEqual(rama["condiciones"], [{
                 "tipo": "carta_en_zona", "zona": "mano", "de": "oro",
-                "n": 1, "jugador": "propio"}])
+                "n": 1, "jugador": "propio"}, {"tipo": "poner_oro_autorizado_propio"}])
             (paso,) = rama["pasos"]
             self.assertEqual(paso["v"], "poner_en_oro_pagado")
             self.assertEqual(paso["params"]["desde"], "mano")
@@ -68,30 +67,87 @@ class LordRuthven1215(PlantillaDracula):
             self.assertNotIn("hasta", paso["params"])
         (act,) = e["activadas"]
         self.assertTrue(act["una_vez_por_turno"])
-        (elegir,) = act["programa"]
-        self.assertEqual(elegir["op"], "elegir_entre")
-        opciones = {o["clave"]: o for o in elegir["opciones"]}
-        self.assertEqual(set(opciones), {
-            "propio_cementerio_rival_cementerio",
-            "propio_cementerio_rival_destierro",
-            "propio_destierro_rival_cementerio",
-            "propio_destierro_rival_destierro",
-        })
-        for clave, opcion in opciones.items():
-            propio, rival = opcion["pasos"]
-            self.assertEqual(propio["params"]["castillo"], "propio")
-            self.assertEqual(rival["params"]["castillo"], "rival")
-            self.assertEqual(propio["params"]["destino"],
-                             "cementerio" if "propio_cementerio" in clave
-                             else "destierro")
-            self.assertEqual(rival["params"]["destino"],
-                             "cementerio" if "rival_cementerio" in clave
-                             else "destierro")
-            for paso in (propio, rival):
-                self.assertEqual(paso["params"]["n"], 2)
-                self.assertTrue(paso["params"]["hasta"])
-                self.assertEqual(paso["params"]["filtro"],
-                                 "distinto_tipo_entre_ellas")
+        self.assertEqual(len(act["programa"]), 2)
+        for lado,paso in zip(("propio","rival"),act["programa"]):
+            self.assertEqual(paso["v"], "buscar")
+            self.assertEqual(paso["params"], {
+                "n": 2,"hasta": True,"castillo":lado,"origen":"castillo",
+                "destino":"cementerio","filtro":"distinto_tipo_entre_ellas",
+                "reparto_castillo":{"n_primero":2,"segundo":"destierro","flexible":True},
+            })
+
+
+        # La restricción de Escarapela (LTD #2014, errata julio 2026)
+        # opera en la próxima vigilia propia. No reemplaza el texto de
+        # Ruthven: ambas disparadas siguen disponibles sin esa prohibición,
+        # y la activada de búsqueda permanece independiente.
+        from myl.engine import ActionType as A, TP
+        from plantilla_libertadores import colocar_libertadores as L
+        from test_auditoria_libertadores_contratos import (
+            escena, poner as montar, route, empieza,
+        )
+        for j in (0,1):
+            for restricted in (False,True):
+                for evento in ("etb","dano_combate"):
+                    with self.subTest(j=j,restricted=restricted,evento=evento):
+                        r=1-j;g=escena(r,oro=0,otro=0)
+                        from plantilla_titanes import colocar_titanes
+                        # Ficha real sin habilidad: no pasar Oros sintéticos
+                        # def_id=-1 a filtros de otras acciones del menú.
+                        for seat in (j,r):
+                            for _ in range(12):
+                                montar(seat,4286,Zone.RESERVA_ORO,colocar_titanes)
+                        esc=montar(j,2014,Zone.MANO,L)
+                        gold=montar(j,ORO,Zone.MANO,colocar_dracula)
+                        g.state.tp=TP.INICIO_DE_VIGILIA
+                        g.auto_avanzar()
+                        self.assertTrue(g.elecciones)
+                        self.assertEqual(g.elecciones[0].parametro,"declaracion_disparadores")
+                        opts=[a for a in g.acciones_legales(g.quien_decide()) if a.tipo is A.ELEGIR_CARTAS]
+                        self.assertTrue(any(a.uids for a in opts))
+                        self.assertTrue(any(not a.uids for a in opts))
+                        g.aplicar(max(opts,key=lambda a:len(a.uids)) if restricted else min(opts,key=lambda a:len(a.uids)))
+                        route(g,modes=("robar",),cap=100)
+                        self.assertEqual(esc.zona is Zone.RESERVA_ORO,restricted)
+                        self.assertFalse(g.prohibe_poner_oro(j))
+                        g._concluir_efectos_de_turno()
+                        g._avanzar_turno();g.auto_avanzar()
+                        route(g,cap=100)
+                        self.assertEqual(g.state.turno_de,j)
+                        self.assertEqual(g.prohibe_poner_oro(j),restricted)
+                        # Frontera real arriba; aislamos la ventana de la prueba.
+                        g.state.tp=TP.VIGILIA_LIBRE
+                        src=montar(j,RUTHVEN,Zone.MANO if evento=="etb" else Zone.LINEA_DEFENSA,colocar_dracula)
+                        if evento=="etb":
+                            empieza(g,src)
+                            route(g,before=lambda gg:bool(gg.elecciones and gg.elecciones[0].parametro=="declaracion_disparadores"),cap=100)
+                        else:
+                            # Fixture de evento C de daño, no combate completo.
+                            g.disparar_evento_lote("dano_combate",[src])
+                        offered=bool(g.elecciones and g.elecciones[0].parametro=="declaracion_disparadores")
+                        self.assertEqual(offered,not restricted)
+                        route(g,prefs=(gold.uid,),cap=100)
+                        self.assertTrue(src.zona.en_juego)
+                        self.assertIs(gold.zona,Zone.MANO if restricted else Zone.ORO_PAGADO)
+                        self.assertTrue(activaciones_dracula(g,src,jugador=j))
+
+    @staticmethod
+    def resolver_busquedas(g,encontradas,cementerio):
+        lado=-1
+        for _ in range(16):
+            if not g.elecciones:
+                return
+            p=g.elecciones[0]
+            if p.tipo.value=="respuesta":
+                g.aplicar(Action.no_responder())
+            elif p.clave.startswith("buscar:"):
+                lado+=1
+                g.aplicar(Action.elegir_cartas(encontradas[lado]))
+            elif p.clave.startswith("buscar_reparto:"):
+                g.aplicar(Action.elegir_cartas(cementerio[lado]))
+            else:
+                raise AssertionError((p.tipo,p.clave))
+        raise AssertionError("Ruthven no cerró la continuación")
 
     def test_c1215_etb_pone_un_oro_de_la_mano_en_el_oro_pagado(self):
         g, ruthven = con_ruthven(1215001)
@@ -126,8 +182,7 @@ class LordRuthven1215(PlantillaDracula):
         o1 = poner(g, P1, ORO, Zone.CASTILLO)
         relleno_dracula(g, P1, Zone.CASTILLO, 1)
         g.aplicar(activaciones_dracula(g, ruthven)[0])
-        responder_dracula(g, opcion="propio_cementerio_rival_destierro",
-                          elegir=[a0.uid, o0.uid, a1.uid, o1.uid])
+        self.resolver_busquedas(g,[(a0.uid,o0.uid),(a1.uid,o1.uid)],[(a0.uid,o0.uid),()])
         self.assertEqual(sorted(c.uid for c in g.state.jugadores[P0].cementerio),
                          sorted([a0.uid, o0.uid]))
         self.assertEqual(sorted(c.uid for c in g.state.jugadores[P1].destierro),
@@ -141,10 +196,9 @@ class LordRuthven1215(PlantillaDracula):
         a0b = poner(g, P0, ALIADO, Zone.CASTILLO)
         poner(g, P1, ALIADO, Zone.CASTILLO)
         g.aplicar(activaciones_dracula(g, ruthven)[0])
-        responder_dracula(g, opcion="propio_cementerio_rival_cementerio",
-                          elegir=[a0.uid])
+        self.resolver_busquedas(g,[(a0.uid,),()],[(a0.uid,),()])
         self.assertEqual(len(g.state.jugadores[P0].cementerio), 1)
-        self.assertIs(g.state.jugadores[P0].cementerio[0].uid, a0.uid)
+        self.assertEqual(g.state.jugadores[P0].cementerio[0].uid, a0.uid)
         self.assertIs(a0b.zona, Zone.CASTILLO)
 
     def test_c1215_destino_cementerio_del_castillo_rival(self):
@@ -154,8 +208,7 @@ class LordRuthven1215(PlantillaDracula):
         o1 = poner(g, P1, ORO, Zone.CASTILLO)
         relleno_dracula(g, P1, Zone.CASTILLO, 1)
         g.aplicar(activaciones_dracula(g, ruthven)[0])
-        responder_dracula(g, opcion="propio_cementerio_rival_cementerio",
-                          elegir=[a1.uid, o1.uid])
+        self.resolver_busquedas(g,[(),(a1.uid,o1.uid)],[(),(a1.uid,o1.uid)])
         self.assertEqual(sorted(c.uid for c in g.state.jugadores[P1].cementerio),
                          sorted([a1.uid, o1.uid]))
         self.assertEqual(g.state.jugadores[P0].cementerio, [])
@@ -166,7 +219,7 @@ class LordRuthven1215(PlantillaDracula):
         poner(g, P1, ALIADO, Zone.CASTILLO)
         self.assertIn(None, [a.objetivo for a in activaciones_dracula(g, ruthven)])
         g.aplicar(activaciones_dracula(g, ruthven)[0])
-        responder_dracula(g, opcion="propio_cementerio_rival_cementerio")
+        self.resolver_busquedas(g,[(),()],[(),()])
         self.assertEqual(activaciones_dracula(g, ruthven), [])
 
 

@@ -4,7 +4,7 @@ Fecha: 2026-10-04. Relación: etapa 5 de `poner_en_juego`, P5-32.
 
 ## Procedencia y estado
 
-Respuesta transmitida por el usuario: **«no deberías designar a P para ambas si ya sabes que sólo puede portar una»**. Se registra como criterio provisional recibido, no como regla oficial exacta. El [informe completo](justificacion_especialista_dos_armas_un_portador.md) se conserva sin modificaciones, desde `C:/Users/Zek/Downloads/myl_dos_armas_un_portador.md`.
+Respuesta transmitida por el usuario: **«no deberías designar a P para ambas si ya sabes que sólo puede portar una»**. Se registra como criterio provisional recibido, no como regla oficial exacta. El [informe completo](justificacion_especialista_dos_armas_un_portador.md) se conserva sin modificaciones, desde `RUTA_LOCAL/Downloads/myl_dos_armas_un_portador.md`.
 
 El usuario confirmó posteriormente que el autor del informe es el **Especialista C**. Esta identificación procede del usuario; no acredita un cargo arbitral ni autoridad oficial. El informe original se conserva intacto.
 

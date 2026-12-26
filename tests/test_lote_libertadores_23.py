@@ -76,8 +76,32 @@ class LoteLibertadores23(unittest.TestCase):
                        for paso in modo["programa"]
                        if paso.get("op") == "si"]
         self.assertTrue(condiciones)
-        self.assertTrue(all(c["filtro"] == "dinosaurio"
+        # El literal Dinosaurio es nombre, no raza ni cualquier carta
+        # que contenga ese término. El programa captura resultado de buscar.
+        self.assertTrue(all(c["filtro"] == "nombre_dinosaurio"
                             for c in condiciones))
+
+    def test_c2157_dinosaurio_buscado_segundo_aliado_ambos_modos(self):
+        # Complementa la asercion estructural: la segunda busqueda depende
+        # de la carta realmente buscada, no de otra presente en el Castillo.
+        for j in (0,1):
+            for modo in ("mano","cementerio"):
+                for dino in (False,True):
+                    with self.subTest(j=j,modo=modo,dino=dino):
+                        g=partida_libertadores(1)
+                        tal=colocar_libertadores(g,j,2157,Zone.MANO)
+                        for _ in range(4):
+                            colocar_libertadores(g,j,2001,Zone.CASTILLO)
+                        primero=colocar_libertadores(g,j,2127 if dino else 2001,Zone.CASTILLO)
+                        segundo=colocar_libertadores(g,j,2018,Zone.CASTILLO)
+                        otro=colocar_libertadores(g,1-j,2018,Zone.CASTILLO)
+                        colocar_libertadores(g,j,2001 if dino else 2127,Zone.CASTILLO)
+                        jugar_libertadores(g,tal)
+                        responder_libertadores(g,opcion=modo,elegir=[primero.uid,segundo.uid])
+                        self.assertIs(primero.zona,Zone.MANO if modo=="mano" else Zone.CEMENTERIO)
+                        self.assertIs(segundo.zona,Zone.CEMENTERIO if dino else Zone.CASTILLO)
+                        self.assertIs(otro.zona,Zone.CASTILLO)
+
 
     # ------------------------------------------------------------ 2178
     def test_c2178_portador_mas2_e_indesterrable(self):
@@ -146,7 +170,51 @@ class LoteLibertadores23(unittest.TestCase):
 
     def test_c2196_jugable_al_comienzo_de_cualquier_fase(self):
         e = entrada_de_libertadores(2196)
-        self.assertEqual(e["momentos_jugar"], ["cualquier_fase"])
+        from myl.engine.timing import TP
+        from myl.engine import Action
+        # El contrato declarativo está en la resolución del Talismán, no en la raíz.
+        momentos = e.get("resolucion_talisman", {}).get("momentos", e.get("momentos_jugar"))
+        self.assertEqual(momentos, ["cualquier_fase"])
+        for j in (0, 1):
+            for comienzo in (True, False):
+                with self.subTest(j=j, comienzo=comienzo):
+                    g = partida_libertadores(1)
+                    tal = colocar_libertadores(g, j, 2196, Zone.MANO)
+                    atacante=colocar_libertadores(g, j, 2018, Zone.LINEA_DEFENSA)
+                    atacante.turno_entrada_juego=g.state.turno-1
+                    colocar_libertadores(g, 1-j, 2022, Zone.LINEA_DEFENSA)
+                    colocar_libertadores(g, 1-j, 2018, Zone.MANO)
+                    for _ in range(8):
+                        g.state.oro_de_prueba(j)
+                        colocar_libertadores(g, j, 2001, Zone.CASTILLO)
+                        colocar_libertadores(g, 1-j, 2001, Zone.CASTILLO)
+                    g.state.turno_de = g.state.activo = j
+                    g.state.inactivo = 1-j
+                    # Snapshot válido de C1 anterior/posterior a la ventana,
+                    # igual a sondas momentos-controles-v3 y startatk:
+                    # atacar es legal, una carta de comienzo de fase ya no.
+                    g.state.tp = TP.INICIO_ATAQUE if comienzo else TP.DECLARAR_ATAQUE
+                    if comienzo:
+                        g.auto_avanzar()
+                        self.assertEqual(g.state.ventana_fase, "ataque_inicio")
+                    else:
+                        atacante.turno_entrada_juego=0
+                        self.assertIsNone(g.state.ventana_fase)
+                        ataque=Action.atacar((atacante.uid,))
+                        self.assertIn(ataque,g.acciones_legales())
+                        from myl.engine import GameError
+                        def snap():
+                            return (g.rng.getstate(), g.state.tp, g.quien_decide(),
+                                    tuple((c.uid,c.zona,c.controller) for p in g.state.jugadores for c in p.todas()),
+                                    tuple(p.oro_virtual for p in g.state.jugadores))
+                        anterior=snap()
+                        with self.assertRaises(GameError):
+                            g.aplicar(Action.jugar(tal.uid))
+                        self.assertEqual(snap(),anterior)
+                        self.assertIn(ataque,g.acciones_legales())
+                    self.assertEqual(g.quien_decide(), j)
+                    ofrecidas = [a for a in g.acciones_legales() if a.tipo == Action.jugar(tal.uid).tipo and a.uid == tal.uid]
+                    self.assertEqual(bool(ofrecidas), comienzo)
 
 
 if __name__ == "__main__":

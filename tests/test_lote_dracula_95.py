@@ -57,7 +57,7 @@ class Tamales1229(PlantillaDracula):
         self.assertTrue(barajar["params"]["hasta"])
         self.assertEqual(barajar["params"]["objetivo"], "cementerio")
         self.assertEqual(barajar["params"]["de"], "cualquiera")
-        proteccion, activacion = e["restricciones"]
+        proteccion, activacion, disparada = e["restricciones"]
         self.assertEqual(proteccion["objetivo"], "propia")
         self.assertEqual(proteccion["prohibe"], "ser_afectado")
         self.assertEqual(proteccion["fuentes_bloqueadas"], "aliado")
@@ -67,6 +67,9 @@ class Tamales1229(PlantillaDracula):
         self.assertEqual(activacion["filtro"],
                          {"tipo": "oro_o_coste_2_o_mas"})
         self.assertTrue(activacion["otra_copia"])
+        self.assertEqual(disparada["prohibe"], "disparar")
+        for campo in ("objetivo", "alcance", "filtro", "otra_copia"):
+            self.assertEqual(disparada[campo], activacion[campo])
 
     def test_c1229_no_puede_ser_afectado_por_aliados(self):
         g, tamales = montar(1229001)

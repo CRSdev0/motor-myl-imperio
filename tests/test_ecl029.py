@@ -593,7 +593,8 @@ class P1UrielDestierro(PlantillaCartas):
         g.state.tp = TP.VIGILIA_LIBRE
         self.assertIn(jugar_del_destierro(otra.uid), g.acciones_legales())
 
-    def test_c004_p1_anulada_va_al_cementerio_y_no_se_cancela(self):
+    def test_c004_p1_anulada_permanece_en_el_destierro_y_no_se_cancela(self):
+        """FAQ de Alucard aplicada a Uriel: anulada, no cambia de zona."""
         g = A.preparar(2920, P0, "siempre")
         u = colocar(g, P0, 4, Zone.DESTIERRO)
         oros(g, P0, 1)
@@ -604,7 +605,7 @@ class P1UrielDestierro(PlantillaCartas):
         self.assertEqual(marco.__class__.__name__, "MarcoJugada")
         g.aplicar(Action.jugar(an.uid))
         A.pasar_ventanas(g)
-        self.assertIs(u.zona, Zone.CEMENTERIO)
+        self.assertIs(u.zona, Zone.DESTIERRO)
         self.assertFalse(u.jugandose)
 
     def test_c004_p1_no_se_combina_con_exhumar_ni_con_sin_coste(self):
@@ -983,6 +984,40 @@ class P8bDiadema(PlantillaCartas):
     def test_c112_p8b_sin_oro_para_el_coste_no_se_ofrece(self):
         g, di, x = self._escena(2972, oros=0)
         self.assertNotIn(Action.habilidad(di.uid), g.acciones_legales())
+
+
+    def test_c112_p8b_no_compromete_el_ultimo_oro_sin_recursos_para_jugar(self):
+        from myl.engine.game import GameError
+        g, di, x = self._escena(910523, coste_aliado=1, oros=1)
+        accion = Action.habilidad(di.uid)
+        oro = tuple(c.uid for c in g.state.jugadores[P0].reserva_oro)
+        self.assertNotIn(accion, g.acciones_legales())
+        with self.assertRaises(GameError):
+            g.aplicar(accion)
+        self.assertIs(di.zona, Zone.MANO)
+        self.assertIs(x.zona, Zone.MANO)
+        self.assertEqual(tuple(c.uid for c in g.state.jugadores[P0].reserva_oro), oro)
+        self.assertFalse(eventos(g, "coste_pagado"))
+
+    def test_c112_p8b_no_se_ofrece_sin_aliado_o_totem_pagable(self):
+        g, di, x = self._escena(910524, oros=3)
+        g.state.mover(x, Zone.CASTILLO, index="fondo", razon="fixture")
+        self.assertNotIn(Action.habilidad(di.uid), g.acciones_legales())
+
+    def test_c112_p8b_no_se_ofrece_si_la_carta_compatible_sigue_siendo_cara(self):
+        g, di, x = self._escena(910525, coste_aliado=4, oros=3)
+        self.assertNotIn(Action.habilidad(di.uid), g.acciones_legales())
+
+    def test_c112_p8b_con_dos_oros_ofrece_y_cobra_ambos_sin_anulacion(self):
+        g, di, x = self._escena(910526, coste_aliado=2, oros=2)
+        accion = Action.habilidad(di.uid)
+        self.assertIn(accion, g.acciones_legales())
+        g.aplicar(accion)
+        resolver_todo(g, carta=x)
+        self.assertIs(di.zona, Zone.CASTILLO)
+        self.assertIs(x.zona, Zone.LINEA_DEFENSA)
+        self.assertEqual([e.datos["coste"] for e in eventos(g, "coste_pagado")], [1, 1])
+        self.assertEqual(len(g.state.jugadores[P0].reserva_oro), 0)
 
     def test_c112_p8b_baraja_paga_un_oro_y_juega_reduciendo_un_oro(self):
         g, di, x = self._escena(2973, coste_aliado=2)

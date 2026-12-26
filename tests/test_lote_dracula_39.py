@@ -1,7 +1,7 @@
 """Lote 38 de la edicion Dracula: Templo, Frederick, Upir, Mala Flecha y Kukri.
 
 Clausulas:
-* #1105 Templo Gotico: ETB baraja hasta dos del Cementerio con coste total 4 o
+* #1105 Templo Gotico: ETB baraja hasta dos cartas en juego con coste total 4 o
   busca dos del Castillo; Vigilia/Fase Final baraja hasta tantas de los
   Cementerios como Oros controle.
 * #1236 Frederick Ransom: Exhumar; Vigilia, si no controla mas Aliados que el
@@ -84,18 +84,21 @@ def equipar(g, portador, arma):
 
 
 class TemploGotico1105(PlantillaDracula):
-    def test_c1105_etb_baraja_dos_cementerio_con_suma_cuatro(self):
+    def test_c1105_etb_baraja_dos_mesa_con_suma_cuatro(self):
         g = partida_dracula(1105001)
-        c1 = poner(g, P0, 1068, Zone.CEMENTERIO)     # coste 1
-        c2 = poner(g, P0, 1089, Zone.CEMENTERIO)     # coste 1
-        poner(g, P0, 1156, Zone.CEMENTERIO)          # coste 3
+        c1 = poner(g, P0, 1152, Zone.LINEA_DEFENSA)  # C2
+        c2 = poner(g, P1, 1065, Zone.LINEA_DEFENSA)  # C2
+        cem = poner(g, P0, 1152, Zone.CEMENTERIO)
         castillo(g, P0, 4)
+        castillo(g, P1, 4)
         entra(g, TEMPLO, Zone.LINEA_APOYO, etb=True)
-        responder_dracula(g, opcion="barajar_cementerio",
+        responder_dracula(g, opcion="barajar_en_juego",
                           elegir=[c1.uid, c2.uid])
         self.assertIs(c1.zona, Zone.CASTILLO)
         self.assertIs(c2.zona, Zone.CASTILLO)
-        self.assertEqual(len(g.state.jugadores[P0].cementerio), 1)
+        self.assertIn(c1, g.state.jugadores[P0].castillo)
+        self.assertIn(c2, g.state.jugadores[P1].castillo)
+        self.assertIs(cem.zona, Zone.CEMENTERIO)
 
     def test_c1105_etb_busca_dos_a_la_mano(self):
         g = partida_dracula(1105002)
@@ -137,7 +140,7 @@ class FrederickRansom1236(PlantillaDracula):
         poner(g, P1, 1156, Zone.LINEA_DEFENSA)       # iguala Aliados
         arriba = tope(g, P0, 1089)
         castillo(g, P0, 4)
-        activar_dracula(g, ransom, opcion="propio")
+        activar_dracula(g, ransom, 0)
         self.assertIs(arriba.zona, Zone.LINEA_DEFENSA)
         self.assertEqual(arriba.controller, P0)
         self.assertEqual(g.fuerza_efectiva(arriba), 2)
@@ -150,7 +153,7 @@ class FrederickRansom1236(PlantillaDracula):
         poner(g, P1, 1156, Zone.LINEA_DEFENSA)
         arriba = tope(g, P0, 1089)
         castillo(g, P0, 3)
-        activar_dracula(g, ransom, opcion="propio")
+        activar_dracula(g, ransom, 0)
         arriba.turno_entrada_juego = g.state.turno
         g.state.turno_de = g.state.activo = P0
         g.state.inactivo = P1
@@ -213,6 +216,8 @@ class Upir1192(PlantillaDracula):
 class MalaFlecha1171(PlantillaDracula):
     def _talisman_fixture(self, g, jugador, numero, coste=1):
         t = colocar_dracula(g, jugador, numero, Zone.MANO)
+        # Este Talismán es el doble de prueba que se redefine abajo; no es Trempulcahue real.
+        g.habilidades[t.def_id].pop("coste_jugada", None)
         g.habilidades.setdefault(t.def_id, {"nombre": "fixture", "texto": ""})[
             "resolucion_talisman"] = {
                 "objetivos_declaracion": [],

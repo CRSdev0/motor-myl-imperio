@@ -3,7 +3,7 @@
 Simulador headless de *Mitos y Leyendas* — **formato Imperio**, edición
 *Ángeles y Demonios — Vigilantes*, para IA, playtest y balance.
 
-Raíz del proyecto: `C:\Users\Zek\Desktop\Motor Copia`
+Raíz del proyecto: `RUTA_LOCAL\Desktop\Motor Copia`
 
 ## Por qué existe esta carpeta
 

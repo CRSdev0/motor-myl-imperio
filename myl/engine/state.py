@@ -21,8 +21,8 @@ from dataclasses import dataclass, field, replace
 from .cards import (
     CardDb, CardDef, CardInst, CardType, EFECTO_CONVERSION, EFECTO_NO_AGRUPABLE,
     EFECTO_FUERZA, EFECTO_KEYWORDS, EFECTO_SILENCIO, EFECTO_SILENCIO_NOMBRE, EFECTO_TIPO,
-    EXPIRACIONES, estado_temporal,
-    EXP_FIN_TURNO, EXP_PERMANENTE, EXP_PROXIMO_TURNO, EXP_TURNO_ORDINAL,
+    EFECTO_SILENCIO_SOLO_SIGUIENTE_TURNO, EXPIRACIONES, estado_temporal,
+    EXP_FIN_TURNO, EXP_FIN_PROXIMO_PROPIO, EXP_PERMANENTE, EXP_PROXIMO_TURNO, EXP_TURNO_ORDINAL,
     EfectoTemporal, HABILIDAD_CONSERVA, HABILIDAD_SIN, Zone,
     conversion_de, conversiones_con_habilidad, puede_interactuar,
 )
@@ -73,9 +73,10 @@ class _ContextoMirarCastillo:
     disposicion: tuple[tuple[int, int], ...]
     interactuabilidad: tuple[bool, ...]
     prefijo_protegido: int
-    #: F5 (#1034 Sarcofago Impio): "tope" (defecto) o "fondo". Determina que
-    #: extremo del Castillo se miro y donde vuelve el resto ordenado.
+    #: Extremo observado. La devolución al fondo se declara explícitamente
+    #: para mantener la semántica de los otros planes de Mirar.
     extremo: str = "tope"
+    devolver_resto_al_fondo: bool = False
 
 
 def es_escudo_dano(cdef: CardDef | None) -> bool:
@@ -130,6 +131,9 @@ class GameState:
     #: jugador dueno del turno en curso. Solo cambia en ``_avanzar_turno``.
     turno_de: int = -1
     log: EventLog = field(default_factory=EventLog)
+    #: El último turno propio cerrado de cada jugador. No se deduce de la
+    #: paridad: Viaje Temporal puede dar dos turnos seguidos al mismo jugador.
+    ultimos_turnos_cerrados: dict[int, int] = field(default_factory=dict, kw_only=True)
     _next_uid: int = 1
     #: Version de cambios que pueden afectar a Armas/portadores. Game la usa
     #: para no recorrer la mesa en cada accion cuando nada relevante cambio.
@@ -179,6 +183,10 @@ class GameState:
     #: efectos de su oponente ("no puedes ser afectado por efectos oponentes").
     #: Cada entrada es {"jugador", "hasta_turno", "fuente"}.
     protecciones_jugador: list = field(default_factory=list)
+    #: Fisión Nuclear: (controlador protegido, turno de caducidad, copias).
+    protecciones_fision: list = field(default_factory=list, repr=False)
+    #: Un pago o rechazo por controlador/efecto; se elimina al cambiar turno.
+    decisiones_fision: dict = field(default_factory=dict, repr=False)
     #: F4 D.KWTEMP (#070 Danel): "los Talismanes puestos en el Cementerio
     #: este turno no tienen habilidad". ``{"turno", "filtro"}``; vale solo
     #: en el turno en que se concedio.
@@ -216,6 +224,29 @@ class GameState:
     #: Entradas en juego que NO son Oro, por ``(turno, jugador)``. Lo
     #: consulta la restriccion continua ``prohibe: "poner_en_juego_no_oro"``.
     entradas_no_oro_por_jugador_turno: dict = field(default_factory=dict)
+    entradas_fuera_de_mano_por_jugador_turno: dict = field(default_factory=dict)
+    entradas_coste1_por_jugador_turno: dict = field(default_factory=dict)
+    prohibiciones_buscar_mirar_mostrar: list = field(default_factory=list)
+    recargos_primera_entrada_coste: list = field(default_factory=list)
+    reemplazos_cementerio_a_destierro: list = field(default_factory=list)
+    protecciones_linea_ataque: list = field(default_factory=list)
+    habilidades_activas_en_destierro: list = field(default_factory=list)
+    bloqueos_obligados_par: list = field(default_factory=list)
+    habilidades_usadas_por_tipo_turno: dict = field(default_factory=dict)
+    exhumar_cementerio_hasta_turno: dict = field(default_factory=dict)
+    cementerio_aliados_inmune_desterrar_rival_hasta_turno: dict = field(default_factory=dict)
+    poner_oro_desde_cementerio_hasta_turno: dict = field(default_factory=dict)
+    jugar_tope_castillo_hasta_turno: dict = field(default_factory=dict)
+    # Jugador -> turno en que resolvió Liberar Esclavos. Las cuatro
+    # facultades terminan al fin de su siguiente turno real.
+    liberar_esclavos_hasta_fin_propio: dict = field(default_factory=dict)
+    prohibir_jugar_y_poner_hasta_turno: dict = field(default_factory=dict)
+    cementerios_silenciados_hasta_turno: int = -1
+    tasa_disparadas_hasta_turno: dict = field(default_factory=dict)
+    # Jugador afectado -> (jugador que emitió la tasa, monto). El
+    # próximo turno se identifica por el jugador real, no por +2.
+    tasa_disparadas_hasta_proximo: dict = field(default_factory=dict)
+    tasa_habilidades_tipo_hasta_turno: dict = field(default_factory=dict)
     #: Limites temporales de entradas no Oro: {"n", "base", "turno_base",
     #: "hasta_turno"}. ``base`` descuenta lo ya entrado al aplicar el limite.
     limites_entradas_no_oro: list = field(default_factory=list)
@@ -253,6 +284,10 @@ class GameState:
     #: ``{"uid", "hasta_turno", "fuente"}``. Se consulta en
     #: ``continuas.puede_atacar_con``.
     prohibiciones_atacar: list = field(default_factory=list)
+    prohibiciones_bloquear: list = field(default_factory=list)
+    inmune_dano_directo_hasta_turno: dict = field(default_factory=dict)
+    bonus_fuerza_aliados_permanente: dict = field(default_factory=dict)
+    tasas_nombre_mientras_fuente: list = field(default_factory=list)
     #: F4 edicion 168 (#2014/#2180 Escarapela Nacional): jugadores que no
     #: pueden poner Oros en juego en su proximo turno. Cada entrada es
     #: ``{"jugador", "hasta_turno", "fuente"}``.
@@ -325,6 +360,13 @@ class GameState:
         default_factory=object, repr=False, compare=False, init=False,
     )
     ganador: int | None = None
+    duelo_nulo: bool = False
+
+    @property
+    def terminada(self) -> bool:
+        """Un juego puede concluir sin ganador por pérdidas simultáneas."""
+        return self.duelo_nulo or (self.ganador is not None)
+
     #: True cuando la Guerra de Talismanes ya no puede continuar.
     guerra_terminada: bool = False
     #: Cesiones de prioridad consecutivas (regla anti-loop del DAR C3).
@@ -374,9 +416,14 @@ class GameState:
     #: efectos de silencio ni declaraciones que silencien, ninguna carta puede
     #: haber perdido su habilidad y la consulta es O(1).
     _silencio_posible: bool = field(default=False, repr=False, compare=False)
+    # FAQ Titanes: continuas que ya silenciaban una Terminal al agruparse.
+    # Solo se guarda para la copia recién trasladada (no es un silencio nuevo).
+    _silenciadores_terminal_agrupada: dict[int, frozenset] = field(
+        default_factory=dict, repr=False)
     #: F4 D.FUERZA (E.MARCAJUSTOS, CP-089): ordinal del turno en el que se
     #: resolvio una Marca de los Justos; rige solo mientras ``turno`` coincida.
     marca_justos_turno: int = field(default=-1, repr=False, compare=False)
+    marca_justos_orden: int = field(default=0, repr=False, compare=False)
     #: ECL-026 P6: salidas de Armas enviadas al Cementerio por quedarse sin
     #: portador (conversion o su expiracion); ``Game`` las despacha.
     salidas_armas_pendientes: list = field(
@@ -388,6 +435,10 @@ class GameState:
     #: F4 edicion 168 (#2223 Ta Kona): efectos diferidos al final de la Batalla
     #: Mitológica actual y contador de Batallas Mitológicas adicionales este turno.
     efectos_fin_batalla: list = field(default_factory=list, repr=False, compare=False)
+    #: FAQ Imperio 01-05-2026 (Vudu #1232): efectos resueltos a concluir
+    #: en C. Tupla (turno, jugador, id de marco, UID publico de fuente).
+    vudu_final_pendientes: list[tuple[int, int, int, int]] = field(
+        default_factory=list, repr=False)
     batallas_extra_pendientes: int = field(default=0, repr=False, compare=False)
     #: Marcas temporales por turno para jugar sin coste la primera carta
     #: botada con un nombre determinado (dict: turno, beneficiario, objetivo,
@@ -454,11 +505,24 @@ class GameState:
             )
         return identidad
 
-    def _renovar_identidad_copia(self, inst: CardInst) -> int:
-        """Asigna un token nuevo al resultado de una transición de zona."""
+    def _renovar_identidad_copia(
+        self, inst: CardInst, *, conserva_control_temporal: bool = False,
+    ) -> int:
+        """Renueva el token; un traslado en mesa puede conservar el préstamo."""
+        anterior = inst.identidad_copia
         identidad = self._siguiente_identidad_copia
         self._siguiente_identidad_copia += 1
         inst.identidad_copia = identidad
+        self._silenciadores_terminal_agrupada.pop(inst.uid, None)
+        if conserva_control_temporal and anterior is not None:
+            # Cambio de copia para objetivos/usos no equivale a salir del
+            # juego. Solo sigue vigente el préstamo de la copia que se movió
+            # entre zonas en juego sin cambiar de controlador.
+            for devolucion in self.devoluciones_control:
+                if (devolucion["uid"] == inst.uid
+                        and devolucion["identidad"] == anterior
+                        and devolucion["controlador_temporal"] == inst.controller):
+                    devolucion["identidad"] = identidad
         # F3 etapa 0 / ECL-008 P1: los efectos con duracion sobreviven a un
         # cambio de zona DENTRO del juego (aunque la copia sea nueva) y se
         # purgan al salir del juego. Todas las rutas de cambio de zona renuevan
@@ -493,13 +557,15 @@ class GameState:
         self._armas_version += 1
         if expiracion not in EXPIRACIONES:
             raise ErrorDeInvariante(f"expiración de efecto inválida: {expiracion!r}")
-        if expiracion == EXP_PROXIMO_TURNO:
+        if expiracion in (EXP_PROXIMO_TURNO, EXP_FIN_PROXIMO_PROPIO):
             if jugador is None:
                 jugador = inst.controller
             if type(jugador) is not int or not 0 <= jugador < len(self.jugadores):
                 raise ErrorDeInvariante(
                     "un efecto 'hasta el próximo turno' requiere un beneficiario válido"
                 )
+            if expiracion == EXP_FIN_PROXIMO_PROPIO:
+                datos["creado_en_turno"] = self.turno
         orden = self._siguiente_orden_entrada
         self._siguiente_orden_entrada += 1
         efecto = EfectoTemporal(
@@ -526,7 +592,7 @@ class GameState:
         salida. Las Armas de un Aliado que deja de serlo van al Cementerio. Se
         reubica DESPUES de quitar todos los efectos vencidos.
         """
-        cambios: list[tuple[CardInst, CardType]] = []
+        cambios: list[tuple[CardInst, CardType, tuple | None]] = []
         sin_concesion: list[CardInst] = []
         hubo_vencimiento = False
         for c in self._todas_con_efectos():
@@ -534,12 +600,16 @@ class GameState:
             real = c.def_id >= 0
             antes = self.tipo_efectivo(c) if real else None
             tenia = len(conversiones_con_habilidad(c))
-            nuevos = [e for e in c.efectos_temporales if not vence(e)]
+            copia_efectos = tuple(c.efectos_temporales)
+            nuevos = [e for e in copia_efectos if not vence(e)]
             if len(nuevos) != len(c.efectos_temporales):
                 hubo_vencimiento = True
             c.efectos_temporales[:] = nuevos
             if real and c.zona.en_juego and self.tipo_efectivo(c) is not antes:
-                cambios.append((c, antes))
+                anterior_nu=next((e.datos.get("nugalahad_portador") for e in reversed(copia_efectos)
+                    if e.clave==EFECTO_CONVERSION and e not in nuevos
+                    and "nugalahad_portador" in e.datos),None)
+                cambios.append((c,antes,anterior_nu))
             if tenia and len(conversiones_con_habilidad(c)) != tenia:
                 sin_concesion.append(c)
         if hubo_vencimiento:
@@ -547,8 +617,8 @@ class GameState:
             # silenciacion de un portador; la revalidacion de Armas no puede
             # saltarse por cache de version.
             self._armas_version += 1
-        for c, antes in cambios:
-            self._reubicar_tras_expirar_conversion(c, antes)
+        for c, antes, nu_portador in cambios:
+            self._reubicar_tras_expirar_conversion(c, antes, nu_portador=nu_portador)
         # F3 etapa 7B: al expirar una concesion se retiran las disparadas
         # concedidas del registro (el Game las vuelve a derivar de la carta).
         cb = getattr(self, "_callback_concesion_cambia", None)
@@ -557,7 +627,7 @@ class GameState:
                 cb(c)
 
     def _reubicar_tras_expirar_conversion(
-        self, inst: CardInst, anterior: CardType,
+        self, inst: CardInst, anterior: CardType, *, nu_portador: tuple | None = None,
     ) -> None:
         tipo = self.tipo_efectivo(inst)
         zona_antes = inst.zona
@@ -575,6 +645,26 @@ class GameState:
             self.mover(inst, self._ZONA_DE_TIPO[tipo],
                        razon="conversion_expira", controlador=inst.controller)
             inst.turno_entrada_juego = entrada
+        if tipo is CardType.ARMA and nu_portador is not None:
+            # FAQ Titanes: el Arma de Nu-Galahad vuelve a su portador original
+            # si permanece y puede portarla. No es jugar ni una nueva entrada.
+            juego=self._juego() if callable(self._juego) else self._juego
+            p=next((j.find(nu_portador[0]) for j in self.jugadores
+                    if j.find(nu_portador[0]) is not None), None)
+            puede=(juego is not None and p is not None and p.zona.en_juego
+                   and p.orden_entrada==nu_portador[1] and inst.controller in (0,1)
+                   and p in juego._portadores_legales_arma(inst.controller,inst))
+            if puede:
+                if inst.uid not in p.armas:
+                    p.armas.append(inst.uid)
+                    self._armas_version+=1
+            elif p is not None:
+                self._enviar_arma_sin_portador(p,inst,"arma_sin_portador")
+            else:
+                previo=inst.controller
+                self.mover(inst,Zone.CEMENTERIO,razon="arma_sin_portador")
+                self.salidas_armas_pendientes.append({"inst":inst,"razon":"arma_sin_portador",
+                    "controlador_previo":previo,"portador_previo":nu_portador[0]})
         self.log.add("conversion_expira", inst.controller, carta=inst.uid,
                      nombre=self.nombre_de(inst), de_tipo=anterior.value,
                      a_tipo=tipo.value, zona_antes=zona_antes.value,
@@ -587,8 +677,14 @@ class GameState:
             jugador_aplicacion=inst.controller,
         )
 
+    def permiso_liberar_esclavos(self, jugador: int, legado: dict) -> bool:
+        return (jugador in self.liberar_esclavos_hasta_fin_propio
+                or legado.get(jugador, -1) >= self.turno)
+
     def expirar_efectos_fin_turno(self) -> None:
         """Al final del turno vencen los efectos de duracion «hasta la Fase Final»."""
+        if self.liberar_esclavos_hasta_fin_propio.get(self.turno_de, self.turno) < self.turno:
+            self.liberar_esclavos_hasta_fin_propio.pop(self.turno_de, None)
         # E.ESCRITURA (#301): al terminar el turno se baraja el Castillo abierto.
         rng = self.rng or Rng(0)
         for entrada in list(self.castillos_abiertos):
@@ -603,6 +699,9 @@ class GameState:
             e for e in self.castillos_abiertos if e.get("turno") != self.turno]
         self._expirar_efectos(
             lambda e: e.expiracion == EXP_FIN_TURNO
+            or (e.expiracion == EXP_FIN_PROXIMO_PROPIO
+                and self.turno_de == e.jugador
+                and e.datos.get("creado_en_turno", self.turno) < self.turno)
             or (e.expiracion == EXP_TURNO_ORDINAL
                 and e.datos.get("hasta_turno", -1) <= self.turno))
         # F4 D.DANO 1C: supresiones del daño recibido. Las de fin de turno y las
@@ -652,6 +751,14 @@ class GameState:
 
     def expirar_efectos_comienzo_turno(self, jugador: int) -> None:
         """Al comenzar el turno de ``jugador`` vencen sus «hasta tu próximo turno»."""
+        # Furia de Titán: expira de forma definitiva al primer turno
+        # posterior de su dueño, aunque no haya alternancia entre turnos.
+        self.protecciones_linea_ataque[:] = [
+            regla for regla in self.protecciones_linea_ataque
+            if not (regla.get("duracion") == "proximo_turno"
+                    and regla.get("dueno_efecto") == jugador
+                    and self.turno > int(regla.get("turno_activacion", -1)))
+        ]
         self._expirar_efectos(
             lambda e: e.expiracion == EXP_PROXIMO_TURNO and e.jugador == jugador)
         # F4 oleada 3 (#107 Tercer Sello): las auras GLOBALES temporales caducan
@@ -777,9 +884,39 @@ class GameState:
             **({"hasta_turno": hasta_turno} if hasta_turno is not None else {}),
         )
 
+    def programar_silencio_solo_siguiente_turno(
+        self, inst: CardInst, *, fuente: int | None = None,
+        jugador: int | None = None,
+    ) -> None:
+        """Afecta solo la copia vigente, sin silenciarla en el turno actual."""
+        ordinal = self.turno + 1
+        self.agregar_efecto_temporal(
+            inst, EFECTO_SILENCIO_SOLO_SIGUIENTE_TURNO, fuente=fuente,
+            expiracion=EXP_TURNO_ORDINAL, jugador=jugador,
+            desde_turno=ordinal, hasta_turno=ordinal,
+        )
+        self.log.add("silencio_programado", jugador, carta=inst.uid,
+                     fuente=fuente, desde_turno=ordinal, hasta_turno=ordinal)
+
+    def activar_silencios_solo_siguiente_turno(self) -> None:
+        """Inicia efectos resueltos, antes de agrupar y sin reabrir una respuesta."""
+        for inst in tuple(self._todas_con_efectos()):
+            for e in tuple(inst.efectos_temporales):
+                if (e.clave != EFECTO_SILENCIO_SOLO_SIGUIENTE_TURNO
+                        or e.datos.get("desde_turno") != self.turno):
+                    continue
+                inst.efectos_temporales.remove(e)
+                if not inst.zona.en_juego:
+                    continue
+                sil = self.silenciar(inst, fuente=e.fuente, jugador=e.jugador)
+                sil.datos["origen"] = "perder_habilidad"
+                self.log.add("perder_habilidad", e.jugador, carta=inst.uid,
+                             nombre=self.nombre_de(inst), duracion="solo_siguiente_turno",
+                             fuente=e.fuente, copias=False)
+
     def registrar_entrada_sin_habilidad(
         self, *, controlador: int, tipos: tuple, fuente: int | None = None,
-        jugador: int | None = None,
+        jugador: int | None = None, expiracion: str = EXP_PROXIMO_TURNO,
     ) -> dict:
         """«El proximo [tipos] que entre en juego bajo el control de ``controlador``
         entra sin habilidad hasta el comienzo del proximo turno de ``jugador``».
@@ -797,6 +934,10 @@ class GameState:
             "controlador": controlador, "tipos": tipos, "fuente": fuente,
             "jugador": controlador if jugador is None else jugador,
         }
+        if expiracion == EXP_FIN_TURNO:
+            pendiente["expiracion"] = EXP_FIN_TURNO
+        elif expiracion != EXP_PROXIMO_TURNO:
+            raise ErrorDeInvariante("expiración inválida en entrada sin habilidad")
         self.entradas_sin_habilidad.append(pendiente)
         return pendiente
 
@@ -867,6 +1008,7 @@ class GameState:
         tipo = self.db.get(inst.def_id).tipo if inst.def_id >= 0 else None
         cubiertos = [p for p in self.entradas_sin_habilidad
                      if p["controlador"] == inst.controller
+                     and p.get("uid", inst.uid) == inst.uid
                      and tipo in p["tipos"]]
         if not cubiertos:
             return
@@ -881,7 +1023,8 @@ class GameState:
             return
         efecto = self.silenciar(
             inst, fuente=pend["fuente"],
-            expiracion=EXP_PROXIMO_TURNO, jugador=pend["jugador"])
+            expiracion=pend.get("expiracion", EXP_PROXIMO_TURNO),
+            jugador=pend["jugador"])
         efecto.datos["origen"] = "entrada_sin_habilidad"
         self.log.add("entra_sin_habilidad", inst.controller,
                      carta=inst.uid, nombre=self.nombre_de(inst),
@@ -1054,7 +1197,7 @@ class GameState:
 
     def _capturar_contexto_mirar_castillo(
         self, dueno: int, jugador: int, cartas_miradas: tuple[CardInst, ...],
-        extremo: str = "tope",
+        extremo: str = "tope", *, devolver_resto_al_fondo: bool = False,
     ) -> _ContextoMirarCastillo:
         """Autoriza referencias obtenidas por Mirar, no UID suministradas."""
         self._armas_version += 1
@@ -1137,6 +1280,7 @@ class GameState:
             interactuabilidad=interactuabilidad,
             prefijo_protegido=prefijo_protegido,
             extremo=extremo,
+            devolver_resto_al_fondo=devolver_resto_al_fondo,
         )
 
     def _validar_contexto_mirar_castillo(
@@ -1432,6 +1576,25 @@ class GameState:
         descuido.
         """
         origen = inst.zona
+        if destino is Zone.CEMENTERIO and self.reemplazos_cementerio_a_destierro:
+            tipo_eff = self.tipo_efectivo(inst)
+            for _rep in self.reemplazos_cementerio_a_destierro:
+                if _rep.get("duracion") == "proximo_turno":
+                    if (self.turno > int(_rep.get("turno_activacion", -1))
+                            and self.turno_de == _rep.get("dueno_efecto")):
+                        continue
+                elif self.turno > int(_rep.get("hasta_turno", -1)):
+                    continue
+                _fil = str(_rep.get("filtro") or "").strip().casefold()
+                if (_fil == "talisman" and tipo_eff is CardType.TALISMAN) or _fil == "cualquiera":
+                    destino = Zone.DESTIERRO
+                    break
+        if destino is Zone.CEMENTERIO and self._juego is not None:
+            _j_mv = self._juego()
+            if _j_mv is not None:
+                from . import continuas as _C_mv
+                if _C_mv.restricciones_sobre(_j_mv, inst, "reemplazar_cementerio_a_destierro"):
+                    destino = Zone.DESTIERRO
         # F5 lote 129 (#1059 Valva Albe): cuenta los Totems que salen de la
         # Linea de Apoyo de su controlador en este turno. Se cuenta ANTES del
         # movimiento, con el tipo/control efectivos de origen; si solo cambia
@@ -1575,17 +1738,34 @@ class GameState:
             inst.controller = (controlador if controlador is not None
                                else (inst.controller if inst.controller is not None
                                      else inst.owner))
+            if not origen.en_juego:
+                inst.espera_agrupacion_por_control = False
+            elif controlador_previo != inst.controller:
+                inst.espera_agrupacion_por_control = True
+            if not origen.en_juego and origen is not Zone.MANO and inst.controller is not None:
+                _k_fm = (self.turno, inst.controller)
+                self.entradas_fuera_de_mano_por_jugador_turno[_k_fm] = (
+                    self.entradas_fuera_de_mano_por_jugador_turno.get(_k_fm, 0) + 1
+                )
         else:
             # SALIR de la mesa: no hay controlador, solo dueño (Glosario). Sin
             # esto la carta conserva un controlador que ya no significa nada, y
             # el siguiente que la mueva la buscara en las zonas de un jugador al
             # que ya no pertenece.
             inst.controller = None
+            inst.espera_agrupacion_por_control = False
 
         if destino.en_juego and not origen.en_juego:
             inst.origen_entrada = origen
             self.asignar_orden_entrada(inst)
         inst.zona = destino
+        if inst.def_id == 60041 and origen.en_juego and not destino.en_juego:
+            # Kuchiku: la salida cierra la vigencia incluso en un lote,
+            # que no necesariamente pasa por la ruta de salida individual.
+            from .cards import EXP_MIENTRAS_FUENTE
+            self._expirar_efectos(lambda e: e.clave == EFECTO_SILENCIO
+                                 and e.expiracion == EXP_MIENTRAS_FUENTE
+                                 and e.fuente == inst.uid)
         jugador_destino = (
             destinatario_mano
             if destino is Zone.MANO and destinatario_mano is not None
@@ -1633,7 +1813,13 @@ class GameState:
 
         # Un cambio real de zona crea otra copia según el contrato del Glosario.
         # El ordenamiento en sitio del Castillo no pasa por este punto.
-        self._renovar_identidad_copia(inst)
+        self._renovar_identidad_copia(
+            inst, conserva_control_temporal=(
+                origen.en_juego and destino.en_juego
+                and controlador_previo is not None
+                and controlador_previo == inst.controller
+            ),
+        )
 
         if (self.keywords_al_entrar or self.barajar_ff_al_entrar
                 or self.fuerza_al_entrar):
@@ -1705,7 +1891,7 @@ class GameState:
         # acciones que el llamador pudiera ejecutar tras el movimiento.
         if (origen is Zone.CASTILLO and destino is not Zone.CASTILLO
                 and not self.jugadores[tenedor.indice].castillo
-                and self.ganador is None):
+                and not self.terminada):
             if (razon or "").startswith("mirar_a_"):
                 motivo_perdida = "castillo_vacio_al_mirar"
             elif razon == "coste_botar":
@@ -1961,7 +2147,7 @@ class GameState:
             # partida en ese mismo instante, igual que Robar o Botar la última.
             # Se comprueba tras cada movimiento, antes de completar la
             # resolución del reparto mirado.
-            if not self.jugadores[dueno].castillo and self.ganador is None:
+            if not self.jugadores[dueno].castillo and not self.terminada:
                 self.registrar_perdida(dueno, "castillo_vacio_al_mirar")
 
         # Reemplaza las primeras posiciones originalmente miradas por el
@@ -1969,13 +2155,15 @@ class GameState:
         # en sus posiciones relativas, incluso cuando una protección está en
         # medio del tramo observado. Las miradas enviadas al fondo o movidas
         # salen de esos huecos y las del fondo se anexan después del resto.
+        orden_devuelto_fondo: list[CardInst] = []
         if contexto.extremo == "fondo":
-            # F5 (#1034): el resto ordenado vuelve al TOPE (Glosario 08:358),
-            # no al fondo del que se miro.
-            castillo_reconstruido: list[CardInst] = [
-                *cartas_tope,
-                *(carta for carta in antes if carta.uid not in mirados_set),
-            ]
+            no_miradas = [carta for carta in antes if carta.uid not in mirados_set]
+            if contexto.devolver_resto_al_fondo:
+                # FAQ Imperio 26-10-2026, Sarcófago Impío: mismo extremo.
+                castillo_reconstruido = no_miradas
+                orden_devuelto_fondo = cartas_tope
+            else:
+                castillo_reconstruido = [*cartas_tope, *no_miradas]
         else:
             tope_por_posicion = dict(zip(
                 contexto.posiciones_miradas[:len(cartas_tope)], cartas_tope,
@@ -1989,7 +2177,7 @@ class GameState:
                     castillo_reconstruido.append(carta)
 
         castillo.clear()
-        castillo.extend([*castillo_reconstruido, *cartas_fondo])
+        castillo.extend([*castillo_reconstruido, *cartas_fondo, *orden_devuelto_fondo])
         self.log.add_privado(
             "mirar_destinos_resueltos", jugador,
             destinatarios=(jugador,),
@@ -1998,14 +2186,14 @@ class GameState:
             a_mano=[c.uid for c in cartas_mano],
             a_cementerio=[c.uid for c in cartas_cementerio],
             al_fondo=[c.uid for c in cartas_fondo],
-            orden_tope=[c.uid for c in cartas_tope],
-            orden_fondo=[c.uid for c in cartas_fondo],
+            orden_tope=[] if contexto.devolver_resto_al_fondo else [c.uid for c in cartas_tope],
+            orden_fondo=[c.uid for c in (*cartas_fondo, *orden_devuelto_fondo)],
         )
         # ECL-027 P2 (DAR 08:45-49): sin «resto» (todas las miradas se
         # llevaron a la Mano o al Cementerio y ninguna sigue en el Castillo) no
         # hay nada que Barajar, y Mirar no es buscar ni mostrar: no se baraja.
         hay_resto = bool(cartas_tope or cartas_fondo)
-        if barajar_resto and hay_resto and castillo and self.ganador is None:
+        if barajar_resto and hay_resto and castillo and not self.terminada:
             if self.rng is None:
                 raise ErrorDeInvariante(
                     "Mirar con barajar_resto requiere el RNG compartido del juego"
@@ -2326,6 +2514,19 @@ class GameState:
         # unica ``cards.estado_temporal``; tampoco depende de su habilidad.
         if inst.efectos_temporales and estado_temporal(inst, "no_sale"):
             return False
+        if (fuente is not None and inst.zona is Zone.LINEA_ATAQUE
+                and self.protecciones_linea_ataque):
+            for _pr in self.protecciones_linea_ataque:
+                if (_pr.get("uid") != inst.uid or inst.identidad_copia is None
+                        or _pr.get("identidad_copia") != inst.identidad_copia):
+                    continue
+                if _pr.get("duracion") == "proximo_turno":
+                    if (self.turno > int(_pr.get("turno_activacion", -1))
+                            and self.turno_de == _pr.get("dueno_efecto")):
+                        continue
+                elif self.turno > int(_pr.get("hasta_turno", -1)):
+                    continue
+                return False
         # #244 Altar de Moloch: la misma proteccion, pero SOLO mientras el
         # punto de temporizacion pertenece a la Batalla Mitologica («en Batalla
         # Mitologica ... hasta tu proximo turno»). La caducidad de turno la
@@ -2342,6 +2543,11 @@ class GameState:
         if juego is not None and C.restriccion_propia_salir_del_juego(
                 juego, inst, fuente):
             return False
+        if juego is not None:
+            for _rs in C.restricciones_sobre(juego, inst, "salir_del_juego"):
+                if not _rs.fuentes_bloqueadas or C.fuente_bloqueada(
+                        juego, _rs, fuente, inst.jugador_de_juego):
+                    return False
         return True
 
     def robar(self, dueno: int, n: int = 1, rng: Rng | None = None) -> list[CardInst]:
@@ -2386,12 +2592,15 @@ class GameState:
             robadas.append(candidata)
         self.log.add("robar", dueno, n=len(robadas), cartas=[c.uid for c in robadas],
                      castillo_restante=len(j.castillo))
-        if not j.castillo and self.ganador is None:
+        if not j.castillo and not self.terminada:
             self.registrar_perdida(dueno, "castillo_vacio_al_robar")
         return robadas
 
     def exceso_mano(self, dueno: int) -> int:
-        return max(0, len(self.jugadores[dueno].mano) - LIMITE_MANO)
+        j = self.jugadores[dueno]
+        if j.sin_limite_mano_hasta_turno and self.turno <= j.sin_limite_mano_hasta_turno:
+            return 0
+        return max(0, len(j.mano) - LIMITE_MANO)
 
     # OJO: no existe un ``descartar_por_limite`` aqui a proposito. El descarte
     # por limite de mano es una DECISION del jugador (elige QUE descartar), asi
@@ -2467,6 +2676,13 @@ class GameState:
             return bool(j.ataco_turno_anterior)
         return bool(j.ataco_este_turno)
 
+    def jugo_tipo_en_turno_propio_anterior(self, jugador: int, tipo: str) -> bool:
+        j = self.jugadores[jugador]
+        clave = str(tipo).strip().casefold()
+        if self.turno_de == jugador:
+            return clave in j.tipos_jugados_turno_anterior
+        return clave in j.tipos_jugados_este_turno
+
     # -- historial del turno (F4 oleada 3, D.HIST) ----------------------
     _NOMBRE_TIPO_HISTORIAL = {
         CardType.ALIADO: "aliado", CardType.TOTEM: "totem",
@@ -2522,18 +2738,27 @@ class GameState:
             objeto_token=objeto_token,
         )
         self.jugadores[jugador].historial.append(registro)
+        if evento in ("jugada", "jugada_sin_coste") and tipo_carta:
+            self.jugadores[jugador].tipos_jugados_este_turno.add(str(tipo_carta).strip().casefold())
         return registro
 
     def turno_historial(self, jugador: int, cual: str) -> int | None:
         """Turno global que designa ``cual`` para ``jugador``. PURA.
 
         ``este`` = el turno en curso. ``anterior_propio`` = el turno anterior
-        DE ESE JUGADOR: dos turnos atras en su turno, uno atras en el del
-        rival (los turnos se alternan). ``None`` si no existe (primer turno).
+        DE ESE JUGADOR, no necesariamente dos turnos atrás: usa quien
+        concluyó efectivamente cada turno. ``None`` si no existe.
         """
         if cual == "este":
             return self.turno
         if cual == "anterior_propio":
+            if self.turno <= 1:
+                return None
+            if self.turno - 1 in self.ultimos_turnos_cerrados.values():
+                return self.ultimos_turnos_cerrados.get(jugador)
+            # Conserva fixtures que fijan un punto ya avanzado sin pasar
+            # por la transición real. Una partida en curso siempre tiene
+            # registrado qué jugador cerró el turno previo.
             turno = self.turno - (2 if self.turno_de == jugador else 1)
             return turno if turno >= 1 else None
         if cual == "anterior":
@@ -2553,8 +2778,8 @@ class GameState:
         PURA (no escribe nada). ``def_ok`` es un predicado sobre ``def_id``;
         ``uid``/``token`` acotan a una copia concreta.
 
-        ``evento`` puede ser un nombre o una colección: «generó O puso en
-        juego» (#025/#065) suma dos hechos del mismo turno.
+        ``evento`` puede ser un nombre o una colección. Una colección suma
+        los hechos; Trono del Cielo exige umbrales separados por la FAQ.
         """
         eventos = (evento,) if isinstance(evento, str) else tuple(evento)
         turno = self.turno_historial(jugador, cual)
@@ -2578,12 +2803,14 @@ class GameState:
         return total
 
     def _podar_historial(self) -> None:
-        """Descarta lo anterior al turno propio anterior de cada jugador (el
-        mas lejano que alguien puede consultar: dos turnos atras)."""
+        """Guarda la ventana ordinal y el último turno real de cada jugador."""
         minimo = self.turno - 2
         for j in self.jugadores:
             if j.historial and j.historial[0].turno < minimo:
-                j.historial[:] = [r for r in j.historial if r.turno >= minimo]
+                anterior = self.ultimos_turnos_cerrados.get(j.indice)
+                j.historial[:] = [
+                    r for r in j.historial
+                    if r.turno >= minimo or r.turno == anterior]
 
     def registrar_inicio_turno_oro_virtual(self, jugador: int) -> None:
         """Avanza la identidad temporal del beneficiario y expira lo vencido.
@@ -2672,7 +2899,8 @@ class GameState:
                        destino: Zone = Zone.CEMENTERIO,
                        es_dano: bool = True,
                        causante: int | None = None,
-                       no_reducible: bool = False) -> int:
+                       no_reducible: bool = False,
+                       *, _ronda_simultanea: dict | None = None) -> int:
         """Bota hasta ``cantidad`` cartas del tope del Castillo de ``dueno``.
 
         "Botar" NO es descartar de la mano ni robar: es **dano al Castillo**. El
@@ -2715,7 +2943,7 @@ class GameState:
         #: D.TRIGMOV: UIDs que salieron del Castillo en la ULTIMA llamada (los
         #: lee quien despacha "cuando Botes esta carta", sin rehacer la cuenta).
         self.ultimas_botadas = []
-        if (es_dano and not no_reducible
+        if (_ronda_simultanea is None and es_dano and not no_reducible
                 and self._consumir_escudo_dano(dueno, cantidad, "directo")):
             return 0
         solicitado = cantidad
@@ -2724,7 +2952,7 @@ class GameState:
             if restante <= 0:
                 self.log.add("botar_limite_castillo", dueno, pedido=cantidad,
                              restante=0)
-                if not j.castillo and self.ganador is None:
+                if _ronda_simultanea is None and not j.castillo and not self.terminada:
                     self.registrar_perdida(dueno, "castillo_vacio_al_botar")
                 return 0
             if cantidad > restante:
@@ -2733,6 +2961,7 @@ class GameState:
                 cantidad = restante
         botadas: list[int] = []
         corte_escudo = False
+        corte_interrumpe = False
         carta_escudo: int | None = None
         for _ in range(cantidad):
             if not j.castillo:
@@ -2763,6 +2992,7 @@ class GameState:
             if cb_interrumpe is not None and cb_interrumpe(
                     c, Zone.CASTILLO, "dano", causante):
                 # "Dejas de Botar o Desterrar cartas" (#089).
+                corte_interrumpe = True
                 break
         self.ultimas_botadas = list(botadas)
         if botadas:
@@ -2775,7 +3005,9 @@ class GameState:
             castillo_restante=len(j.castillo),
             corte_escudo=corte_escudo, carta_escudo=carta_escudo,
         )
-        if len(j.castillo) == 0 and self.ganador is None:
+        if _ronda_simultanea is not None:
+            _ronda_simultanea["corte"] = corte_escudo or corte_interrumpe
+        elif not j.castillo and not self.terminada:
             self.registrar_perdida(dueno, "castillo_vacio_al_botar")
         return len(botadas)
 
@@ -2843,7 +3075,7 @@ class GameState:
             if restante <= 0:
                 self.log.add("danar_castillo_limite", dueno, pedido=cantidad,
                              restante=0)
-                if not j.castillo and self.ganador is None:
+                if not j.castillo and not self.terminada:
                     self.registrar_perdida(dueno, "castillo_vacio")
                 return 0
             if cantidad > restante:
@@ -2855,7 +3087,9 @@ class GameState:
         corte_escudo = False
         carta_escudo: int | None = None
         en_combate_previo = getattr(self, "_en_dano_combate", False)
+        causante_combate_previo = getattr(self, "_causante_dano_combate", None)
         self._en_dano_combate = True
+        self._causante_dano_combate = causante
         try:
             for _ in range(cantidad):
                 if not j.castillo:
@@ -2888,6 +3122,7 @@ class GameState:
                     break
         finally:
             self._en_dano_combate = en_combate_previo
+            self._causante_dano_combate = causante_combate_previo
         self.ultimas_botadas = list(perdidas)
         if perdidas:
             j.botadas_desterradas_castillo_este_turno += len(perdidas)
@@ -2906,8 +3141,22 @@ class GameState:
             self.registrar_perdida(dueno, "castillo_vacio")
         return aplicado
 
+    def registrar_perdidas_simultaneas(self, duenos, motivo: str) -> None:
+        """Concluye después de chequear a todos los afectados en el mismo instante."""
+        afectados = sorted(set(duenos))
+        if not afectados or self.terminada:
+            return
+        if len(afectados) == len(self.jugadores) and len(afectados) > 1:
+            for dueno in afectados:
+                self.jugadores[dueno].ha_perdido = True
+            self.duelo_nulo = True
+            self.log.add("fin", None, duelo_nulo=True, perdedores=afectados,
+                         motivo=motivo)
+            return
+        self.registrar_perdida(afectados[0], motivo)
+
     def registrar_perdida(self, dueno: int, motivo: str) -> None:
-        if self.jugadores[dueno].ha_perdido:
+        if self.terminada or self.jugadores[dueno].ha_perdido:
             return
         self.jugadores[dueno].ha_perdido = True
         self.ganador = self.rival(dueno)
@@ -2966,10 +3215,18 @@ class GameState:
                 f"agrupar_carta(): la carta {inst.uid} no esta en {origen.value}"
             )
         tenedor = donde[0]
+        silenciadores = frozenset()
+        if origen is Zone.ORO_PAGADO and self._juego is not None:
+            juego = self._juego()
+            if juego is not None:
+                from .continuas import silenciadores_terminal_en_pagado
+                silenciadores = silenciadores_terminal_en_pagado(juego, inst)
         tenedor.zona(origen).remove(inst)
         inst.zona = destino
         tenedor.zona(destino).append(inst)
-        self._renovar_identidad_copia(inst)
+        self._renovar_identidad_copia(inst, conserva_control_temporal=True)
+        if silenciadores:
+            self._silenciadores_terminal_agrupada[inst.uid] = silenciadores
         self._anotar_movimiento(inst, origen, destino, "agrupar")
         if por_efecto:
             self.log.add(
@@ -2999,6 +3256,11 @@ class GameState:
                 movidos_o.append(c.uid)
             else:
                 bloqueadas.append(c.uid)
+        # Esto sólo lo ejecuta la Agrupación natural. Agrupar una carta
+        # por un efecto no hace que el nuevo controlador ya haya pasado su fase.
+        for c in j.todas():
+            if c.zona.en_juego and c.controller == dueno:
+                c.espera_agrupacion_por_control = False
         j.oro_puesto_este_turno = False
         extra = {"bloqueadas": bloqueadas} if bloqueadas else {}
         self.log.add(

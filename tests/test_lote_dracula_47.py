@@ -48,8 +48,8 @@ class CraneoDeCristal1127(PlantillaDracula):
         e = self.assert_entrada(CRANEO, completo_carta=True)
         self.assertTrue(def_de_dracula(CRANEO).es_oro_inicial)
         self.assertEqual([c["clave"] for c in e["continuas"]],
-                         ["cont:craneo_oponente_debe_atacar",
-                          "cont:craneo_aliados_menos1"])
+                         ["cont:craneo_aliados_menos1"])
+        self.assertEqual(e["restricciones"][0]["prohibe"], "saltar_batalla")
         self.assertEqual(e["programa"][0]["evento"], "fase_final")
 
     def test_c1127_fase_final_pone_oro_de_la_mano_sin_habilidad(self):
@@ -68,15 +68,64 @@ class CraneoDeCristal1127(PlantillaDracula):
         self.assertTrue(oro.efectos_temporales)
 
     def test_c1127_elige_la_zona_si_hay_en_ambas(self):
+        from plantilla_dracula import Action
+        from myl.engine.marcos import MarcoHabilidad
+
         g = montar(1127003)
+        g.modo_ventana_respuesta = "siempre"
         mano = poner(g, P0, ORO, Zone.MANO)
         cem = poner(g, P0, ORO, Zone.CEMENTERIO)
+        otro_cem = poner(g, P0, ORO, Zone.CEMENTERIO)
+        clave = "fase_final:craneo_pone_oro_sin_habilidad"
         g._disparar_ventana("fase_final")
-        (elec,) = [e for e in g.elecciones if e.clave == "craneo_origen"]
-        self.assertEqual(elec.opciones, ("mano", "cementerio"))
-        responder_dracula(g, opcion="cementerio")
+        # No responder antes de declarar modo; puede ser necesario aceptar
+        # la declaracion agrupada (no confundirla con el selector de modo).
+        if g.elecciones[0].parametro in ("declaracion_disparadores",
+                                         "declaracion_salida"):
+            g.aplicar(Action.elegir_cartas(tuple(g.elecciones[0].candidatos)))
+        elec = g.elecciones[0]
+        self.assertEqual(elec.tipo.value, "opcion")
+        self.assertEqual(elec.jugador, P0)
+        self.assertEqual(set(elec.opciones), {"mano", "cementerio"})
         self.assertIs(mano.zona, Zone.MANO)
-        self.assertIs(cem.zona, Zone.RESERVA_ORO)
+        self.assertIs(cem.zona, Zone.CEMENTERIO)
+        g.aplicar(Action.elegir_opcion("cementerio"))
+        elec = g.elecciones[0]
+        self.assertEqual(elec.tipo.value, "cartas")
+        self.assertEqual(elec.jugador, P0)
+        self.assertFalse(elec.privada)
+        self.assertEqual(set(elec.candidatos), {cem.uid, otro_cem.uid})
+        self.assertEqual((elec.minimo, elec.maximo), (1, 1))
+        # Escoger NO la primera carta: detectar cualquier redireccion o
+        # seleccion por defecto despues de D. Ambas deben seguir en CEM.
+        elegido = otro_cem if elec.candidatos[0] == cem.uid else cem
+        restante = cem if elegido is otro_cem else otro_cem
+        g.aplicar(Action.elegir_cartas((elegido.uid,)))
+        if g.elecciones and g.elecciones[0] is elec:
+            self.assertEqual(set(elec.eleccion_uids), {elegido.uid})
+            g.aplicar(Action.elegir_cartas((elegido.uid,)))
+        elec = g.elecciones[0]
+        self.assertEqual(elec.tipo.value, "respuesta")
+        marco = g._marco_por_id(elec.marco)
+        self.assertIsInstance(marco, MarcoHabilidad)
+        self.assertEqual((marco.clave, marco.controlador), (clave, P0))
+        self.assertEqual({o["uid"] for o in marco.objetivos}, {elegido.uid})
+        self.assertIs(mano.zona, Zone.MANO)
+        self.assertIs(cem.zona, Zone.CEMENTERIO)
+        self.assertIs(otro_cem.zona, Zone.CEMENTERIO)
+        # Pasar D sin una segunda seleccion: no permitir que el helper
+        # rescate accidentalmente una implementacion tardia.
+        for _ in range(8):
+            if not g.elecciones:
+                break
+            self.assertEqual(g.elecciones[0].tipo.value, "respuesta")
+            g.aplicar(Action.no_responder())
+        self.assertFalse(g.elecciones)
+        self.assertIs(mano.zona, Zone.MANO)
+        self.assertIs(restante.zona, Zone.CEMENTERIO)
+        self.assertIs(elegido.zona, Zone.RESERVA_ORO)
+        self.assertTrue(elegido.efectos_temporales)
+        self.assertTrue(C.silenciada(g, elegido))
 
     def test_c1127_no_actua_si_ya_puso_un_oro(self):
         g = montar(1127004)
@@ -104,8 +153,9 @@ class CraneoDeCristal1127(PlantillaDracula):
         rival.turno_entrada_juego = 0
         g.state.turno_de = P1
         g.state.tp = TP.DECLARAR_ATAQUE
-        self.assertTrue(C.obliga_atacar(g, rival))
-        self.assertIn(rival, g.atacantes_obligados(P1))
+        self.assertFalse(C.obliga_atacar(g, rival))
+        self.assertEqual(g.atacantes_obligados(P1), [])
+        self.assertTrue(g.debe_iniciar_batalla(P1))
 
     def test_c1127_aliados_de_ambos_pierden_uno(self):
         g = montar(1127007)

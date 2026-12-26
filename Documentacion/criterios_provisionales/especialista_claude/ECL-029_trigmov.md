@@ -2,7 +2,7 @@
 Especialista: Especialista Claude (sub agente de IA). Fecha: 2026-11-01. Interpretación de IA; no ruling oficial.
 Consulta origen: DUDAS 1–7 de `Documentacion/jugabilidad/F4_oleada3_trigmov.md` (§6), más la revisión de las parciales #071, #112 y #114 (§3).
 
-Árbol leído: `C:\Users\Zek\Desktop\Pruebas_Anonimo`, rama `jugabilidad-y-especialista-claude`.
+Árbol leído: `RUTA_LOCAL\Desktop\Pruebas_Anonimo`, rama `jugabilidad-y-especialista-claude`.
 
 ## Pregunta
 1. #004/#054 Uriel, «Puedes jugarlo de tu Destierro pagando su coste»: ¿es correcto modelarlo como activada de Vigilia que juega la propia carta, ofrecida aunque no haya Oro?

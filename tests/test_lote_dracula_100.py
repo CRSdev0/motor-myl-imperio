@@ -126,22 +126,43 @@ class MonjesOrtodoxos1069(PlantillaDracula):
                                   for ev in eventos_dracula(g, "etb_dispara")])
 
     def test_c1069_etb_de_totem_con_eleccion_propia(self):
-        g, monjes = montar(1069002, CASTILLO_DRACULA)
-        castillo = next(c for c in g.state.jugadores[P0].linea_apoyo
-                        if c.def_id == def_de_dracula(CASTILLO_DRACULA).id)
-        mano0 = len(g.state.jugadores[P0].mano)
-        jugar_dracula(g, monjes)
-        aceptar_declaraciones(g)
-        self.assertEqual(g.elecciones[0].tipo.value, "opcion")
-        g.aplicar(Action.elegir_opcion("usar_totem"))
-        # El ETB del Totem abre su propio reparto; se resuelve sin elegir.
-        self.assertTrue(g.elecciones)
-        self.assertEqual(g.elecciones[0].parametro, "repartir_unico_uids")
-        g.aplicar(Action.elegir_cartas(()))
-        responder_dracula(g)
-        self.assertEqual(g.elecciones, [])
-        self.assertIs(castillo.zona, Zone.LINEA_APOYO)
-        self.assertEqual(len(g.state.jugadores[P0].mano), mano0 - 1 + 2)
+        for usar_blanco in (False, True):
+            with self.subTest(usar_blanco=usar_blanco):
+                g, monjes = montar(1069002, CASTILLO_DRACULA)
+                castillo = next(c for c in g.state.jugadores[P0].linea_apoyo
+                                if c.def_id == def_de_dracula(CASTILLO_DRACULA).id)
+                blanco = poner(g, P1, ALIADO, Zone.LINEA_DEFENSA)
+                mano0 = len(g.state.jugadores[P0].mano)
+                jugar_dracula(g, monjes)
+                aceptar_declaraciones(g)
+                self.assertEqual(g.elecciones[0].tipo.value, "opcion")
+                g.aplicar(Action.elegir_opcion("usar_totem"))
+                # Las dos ranuras pertenecen al ETB prestado, no a Monjes.
+                # Decidir en A antes de resolver, incluso si se elige cero.
+                for suf in ("barajar", "desterrar"):
+                    self.assertTrue(g.elecciones)
+                    p = g.elecciones[0]
+                    self.assertEqual(p.parametro, "objetivo")
+                    self.assertEqual(p.clave, f"habilidad_objetivo:{P0}:etb:castillo_dracula_reparte_y_roba:castillo_1033_{suf}")
+                    self.assertEqual(p.minimo, 0)
+                    self.assertIs(castillo.zona, Zone.LINEA_APOYO)
+                    self.assertIs(blanco.zona, Zone.LINEA_DEFENSA)
+                    uids = (blanco.uid,) if usar_blanco and suf == "desterrar" else ()
+                    a = Action.elegir_cartas(uids)
+                    self.assertIn(a, g.acciones_legales())
+                    g.aplicar(a)
+                    if g.elecciones and g.elecciones[0] is p:
+                        self.assertEqual(tuple(p.eleccion_uids), uids)
+                        self.assertIn(a, g.acciones_legales())
+                        g.aplicar(a)
+                    self.assertTrue(not g.elecciones or g.elecciones[0] is not p)
+                responder_dracula(g)
+                self.assertEqual(g.elecciones, [])
+                self.assertIs(castillo.zona, Zone.LINEA_APOYO)
+                self.assertIs(blanco.zona, Zone.DESTIERRO if usar_blanco else Zone.LINEA_DEFENSA)
+                self.assertEqual(len(g.state.jugadores[P0].mano), mano0 - 1 + 2)
+                self.assertIn(castillo.uid, [x.datos.get("carta")
+                                             for x in eventos_dracula(g, "etb_dispara")])
 
     def test_c1069_etb_no_dispara_los_observadores_entrada(self):
         g, monjes = montar(1069003, BAYOU)

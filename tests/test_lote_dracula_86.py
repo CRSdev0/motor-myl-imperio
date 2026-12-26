@@ -55,17 +55,16 @@ class CarroSzgany1088(PlantillaDracula):
         (ff,) = e["programa"]
         self.assertEqual(ff["evento"], "fase_final")
         self.assertEqual(ff["turno"], "propio")
-        elegir, mirar = ff["pasos"]
-        self.assertEqual(elegir["op"], "elegir_entre")
-        self.assertEqual([o["clave"] for o in elegir["opciones"]],
-                         ["propio", "rival"])
-        for opcion in elegir["opciones"]:
-            (desterrar,) = opcion["pasos"]
-            self.assertEqual(desterrar["v"], "desterrar")
-            self.assertEqual(desterrar["params"]["n"], 2)
-            self.assertTrue(desterrar["params"]["hasta"])
-            self.assertEqual(desterrar["params"]["zonas"], ["cementerio"])
-            self.assertEqual(desterrar["params"]["a"], opcion["clave"])
+        modos = ff["modos_declaracion"]
+        self.assertEqual([o["id"] for o in modos], ["propio", "rival"])
+        for opcion in modos:
+            (objetivo,) = opcion["objetivos_declaracion"]
+            self.assertEqual(objetivo["zonas"], ["cementerio"])
+            self.assertEqual(objetivo["de"], opcion["id"])
+            self.assertEqual((objetivo["minimo"], objetivo["n"]), (0,2))
+            desterrar, mirar = opcion["pasos"]
+            self.assertEqual(desterrar, {"v":"desterrar",
+                                         "params":{"carta":{"ref":objetivo["clave"]}}})
         self.assertEqual(mirar["v"], "mirar")
         self.assertEqual(mirar["params"]["n"],
                          {"tipo": "conteo", "filtro": "aliado", "a": "propio"})

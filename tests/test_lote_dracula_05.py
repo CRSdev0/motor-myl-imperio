@@ -166,7 +166,71 @@ class Cathach1156(PlantillaDracula):
         e = self.assert_entrada(1156, completo_carta=True)
         etb = e["programa"][0]
         self.assertTrue(etb["opcional"])
-        self.assertEqual(etb["pasos"][0]["params"]["n"], 2)
+        self.assertEqual(etb["objetivos_declaracion"], [{
+            "clave": "cathach1156_cem", "clase": "carta",
+            "zonas": ["cementerio"], "de": "propio", "n": 2,
+            "minimo": 2, "movimiento_cementerio": "barajar"}])
+        self.assertEqual(etb["pasos"], [{"v": "barajar", "params": {
+            "carta": {"ref": "cathach1156_cem"}}}])
+        # No se puede aprobar una estructura equivalente sin comprobar el
+        # momento de declaración y el movimiento real. Ambas sillas.
+        for j in (P0, P1):
+            for n in (0, 1, 3):
+                with self.subTest(asiento=j, candidatas=n):
+                    g = partida_dracula(115610 + 10*j + n)
+                    g.modo_ventana_respuesta = "siempre"
+                    con_castillo(g, j, 4)
+                    con_castillo(g, 1-j, 4)
+                    cem = relleno_dracula(
+                        g, j, Zone.CEMENTERIO, n, excluir=(1156,))
+                    rival = relleno_dracula(
+                        g, 1-j, Zone.CEMENTERIO, 2, excluir=(1156,))
+                    cat = colocar_dracula(g, j, 1156, Zone.MANO)
+                    wanted = set(uids(cem[:2]))
+                    jugar_dracula(g, cat)
+                    abierto = False
+                    selector = False
+                    for _ in range(80):
+                        if not g.elecciones:
+                            break
+                        p = g.elecciones[0]
+                        if p.tipo.value == "respuesta":
+                            m = g.en_curso[-1] if g.en_curso else None
+                            if (getattr(m, "clave", None) == "etb:cathach_barajar_dos"
+                                    and getattr(m, "fuente", None) == cat.uid):
+                                self.assertEqual(m.controlador, j)
+                                self.assertEqual(
+                                    {x["uid"] for x in m.objetivos}, wanted)
+                                self.assertTrue(all(c.zona is Zone.CEMENTERIO
+                                                    for c in cem + rival))
+                                self.assertGreater(n, 0)
+                                abierto = True
+                            g.aplicar(Action.no_responder())
+                        elif p.parametro in ("declaracion_disparadores",
+                                             "declaracion_salida"):
+                            g.aplicar(Action.elegir_cartas(tuple(p.candidatos)))
+                        elif p.tipo.value == "cartas":
+                            self.assertFalse(abierto, "objetivos tardíos en E")
+                            self.assertEqual(p.jugador, j)
+                            self.assertFalse(p.privada)
+                            self.assertEqual(set(p.candidatos), set(uids(cem)))
+                            self.assertEqual((p.minimo, p.maximo),
+                                             (min(2, n), min(2, n)))
+                            g.aplicar(Action.elegir_cartas(tuple(uids(cem[:2]))))
+                            selector = True
+                        else:
+                            self.fail("ventana Cathach no esperada: " + p.clave)
+                    else:
+                        self.fail("Cathach no terminó en el límite de acciones")
+                    self.assertEqual(abierto, n > 0)
+                    if n == 3:
+                        self.assertTrue(selector)
+                    self.assertEqual(
+                        {c.uid for c in cem if c.zona is Zone.CASTILLO}, wanted)
+                    self.assertEqual(len(g.state.jugadores[j].cementerio),
+                                     n-min(2, n))
+                    self.assertTrue(all(c.zona is Zone.CEMENTERIO for c in rival))
+                    self.assertIs(cat.zona, Zone.LINEA_DEFENSA)
         cont = e["continuas"][0]
         self.assertEqual(cont["ambito"], "aliados_oponentes")
         self.assertEqual(cont["condiciones"],

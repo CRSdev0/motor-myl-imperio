@@ -89,12 +89,42 @@ class LoteLibertadores48(unittest.TestCase):
         self.assertIs(caro.zona, Zone.LINEA_DEFENSA)
 
     def test_c2115_configuracion(self):
+        # Conserva la relacion de coste; prueba coste B en vez de exigir
+        # que la destruccion propia sea un verbo E.
+        from myl.engine import Action
         e = entrada_de_libertadores(2115)
         ranuras = e["resolucion_talisman"]["objetivos_declaracion"]
         self.assertEqual(ranuras[1]["coste_no_mayor_que"], "propia")
-        self.assertEqual(
-            [p["v"] for p in e["resolucion_talisman"]["programa"]],
-            ["destruir", "perder_habilidad", "destruir"])
+        g = partida_libertadores(1)
+        g.modo_ventana_respuesta = "siempre"
+        t=colocar_libertadores(g,P0,2115,Zone.MANO)
+        propia=colocar_libertadores(g,P0,2141,Zone.LINEA_DEFENSA)
+        legal=colocar_libertadores(g,P1,2059,Zone.LINEA_DEFENSA)
+        caro=colocar_libertadores(g,P1,2101,Zone.LINEA_DEFENSA)
+        g.state.generar_oro_virtual(P0,1)
+        g.aplicar(Action.jugar(t.uid))
+        for _ in range(10):
+            if not g.elecciones or g.elecciones[0].tipo.value == "respuesta":break
+            p = g.elecciones[0]
+            self.assertEqual(p.tipo.value,"cartas")
+            self.assertNotIn(caro.uid,p.candidatos)
+            objetivo = propia if propia.uid in p.candidatos else legal
+            self.assertIn(objetivo.uid,p.candidatos)
+            g.aplicar(Action.elegir_cartas((objetivo.uid,)))
+        self.assertTrue(g.elecciones)
+        self.assertEqual(g.elecciones[0].tipo.value,"respuesta")
+        m=g._marco_por_id(g.elecciones[0].marco)
+        self.assertEqual(m.uid,t.uid)
+        self.assertEqual(m.coste_pagado,1)
+        self.assertEqual(g.state.jugadores[P0].oro_virtual,0)
+        self.assertIs(propia.zona,Zone.CEMENTERIO)
+        self.assertIs(legal.zona,Zone.LINEA_DEFENSA)
+        self.assertIn(legal.uid,[c["uid"] for c in m.objetivos])
+        responder_libertadores(g)
+        self.assertIs(legal.zona,Zone.CEMENTERIO)
+        self.assertIs(caro.zona,Zone.LINEA_DEFENSA)
+        self.assertIs(propia.zona,Zone.CEMENTERIO)
+
 
 
 if __name__ == "__main__":

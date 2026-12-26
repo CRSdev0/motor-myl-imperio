@@ -216,7 +216,7 @@ def _resolver_elecciones(
     cartas_jugadas: set[str] | None = None,
 ) -> None:
     for _ in range(limite):
-        if g.st.ganador is not None or not g.elecciones:
+        if g.st.terminada or not g.elecciones:
             return
         acciones = g.acciones_legales()
         if not acciones:
@@ -241,17 +241,17 @@ def _invariantes(g: Game) -> list[str]:
                         f"UID {c.uid} en dos zonas: {vistos[c.uid]} y {z.value}")
                 vistos[c.uid] = (p.indice, z.value)
                 conteo_dueno[c.owner] += 1
-                if c.jugandose and g.st.ganador is None:
+                if c.jugandose and not g.st.terminada:
                     errores.append(f"carta {c.uid} sigue jugandose")
     for idx in range(len(g.st.jugadores)):
         if conteo_dueno[idx] != 50:
             errores.append(
                 f"P{idx} tiene {conteo_dueno[idx]} cartas (debe ser 50)")
-    if g.st.ganador is None and g.en_curso:
+    if not g.st.terminada and g.en_curso:
         errores.append(f"{len(g.en_curso)} marcos abiertos")
-    if g.st.ganador is None and g.elecciones:
+    if not g.st.terminada and g.elecciones:
         errores.append(f"{len(g.elecciones)} elecciones abiertas")
-    if g.st.ganador is not None and g.elecciones:
+    if g.st.terminada and g.elecciones:
         errores.append(
             f"{len(g.elecciones)} elecciones colgadas tras ganador={g.st.ganador}")
     return errores
@@ -312,7 +312,7 @@ def jugar(
         pasos = 0
         ultimo_turno = g.st.turno
         pasos_en_turno = 0
-        while g.st.ganador is None and pasos < max_pasos:
+        while not g.st.terminada and pasos < max_pasos:
             if max_segundos > 0 and (time.monotonic() - inicio) >= max_segundos:
                 return {
                     "seed": seed, "estado": "timeout", "modo": modo,
@@ -347,7 +347,7 @@ def jugar(
                 estado_vivo["turno"] = g.st.turno
             _resolver_elecciones(g, rng, cartas_jugadas=cartas_jugadas)
             g.auto_avanzar()
-            if g.st.ganador is not None:
+            if g.st.terminada:
                 break
             a = _elegir_accion(g, rng)
             if a is None:
@@ -407,7 +407,7 @@ def jugar(
                 }
             pasos += 1
 
-        if g.st.ganador is None:
+        if not g.st.terminada:
             return {
                 "seed": seed, "estado": "limite", "modo": modo,
                 "detalle": f"{pasos} pasos sin ganador",
@@ -430,7 +430,7 @@ def jugar(
             }
         out = {
             "seed": seed, "estado": "ok", "modo": modo,
-            "ganador": g.st.ganador, "pasos": pasos,
+            "ganador": g.st.ganador, "duelo_nulo": g.st.duelo_nulo, "pasos": pasos,
             "turno": g.st.turno, "eventos": len(g.st.log.events),
             "cartas_en_mazos": en_mazos,
             "cartas_jugadas": sorted(cartas_jugadas),
@@ -722,7 +722,7 @@ def main() -> int:
     ap.add_argument("--l4-jobs", type=int, default=8,
                     help="Workers para `tests/run_all.py --perfil completo`.")
     ap.add_argument("--determinismo", type=int, default=10,
-                    help="Cantidad de semillas OK a re-verificar al final por determinismo.")
+                    help="Máximo de semillas OK a repetir; 0 omite esta fase.")
     ap.add_argument("--max-fallos-json", type=int, default=500)
     ap.add_argument(
         "--salida",
@@ -739,6 +739,10 @@ def main() -> int:
         ),
     )
     args = ap.parse_args()
+    if args.partidas < 1:
+        ap.error("--partidas debe ser al menos 1")
+    if args.determinismo < 0:
+        ap.error("--determinismo no puede ser negativo")
 
     _cargar_db()
     os.makedirs(os.path.dirname(os.path.abspath(args.salida)), exist_ok=True)
@@ -779,14 +783,43 @@ def main() -> int:
         faltantes_mazo = [n for n in _TODOS_NUMEROS if n not in cartas_en_mazos]
         faltantes_jug = [n for n in _TODOS_NUMEROS if n not in cartas_jugadas]
         trans = round(time.monotonic() - t0, 2)
-        f0_ok = all(r["ok"] for r in fase0_res) if fase0_res else True
-        f1_ok = fase1_res["ok"] if fase1_res is not None else True
-        f3_ok = (fase3_res["fallos"] == 0) if fase3_res is not None else True
+        def estado_fase(ejecutadas: int, esperadas: int, fallos: int = 0) -> str:
+            if fallos:
+                return "fallo"
+            if ejecutadas == 0:
+                return "no_evaluada"
+            if ejecutadas < esperadas:
+                return "incompleta" if final else "en_progreso"
+            return "ok"
+
+        # Una corrida por tiempo es una muestra, no promete agotar el tope.
+        # Incluso en ese modo debe finalizar como mínimo una partida.
+        esperadas_f2 = 1 if duracion_total_s > 0 else args.partidas
+        fases = {
+            "fase0_chequeos": estado_fase(
+                len(fase0_res), 2, sum(not r["ok"] for r in fase0_res)),
+            "fase1_l4": estado_fase(
+                int(fase1_res is not None), 1,
+                int(fase1_res is not None and not fase1_res["ok"])),
+            "fase2_onyria": estado_fase(completadas, esperadas_f2, completadas - n_ok),
+            "fase3_determinismo": estado_fase(
+                fase3_res["probadas"] if fase3_res is not None else 0,
+                len(semillas_ok_muestra),
+                fase3_res["fallos"] if fase3_res is not None else 0),
+        }
+        exigidas = ["fase2_onyria"]
+        if args.con_l4:
+            exigidas.extend(("fase0_chequeos", "fase1_l4"))
+        if args.determinismo > 0:
+            exigidas.append("fase3_determinismo")
         resumen = {
             "final": final,
             "interrumpida": interrumpida,
             "segundos_totales": trans,
             "duracion_objetivo_min": args.duracion_min,
+            "alcance": "simulacion_con_l4" if args.con_l4 else "simulacion",
+            "estado_fases": fases,
+            "fases_exigidas": exigidas,
             "fase0_chequeos": fase0_res,
             "fase1_l4": fase1_res,
             "fase2_onyria": {
@@ -814,9 +847,8 @@ def main() -> int:
             },
             "fase3_determinismo": fase3_res,
             "apto_general": (
-                f0_ok and f1_ok and f3_ok
-                and (completadas - n_ok == 0)
-                and not interrumpida
+                final and not interrumpida
+                and all(fases[k] == "ok" for k in exigidas)
             ),
         }
         tmp = args.salida + ".tmp"

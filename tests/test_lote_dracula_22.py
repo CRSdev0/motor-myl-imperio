@@ -47,19 +47,26 @@ def con_castillo(g, jugador=0, n=6, excluir=()):
 
 
 def resolver_reparto(g, elegir):
-    """Resuelve las dos fases de `repartir`: ``{"barajar": [...], ...}``."""
+    """Confirma los blancos de cada verbo antes de abrir D."""
+    vistos = set()
     for _ in range(10):
-        if not g.elecciones:
-            return
         e = g.elecciones[0]
-        if not e.clave.startswith("repartir"):
+        if e.tipo.value == "respuesta":
+            assert vistos == set(elegir)
+            marco = g._marco_por_id(e.marco)
+            assert {c["uid"] for c in marco.objetivos} == {
+                u for us in elegir.values() for u in us}
+            responder_dracula(g)
             return
-        verbo = e.clave.rsplit(":", 1)[-1]
+        assert e.clave.endswith(("_barajar","_desterrar")), e.clave
+        verbo = e.clave.rsplit("_", 1)[-1]
+        vistos.add(verbo)
         quiero = tuple(elegir.get(verbo, ()))
         g.aplicar(Action.elegir_cartas(quiero))
         if (g.elecciones and g.elecciones[0].clave == e.clave
                 and tuple(g.elecciones[0].eleccion_uids) == quiero):
             g.aplicar(Action.elegir_cartas(quiero))
+    raise AssertionError("No abrio D despues de los blancos")
 
 
 class GusanoVampiro1121(PlantillaDracula):
@@ -132,12 +139,17 @@ class CementerioMaldito1017(PlantillaDracula):
         e = self.assert_entrada(1017, completo_carta=True)
         act = e["activadas"]
         self.assertEqual(len(act), 2)
-        repartir = act[0]["programa"][0]
-        self.assertEqual(repartir["op"], "repartir")
-        self.assertEqual(repartir["n"], 4)
-        self.assertEqual(repartir["zonas"], ["cementerio"])
-        self.assertEqual([v["v"] for v in repartir["verbos"]],
-                         ["barajar", "desterrar"])
+        ramas = act[0]["objetivos_declaracion"]
+        self.assertEqual(len(ramas), 2)
+        for r in ramas:
+            self.assertEqual((r["zonas"],r["minimo"],r["n"]),(["cementerio"],0,4))
+        self.assertEqual(ramas[0]["presupuesto"], ramas[1]["presupuesto"])
+        self.assertEqual(ramas[0]["presupuesto"]["max"],4)
+        self.assertEqual(ramas[1]["distinta_de"],[ramas[0]["clave"]])
+        pasos = act[0]["programa"]
+        self.assertEqual([v["v"] for v in pasos],["barajar","desterrar"])
+        self.assertEqual([v["params"]["carta"]["ref"] for v in pasos],
+                         [r["clave"] for r in ramas])
         opciones = act[1]["programa"][0]["opciones"]
         self.assertEqual([o["clave"] for o in opciones],
                          ["aliado", "arma", "totem"])
@@ -151,6 +163,7 @@ class CementerioMaldito1017(PlantillaDracula):
 
     def test_c1017_baraja_y_desterra_hasta_cuatro(self):
         g = partida_dracula(101701)
+        g.modo_ventana_respuesta = "siempre"
         cementerio_maldito = colocar_dracula(g, P0, 1017, Zone.LINEA_APOYO)
         propios = relleno_dracula(g, P0, Zone.CEMENTERIO, 3, excluir=(1017,))
         rivales = relleno_dracula(g, P1, Zone.CEMENTERIO, 3)

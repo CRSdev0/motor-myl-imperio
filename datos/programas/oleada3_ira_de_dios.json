@@ -14,6 +14,7 @@
       "clave": "objeto",
       "clase": "accion_prevenible",
       "de": "cualquiera",
+      "origen": "cualquiera",
       "evento": "afectar_carta",
       "n": 1,
       "minimo": 1

@@ -71,18 +71,27 @@ class MonjasDeBudapest1116(PlantillaDracula):
     def test_c1116_entrada_del_catalogo(self):
         e = self.assert_entrada(1116, completo_carta=True)
         etb = e["programa"][0]
-        buscar = etb["pasos"][0]
-        self.assertEqual(buscar["v"], "buscar")
-        self.assertEqual(buscar["params"]["origen"], "cementerio_propio")
-        self.assertEqual(buscar["params"]["destino"], "jugar")
-        self.assertEqual(buscar["params"]["suma_coste_max"], 3)
-        self.assertTrue(buscar["params"]["hasta"])
-        self.assertTrue(buscar["params"]["sin_pagar_coste_impreso"])
+        (ranura,) = etb["objetivos_declaracion"]
+        self.assertEqual((ranura["zonas"],ranura["de"],ranura["filtro"]),
+                         (["cementerio"], "propio", "totem_coste_3_o_menos"))
+        self.assertEqual((ranura["n"],ranura["minimo"],ranura["suma_coste_max"]),(2,0,3))
+        self.assertEqual(ranura["jugable"],{"sin_coste":True})
+        self.assertEqual(etb["pasos"],[{"v":"jugar","params":{"carta":{"ref":ranura["clave"]},
+                                                                   "sin_coste":True}}])
         (act,) = e["activadas"]
-        repartir = act["programa"][0]
-        self.assertEqual(repartir["op"], "repartir")
-        self.assertEqual([v["v"] for v in repartir["verbos"]],
-                         ["barajar", "desterrar"])
+        self.assertEqual(act["momentos"], ["vigilia_propia"])
+        self.assertTrue(act["una_vez_por_turno"])
+        barajar, desterrar = act["objetivos_declaracion"]
+        self.assertEqual(act["programa"], [
+            {"v":"barajar","params":{"carta":{"ref":barajar["clave"]}}},
+            {"v":"desterrar","params":{"carta":{"ref":desterrar["clave"]}}},
+        ])
+        for slot, verbo in ((barajar, "barajar"), (desterrar, "desterrar")):
+            self.assertEqual((slot["zonas"],slot["de"],slot["n"],slot["minimo"]),
+                             (["cementerio"],"cualquiera",3,0))
+            self.assertEqual(slot["movimiento_cementerio"],verbo)
+            self.assertEqual(slot["presupuesto"],{"grupo":"reparto_cementerios_1116","max":3})
+        self.assertEqual(desterrar["distinta_de"],[barajar["clave"]])
 
     def test_c1116_activada_se_ofrece_en_vigilia(self):
         g = partida_dracula(111601)
@@ -98,9 +107,11 @@ class FortalezaHoshi1226(PlantillaDracula):
         self.assertEqual(mostrar["v"], "mostrar")
         self.assertEqual(mostrar["params"]["requisitos"][0]["distinto"],
                          "nombre")
-        buscar = etb["pasos"][1]
-        self.assertEqual(buscar["v"], "buscar")
-        self.assertEqual(buscar["params"]["destino"], "jugar")
+        jugar = etb["pasos"][1]
+        self.assertEqual(jugar["v"], "jugar_mostradas")
+        self.assertEqual(jugar["params"]["origen"], "castillo")
+        self.assertTrue(jugar["params"]["sin_coste"])
+        self.assertTrue(jugar["params"]["todas"])
         (act,) = e["activadas"]
         modo = act["programa"][0]
         self.assertEqual(modo["op"], "elegir_entre")

@@ -57,29 +57,31 @@ class HijosDeLaNoche1029(PlantillaDracula):
     def test_c1029_entrada_del_catalogo(self):
         e = self.assert_entrada(HIJOS, completo_carta=True)
         resolucion = e["resolucion_talisman"]
-        self.assertEqual(resolucion["elige"], 1)
-        modos = {m["id"]: m for m in resolucion["modos_declaracion"]}
-        self.assertEqual(set(modos), {"solo_buscar", "oro_y_robar", "jugar"})
-        for modo in modos.values():
-            buscar = modo["programa"][1]
-            self.assertEqual(buscar["v"], "buscar")
-            self.assertEqual(buscar["params"]["castillo"], "rival")
-            self.assertEqual(buscar["params"]["destino"], "destierro")
-            self.assertEqual(buscar["params"]["n"], 5)
-            self.assertTrue(buscar["params"]["hasta"])
-            self.assertEqual(buscar["params"]["filtro"],
-                             "distinto_tipo_entre_ellas")
-        condicion = modos["oro_y_robar"]["programa"][3]
+        self.assertEqual(resolucion["objetivos_declaracion"], [])
+        self.assertNotIn("modos_declaracion", resolucion)
+        abrir, buscar, cerrar, condicion = resolucion["programa"]
+        self.assertEqual(abrir["op"], "registro_pasos")
+        self.assertEqual(cerrar["accion"], "cerrar")
+        self.assertEqual(buscar["v"], "buscar")
+        self.assertEqual(buscar["params"]["castillo"], "rival")
+        self.assertEqual(buscar["params"]["destino"], "destierro")
+        self.assertEqual(buscar["params"]["n"], 5)
+        self.assertTrue(buscar["params"]["hasta"])
+        self.assertEqual(buscar["params"]["filtro"], "distinto_tipo_entre_ellas")
         self.assertEqual(condicion["condicion"], {
             "tipo": "resultado_paso", "clave": "hijos_busqueda",
             "cmp": "<=", "n": 3, "sin_movimientos": 0})
-        oro = condicion["entonces"][0]["params"]
+        eleccion, = condicion["entonces"]
+        self.assertIs(eleccion["durante_resolucion"], True)
+        modos = {o["clave"]: o["pasos"] for o in eleccion["opciones"]}
+        self.assertEqual(set(modos), {"solo_buscar", "oro_y_robar", "jugar"})
+        self.assertEqual(modos["solo_buscar"], [])
+        oro = modos["oro_y_robar"][0]["params"]
         self.assertEqual(oro["desde"], "destierro_rival")
-        self.assertEqual(oro["carta"], {
-            "paso": "hijos_busqueda", "filtro": "oro",
-            "de_zona": "Castillo", "a_zona": "Destierro"})
-        self.assertEqual(condicion["entonces"][1]["params"]["n"], 2)
-        jugar = modos["jugar"]["programa"][3]["entonces"][0]["params"]
+        self.assertEqual(oro["filtro"], "oro")
+        self.assertNotIn("carta", oro)
+        self.assertEqual(modos["oro_y_robar"][1]["params"]["n"], 2)
+        jugar = modos["jugar"][0]["params"]
         self.assertEqual(jugar["destino"], "jugar")
         self.assertEqual(jugar["filtro"], "no_talisman")
         self.assertEqual(jugar["reduccion_coste"],
@@ -124,15 +126,25 @@ class HijosDeLaNoche1029(PlantillaDracula):
              if c.def_id >= 0], [])
         self.assertEqual(len(g.state.jugadores[P0].mano), 2)
 
-    def test_c1029_el_oro_es_el_recien_desterrado_no_otro(self):
+    def test_c1029_puede_elegir_oro_previo_aunque_destierre_un_oro_nuevo(self):
         g, hijos, cartas = montar(1029005, [ALIADO, ORO, 1005, 1006])
         oro_nuevo = cartas[1]
-        oro_previo = poner(g, P1, 1019, Zone.CASTILLO)
-        E.desterrar(g, P1, carta=oro_previo.uid, a="rival")
-        resolver(g, "oro_y_robar", [c.uid for c in cartas[:2]])
-        pagado = [c.uid for c in g.state.jugadores[P0].oro_pagado]
-        self.assertIn(oro_nuevo.uid, pagado)
-        self.assertNotIn(oro_previo.uid, pagado)
+        oro_previo = poner(g, P1, 1019, Zone.DESTIERRO)
+        # El Oro previo no aparece en Buscar y tiene prioridad en el selector posterior.
+        resolver(g, "oro_y_robar", [oro_previo.uid, cartas[0].uid, oro_nuevo.uid])
+        self.assertIs(cartas[0].zona, Zone.DESTIERRO)
+        self.assertIs(oro_previo.zona, Zone.ORO_PAGADO)
+        self.assertEqual(oro_previo.controller, P0)
+        self.assertIs(oro_nuevo.zona, Zone.DESTIERRO)
+
+    def test_c1029_puede_tomar_oro_previo_sin_desterrar_ninguna_carta(self):
+        g, hijos, cartas = montar(1029009, [ALIADO, ARMA, 1005, 1006])
+        oro_previo = poner(g, P1, 1019, Zone.DESTIERRO)
+        # No hay selección aplicable en Buscar; esta UID se usa solo después.
+        resolver(g, "oro_y_robar", [oro_previo.uid])
+        self.assertIs(oro_previo.zona, Zone.ORO_PAGADO)
+        self.assertTrue(all(c.zona is Zone.CASTILLO for c in cartas))
+        self.assertEqual(len(g.state.jugadores[P0].mano), 2)
 
     def test_c1029_bonus_juega_carta_no_talisman_con_descuento(self):
         g, hijos, cartas = montar(1029006, [ALIADO, 1005, 1006])

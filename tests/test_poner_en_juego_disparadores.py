@@ -1900,10 +1900,10 @@ class PonerEnJuegoDisparadores(unittest.TestCase):
             fuente, {"v": "generar_oro", "params": {"n": 3}},
             clave="coste_no_soportado",
         )
-        # Oleada 1 (D.COSTEDECL) habilita Destruir como coste de disparador;
-        # Subir sigue sin estar soportado en disparadas.
+        # Oleada 1 (D.COSTEDECL) habilita Destruir como coste de disparador y
+        # Padre de la Patria, Subir; Buscar no es un coste declarable.
         declaracion["coste"] = {
-            "tipo": "accion", "accion": "subir", "n": 1,
+            "tipo": "accion", "accion": "buscar", "n": 1,
         }
         registro = tuple(game.registro.de(fuente.uid))
         log = tuple(game.state.log.events)

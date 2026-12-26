@@ -50,13 +50,19 @@ class RenfieldElHeraldo1072(PlantillaDracula):
         self.assertEqual([p["evento"] for p in e["programa"]],
                          ["etb", "dano_combate"])
         for entrada in (etb, dano):
-            (busca,) = entrada["pasos"]
-            self.assertEqual(busca["v"], "buscar")
-            self.assertEqual(busca["params"]["n"], 1)
-            self.assertEqual(busca["params"]["destino"], "mano")
-            self.assertEqual(busca["params"]["origenes"],
-                             ["castillo_propio", "cementerio_propio"])
-            self.assertEqual(busca["params"]["filtro"], "nombre_dracula")
+            castillo, cementerio = entrada["modos_declaracion"]
+            self.assertEqual([castillo["id"],cementerio["id"]],
+                             ["castillo_propio","cementerio_propio"])
+            self.assertEqual(castillo["condicion"], {"tipo":"castillo_buscable"})
+            self.assertNotIn("objetivos_declaracion", castillo)
+            self.assertEqual(castillo["pasos"], [{"v":"buscar","params":{
+                "n":1,"destino":"mano","origen":"castillo_propio","filtro":"nombre_dracula"}}])
+            (ranura,) = cementerio["objetivos_declaracion"]
+            self.assertEqual(ranura, {"clave":"renfield_dracula","clase":"carta",
+                "zonas":["cementerio"],"de":"propio","filtro":"nombre_dracula","n":1,"minimo":1})
+            self.assertEqual(cementerio["pasos"], [{"v":"buscar","params":{
+                "n":1,"destino":"mano","origen":"cementerio_propio","filtro":"nombre_dracula",
+                "carta":{"ref":"renfield_dracula"}}}])
         (cont,) = e["continuas"]
         self.assertEqual(cont["ambito"], "aliado_menor_fuerza")
         self.assertEqual(cont["efectos"],
@@ -223,17 +229,135 @@ class RenfieldElHeraldo1072(PlantillaDracula):
         self.assertEqual(g.elecciones, [])
         self.assertEqual(g.state.jugadores[P0].mano, [])
 
-    def test_c1072_castillo_vacio_y_cementerio_con_candidata(self):
-        g, renfield = montar(1072016)
-        drac = colocar_dracula(g, P0, CONDE, Zone.CEMENTERIO)
-        jugar_dracula(g, renfield)
-        (origen,) = g.elecciones
-        self.assertEqual(origen.parametro, "origen")
-        self.assertEqual(origen.opciones,
-                         ("castillo_propio", "cementerio_propio"))
-        responder_dracula(g, opcion="castillo_propio")
-        self.assertIs(drac.zona, Zone.CEMENTERIO)
-        self.assertEqual(g.state.jugadores[P0].mano, [])
+    def _preparar_origen_publico(self, j, *, dracula_castillo=False, dos_cem=False):
+        from myl.engine import Action
+        from myl.engine.marcos import MarcoJugada
+        g=partida_dracula(1072016+j+10*dracula_castillo+20*dos_cem)
+        renfield=colocar_dracula(g,j,RENFIELD,Zone.MANO)
+        g.registrar_habilidades_de(renfield)
+        # A real, nonempty Castle. All filler names are explicitly non-Dracula.
+        restos=[poner(g,j,ALIADO_2,Zone.CASTILLO) for _ in range(4)]
+        poner(g,1-j,ALIADO_3,Zone.CASTILLO)
+        drac=colocar_dracula(g,j,CONDE,Zone.CEMENTERIO)
+        otro=colocar_dracula(g,j,CONDE,Zone.CEMENTERIO) if dos_cem else None
+        ca=colocar_dracula(g,j,CONDE,Zone.CASTILLO) if dracula_castillo else None
+        g.modo_ventana_respuesta="siempre"
+        jugar_dracula(g,renfield)
+        # Pass the play frame only, not the search effect's D.
+        for _ in range(8):
+            if not g.elecciones or g.elecciones[0].tipo.value!="respuesta":break
+            m=g._marco_por_id(g.elecciones[0].marco)
+            self.assertIsInstance(m,MarcoJugada)
+            self.assertEqual(m.uid,renfield.uid)
+            g.aplicar(Action.no_responder())
+        self.assertFalse(g.state.terminada)
+        self.assertIs(renfield.zona,Zone.LINEA_DEFENSA)
+        (origen,)=g.elecciones
+        self.assertEqual((origen.tipo.value,origen.parametro,origen.jugador),("opcion","modo",j))
+        self.assertFalse(origen.privada)
+        self.assertEqual(origen.opciones,("castillo_propio","cementerio_propio"))
+        return g,renfield,drac,otro,ca,restos
+
+    def _comprobar_D_renfield(self,g,renfield,j,origen,capturas):
+        from myl.engine.marcos import MarcoHabilidad
+        self.assertEqual(g.elecciones[0].tipo.value,"respuesta")
+        m=g._marco_por_id(g.elecciones[0].marco)
+        self.assertIsInstance(m,MarcoHabilidad)
+        self.assertEqual((m.fuente,m.controlador,m.clave),
+                         (renfield.uid,j,"etb:renfield_busca_dracula"))
+        self.assertFalse(m.en_e)
+        self.assertEqual({x["uid"] for x in m.objetivos},set(capturas))
+        (p,)=g._pasos_previstos(m)
+        self.assertEqual((p["v"],p["params"]["origen"]),("buscar",origen))
+        return m
+
+    def _cerrar_D_renfield(self,g,m):
+        from myl.engine import Action
+        for _ in range(8):
+            if not g.elecciones or g.elecciones[0].tipo.value!="respuesta":break
+            self.assertIs(g._marco_por_id(g.elecciones[0].marco),m)
+            g.aplicar(Action.no_responder())
+
+    def test_c1072_castillo_sin_dracula_y_cementerio_con_candidata(self):
+        from myl.engine import Action
+        for j in (P0,P1):
+            with self.subTest(j=j):
+                g,renfield,drac,_,_,restos=self._preparar_origen_publico(j)
+                self.assertEqual(len(g.state.jugadores[j].castillo),4)
+                mark=len(g.log.events)
+                g.aplicar(Action.elegir_opcion("castillo_propio"))
+                m=self._comprobar_D_renfield(g,renfield,j,"castillo_propio",())
+                self._cerrar_D_renfield(g,m)
+                self.assertEqual(g.elecciones,[])
+                self.assertIs(drac.zona,Zone.CEMENTERIO)
+                self.assertEqual(g.state.jugadores[j].mano,[])
+                self.assertTrue(all(x.zona is Zone.CASTILLO for x in restos))
+                self.assertFalse(g.state.terminada)
+                ev=g.log.events[mark:]
+                buscar=[e for e in ev if e.tipo=="buscar_resuelto" and e.jugador==j]
+                self.assertEqual(len(buscar),1)
+                self.assertEqual(buscar[0].datos["origen"],"castillo_propio")
+                self.assertEqual(buscar[0].datos["movidas"],[])
+                self.assertFalse(buscar[0].datos["fallo_voluntario"])
+                self.assertEqual(buscar[0].datos["motivo"],"sin_candidatas")
+                self.assertEqual(sum(e.tipo=="barajar_castillo" and e.jugador==j and e.datos.get("razon")=="buscar" for e in ev),1)
+
+    def test_c1072_fallar_voluntario_privado_no_redirige_a_cementerio(self):
+        from myl.engine import Action
+        for j in (P0,P1):
+            with self.subTest(j=j):
+                g,renfield,drac,_,ca,restos=self._preparar_origen_publico(j,dracula_castillo=True)
+                mark=len(g.log.events)
+                g.aplicar(Action.elegir_opcion("castillo_propio"))
+                m=self._comprobar_D_renfield(g,renfield,j,"castillo_propio",())
+                self._cerrar_D_renfield(g,m)
+                (e,)=g.elecciones
+                self.assertEqual((e.tipo.value,e.jugador,e.minimo,e.maximo),("cartas",j,0,1))
+                self.assertTrue(e.privada)
+                self.assertIn(ca.uid,e.candidatos)
+                self.assertNotIn(drac.uid,e.candidatos)
+                g.aplicar(Action.elegir_cartas(()))
+                self.assertEqual(g.elecciones,[])
+                self.assertIs(ca.zona,Zone.CASTILLO)
+                self.assertIs(drac.zona,Zone.CEMENTERIO)
+                self.assertEqual(g.state.jugadores[j].mano,[])
+                ev=g.log.events[mark:]
+                buscar=[x for x in ev if x.tipo=="buscar_resuelto" and x.jugador==j]
+                self.assertEqual(len(buscar),1)
+                self.assertEqual(buscar[0].datos["origen"],"castillo_propio")
+                self.assertEqual(buscar[0].datos["movidas"],[])
+                self.assertTrue(buscar[0].datos["fallo_voluntario"])
+                self.assertEqual(sum(x.tipo=="barajar_castillo" and x.jugador==j and x.datos.get("razon")=="buscar" for x in ev),1)
+
+    def test_c1072_cementerio_recopia_no_redirige_a_castillo_ni_otro_cem(self):
+        from myl.engine import Action
+        for j in (P0,P1):
+            with self.subTest(j=j):
+                g,renfield,drac,otro,ca,restos=self._preparar_origen_publico(j,dracula_castillo=True,dos_cem=True)
+                g.aplicar(Action.elegir_opcion("cementerio_propio"))
+                e=g.elecciones[0]
+                self.assertEqual((e.tipo.value,e.jugador,e.minimo,e.maximo),("cartas",j,1,1))
+                self.assertFalse(e.privada)
+                self.assertEqual(set(e.candidatos),{drac.uid,otro.uid})
+                self.assertNotIn(ca.uid,e.candidatos)
+                accion=Action.elegir_cartas((drac.uid,))
+                g.aplicar(accion)
+                if g.elecciones and g.elecciones[0] is e:
+                    self.assertEqual(set(e.eleccion_uids),{drac.uid})
+                    g.aplicar(accion)
+                m=self._comprobar_D_renfield(g,renfield,j,"cementerio_propio",(drac.uid,))
+                old=m.objetivos[0]["identidad_copia"]
+                g.state.mover(drac,Zone.DESTIERRO,razon="fixture_renfield_vence")
+                g.state.mover(drac,Zone.CEMENTERIO,razon="fixture_renfield_recopia")
+                self.assertNotEqual(old,g.state.identidad_copia(drac))
+                mark=len(g.log.events)
+                self._cerrar_D_renfield(g,m)
+                self.assertEqual(g.elecciones,[])
+                self.assertIs(drac.zona,Zone.CEMENTERIO)
+                self.assertIs(otro.zona,Zone.CEMENTERIO)
+                self.assertIs(ca.zona,Zone.CASTILLO)
+                self.assertEqual(g.state.jugadores[j].mano,[])
+                self.assertFalse(any(x.tipo=="barajar_castillo" and x.jugador==j for x in g.log.events[mark:]))
 
     def test_c1072_dano_directo_no_dispara(self):
         g = partida_dracula(1072017)

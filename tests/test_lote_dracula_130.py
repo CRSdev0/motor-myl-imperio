@@ -118,17 +118,15 @@ class Urias1064(PlantillaDracula):
                          {"tipo": "accion", "accion": "barajar", "n": 1,
                           "solo_en_juego": True, "filtro": "aliado"})
         self.assertEqual(disparo["pasos"][0]["op"], "pagar_coste_disparador")
-        en_juego, cementerio = disparo["pasos"][1:]
-        for paso in (en_juego, cementerio):
-            self.assertEqual(paso["v"], "poner_en_juego")
-            self.assertEqual(paso["params"]["n"], 1)
-            self.assertTrue(paso["params"]["hasta"])
-            self.assertEqual(paso["params"]["conversion"],
-                             {"a": "aliado", "sin_habilidad": True,
-                              "fuerza": 2, "entrada_como": "convertido"})
-        self.assertEqual(en_juego["params"]["filtro"], "coste_2_o_menos")
-        self.assertEqual(cementerio["params"]["desde"],
-                         ["cementerio_propio", "cementerio_rival"])
+        mesa, cementerio = disparo["objetivos_declaracion"]
+        self.assertEqual(mesa, {"clave":"urias_mesa","clase":"carta",
+            "zonas":["linea_defensa","linea_ataque","linea_apoyo"],
+            "de":"cualquiera","filtro":"coste_2_o_menos","n":1,"minimo":0})
+        self.assertEqual(cementerio, {"clave":"urias_cem","clase":"carta",
+            "zonas":["cementerio"],"de":"cualquiera","n":1,"minimo":0})
+        self.assertEqual(disparo["pasos"][1:], [
+            {"v":"poner_en_juego","params":{"carta":{"ref":"urias_mesa"}}},
+            {"v":"poner_en_juego","params":{"carta":{"ref":"urias_cem"}}}])
 
     # --- clausula 2: dano de combate ----------------------------------
     def test_c1064_dano_de_combate_dispara(self):
@@ -147,12 +145,18 @@ class Urias1064(PlantillaDracula):
         viva(g, P0, URIAS, Zone.LINEA_DEFENSA)
         atacante = poner(g, P0, ALIADO, Zone.LINEA_DEFENSA)
         barajado = poner(g, P0, ALIADO_1, Zone.LINEA_DEFENSA)
-        en_juego = poner(g, P0, ALIADO_1, Zone.LINEA_APOYO)
+        en_juego = poner(g, P0, 1177, Zone.LINEA_APOYO) # Tótem C1 legal
         cementerio = poner(g, P0, ALIADO_4, Zone.CEMENTERIO)
         castillo(g, P1, 6)
         atacar(g, atacante)
-        responder_dracula(g, elegir=[barajado.uid, en_juego.uid,
-                                     cementerio.uid])
+        aceptar_disparo(g)
+        self.assertTrue(g.elecciones[0].clave.endswith(":urias_mesa"))
+        g.aplicar(Action.elegir_cartas((en_juego.uid,)))
+        self.assertTrue(g.elecciones[0].clave.endswith(":urias_cem"))
+        g.aplicar(Action.elegir_cartas((cementerio.uid,)))
+        self.assertIn(barajado.uid,g.elecciones[0].candidatos)
+        g.aplicar(Action.elegir_cartas((barajado.uid,)))
+        responder_dracula(g)
         self.assertIs(barajado.zona, Zone.CASTILLO)
         for carta in (en_juego, cementerio):
             self.assertIs(carta.zona, Zone.LINEA_DEFENSA)
@@ -183,36 +187,54 @@ class Urias1064(PlantillaDracula):
         atacante = poner(g, P0, ALIADO, Zone.LINEA_DEFENSA)
         barajado = poner(g, P0, ALIADO_1, Zone.LINEA_DEFENSA)
         caro = poner(g, P0, ALIADO_4, Zone.LINEA_DEFENSA)
+        caro3 = poner(g, P0, 1163, Zone.LINEA_APOYO)
         castillo(g, P1, 6)
         atacar(g, atacante)
         aceptar_disparo(g)
-        (coste,) = g.elecciones
-        self.assertEqual(coste.parametro, "seleccion")
-        self.assertIn(barajado.uid, coste.candidatos)
-        g.aplicar(Action.elegir_cartas((barajado.uid,)))
         (conversion,) = g.elecciones
+        self.assertEqual(conversion.parametro, "objetivo")
+        self.assertTrue(conversion.clave.endswith(":urias_mesa"))
         self.assertNotIn(caro.uid, conversion.candidatos)
+        self.assertNotIn(caro3.uid, conversion.candidatos)
         self.assertIn(atacante.uid, conversion.candidatos)
-        for uid in conversion.candidatos:
-            carta = g._buscar_instancia(uid)
-            self.assertEqual(carta.owner, P0)
+        g.aplicar(Action.elegir_cartas(()))
+        if g.elecciones and g.elecciones[0].clave.endswith(":urias_cem"):
+            g.aplicar(Action.elegir_cartas(()))
+        self.assertIn(barajado.uid, g.elecciones[0].candidatos)
+        g.aplicar(Action.elegir_cartas((barajado.uid,)))
+        responder_dracula(g)
+        self.assertIs(barajado.zona, Zone.CASTILLO)
         self.assertEqual(g.state.definicion_efectiva(caro).fuerza,
                          def_de_dracula(ALIADO_4).fuerza)
+        self.assertIs(caro3.zona, Zone.LINEA_APOYO)
 
-    def test_c1064_una_carta_rival_en_juego_no_es_candidata(self):
+    def test_c1064_una_carta_rival_en_juego_es_candidata(self):
         g = base(130006)
         viva(g, P0, URIAS, Zone.LINEA_DEFENSA)
         atacante = poner(g, P0, ALIADO, Zone.LINEA_DEFENSA)
         barajado = poner(g, P0, ALIADO_1, Zone.LINEA_DEFENSA)
-        rival = poner(g, P1, ALIADO_1, Zone.LINEA_DEFENSA)
+        rival = poner(g, P1, 1177, Zone.LINEA_APOYO)
         castillo(g, P1, 6)
         atacar(g, atacante)
         aceptar_disparo(g)
-        g.aplicar(Action.elegir_cartas((barajado.uid,)))
         (conversion,) = g.elecciones
-        self.assertNotIn(rival.uid, conversion.candidatos)
+        self.assertIn(rival.uid, conversion.candidatos)
         self.assertIn(atacante.uid, conversion.candidatos)
         self.assertEqual(rival.controller, P1)
+        g.aplicar(Action.elegir_cartas((rival.uid,)))
+        if g.elecciones and g.elecciones[0].clave.endswith(":urias_cem"):
+            g.aplicar(Action.elegir_cartas(()))
+        coste=g.elecciones[0]
+        self.assertIn(barajado.uid,coste.candidatos)
+        self.assertNotIn(rival.uid,coste.candidatos)
+        g.aplicar(Action.elegir_cartas((barajado.uid,)))
+        responder_dracula(g)
+        self.assertIs(barajado.zona,Zone.CASTILLO)
+        self.assertIs(rival.zona,Zone.LINEA_DEFENSA)
+        self.assertEqual(rival.owner,P1)
+        self.assertEqual(rival.controller,P0)
+        self.assertEqual(g.state.definicion_efectiva(rival).fuerza,2)
+        self.assertFalse(g.state.definicion_efectiva(rival).habilidad)
 
     def test_c1064_gana_el_control_de_la_carta_del_cementerio_rival(self):
         g = base(130005)
@@ -237,9 +259,12 @@ class Urias1064(PlantillaDracula):
         castillo(g, P1, 12)
         atacar(g, a1)
         aceptar_disparo(g)
-        g.aplicar(Action.elegir_cartas((barajado.uid,)))
-        while g.elecciones:
+        while g.elecciones and g.elecciones[0].parametro=="objetivo":
             g.aplicar(Action.elegir_cartas(()))
+        self.assertIn(barajado.uid,g.elecciones[0].candidatos)
+        g.aplicar(Action.elegir_cartas((barajado.uid,)))
+        responder_dracula(g)
+        self.assertIs(barajado.zona,Zone.CASTILLO)
         self.assertEqual(len(eventos_dracula(g, "dano_aliado_dispara")), 1)
         a2.turno_entrada_juego = g.state.turno - 1
         g.state.tp = TP.DECLARAR_ATAQUE

@@ -34,9 +34,10 @@ class LoteLibertadores75(unittest.TestCase):
         responder_libertadores(g, opcion="robar")
         self.assertIs(escarapela.zona, Zone.RESERVA_ORO)
         # En el turno siguiente del controlador no puede poner Oros.
-        g.state.turno += 1
-        g.state.turno_de = g.state.activo = P0
-        g.state.inactivo = P1
+        previo = g.state.turno
+        g._avanzar_turno()
+        self.assertEqual(g.state.turno, previo + 1)
+        self.assertEqual(g.state.turno_de, P0)
         self.assertTrue(g.prohibe_poner_oro(P0))
         self.assertFalse(g.prohibe_poner_oro(P1))
 

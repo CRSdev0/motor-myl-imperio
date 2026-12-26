@@ -145,8 +145,8 @@ class Elijah1067(PlantillaDracula):
         e = self.assert_entrada(ELIJAH, completo_carta=True)
         self.assertEqual(e["momentos_jugar"], ["bloqueo_defensor"])
         self.assertEqual([c["clave"] for c in e["continuas"]],
-                         ["cont:elijah_bloquea_imbloqueables",
-                          "cont:elijah_oponente_debe_atacar"])
+                         ["cont:elijah_bloquea_imbloqueables"])
+        self.assertEqual(e["restricciones"][0]["prohibe"], "saltar_batalla")
         self.assertTrue(def_de_dracula(ELIJAH).texto_flags
                         & KW_INDESTRUCTIBLE)
 
@@ -219,7 +219,8 @@ class Elijah1067(PlantillaDracula):
         rival.turno_entrada_juego = 0
         g.state.turno_de = P1
         g.state.tp = TP.DECLARAR_ATAQUE
-        self.assertIn(rival, g.atacantes_obligados(P1))
+        self.assertEqual(g.atacantes_obligados(P1), [])
+        self.assertTrue(g.debe_iniciar_batalla(P1))
 
     def test_c1067_sin_elijah_no_obliga(self):
         g = partida_dracula(1067007)

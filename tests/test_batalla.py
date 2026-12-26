@@ -28,7 +28,7 @@ if RAIZ not in sys.path:
 
 from myl.bot import bot_primera
 from myl.bot.deckbuilder import construir_mazo
-from myl.engine import CardDb, CardType, Game, Zone
+from myl.engine import ActionType as A, CardDb, CardType, Game, Zone
 from myl.engine.timing import TP
 
 DB = CardDb.load()
@@ -72,6 +72,19 @@ def sembrar_aliado(g: Game, jugador: int, n: int = 1) -> list[int]:
     return uids
 
 
+def aplicar_tipo(g: Game, tipo: A, **campos):
+    """Ejercita la decisión por semántica; el orden de la oferta no es contrato."""
+    actor = g.quien_decide()
+    opciones = g.acciones_legales(actor)
+    accion = next((a for a in opciones if a.tipo is tipo
+                   and all(getattr(a, k) == v for k, v in campos.items())), None)
+    if accion is None:
+        raise AssertionError(f"{tipo.value} ausente en {g.st.tp.name} para P{actor}; "
+                             f"ofertas={opciones}")
+    g.aplicar(accion)
+    return accion
+
+
 # ------------------------------------------------------------------
 hdr("Recorrido completo: Vigilia -> Batalla -> Dano -> Fase Final")
 g = nueva()
@@ -94,7 +107,7 @@ g._resolver_no_decision = instrumentado  # type: ignore[method-assign]
 
 # PONER_ORO -> VIGILIA_LIBRE -> salir de Vigilia -> INICIO_BATALLA
 st.tp = TP.VIGILIA_LIBRE
-g.aplicar(g.acciones_legales(atacante)[-1])  # omitir batalla / salir de Vigilia
+aplicar_tipo(g, A.CERRAR_VIGILIA)  # Inicia combate si hay atacantes, no lo salta.
 chk("salir de la Vigilia lleva a INICIO_BATALLA", st.tp is TP.INICIO_BATALLA, st.tp.name)
 
 # ahora dejamos que auto_avanzar recorra ATAQUE
@@ -107,11 +120,14 @@ chk("INICIO_BATALLA avanza hasta DECLARAR_ATAQUE", st.tp is TP.DECLARAR_ATAQUE, 
 chk("...pasando por INICIO_BATALLA e INICIO_ATAQUE", {"INICIO_BATALLA", "INICIO_ATAQUE"} <= set(visitados), str(sorted(set(visitados))))
 
 # declarar ataque: tomamos la PRIMERA accion (un solo Aliado)
-acc = g.acciones_legales(atacante)
-chk("hay acciones de declarar ataque", len(acc) > 0, str(len(acc)))
+acc = [a for a in g.acciones_legales(atacante) if a.tipo is A.DECLARAR_ATAQUE]
+chk("hay acciones de declarar ataque", bool(acc), str(len(acc)))
 chk("las acciones de ataque son no vacias", all(a.uids for a in acc), str([a.uids for a in acc][:3]))
-n_atacantes = acc[0].uids
-g.aplicar(acc[0])
+elegida = next((a for a in acc if len(a.uids) == 1), None)
+if elegida is None:
+    raise AssertionError(f"El recorrido no ofrece un ataque individual: {acc}")
+n_atacantes = elegida.uids
+g.aplicar(elegida)
 chk("tras declarar, tp = INICIO_BLOQUEO", st.tp is TP.INICIO_BLOQUEO, st.tp.name)
 chk("los atacantes quedaron en Linea de Ataque", all(
     st.jugadores[atacante].find(u).zona is Zone.LINEA_ATAQUE for u in n_atacantes
@@ -120,10 +136,11 @@ chk("los atacantes quedaron en Linea de Ataque", all(
 # el defensor bloquea (o no)
 g.auto_avanzar()
 chk("llega a DECLARAR_BLOQUEO", st.tp is TP.DECLARAR_BLOQUEO, st.tp.name)
-acc_b = g.acciones_legales(defensor)
-chk("el defensor tiene acciones de bloqueo", len(acc_b) > 0, str(len(acc_b)))
-con_pares = [a for a in acc_b if a.pares]
-elegida = con_pares[0] if con_pares else acc_b[-1]
+acc_b = [a for a in g.acciones_legales(defensor) if a.tipo is A.DECLARAR_BLOQUEO]
+chk("el defensor puede omitir bloqueo", any(not a.pares for a in acc_b))
+elegida = next((a for a in acc_b if a.pares), None)
+if elegida is None:
+    raise AssertionError(f"El defensor sembrado no pudo bloquear: {acc_b}")
 g.aplicar(elegida)
 chk("tras bloquear, tp = INICIO_GUERRA_TALISMANES", st.tp is TP.INICIO_GUERRA_TALISMANES, st.tp.name)
 
@@ -135,20 +152,15 @@ chk("el turno sigue siendo del atacante", st.turno_de == atacante, f"turno_de={s
 chk("tp = GUERRA_TALISMANES", st.tp is TP.GUERRA_TALISMANES, st.tp.name)
 
 # dos cesiones cierran la guerra
-g.aplicar(g.acciones_legales()[0])
-g.aplicar(g.acciones_legales()[0])
+aplicar_tipo(g, A.PASAR_PRIORIDAD)
+chk("tras el primer pase decide el atacante", g.quien_decide() == atacante)
+aplicar_tipo(g, A.PASAR_PRIORIDAD)
 chk("la guerra cerro tras 2 cesiones", st.guerra_terminada, f"pases={st.pases_consecutivos}")
 chk("la prioridad volvio al dueno del turno", st.activo == st.turno_de == atacante, f"activo={st.activo}")
 chk("tp = INICIO_ASIGNACION_DANO", st.tp is TP.INICIO_ASIGNACION_DANO, st.tp.name)
 
-# Asignacion de Dano -> Reaccion -> Fase Final
-# auto_avanzar recorre de corrido hasta el proximo punto de DECISION, asi que
-# para inspeccionar los intermedios los invocamos uno a uno.
-g._resolver_no_decision(TP.ASIGNACION_DANO)
-chk("pasa por ASIGNACION_DANO", st.tp is TP.REACT_DANO, st.tp.name)
-g._resolver_no_decision(TP.REACT_DANO)
-chk("pasa por REACT_DANO", st.tp is TP.INICIO_FASE_FINAL, st.tp.name)
-chk("llego a la Fase Final", "ASIGNACION_DANO" in visitados and "REACT_DANO" in visitados, str(sorted(set(visitados))[-5:]))
+# Recorre Asignación de Daño y Reacción por la API; el observador no altera el flujo.
+inicio_dano = len(visitados)
 turno_antes = st.turno
 dueno_antes = st.turno_de
 g.auto_avanzar()
@@ -159,11 +171,33 @@ from myl.engine import Action as _Action
 while g.elecciones:
     g.aplicar(_Action.elegir_cartas(()))
     g.auto_avanzar()
+seg = visitados[inicio_dano:]
+esperados = ["INICIO_ASIGNACION_DANO", "ASIGNACION_DANO", "REACT_DANO", "INICIO_FASE_FINAL"]
+actual = [x for x in seg if x in esperados]
+chk("asigna, reacciona y comienza Fase Final en ese orden", actual == esperados, str(seg))
 chk("el turno avanzo al siguiente jugador", st.turno == turno_antes + 1, f"{turno_antes} -> {st.turno}")
 chk("y ahora es del rival", st.turno_de == g.rival(dueno_antes), f"{st.turno_de}")
 
 secuencia_batalla = [t for t in visitados if "ATAQUE" in t or "BLOQUEO" in t or "GUERRA" in t or "DANO" in t or "BATALLA" in t]
 chk("se recorrio la Batalla completa", len(set(secuencia_batalla)) >= 6, f"vistos={sorted(set(secuencia_batalla))}")
+
+hdr("Omitir batalla con atacante legal")
+g = nueva()
+st = g.st
+atacante = st.turno_de
+uids = sembrar_aliado(g, atacante)
+st.tp = TP.VIGILIA_LIBRE
+chk("las dos ramas están disponibles con Aliado atacable",
+    {A.CERRAR_VIGILIA, A.SALTAR_BATALLA} <= {a.tipo for a in g.acciones_legales(atacante)})
+aplicar_tipo(g, A.SALTAR_BATALLA)
+chk("saltar lleva directamente a Inicio de Fase Final", st.tp is TP.INICIO_FASE_FINAL, st.tp.name)
+chk("no se mueven los Aliados al saltar", bool(uids) and all(
+    st.jugadores[atacante].find(uid).zona is Zone.LINEA_DEFENSA for uid in uids))
+chk("no hay declaración de ataque ni bloqueo", not any(
+    e.tipo in ("declarar_ataque", "declarar_bloqueo") for e in st.log.events))
+g.auto_avanzar()  # Los puntos automáticos no enumeran acciones de jugador.
+chk("no quedan acciones de declarar ataque", not any(
+    a.tipo is A.DECLARAR_ATAQUE for a in g.acciones_legales()))
 
 hdr("quien_decide(): el motor sabe quien decide en cada punto")
 g = nueva()
@@ -174,11 +208,11 @@ sembrar_aliado(g, atacante, 1)
 sembrar_aliado(g, defensor, 1)
 st.tp = TP.VIGILIA_LIBRE
 chk("en VIGILIA_LIBRE decide el activo", g.quien_decide() == st.activo)
-g.aplicar(g.acciones_legales(g.quien_decide())[-1])
+aplicar_tipo(g, A.CERRAR_VIGILIA)
 chk("tras salir de Vigilia, INICIO_BATALLA -> decide el atacante", g.quien_decide() == atacante, str(g.quien_decide()))
 g.auto_avanzar()
 chk("en DECLARAR_ATAQUE decide el atacante", g.quien_decide() == atacante, str(g.quien_decide()))
-g.aplicar(g.acciones_legales(g.quien_decide())[0])
+aplicar_tipo(g, A.DECLARAR_ATAQUE)
 chk("tras declarar ataque, el punto es INICIO_BLOQUEO", st.tp is TP.INICIO_BLOQUEO, st.tp.name)
 g.auto_avanzar()
 chk("en DECLARAR_BLOQUEO decide el DEFENSOR, no el activo", st.tp is TP.DECLARAR_BLOQUEO and g.quien_decide() == defensor, f"tp={st.tp.name} quien={g.quien_decide()} activo={st.activo} defensor={defensor}")
@@ -239,9 +273,9 @@ defensor = g.rival(atacante)
 sembrar_aliado(g, atacante, 1)
 sembrar_aliado(g, defensor, 1)
 st.tp = TP.VIGILIA_LIBRE
-g.aplicar(g.acciones_legales()[-1])
+aplicar_tipo(g, A.CERRAR_VIGILIA)
 g.auto_avanzar()
-g.aplicar(g.acciones_legales()[0])
+aplicar_tipo(g, A.DECLARAR_ATAQUE)
 g.auto_avanzar()
 chk("el punto es DECLARAR_BLOQUEO y decide el defensor", st.tp is TP.DECLARAR_BLOQUEO and g.quien_decide() == defensor)
 chk("acciones_legales() sin argumento = acciones del que decide", len(g.acciones_legales()) == len(g.acciones_legales(g.quien_decide())))
@@ -262,7 +296,8 @@ try:
     g2 = nueva(777)
     g2.jugar(bot_primera, bot_primera)
     chk("termino con un ganador", g2.st.ganador is not None, str(g2.st.ganador))
-    chk("el ganador tiene el Castillo intacto o casi", True)
+    chk("el ganador conserva cartas en Castillo", g2.st.ganador is not None and
+        bool(g2.st.jugadores[g2.st.ganador].castillo))
     chk("el perdedor se quedo sin Castillo", len(g2.st.jugadores[1 - g2.st.ganador].castillo) == 0, str(len(g2.st.jugadores[1 - g2.st.ganador].castillo)))
 except Exception as e:  # noqa: BLE001
     chk("Game.jugar() no lanza", False, f"{type(e).__name__}: {e}")
@@ -294,7 +329,7 @@ for s in range(30):
             n += 1
             tps.add(st3.tp.name)
             # La siembra de la prueba muta Castillos directamente. No debe
-            # interferir con cartas reservadas por una elección pendiente
+            # interferir con cartas reservadas por una elecci?n pendiente
             # (por ejemplo, el ETB de #046), que debe resolverse primero.
             if not g3.elecciones:
                 dueno = st3.turno_de
@@ -311,7 +346,8 @@ for s in range(30):
             acc = g3.acciones_legales(quien)
             if not acc:
                 raise RuntimeError(f"sin acciones en {st3.tp.name}")
-            g3.aplicar(bot_primera(st3, acc))
+            elegida = next((a for a in acc if a.tipo is A.CERRAR_VIGILIA), None)
+            g3.aplicar(elegida or bot_primera(st3, acc))
         # Puntos de DECISION: deben aparecer como tp observado.
         esperados_decision = {"DECLARAR_ATAQUE", "DECLARAR_BLOQUEO", "GUERRA_TALISMANES"}
         esperados_auto = {"ASIGNACION_DANO", "REACT_DANO"}

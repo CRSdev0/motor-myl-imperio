@@ -1,6 +1,6 @@
 # DICTAMEN 02 — Habilidades Continuas, Activadas y Ventana de Respuesta
 
-**Destinatario:** Equipo de desarrollo del simulador (`C:\Users\Zek\Desktop\Pruebas_Anonimo`)  
+**Destinatario:** Equipo de desarrollo del simulador (`RUTA_LOCAL\Desktop\Pruebas_Anonimo`)  
 **Especialista:** Reglas de Mitos y Leyendas (*Imperio — Ángeles y Demonios: Vigilantes*)  
 **Fecha:** 2026-09-26  
 **Fuentes autorizadas:** DAR oficial (abril 2026), Fe de Erratas oficial (mayo 2026), base de datos de cartas canónica (`datos/habilidades_6b.json`).

@@ -266,26 +266,58 @@ class SantaDiestra1133(PlantillaDracula):
 
 
 class Hidromiel1148(PlantillaDracula):
+    def _elegir_cementerio(self, g, lado):
+        e = g.elecciones[0]
+        self.assertEqual(e.tipo.value, "opcion")
+        self.assertEqual(set(e.opciones), {"cementerio_propio", "cementerio_rival"})
+        g.aplicar(Action.elegir_opcion("cementerio_" + lado))
+        return g.elecciones[0]
+
+    def _cerrar_blancos_en_a(self, g, elegidas):
+        e = g.elecciones[0]
+        self.assertEqual(e.tipo.value, "cartas")
+        g.aplicar(Action.elegir_cartas(tuple(elegidas)))
+        if g.elecciones and g.elecciones[0] is e:
+            self.assertEqual(set(e.eleccion_uids), set(elegidas))
+            g.aplicar(Action.elegir_cartas(tuple(elegidas)))
+        d = g.elecciones[0]
+        self.assertEqual(d.tipo.value, "respuesta")
+        m = g._marco_por_id(d.marco)
+        self.assertEqual(m.clave, "etb:hidromiel_baraja_tres_roba_dos")
+        self.assertEqual({o["uid"] for o in m.objetivos}, set(elegidas))
+        return m
+
     def test_c1148_entrada_del_catalogo(self):
         e = self.assert_entrada(1148, completo_carta=True)
-        pasos = e["programa"][0]["pasos"]
-        self.assertEqual(pasos[0]["params"]["de"], "elegir")
-        self.assertTrue(pasos[0]["params"]["hasta"])
-        self.assertEqual(pasos[1], {"v": "robar", "params": {"n": 2}})
+        modos = e["programa"][0]["modos_declaracion"]
+        self.assertEqual({m["id"] for m in modos}, {"cementerio_propio", "cementerio_rival"})
+        for m in modos:
+            (ranura,) = m["objetivos_declaracion"]
+            self.assertEqual(ranura["de"], m["id"].removeprefix("cementerio_"))
+            self.assertEqual(ranura["zonas"], ["cementerio"])
+            self.assertEqual((ranura["minimo"], ranura["n"]), (0, 3))
+            self.assertEqual(ranura["movimiento_cementerio"], "barajar")
+            self.assertEqual(m["pasos"][0], {"v": "barajar", "params": {"carta": {"ref": ranura["clave"]}}})
+            self.assertEqual(m["pasos"][1], {"v": "robar", "params": {"n": 2}})
 
     def test_c1148_baraja_de_un_cementerio_y_roba_dos(self):
         g = partida_dracula(114801)
+        g.modo_ventana_respuesta = "siempre"
         con_castillo(g, P0, 6)
         propio = relleno_dracula(g, P0, Zone.CEMENTERIO, 3)
         rival = relleno_dracula(g, P1, Zone.CEMENTERIO, 3)
         h = colocar_dracula(g, P0, 1148, Zone.MANO)
         poner_oro_dracula(g, h)
-        e = g.elecciones[0]
-        self.assertEqual(e.minimo, 0)
-        self.assertEqual(e.maximo, 3)
-        self.assertEqual(set(e.candidatos), set(uids(propio + rival)))
+        e = self._elegir_cementerio(g, "rival")
+        self.assertEqual((e.minimo, e.maximo), (0, 3))
+        self.assertEqual(set(e.candidatos), set(uids(rival)))
+        with self.assertRaises(GameError):
+            g.aplicar(Action.elegir_cartas((propio[0].uid, rival[0].uid)))
         elegidas = uids(rival[:2])
-        g.aplicar(Action.elegir_cartas(tuple(elegidas)))
+        self._cerrar_blancos_en_a(g, elegidas)
+        self.assertEqual(len(g.state.jugadores[0].mano), 0)
+        self.assertEqual(len(g.state.jugadores[1].cementerio), 3)
+        self.assertEqual(len(g.state.jugadores[0].cementerio), 3)
         responder_dracula(g)
         self.assertEqual(len(g.state.jugadores[1].cementerio), 1)
         self.assertEqual(len(g.state.jugadores[0].cementerio), 3)
@@ -295,11 +327,15 @@ class Hidromiel1148(PlantillaDracula):
 
     def test_c1148_puede_elegir_cero_y_solo_roba(self):
         g = partida_dracula(114802)
+        g.modo_ventana_respuesta = "siempre"
         con_castillo(g, P0, 6)
         relleno_dracula(g, P0, Zone.CEMENTERIO, 3)
         h = colocar_dracula(g, P0, 1148, Zone.MANO)
         poner_oro_dracula(g, h)
-        g.aplicar(Action.elegir_cartas(()))
+        self._elegir_cementerio(g, "propio")
+        self._cerrar_blancos_en_a(g, ())
+        self.assertEqual(len(g.state.jugadores[0].mano), 0)
+        self.assertEqual(len(g.state.jugadores[0].cementerio), 3)
         responder_dracula(g)
         self.assertEqual(len(g.state.jugadores[0].cementerio), 3)
         self.assertEqual(len(g.state.jugadores[0].mano), 2)

@@ -97,7 +97,8 @@ class ElCondeDracula1009(PlantillaDracula):
         self.assertIs(modal["una_vez_por_turno"], True)
         self.assertEqual(modal["limite"], "en_tu_turno")
         self.assertEqual([o["id"] for o in modal["opciones"]],
-                         ["anular", "robar", "furia"])
+                         ["anular_propio", "robar_propio", "furia_propio",
+                          "anular_rival", "robar_rival", "furia_rival"])
         anular = modal["opciones"][0]
         self.assertEqual(anular["respuesta"],
                          {"categoria": "anular", "filtro": "talisman"})
@@ -108,11 +109,12 @@ class ElCondeDracula1009(PlantillaDracula):
         self.assertEqual(furia["programa"][0]["v"], "conceder_keyword")
         self.assertEqual(furia["programa"][0]["params"]["keyword"], "furia")
         for modo in modal["opciones"]:
-            castillos = [p for p in modo["programa"]
-                         if p.get("op") == "elegir_entre"]
-            self.assertEqual(len(castillos), 1)
-            self.assertIn("fondo_castillo",
-                          str(castillos[0]["opciones"]))
+            fondo = modo["programa"][-1]
+            self.assertEqual(fondo["v"], "desterrar")
+            self.assertEqual(fondo["params"]["zonas"], ["fondo_castillo"])
+            self.assertEqual(fondo["params"]["n"], 2)
+            self.assertEqual(fondo["params"]["a"],
+                             "rival" if modo["id"].endswith("_rival") else "controlador")
 
     def test_c1009_palabras_clave_impresas(self):
         g, conde = montar(1029001)
@@ -132,7 +134,7 @@ class ElCondeDracula1009(PlantillaDracula):
                       (Zone.LINEA_DEFENSA, Zone.LINEA_APOYO))
         self.assertEqual(len(g.state.jugadores[P0].mano), mano0 + 1)
         self.assertEqual(len(g.state.jugadores[P0].reserva_oro), 0)
-        self.assertEqual(objetivos(g, conde), [2, 3])
+        self.assertEqual(objetivos(g, conde), [2, 3, 5, 6])
 
     def test_c1009_buscar_no_juega_un_aliado_de_coste_2(self):
         g, conde = montar(1029003)
@@ -150,15 +152,15 @@ class ElCondeDracula1009(PlantillaDracula):
         en_juego = len(g.state.jugadores[P0].linea_defensa)
         activar_dracula(g, conde, 0)
         self.assertEqual(len(g.state.jugadores[P0].linea_defensa), en_juego)
-        self.assertEqual(objetivos(g, conde), [2, 3])
+        self.assertEqual(objetivos(g, conde), [2, 3, 5, 6])
 
     def test_c1009_buscar_una_vez_por_turno_y_b_contador_aparte(self):
         g, conde = montar(1029005)
         sanziana = tope_castillo(g, P0, SANZIANA)
         relleno_dracula(g, P0, Zone.CASTILLO, 4)
-        self.assertEqual(objetivos(g, conde), [0, 2, 3])
+        self.assertEqual(objetivos(g, conde), [0, 2, 3, 5, 6])
         activar_dracula(g, conde, 0, elegir=[sanziana.uid])
-        self.assertEqual(objetivos(g, conde), [2, 3])
+        self.assertEqual(objetivos(g, conde), [2, 3, 5, 6])
 
     def test_c1009_buscar_se_ofrece_en_la_guerra_del_rival(self):
         g, conde = montar(1029006)
@@ -183,7 +185,7 @@ class ElCondeDracula1009(PlantillaDracula):
         relleno_dracula(g, P0, Zone.CASTILLO, 5)
         relleno_dracula(g, P1, Zone.CASTILLO, 5)
         bajo = fondo(g, P1, 2)
-        activar_dracula(g, conde, 2, opcion="rival")
+        activar_dracula(g, conde, 5)
         self.assertEqual([c.uid for c in g.state.jugadores[P1].destierro],
                          bajo)
 
@@ -199,7 +201,7 @@ class ElCondeDracula1009(PlantillaDracula):
         g, conde = montar(1029010)
         relleno_dracula(g, P1, Zone.CASTILLO, 5)
         aliado = colocar_dracula(g, P1, ALIADO_2, Zone.LINEA_DEFENSA)
-        activar_dracula(g, conde, 3, elegir=[aliado.uid], opcion="rival")
+        activar_dracula(g, conde, 6, elegir=[aliado.uid])
         self.assertTrue(C.keywords_con_auras(g, aliado) & KW_FURIA)
         self.assertEqual(len(g.state.jugadores[P1].destierro), 2)
 
@@ -218,7 +220,7 @@ class ElCondeDracula1009(PlantillaDracula):
 
     def test_c1009_anular_no_se_ofrece_en_vigilia(self):
         g, conde = montar(1029012)
-        self.assertEqual(objetivos(g, conde), [0, 2, 3])
+        self.assertEqual(objetivos(g, conde), [0, 2, 3, 5, 6])
 
     def test_c1009_modal_limite_compartido(self):
         g, conde = montar(1029013)
@@ -230,7 +232,7 @@ class ElCondeDracula1009(PlantillaDracula):
         g, conde = montar(1029014)
         relleno_dracula(g, P0, Zone.CASTILLO, 3)
         carta = colocar_dracula(g, P1, ALIADO_2, Zone.CASTILLO)
-        activar_dracula(g, conde, 2, opcion="rival")
+        activar_dracula(g, conde, 5)
         self.assertEqual([c.uid for c in g.state.jugadores[P1].destierro],
                          [carta.uid])
 

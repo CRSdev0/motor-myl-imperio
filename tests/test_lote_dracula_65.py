@@ -20,6 +20,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from myl.engine import Action  # noqa: E402
 from plantilla_dracula import (  # noqa: E402
     PlantillaDracula, Zone, colocar_dracula, def_de_dracula, jugar_dracula,
     neutralizar_dracula, partida_dracula, relleno_dracula, responder_dracula,
@@ -131,17 +132,30 @@ class NoMasMagia1119(PlantillaDracula):
 class ZhongKui1183(PlantillaDracula):
     def test_c1183_entrada_del_catalogo(self):
         e = self.assert_entrada(ZHONG_KUI, completo_carta=True)
-        (etb,) = e["programa"]
-        pasos = etb["pasos"]
-        self.assertEqual([p["v"] for p in pasos],
-                         ["modificar_coste", "buscar"])
-        mod = pasos[0]["params"]
+        self.assertEqual(len(e["programa"]), 2)
+        disparos = {d["clave"]: d for d in e["programa"]}
+        self.assertEqual(set(disparos), {"etb:zhong_kui_recarga", "etb:zhong_kui_busca"})
+        recarga = disparos["etb:zhong_kui_recarga"]
+        busqueda = disparos["etb:zhong_kui_busca"]
+        for disparo in (recarga, busqueda):
+            self.assertEqual(set(disparo), {"evento", "clave", "op", "pasos"})
+            self.assertEqual((disparo["evento"], disparo["op"]), ("etb", "secuencia"))
+            self.assertEqual(len(disparo["pasos"]), 1)
+        (rec,) = recarga["pasos"]
+        (bus,) = busqueda["pasos"]
+        self.assertEqual((rec["v"], bus["v"]), ("modificar_coste", "buscar"))
+        mod = rec["params"]
+        self.assertEqual(mod, {"tipo": "*", "n": 1, "ambito": "ambos", "aplica": "jugar",
+                              "duracion": "proximo_turno_propio", "jugada": "sin_pagar_coste_o_coste_0_o_talisman"})
         self.assertEqual(mod["duracion"], "proximo_turno_propio")
         self.assertEqual(mod["ambito"], "ambos")
         self.assertEqual(
             mod["jugada"],
             "sin_pagar_coste_o_coste_0_o_talisman")
-        buscar = pasos[1]["params"]
+        buscar = bus["params"]
+        self.assertEqual(buscar, {"n": 1, "origen": "castillo_propio", "destino": "jugar",
+                                 "filtro": "arma_o_totem", "autorizar_jugar_desde_origen": True,
+                                 "reduccion_coste": {"cantidad": 1, "minimo": 0}})
         self.assertEqual(buscar["destino"], "jugar")
         self.assertEqual(buscar["filtro"], "arma_o_totem")
         self.assertEqual(buscar["reduccion_coste"],
@@ -160,6 +174,29 @@ class ZhongKui1183(PlantillaDracula):
                  and e.datos.get("carta") == totem.uid]
         self.assertEqual([e.datos["coste"] for e in pagos], [1])
 
+    def _ordenar_zhong(self, g, primero):
+        # Only the existing arbiter's legal order; never edit trigger queues.
+        if (g.elecciones and g.elecciones[0].parametro == "declaracion_disparadores"):
+            p = g.elecciones[0]
+            self.assertEqual(p.jugador, P0)
+            self.assertEqual(len(p.candidatos), 2)
+            self.assertEqual(p.minimo, 2)
+            g.aplicar(Action.elegir_cartas(tuple(p.candidatos)))
+        self.assertTrue(g.elecciones)
+        p = g.elecciones[0]
+        self.assertEqual((p.tipo.value, p.jugador), ("orden", P0))
+        self.assertEqual(len(p.candidatos), 2)
+        tokens = {}
+        for k in ("recarga", "busca"):
+            coincidencias = [u for u in p.candidatos if ("etb:zhong_kui_" + k) in p.orden_etiquetas[u]]
+            self.assertEqual(len(coincidencias), 1)
+            tokens[k] = coincidencias[0]
+        self.assertNotEqual(tokens["recarga"], tokens["busca"])
+        for k in (primero, "busca" if primero == "recarga" else "recarga"):
+            acc = Action.elegir_orden(tokens[k])
+            self.assertIn(acc, g.acciones_legales(P0))
+            g.aplicar(acc)
+
     def test_c1183_carta_de_coste_0_recibe_el_recargo(self):
         g = partida_dracula(1183002)
         zhong = con_habilidad(g, ZHONG_KUI, Zone.LINEA_DEFENSA)
@@ -167,11 +204,29 @@ class ZhongKui1183(PlantillaDracula):
         relleno_dracula(g, P0, Zone.CASTILLO, 4)
         g.state.oro_de_prueba(P0)
         g._registrar_y_disparar_etb(zhong)
+        self._ordenar_zhong(g, "recarga")
         responder_dracula(g)
         self.assertIs(arma.zona, Zone.LINEA_APOYO)
         pagos = [e for e in g.state.log.events if e.tipo == "coste_pagado"
                  and e.datos.get("carta") == arma.uid]
         self.assertEqual([e.datos["coste"] for e in pagos], [1])
+
+    def test_c1183_coste_0_si_ordena_buscar_antes_de_recarga(self):
+        g = partida_dracula(1183005)
+        zhong = con_habilidad(g, ZHONG_KUI, Zone.LINEA_DEFENSA)
+        arma = poner(g, P0, ARMA_0, Zone.CASTILLO)
+        relleno_dracula(g, P0, Zone.CASTILLO, 4)
+        self.assertEqual(len(g.state.jugadores[P0].reserva_oro), 0)
+        g._registrar_y_disparar_etb(zhong)
+        self._ordenar_zhong(g, "busca")
+        responder_dracula(g)
+        self.assertIs(arma.zona, Zone.LINEA_APOYO)
+        pagos = [e.datos["coste"] for e in g.state.log.events
+                 if e.tipo == "coste_pagado" and e.datos.get("carta") == arma.uid]
+        self.assertEqual(sum(pagos), 0)
+        self.assertEqual(len(g.state.jugadores[P0].oro_pagado), 0)
+        talisman = poner(g, P1, TALISMAN, Zone.MANO)
+        self.assertEqual(g.coste_adicional_total(talisman, P1, sin_pagar_coste=False), 1)
 
     def test_c1183_recargo_global_y_por_tipo(self):
         g = partida_dracula(1183003)

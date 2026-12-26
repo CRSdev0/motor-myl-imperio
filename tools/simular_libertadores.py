@@ -108,7 +108,7 @@ def _resolver_elecciones(
     g: Game, limite: int = 300, cartas_jugadas: set[int] | None = None,
 ) -> None:
     for _ in range(limite):
-        if g.st.ganador is not None or not g.elecciones:
+        if g.st.terminada or not g.elecciones:
             return
         acciones = g.acciones_legales()
         if not acciones:
@@ -134,11 +134,11 @@ def _invariantes(g: Game) -> list[str]:
                     errores.append(
                         f"UID {c.uid} en dos zonas: {vistos[c.uid]} y {z.value}")
                 vistos[c.uid] = (p.indice, z.value)
-                if c.jugandose and g.st.ganador is None:
+                if c.jugandose and not g.st.terminada:
                     errores.append(f"carta {c.uid} sigue jugandose")
-    if g.st.ganador is None and g.en_curso:
+    if not g.st.terminada and g.en_curso:
         errores.append(f"{len(g.en_curso)} marcos abiertos")
-    if g.st.ganador is None and g.elecciones:
+    if not g.st.terminada and g.elecciones:
         errores.append(f"{len(g.elecciones)} elecciones abiertas")
     for i, p in enumerate(g.st.jugadores):
         if len(p.reserva_oro) < 0:
@@ -191,7 +191,7 @@ def jugar(
         pasos = 0
         ultimo_turno = g.st.turno
         pasos_en_turno = 0
-        while g.st.ganador is None and pasos < max_pasos:
+        while not g.st.terminada and pasos < max_pasos:
             if max_segundos > 0 and (time.monotonic() - inicio) >= max_segundos:
                 return {
                     "seed": seed, "estado": "timeout",
@@ -224,7 +224,7 @@ def jugar(
                 estado_vivo["turno"] = g.st.turno
             _resolver_elecciones(g, cartas_jugadas=cartas_jugadas)
             g.auto_avanzar()
-            if g.st.ganador is not None:
+            if g.st.terminada:
                 break
             a = _elegir_accion(g, rng, seed)
             if a is None:
@@ -280,7 +280,7 @@ def jugar(
                 }
             pasos += 1
 
-        if g.st.ganador is None:
+        if not g.st.terminada:
             return {
                 "seed": seed, "estado": "limite",
                 "detalle": f"{pasos} pasos sin ganador",
@@ -291,7 +291,7 @@ def jugar(
             }
         return {
             "seed": seed, "estado": "ok",
-            "ganador": g.st.ganador, "pasos": pasos,
+            "ganador": g.st.ganador, "duelo_nulo": g.st.duelo_nulo, "pasos": pasos,
             "turno": g.st.turno, "eventos": len(g.st.log.events),
             "cartas_jugadas": sorted(cartas_jugadas),
             "segundos": round(time.monotonic() - inicio, 2),
@@ -470,6 +470,8 @@ def main() -> int:
         ),
     )
     args = ap.parse_args()
+    if args.partidas < 1:
+        ap.error("--partidas debe ser al menos 1")
 
     _cargar_db()
     os.makedirs(os.path.dirname(os.path.abspath(args.salida)), exist_ok=True)
@@ -686,7 +688,7 @@ def main() -> int:
     log_fh.close()
 
     fallos_totales = completadas - estados["ok"]
-    return 0 if fallos_totales == 0 and not interrumpida else 1
+    return 0 if completadas > 0 and fallos_totales == 0 and not interrumpida else 1
 
 
 if __name__ == "__main__":

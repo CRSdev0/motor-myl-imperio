@@ -144,8 +144,11 @@ Reglas adicionales:
 - Un fallo aleatorio **se convierte en test dirigido** en `tests/regresiones/`
   antes de cerrar la incidencia.
 - No se excluyen semillas ni se retiran tests para poner en verde.
-- Las huellas `tests/paso_d_referencia.json` solo se regeneran demostrando que
-  la diferencia viene del cambio de regla.
+- Las huellas `tests/paso_d_referencia.json` (históricas) no se regeneran. Los
+  escenarios se comparan con ellas; las partidas completas, con
+  `tests/paso_d_referencia_vigente.json`, que se regenera con
+  `python tests/test_paso_d.py --regenerar-vigente` solo tras demostrar que la
+  diferencia viene del cambio de regla.
 
 ## 5. Reproducibilidad
 

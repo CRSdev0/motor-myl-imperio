@@ -60,12 +60,15 @@ class FalsoInfante1117(PlantillaDracula):
         fase = e["programa"][0]
         self.assertEqual(fase["evento"], "fase_final")
         self.assertEqual(fase["turno"], "propio")
-        opciones = fase["pasos"][0]["opciones"]
-        self.assertEqual([o["clave"] for o in opciones], ["propio", "rival"])
-        final = fase["pasos"][1]
-        self.assertEqual(final["v"], "desterrar")
-        self.assertTrue(final["params"]["hasta"])
-        self.assertEqual(final["params"]["a"], "ambos")
+        opciones = fase["modos_declaracion"]
+        self.assertEqual([o["id"] for o in opciones], ["propio", "rival"])
+        for o in opciones:
+            (objetivo,) = o["objetivos_declaracion"]
+            self.assertEqual((objetivo["zonas"], objetivo["de"]), (["cementerio"], "cualquiera"))
+            self.assertEqual((objetivo["minimo"], objetivo["n"]), (0, 1))
+            final = o["pasos"][1]
+            self.assertEqual(final, {"v":"desterrar",
+                                     "params":{"carta":{"ref":objetivo["clave"]}}})
 
     def test_c1117_reduce_por_cada_exhumar(self):
         g = partida_dracula(111701)

@@ -6,13 +6,13 @@ Estado: etapas 1, 2, 3 y 4 implementadas con correcciones de revisión y pendien
 
 ## 1. Propósito, fuentes y alcance
 
-Proyecto: `C:\Users\Zek\Desktop\Pruebas_Anonimo`.
+Proyecto: `RUTA_LOCAL\Desktop\Pruebas_Anonimo`.
 
 Nombre canónico: **`poner_en_castillo`**, con posición explícita **`tope`** o **`fondo`**. `mover_castillo` es el adaptador histórico y delega a la misma ruta; no se mantienen dos implementaciones independientes ni selección aleatoria.
 
 Fuentes:
 
-- Explicación del especialista aportada por el usuario en `C:\Users\Zek\.codex\attachments\1ce9804b-3c80-41f0-8921-1558289ce1cc\Texto pegado.txt`.
+- Explicación del especialista aportada por el usuario en `RUTA_LOCAL\.codex\attachments\1ce9804b-3c80-41f0-8921-1558289ce1cc\Texto pegado.txt`.
 - Aclaraciones posteriores del especialista transmitidas por el usuario sobre actor, orden y Armas arrastradas. Se conservan en las secciones 3 y 4, incluyendo el ejemplo completo que resuelve la duda principal.
 - DAR local: `docs/dar/secciones/02_zonas.md`, `03_tipos_de_carta.md`, `06_jugar_cartas.md`, `07_habilidades.md` y `08_glosario.md`.
 - Auditoría previa del código existente y las reproducciones descritas en la sección 5.

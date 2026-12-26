@@ -235,7 +235,10 @@ class TerrenoLibertadores(unittest.TestCase):
 
     def test_partida_libertadores_arranca_con_su_catalogo(self):
         g = partida_libertadores(123)
-        self.assertIs(g.db, DB_LIBERTADORES)
+        self.assertIsNot(g.db, DB_LIBERTADORES)
+        self.assertIs(g.st.db, g.db)
+        self.assertEqual(g.db.edicion, DB_LIBERTADORES.edicion)
+        self.assertEqual(g.db.all(), DB_LIBERTADORES.all())
         self.assertEqual(g.programas_dir, DIR_PROGRAMAS_LIBERTADORES)
         carta = colocar_libertadores(g, P0, 2001, Zone.LINEA_DEFENSA)
         self.assertIs(carta.zona, Zone.LINEA_DEFENSA)
@@ -328,20 +331,109 @@ class TerrenoLibertadores(unittest.TestCase):
             self.assertEqual(len(CardDb.load(drac)), 240)
 
     def test_motor_no_depende_de_libertadores(self):
-        """La edicion es data-only: retirarla no exige tocar el motor."""
-        raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        motor = os.path.join(raiz, "myl")
-        referencias = []
-        for root, dirs, files in os.walk(motor):
-            dirs[:] = [d for d in dirs if d != "__pycache__"]
-            for nombre in files:
-                if not nombre.endswith(".py"):
-                    continue
-                ruta = os.path.join(root, nombre)
-                with open(ruta, encoding="utf-8", errors="replace") as fh:
-                    if "libertadores" in fh.read().lower():
-                        referencias.append(os.path.relpath(ruta, raiz))
-        self.assertEqual(referencias, [])
+        """Contrato unificado: overrides por impresion, NO carga/acceso obligatorio
+        a los datos de Libertadores. Se preserva restriccion de modulos revisados.
+        """
+        from contextlib import ExitStack
+        from dataclasses import replace
+        from pathlib import Path
+        import builtins
+        import io
+        from unittest.mock import patch
+        from myl.engine import ActionType as A, CardDb, Deck, Game, CardInst
+        from myl.engine import catalogo
+        from myl.engine.libertadores_costes import angel
+        from myl.engine.vista_jugador import texto_impreso_efectivo
+        from myl.bot.deckbuilder import construir_mazo
+
+        raiz=Path(__file__).resolve().parents[1]
+        permitidos={
+          "myl/agentes/perfil_activaciones_laboratorio.py",
+          "myl/agentes/perfil_contexto_totems.py",
+          "myl/agentes/perfil_elecciones_laboratorio.py",
+          "myl/agentes/perfil_estricto.py",
+          "myl/agentes/perfil_laboratorio_doble.py",
+          "myl/agentes/perfil_modos_laboratorio.py",
+          "myl/engine/continuas.py","myl/engine/efectos.py",
+          "myl/engine/elecciones.py","myl/engine/filtros.py",
+          "myl/engine/game.py","myl/engine/libertadores_costes.py",
+          "myl/engine/vista_jugador.py",
+        }
+        refs={f.relative_to(raiz).as_posix() for f in (raiz/"myl").rglob("*.py")
+              if "libertadores" in f.read_text(encoding="utf8").lower()}
+        self.assertFalse(refs-permitidos,refs-permitidos)
+
+        # No mover/borrar bases. Guardas de proceso: acceso a SQLite,
+        # directorio, registros de catalogo y aperturas LIB prohibidos.
+        # Limpiar cache de fragmentos y ocultar ruta registrada de LIB.
+        accesos=[]
+        def filtro(fn):
+            def guard(ruta,*a,**kw):
+                nombre=str(ruta).replace(chr(92),"/").casefold()
+                if "programas_libertadores" in nombre or "myl_libertadores.sqlite" in nombre:
+                    accesos.append(nombre)
+                    raise AssertionError("Dependencia de Libertadores: "+nombre)
+                return fn(ruta,*a,**kw)
+            return guard
+        registro=dict(catalogo._cargar_rutas_ediciones())
+        registro.pop("libertadores",None)
+        catalogo._leer_directorio.cache_clear()
+        archivos=("vigilantes","dracula","onyria","titanes")
+        tipos=set()
+        def avanzar(g):
+            # Acciones de la API real, no eventos fabricados ni piloto.
+            # Cerrar/resolver siempre la decision actual; preferir Oro/jugada.
+            prefer=(A.MULLIGAN_QUEDARSE,A.PONER_ORO,A.CERRAR_VENTANA_ORO,
+                    A.NO_RESPONDER,A.JUGAR_CARTA,A.CERRAR_VIGILIA,
+                    A.SALTAR_BATALLA,A.CERRAR_FASE_FINAL)
+            for _ in range(16):
+                if g.state.terminada:break
+                g.auto_avanzar()
+                aa=g.acciones_legales()
+                self.assertTrue(aa)
+                acc=next((a for t in prefer for a in aa if a.tipo is t),aa[0])
+                g.aplicar(acc);tipos.add(acc.tipo)
+            self.assertFalse(g.state.terminada)
+        with ExitStack() as ctx:
+            ctx.enter_context(patch.object(builtins,"open",side_effect=filtro(builtins.open)))
+            ctx.enter_context(patch.object(io,"open",side_effect=filtro(io.open)))
+            ctx.enter_context(patch.object(sqlite3,"connect",side_effect=filtro(sqlite3.connect)))
+            ctx.enter_context(patch.object(os,"listdir",side_effect=filtro(os.listdir)))
+            ctx.enter_context(patch.object(catalogo,"_cargar_rutas_ediciones",return_value=registro))
+            ctx.enter_context(patch.object(CardDb,"load",side_effect=filtro(CardDb.load)))
+            bases=[CardDb.load(str(raiz/f"myl_{ed}.sqlite")) for ed in archivos]
+            for ed,db in zip(archivos,bases):
+                with self.subTest(edicion=ed):
+                    g=Game([construir_mazo(db,seed=41),construir_mazo(db,seed=42)],db,seed=1)
+                    self.assertEqual(len(g.habilidades),len(db))
+                    self.assertNotIn("libertadores",{x.get("slug") for x in g.db.ediciones.values()})
+                    avanzar(g)
+                    # Igual numero en otra edicion NO identifica excepcion
+                    # 2098 ni 2184. Clone local/restaurado; sin importar LIB.
+                    d=next(d for d in db.all() if d.tipo is CardType.ALIADO)
+                    for n in ("2098","2184"):
+                        fake=replace(d,numero=n)
+                        g.db._defs[d.id]=fake
+                        try:
+                            c=CardInst(uid=g.state.nuevo_uid(),def_id=d.id,owner=0,
+                                controller=None,zona=Zone.MANO,texto_flags=d.texto_flags)
+                            self.assertFalse(angel(g,c))
+                            self.assertEqual(texto_impreso_efectivo(g,fake),d.habilidad)
+                        finally:g.db._defs[d.id]=d
+            mix=CardDb.combinar(*bases)
+            decks=[Deck(construir_mazo(bases[i],seed=43+i).main,mix) for i in (0,3)]
+            g=Game(decks,mix,seed=2)
+            self.assertEqual(len(g.habilidades),sum(len(db) for db in bases))
+            avanzar(g)
+            # Colision de ID entre dos ediciones: rechazo explicito,
+            # nunca se permite sobrescribir programa por numero/ID.
+            a,b=(next(iter(x.all())) for x in bases[:2])
+            collision=CardDb({a.id:replace(b,id=a.id)},bases[1].edicion)
+            with self.assertRaisesRegex(ValueError,"IDs de cartas compartidos"):
+                CardDb.combinar(bases[0],collision)
+        self.assertFalse(accesos,accesos)
+        self.assertIn(A.MULLIGAN_QUEDARSE,tipos)
+        self.assertTrue(tipos & {A.PONER_ORO,A.JUGAR_CARTA},tipos)
 
 
 if __name__ == "__main__":

@@ -74,10 +74,14 @@ class PaladinHarker1002(PlantillaDracula):
             self.assertEqual(oro["params"]["restriccion"],
                              {"accion": "jugar_carta", "tipo": "Armas"})
             self.assertEqual(desterrar["v"], "desterrar")
-            self.assertTrue(desterrar["params"]["hasta"])
-            self.assertEqual(desterrar["params"]["filtro"],
-                             "coste_3_o_menos")
-            self.assertEqual(desterrar["params"]["a"], "ambos")
+            (blanco,) = act["objetivos_declaracion"]
+            self.assertEqual(blanco, {
+                "clave": "paladin_harker_objetivo", "clase": "carta",
+                "zonas": ["en_juego"], "de": "cualquiera",
+                "filtro": "coste_3_o_menos", "n": 1, "minimo": 0,
+            })
+            self.assertEqual(desterrar["params"],
+                             {"carta": {"ref": blanco["clave"]}})
 
     def test_c1002_etb_nombra_hasta_tres_con_cuatro_armas(self):
         g = partida_dracula(1002001)

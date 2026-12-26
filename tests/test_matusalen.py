@@ -135,6 +135,7 @@ class Matusalen088(PlantillaCartas):
         self.assertEqual(barrido["params"]["controlador"], "oponente")
         self.assertEqual(barrido["params"]["filtro"], "aliado_coste_1_o_menos")
         self.assertTrue(barrido["params"]["todas"])
+        self.assertTrue(barrido["params"]["prever_salida"])
         diferido = modos[1]["pasos"][0]
         self.assertEqual(diferido["v"], "retardar")
         self.assertEqual(diferido["params"]["evento"], "comienzo_turno")
@@ -143,7 +144,8 @@ class Matusalen088(PlantillaCartas):
                          {"controlador": "oponente",
                           "filtro": "aliado_coste_1_o_menos"})
         self.assertEqual(diferido["params"]["programa"],
-                         [{"v": "barajar", "params": {"carta": "fuente"}}])
+                         [{"v": "barajar", "params": {"carta": "fuente",
+                                                     "prever_salida": True}}])
         (act,) = e["activadas"]
         self.assertEqual(act["zona"], "mano")
         self.assertEqual(act["respuesta"],

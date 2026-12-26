@@ -48,16 +48,22 @@ class CastilloDracula1033(PlantillaDracula):
     def test_c1033_entrada_del_catalogo(self):
         e = self.assert_entrada(CASTILLO, completo_carta=True)
         (etb,) = e["programa"]
-        repartir, robar = etb["pasos"]
-        self.assertEqual(repartir["op"], "repartir_unico")
-        self.assertEqual(repartir["n"], 2)
-        self.assertEqual(repartir["suma_coste_max"], 3)
-        self.assertEqual(repartir["zonas"], [
-            "linea_defensa", "linea_ataque", "linea_apoyo",
-            "reserva_oro", "oro_pagado"])
-        self.assertEqual([v["v"] for v in repartir["verbos"]],
-                         ["barajar", "desterrar"])
-        self.assertEqual(robar["params"], {"n": 2})
+        baraja, destierra = etb["objetivos_declaracion"]
+        self.assertEqual([r["clave"] for r in (baraja, destierra)],
+                         ["castillo_1033_barajar", "castillo_1033_desterrar"])
+        for r in (baraja, destierra):
+            self.assertEqual(r["n"], 2)
+            self.assertEqual(r["minimo"], 0)
+            self.assertEqual(r["suma_coste_max"], 3)
+            self.assertEqual(r["zonas"], [
+                "linea_defensa", "linea_ataque", "linea_apoyo",
+                "reserva_oro", "oro_pagado"])
+            self.assertEqual(r["presupuesto"],
+                             {"grupo": "castillo_dracula_reparto_1033", "max": 2})
+        self.assertEqual(destierra["distinta_de"], [baraja["clave"]])
+        self.assertEqual([p["v"] for p in etb["pasos"]],
+                         ["desterrar", "barajar", "robar"])
+        self.assertEqual(etb["pasos"][-1]["params"], {"n": 2})
         (act,) = e["activadas"]
         self.assertEqual(act["coste"], {"tipo": "oro", "n": 1})
         self.assertTrue(act["una_vez_por_turno"])
@@ -65,14 +71,50 @@ class CastilloDracula1033(PlantillaDracula):
                          ["sin_dano_combate", "inmune_oponentes",
                           "bota_cinco"])
 
+    def _declarar_ranura(self, g, verbo, *uids):
+        self.assertTrue(g.elecciones, "Falta el selector de Paso A.")
+        e = g.elecciones[0]
+        self.assertEqual(e.tipo.value, "cartas")
+        self.assertTrue(e.clave.endswith("castillo_1033_" + verbo), e.clave)
+        self.assertTrue(set(uids) <= set(e.candidatos))
+        g.aplicar(Action.elegir_cartas(uids))
+        if g.elecciones and g.elecciones[0] is e:
+            self.assertTrue(uids)
+            self.assertEqual(set(e.eleccion_uids), set(uids))
+            g.aplicar(Action.elegir_cartas(uids))
+        self.assertTrue(not g.elecciones or g.elecciones[0] is not e)
+
+    def test_c1033_exceso_entre_verbos_no_mutante(self):
+        g, castillo = preparar_etb(1033090)
+        baraja = poner(g, P0, COSTE_2, Zone.LINEA_DEFENSA)
+        legal = poner(g, P1, COSTE_1, Zone.LINEA_ATAQUE)
+        exceso = poner(g, P1, COSTE_2, Zone.LINEA_DEFENSA)
+        jugar_dracula(g, castillo)
+        self._declarar_ranura(g, "barajar", baraja.uid)
+        self.assertIn(legal.uid, g.elecciones[0].candidatos)
+        self.assertNotIn(baraja.uid, g.elecciones[0].candidatos)
+        self.assertNotIn(exceso.uid, g.elecciones[0].candidatos)
+        antes = g.rng.getstate(), len(g.log.events), tuple(g.elecciones[0].candidatos)
+        for invalida in (baraja.uid, exceso.uid):
+            with self.assertRaises(Exception):
+                g.aplicar(Action.elegir_cartas([invalida]))
+            self.assertEqual(antes, (g.rng.getstate(), len(g.log.events),
+                                    tuple(g.elecciones[0].candidatos)))
+        self._declarar_ranura(g, "desterrar", legal.uid)
+        self.assertEqual(len(g.state.jugadores[P0].mano), 2)
+        self.assertIs(legal.zona, Zone.DESTIERRO)
+        self.assertIs(exceso.zona, Zone.LINEA_DEFENSA)
+
     def test_c1033_etb_reparte_dos_y_roba_dos(self):
         g, castillo = preparar_etb(1033001)
         uno = poner(g, P0, COSTE_1, Zone.LINEA_DEFENSA)
         dos = poner(g, P1, COSTE_2, Zone.LINEA_ATAQUE)
         jugar_dracula(g, castillo)
-        g.aplicar(Action.elegir_cartas([uno.uid, dos.uid]))
-        g.aplicar(Action.elegir_opcion("barajar"))
-        g.aplicar(Action.elegir_opcion("desterrar"))
+        self._declarar_ranura(g, "barajar", uno.uid)
+        self.assertIs(uno.zona, Zone.LINEA_DEFENSA)
+        self.assertIs(dos.zona, Zone.LINEA_ATAQUE)
+        self.assertFalse(g.state.jugadores[P0].mano)
+        self._declarar_ranura(g, "desterrar", dos.uid)
         self.assertIs(castillo.zona, Zone.LINEA_APOYO)
         self.assertIs(uno.zona, Zone.CASTILLO)
         self.assertIs(dos.zona, Zone.DESTIERRO)
@@ -82,16 +124,16 @@ class CastilloDracula1033(PlantillaDracula):
         g, castillo = preparar_etb(1033002)
         carta = poner(g, P0, COSTE_3, Zone.LINEA_DEFENSA)
         jugar_dracula(g, castillo)
-        g.aplicar(Action.elegir_cartas([carta.uid]))
-        g.aplicar(Action.elegir_cartas([carta.uid]))
-        g.aplicar(Action.elegir_opcion("desterrar"))
+        self._declarar_ranura(g, "barajar")
+        self._declarar_ranura(g, "desterrar", carta.uid)
         self.assertIs(carta.zona, Zone.DESTIERRO)
         self.assertEqual(len(g.state.jugadores[P0].mano), 2)
 
     def test_c1033_etb_sin_cartas_solo_roba_dos(self):
         g, castillo = preparar_etb(1033003)
         jugar_dracula(g, castillo)
-        g.aplicar(Action.elegir_cartas([]))
+        self._declarar_ranura(g, "barajar")
+        self._declarar_ranura(g, "desterrar")
         self.assertEqual(len(g.state.jugadores[P0].mano), 2)
 
     def test_c1033_etb_rechaza_suma_mayor_que_3(self):

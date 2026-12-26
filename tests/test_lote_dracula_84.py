@@ -45,8 +45,10 @@ def con_muma(seed, numero=MUMA):
 
 
 def activacion(g, muma, indice):
-    return next(a for a in activaciones_dracula(g, muma)
-                if a.objetivo == indice)
+    clave = ("activada:muma_juega_aliado_coste_1" if indice==0
+             else "activada:muma_roba_dos_proteccion")
+    return next(a for a in activaciones_dracula(g,muma)
+                if g._activadas_de(muma)[a.objetivo]["clave"]==clave)
 
 
 class MumaPadurii1005(PlantillaDracula):
@@ -54,30 +56,24 @@ class MumaPadurii1005(PlantillaDracula):
         e = self.assert_entrada(MUMA, completo_carta=True)
         auto = e["activadas"][0]
         self.assertTrue(auto["una_vez_por_turno"])
-        self.assertEqual(auto["programa"][0]["v"], "jugar")
-        juego = auto["programa"][0]["params"]
-        self.assertEqual(juego["origen"], ["mano", "cementerio"])
-        self.assertEqual(juego["filtro"], "aliado_coste_1")
-        self.assertTrue(juego["sin_coste"])
-        self.assertNotIn("opcional", juego)
-        for zona in ("mano", "cementerio"):
-            cond = next(c for c in auto["condiciones"][0]["condiciones"]
-                        if c["zona"] == zona)
-            self.assertEqual(cond["filtro"], {"coste_igual": 1})
-        (fase,) = e["programa"]
-        self.assertEqual(fase["evento"], "fase_final")
-        self.assertEqual(fase["turno"], "propio")
-        self.assertTrue(fase["opcional"])
-        self.assertEqual(fase["condiciones"], [{
-            "tipo": "historial", "turno": "este", "evento": "jugada",
-            "tipo_carta": "aliado", "filtro": "aliado_coste_1"}])
-        subir = fase["pasos"][0]["params"]
-        self.assertEqual(subir["origen"], "en_juego")
-        self.assertEqual(subir["filtro"], "aliado_coste_1")
+        h,cem=auto["opciones"]
+        self.assertEqual([h["id"],cem["id"]],["mano","cementerio"])
+        self.assertEqual(h["programa"],[{"v":"jugar","params":{
+            "origen":"mano","filtro":"aliado_coste_1","sin_coste":True}}])
+        self.assertEqual(h["condiciones"][0]["tipo"],"carta_en_mano_jugable")
+        (ranura,)=cem["objetivos_declaracion"]
+        self.assertEqual(ranura["zonas"],["cementerio"])
+        self.assertEqual(ranura["filtro"],"aliado_coste_1")
+        self.assertEqual((ranura["n"],ranura["minimo"]),(1,1))
+        self.assertTrue(cem["programa"][0]["params"]["sin_coste"])
+        # El retorno ahora lo arma la jugada anidada efectiva, no un
+        # disparador que retoma cualquier aliado del historial del jugador.
+        self.assertFalse(e.get("programa"))
         segunda = e["activadas"][1]
         self.assertTrue(segunda["una_vez_por_turno"])
         self.assertEqual([p["v"] for p in segunda["programa"]],
                          ["robar", "proteger_jugador"])
+        self.assertEqual(segunda["programa"][0]["params"], {"n": 2, "hasta": True})
         self.assertEqual(segunda["programa"][1]["params"]["duracion"],
                          "proximo_turno")
         (aura,) = e["continuas"]
@@ -88,7 +84,7 @@ class MumaPadurii1005(PlantillaDracula):
         base = self.assert_entrada(MUMA, completo_carta=True)
         copia = self.assert_entrada(MUMA_REIMPRESION, completo_carta=True)
         self.assertEqual(base["activadas"], copia["activadas"])
-        self.assertEqual(base["programa"], copia["programa"])
+        self.assertEqual(base.get("programa"), copia.get("programa"))
         self.assertEqual(base["continuas"], copia["continuas"])
 
     def test_c1024_juega_gratis_un_aliado_de_coste_1(self):
@@ -149,12 +145,12 @@ class MumaPadurii1005(PlantillaDracula):
         g.aplicar(activacion(g, muma, 0))
         responder_dracula(g, elegir=[aliado.uid])
         self.assertNotIn(0, [a.objetivo for a in activaciones_dracula(g, muma)])
-        self.assertIn(1, [a.objetivo for a in activaciones_dracula(g, muma)])
+        self.assertIn(2, [a.objetivo for a in activaciones_dracula(g, muma)])
         relleno_dracula(g, P0, Zone.CASTILLO, 2)
         g.aplicar(activacion(g, muma, 1))
         responder_dracula(g)
         self.assertNotIn(0, [a.objetivo for a in activaciones_dracula(g, muma)])
-        self.assertNotIn(1, [a.objetivo for a in activaciones_dracula(g, muma)])
+        self.assertNotIn(2, [a.objetivo for a in activaciones_dracula(g, muma)])
 
     def test_c1005_no_ofrece_la_jugada_sin_aliado_de_coste_1(self):
         g, muma = con_muma(1005003)
@@ -162,7 +158,8 @@ class MumaPadurii1005(PlantillaDracula):
         poner(g, P0, ALIADO_2, Zone.CEMENTERIO)
         ofrecidas = [a.objetivo for a in activaciones_dracula(g, muma)]
         self.assertNotIn(0, ofrecidas)
-        self.assertIn(1, ofrecidas)
+        self.assertNotIn(1, ofrecidas)
+        self.assertIn(2, ofrecidas)
 
     def test_c1005_no_repite_la_jugada_gratis_en_el_turno(self):
         g, muma = con_muma(1005004)
@@ -170,8 +167,10 @@ class MumaPadurii1005(PlantillaDracula):
         g.aplicar(activacion(g, muma, 0))
         responder_dracula(g, elegir=[primero.uid])
         poner(g, P0, ALIADO_1, Zone.MANO)
+        poner(g, P0, ALIADO_1, Zone.CEMENTERIO)
         ofrecidas = [a.objetivo for a in activaciones_dracula(g, muma)]
         self.assertNotIn(0, ofrecidas)
+        self.assertNotIn(1, ofrecidas)
 
     def test_c1005_fase_final_sube_un_aliado_de_coste_1(self):
         g, muma = con_muma(1005005)
@@ -200,22 +199,41 @@ class MumaPadurii1005(PlantillaDracula):
         self.assertEqual(g.elecciones, [])
         self.assertIs(aliado.zona, Zone.LINEA_DEFENSA)
 
-    def test_c1005_fase_final_no_dispara_en_la_del_rival(self):
+    def test_c1005_no_retorna_despues_del_turno_de_activacion(self):
         g, muma = con_muma(1005011)
         aliado = poner(g, P0, ALIADO_1, Zone.MANO)
         g.aplicar(activacion(g, muma, 0))
         responder_dracula(g, elegir=[aliado.uid])
-        g.state.turno_de = P1
+        g.state.turno_de = g.state.activo = P1
+        g.state.inactivo = P0
+        g.state.turno += 1
         g.state.tp = TP.FASE_FINAL_LIBRE
         g._disparar_ventana("fase_final")
         self.assertEqual(g.elecciones, [])
         self.assertIs(aliado.zona, Zone.LINEA_DEFENSA)
 
+    def test_c1005_retorna_en_la_final_del_mismo_turno_rival_si_hizo_la_jugada(self):
+        g, muma = con_muma(1005014)
+        g.state.turno_de = g.state.activo = P1
+        g.state.inactivo = P0
+        g.state.prioridad = P0
+        g.state.tp = TP.GUERRA_TALISMANES
+        aliado = poner(g, P0, ALIADO_1, Zone.MANO)
+        homonimo = poner(g, P0, ALIADO_1, Zone.LINEA_DEFENSA)
+        g.aplicar(activacion(g, muma, 0))
+        responder_dracula(g, elegir=[aliado.uid])
+        self.assertIs(aliado.zona, Zone.LINEA_DEFENSA)
+        g.state.tp=TP.FASE_FINAL_LIBRE
+        g._disparar_ventana("fase_final")
+        responder_dracula(g, elegir=[homonimo.uid])
+        self.assertIs(aliado.zona, Zone.MANO)
+        self.assertIs(homonimo.zona, Zone.LINEA_DEFENSA)
+
     def test_c1005_roba_dos_y_protege_hasta_el_proximo_turno(self):
         g, muma = con_muma(1005007)
         relleno_dracula(g, P0, Zone.CASTILLO, 3)
         g.aplicar(activacion(g, muma, 1))
-        responder_dracula(g)
+        responder_dracula(g, opcion='2')
         self.assertEqual(len(g.state.jugadores[P0].mano), 2)
         self.assertEqual(len(g.state.jugadores[P0].castillo), 1)
         (proteccion,) = g.state.protecciones_jugador
@@ -226,7 +244,7 @@ class MumaPadurii1005(PlantillaDracula):
         g, muma = con_muma(1005008)
         relleno_dracula(g, P0, Zone.CASTILLO, 1)
         g.aplicar(activacion(g, muma, 1))
-        responder_dracula(g)
+        responder_dracula(g, opcion='1')
         self.assertEqual(len(g.state.jugadores[P0].mano), 1)
         self.assertEqual(len(g.state.jugadores[P0].castillo), 0)
 

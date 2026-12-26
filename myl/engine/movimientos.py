@@ -46,11 +46,12 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 EVENTOS_CON_CUANDO = (
-    "jugada", "salida", "salida_aliado", "entrada", "movida",
+    "jugada", "salida", "salida_aliado",
+    "oro_movido_a_pagado", "entrada", "movida",
     "talisman_resuelto", "buscar", "ataque_declarado", "dano_aliado",
     "control_ganado", "gana_fuerza", "afectado", "pago_oro",
     "jugada_anulada", "habilidad_usada",
-    "carta_a_cementerio", "robo", "carta_mostrada",
+    "carta_a_cementerio", "carta_a_destierro", "robo", "mano_por_oro", "carta_mostrada",
     "antes_mover_cementerio",
 )
 
@@ -65,11 +66,11 @@ RELATIVOS = ("propio", "rival", "cualquiera")
 
 _COMUNES_MOVIMIENTO = {
     "causa", "a", "fuente_tipo", "fuente_raza", "causante", "zona_de",
-    "alternativas",
+    "alternativas", "solo_efecto",
 }
 CLAVES_CUANDO: dict[str, frozenset] = {
     "jugada": frozenset({"jugador", "tipos", "coste_min", "coste_max"}),
-    "salida": frozenset(_COMUNES_MOVIMIENTO | {"por_dano"}),
+    "salida": frozenset(_COMUNES_MOVIMIENTO | {"por_dano", "controlaba_solo_raza"}),
     "movida": frozenset(_COMUNES_MOVIMIENTO | {
         "de", "por_dano", "posicion", "interrumpe", "tipos", "jugador",
         # F4 edicion 168 (#2059/#2141): «Cuando SEA Barajado» mira SOLO la
@@ -77,10 +78,10 @@ CLAVES_CUANDO: dict[str, frozenset] = {
         # de otras cartas (#2140 Sumpall: «cuando UN Aliado sea Barajado»).
         "propia"}),
     "entrada": frozenset({"jugador", "origen", "alternativas", "filtro",
-                          "portador"}),
+                          "portador", "excluir_fuente"}),
     "talisman_resuelto": frozenset({"jugador", "filtro"}),
     # F4 lote 105 (#1063 Amo de las Cadenas): «cuando busques un Aliado».
-    "buscar": frozenset({"jugador", "tipos"}),
+    "buscar": frozenset({"jugador", "tipos", "dueno_castillo"}),
     # F5 lote 130 (#1064 Urias): «cuando uno de tus Aliados haga dano». El
     # hecho lleva el tipo de la carta que hizo el dano (siempre Aliado en este
     # evento) y el jugador que la controla (``jugador`` relativo al observador).
@@ -103,12 +104,17 @@ CLAVES_CUANDO: dict[str, frozenset] = {
     "carta_a_cementerio": frozenset({
         "dueno", "tipos", "causa", "propia", "causante", "solo_efecto",
     }),
+    "carta_a_destierro": frozenset({
+        "dueno", "tipos", "causa", "propia", "causante", "solo_efecto",
+    }),
     "robo": frozenset({"jugador", "fuente_tipo"}),
+    "mano_por_oro": frozenset({"jugador", "fuente_tipo"}),
     # F5 lote 117 (#1007 Lady Mina Harker): «cuando ataques con un solo
     # Aliado». Observador de la DECLARACION de ataque.
     "ataque_declarado": frozenset({"jugador", "n_atacantes"}),
     # F5 (#1006/#1062/#1114): observador de la salida de OTRO Aliado.
-    "salida_aliado": frozenset({"jugador", "tipos", "excluir_fuente",
+    "oro_movido_a_pagado": frozenset({"jugador"}),
+    "salida_aliado": frozenset({"jugador", "tipos", "excluir_fuente", "fuente_tipo", "en_asignacion_dano",
                                 "causa"}),
     "control_ganado": frozenset({"jugador"}),
     "carta_mostrada": frozenset({"tipo_fuente", "fuente_tipo", "raza_fuente", "jugador"}),
@@ -172,7 +178,7 @@ def _validar_campos(evento: str, cuando: Mapping, error, *, alt: bool) -> None:
         raise error(
             f"cuando de {evento!r}{' (alternativa)' if alt else ''} no "
             f"admite {sorted(extra)}; admite {sorted(permitidas)}")
-    for clave in ("jugador", "causante"):
+    for clave in ("jugador", "causante", "dueno_castillo"):
         if clave in cuando and cuando[clave] not in RELATIVOS:
             raise error(f"cuando.{clave} debe ser uno de {RELATIVOS}")
     if "dueno" in cuando and cuando["dueno"] not in RELATIVOS:
@@ -197,7 +203,7 @@ def _validar_campos(evento: str, cuando: Mapping, error, *, alt: bool) -> None:
         raise error("cuando.zona_de solo admite controlador_previo")
     if "posicion" in cuando and cuando["posicion"] != "tope":
         raise error("cuando.posicion solo admite tope")
-    for clave in ("por_dano", "interrumpe", "portador", "excluir_fuente",
+    for clave in ("por_dano", "interrumpe", "portador", "excluir_fuente", "en_asignacion_dano",
                   "propia", "solo_efecto"):
         if clave in cuando and type(cuando[clave]) is not bool:
             raise error(f"cuando.{clave} debe ser booleano estricto")
@@ -234,6 +240,10 @@ def validar_cuando(evento: str, cuando: Any, error=ValueError) -> dict:
                     f"cuando.de de `movida` es una zona fuera del juego "
                     f"{ZONAS_FUERA}, no {z!r} (desde el juego se usa "
                     f"`salida`)")
+    raza_previa = cuando.get("controlaba_solo_raza")
+    if "controlaba_solo_raza" in cuando and (
+            not isinstance(raza_previa, str) or not raza_previa.strip()):
+        raise error("cuando.controlaba_solo_raza requiere un nombre de raza")
     alternativas = cuando.get("alternativas")
     if alternativas is not None:
         if (evento not in _CLAVES_ALTERNATIVA
@@ -254,11 +264,21 @@ def _incluye(valor: Any, hecho: Any) -> bool:
 
 def _coincide_campos(cuando: Mapping, hecho: Mapping) -> bool:
     """Y de los campos de ``cuando`` (sin ``alternativas``) contra ``hecho``."""
+    if ("controlaba_solo_raza" in cuando
+            and cuando["controlaba_solo_raza"].strip().casefold()
+            not in hecho.get("solo_razas_aliados_controlados", ())):
+        return False
+    if cuando.get("solo_efecto") and not hecho.get("es_efecto"):
+        return False
+    if "en_asignacion_dano" in cuando and bool(hecho.get("en_asignacion_dano")) is not bool(cuando["en_asignacion_dano"]):
+        return False
     if "causa" in cuando and not _incluye(cuando["causa"], hecho.get("causa")):
         return False
     if "a" in cuando and not _incluye(cuando["a"], hecho.get("destino")):
         return False
     if "de" in cuando and not _incluye(cuando["de"], hecho.get("origen")):
+        return False
+    if "dueno_castillo" in cuando and not _incluye(cuando["dueno_castillo"], hecho.get("dueno_castillo")):
         return False
     if "origen" in cuando and not _incluye(cuando["origen"],
                                            hecho.get("origen")):

@@ -18,7 +18,8 @@
           "objetivo": "en_juego",
           "controlador": "oponente",
           "filtro": "aliado_coste_1_o_menos",
-          "todas": true
+          "todas": true,
+          "prever_salida": true
          }
         }
        ]
@@ -40,7 +41,8 @@
            {
             "v": "barajar",
             "params": {
-             "carta": "fuente"
+             "carta": "fuente",
+             "prever_salida": true
             }
            }
           ]

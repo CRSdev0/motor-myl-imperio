@@ -189,9 +189,10 @@ con_alternativo = CA.alternativas()
 # F2 Onyria: #3175 Espectro del Padre (vía gratuita al Destruirse un Aliado
 # propio) usa el mismo registro global por número impreso; #3343 Puertas
 # Grandes y Pequeñas añade la ventana de daño directo.
-chk("y el JSON declara exactamente 7: Azazel, Colapso Global, Fuego Purificador, Espectro del Padre y Puertas Grandes y Pequeñas",
+# F2 Drácula #1223 y F3 Titanes #4052 comparten el registro.
+chk("y el JSON declara exactamente 9: Azazel, Colapso Global, Fuego Purificador, Espectro del Padre, Puertas Grandes y Pequeñas, #1223 y #4052",
     sorted(con_alternativo) == ["0023", "0059", "0133", "0276", "0291",
-                                "3175", "3343"],
+                                "1223", "3175", "3343", "4052"],
     str(list(con_alternativo)))
 # Y el identificador aguanta los ceros a la izquierda, que fue el primer fallo
 chk("el JSON usa claves con ceros y la base sin ceros, y aun asi encuentra",

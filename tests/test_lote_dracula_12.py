@@ -34,7 +34,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from plantilla_dracula import (  # noqa: E402
-    PlantillaDracula, Zone, activar_dracula, colocar_dracula,
+    Action, PlantillaDracula, TP, Zone, activar_dracula, colocar_dracula,
     def_de_dracula, jugar_dracula, neutralizar_dracula, partida_dracula,
     poner_oro_dracula, relleno_dracula, responder_dracula, uids,
 )
@@ -249,6 +249,40 @@ class VisionDeEnoc1222(PlantillaDracula):
         self.assertEqual(mov["evento"], "movida")
         self.assertTrue(mov["cuando"]["por_dano"])
         self.assertEqual(mov["pasos"][0]["params"]["n"], 5)
+
+
+    def test_c1222_carro_egipcio_no_dispara_pero_cementerio_si(self):
+        for con_carro in (False, True):
+            with self.subTest(con_carro=con_carro):
+                g = partida_dracula(122205 + con_carro)
+                atacante = colocar_dracula(g, P1, ALIADO, Zone.LINEA_DEFENSA)
+                con_castillo(g, P1, 8)
+                if con_carro:
+                    carro = colocar_dracula(g, P1, 1173, Zone.MANO)
+                    jugar_dracula(g, carro, atacante.uid)
+                    responder_dracula(g)
+                    self.assertIn(carro.uid, atacante.armas)
+                enoc = colocar_dracula(g, P0, 1222, Zone.CASTILLO)
+                # Enoc es la primera del Castillo, con relleno detrás.
+                con_castillo(g, P0, 9, excluir=(1222,))
+                marca = colocar_dracula(g, P0, ORO, Zone.CEMENTERIO)
+                atacante.turno_entrada_juego = g.state.turno - 1
+                g.state.turno_de = g.state.activo = P1
+                g.state.inactivo = P0
+                g.state.tp = TP.DECLARAR_ATAQUE
+                g.aplicar(Action.atacar((atacante.uid,)))
+                g.auto_avanzar()
+                g.aplicar(Action.bloquear(()))
+                g.auto_avanzar()
+                g.aplicar(Action.pasar())
+                g.auto_avanzar()
+                g.aplicar(Action.pasar())
+                g.auto_avanzar()
+                self.assertIs(enoc.zona, Zone.DESTIERRO if con_carro
+                              else Zone.CEMENTERIO)
+                responder_dracula(g, elegir=[marca.uid])
+                self.assertIs(marca.zona, Zone.CEMENTERIO if con_carro
+                              else Zone.CASTILLO)
 
 
 class LibroDeRevelaciones1228(PlantillaDracula):

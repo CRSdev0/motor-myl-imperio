@@ -1,6 +1,6 @@
 # Triage de la auditoría externa (4b7af04)
 
-Fecha: 2026-11-04. Fuente: `C:\Users\Zek\Desktop\Auditoria_Motor_Copia`.
+Fecha: 2026-11-04. Fuente: `RUTA_LOCAL\Desktop\Auditoria_Motor_Copia`.
 Estado: **revision 2026-11-05**. CP-102 y CP-103 estan retirados y no son
 criterios vigentes; ver `PREGUNTAS_USUARIO.md`. El detalle de commits, cartas
 corregidas, incompletas justificadas y verificaci?n est? en

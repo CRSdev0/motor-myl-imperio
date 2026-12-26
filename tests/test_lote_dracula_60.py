@@ -62,7 +62,19 @@ class ValvaApei1092(PlantillaDracula):
                          [{"tipo": "controlas_al_menos",
                            "de": "totem", "n": 2}])
         conv = act["programa"][0]["params"]
-        self.assertEqual(conv["filtro"], "coste_2_o_menos")
+        self.assertNotIn("coste", act)
+        (ranura,) = act["objetivos_declaracion"]
+        self.assertEqual(ranura, {
+            "clave": "valva_apei_carta_c2", "clase": "carta",
+            "zonas": ["linea_defensa", "linea_ataque", "linea_apoyo",
+                      "reserva_oro", "oro_pagado"],
+            "de": "cualquiera", "filtro": "coste_2_o_menos",
+            "n": 1, "minimo": 1})
+        self.assertEqual(conv["carta"], {"ref": ranura["clave"]})
+        self.assertEqual(conv["duracion"], "permanente")
+        self.assertEqual(set(conv),
+                         {"carta", "a", "sin_habilidad", "duracion",
+                          "control_si_hasta"})
         self.assertEqual(conv["a"], "totem")
         self.assertTrue(conv["sin_habilidad"])
         self.assertEqual(conv["control_si_hasta"], 1)

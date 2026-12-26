@@ -34,8 +34,9 @@ class LoteLibertadores34(unittest.TestCase):
         arma = colocar_libertadores(g, P0, 2160, Zone.LINEA_APOYO)
         portador.armas.append(arma.uid)
         self.assertEqual(g.fuerza_efectiva(portador), 5 + 1)
-        self.assertTrue(
-            C.keywords_con_auras(g, portador) & KW_INDESTRUCTIBLE)
+        # Imagen LTD 151-157 V y articulo oficial Nacional Imperio 2026.
+        self.assertTrue(g.es_indesterrable(portador))
+        self.assertFalse(g.es_indestructible(portador))
 
     def test_c2160_oponente_muestra_tantas_como_fuerza(self):
         g = partida_libertadores(1)

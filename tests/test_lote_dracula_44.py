@@ -95,23 +95,17 @@ class JonathanHarker1011(PlantillaDracula):
         self.assertFalse([a for a in activaciones(g, harker, P0)
                           if a.objetivo == 0])
 
-    def test_c1011_sin_arma_que_jugar_no_juega_nada(self):
+    def test_c1011_sin_arma_que_jugar_no_puede_pagar(self):
         g = partida_dracula(101103)
         harker = colocar_dracula(g, P0, HARKER, Zone.LINEA_DEFENSA)
         g.registrar_habilidades_de(harker)
         en_juego = colocar_dracula(g, P0, ARMA1, Zone.LINEA_APOYO)
         en_vigilia(g, P0)
         g.state.oro_de_prueba(P0)
-        (acc,) = [a for a in activaciones(g, harker, P0)
-                  if a.objetivo == 0]
-        g.aplicar(acc)
-        responder_dracula(g)
-        # El coste se paga (el Arma vuelve al Castillo), pero no hay Arma que
-        # jugar: el efecto no pone nada en juego.
-        self.assertIs(en_juego.zona, Zone.CASTILLO)
-        self.assertEqual(
-            list(uids(g.state.jugadores[P0].zona(Zone.LINEA_APOYO))),
-            [])
+        self.assertFalse([a for a in activaciones(g, harker, P0)
+                          if a.objetivo == 0])
+        self.assertIs(en_juego.zona, Zone.LINEA_APOYO)
+        self.assertEqual(list(uids(g.state.jugadores[P0].zona(Zone.ORO_PAGADO))), [])
 
     def test_c1011_minimo_cero(self):
         g = partida_dracula(101104)
@@ -221,6 +215,49 @@ class DagaRitual1210(PlantillaDracula):
         responder_dracula(g, opcion="oro")
         self.assertIs(oro.zona, Zone.ORO_PAGADO)
         self.assertEqual(oro.controller, P0)
+
+    def test_c1210_blanco_oro_capturado_antes_respuesta_y_sin_redirigir(self):
+        for jugador in (P0, P1):
+            with self.subTest(jugador=jugador):
+                rival = 1 - jugador
+                g = partida_dracula(121077 + jugador)
+                g.modo_ventana_respuesta = "siempre"
+                g.state.turno_de = g.state.activo = jugador
+                g.state.inactivo = rival
+                portador = poner(g, jugador, ALIADO2, Zone.LINEA_DEFENSA)
+                daga = colocar_dracula(g, jugador, DAGA, Zone.LINEA_APOYO)
+                portador.armas.append(daga.uid)
+                g.registrar_habilidades_de(daga)
+                objetivo = poner(g, rival, 1014, Zone.DESTIERRO)
+                otro = poner(g, rival, 1019, Zone.DESTIERRO)
+                propio = poner(g, jugador, ORO, Zone.DESTIERRO)
+                no_oro = poner(g, rival, ALIADO2, Zone.DESTIERRO)
+                g.disparar_evento_lote("dano_combate", [daga])
+                objetivos = []
+                for _ in range(18):
+                    self.assertTrue(g.elecciones)
+                    e = g.elecciones[0]
+                    if e.tipo.value == "respuesta":
+                        self.assertTrue(objetivos, "Abrió D antes de capturar el Oro.")
+                        break
+                    if e.tipo.value == "opcion":
+                        self.assertIn("oro", e.opciones)
+                        g.aplicar(Action.elegir_opcion("oro"))
+                    elif objetivo.uid in e.candidatos:
+                        self.assertEqual(set(e.candidatos), {objetivo.uid, otro.uid})
+                        objetivos.append(objetivo.uid)
+                        g.aplicar(Action.elegir_cartas((objetivo.uid,)))
+                    else:
+                        g.aplicar(Action.elegir_cartas(tuple(e.candidatos)))
+                else:
+                    self.fail("No apareció la ventana de respuesta.")
+                m = g._marco_por_id(g.elecciones[0].marco)
+                self.assertEqual([r["uid"] for r in m.objetivos], [objetivo.uid])
+                g.state.mover(objetivo, Zone.CEMENTERIO, razon="sonda_caducidad")
+                responder_dracula(g, opcion="oro")
+                self.assertIs(objetivo.zona, Zone.CEMENTERIO)
+                self.assertTrue(all(c.zona is Zone.DESTIERRO for c in (otro, propio, no_oro)))
+                self.assertEqual(list(g.state.jugadores[jugador].zona(Zone.ORO_PAGADO)), [])
 
     def test_c1210_dano_combate_busca_aliado_y_arma(self):
         g = partida_dracula(121004)

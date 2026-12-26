@@ -80,7 +80,7 @@ class AbadiaDeCarfax1048(PlantillaDracula):
         mirar = restricciones["restr:abadia_mirar_sin_oro_en_reserva"]
         self.assertEqual((mirar["prohibe"], mirar["objetivo"],
                           mirar["alcance"]),
-                         ("mirar_sin_oro_en_reserva",
+                         ("oro_adicional_para_mirar",
                           "mano_castillo_del_controlador", "oponente"))
         self.assertEqual(mirar["condiciones"], [])
         (cont,) = e["continuas"]
@@ -166,39 +166,45 @@ class AbadiaDeCarfax1048(PlantillaDracula):
         responder_dracula(g, opcion="barajar")
         self.assertEqual(g.fuerza_efectiva(aliado), impresa)
 
-    # --- clausula 4: no mirar sin Oros en la Reserva ------------------
-    def test_c1048_sin_oro_en_reserva_no_se_puede_mirar(self):
+    # --- Cláusula 4: peaje en E, no veto ni requisito ligado a la carta ---
+    def test_c1048_sin_presupuesto_no_mira_ni_muta_el_castillo(self):
         g = base(120030)
         con_abadia(g)
-        self.assertIsNotNone(g.prohibicion_mirar(P1, P0, "castillo"))
-        self.assertIsNotNone(g.prohibicion_mirar(P1, P0, "mano"))
-        self.assertTrue(E.mirar(g, P1, n=1, zona="castillo",
-                                de="rival").get("bloqueado"))
+        self.assertIsNone(g.prohibicion_mirar(P1, P0, "mano"))
+        self.assertEqual(g.coste_adicional_mirar(P1, P0, "mano"), 1)
+        self.assertEqual(g.coste_adicional_mirar(P1, P0, "castillo"), 1)
+        placas = tuple(c.uid for c in g.state.jugadores[P0].castillo)
+        previo = [e for e in g.log.events if e.tipo == "mirar_resuelto"]
+        self.assertTrue(E.mirar(g, P1, n=1, zona="castillo", de="rival").get("abortar"))
+        self.assertEqual(tuple(c.uid for c in g.state.jugadores[P0].castillo), placas)
+        self.assertEqual(previo, [e for e in g.log.events if e.tipo == "mirar_resuelto"])
 
-    def test_c1048_con_oro_en_reserva_si_se_puede_mirar(self):
+    def test_c1048_con_oro_en_reserva_no_impone_peaje(self):
         g = base(120031)
         con_abadia(g)
         g.state.oro_de_prueba(P0)
         self.assertIsNone(g.prohibicion_mirar(P1, P0, "castillo"))
-        self.assertFalse(E.mirar(g, P1, n=1, zona="castillo",
-                                 de="rival").get("bloqueado"))
+        self.assertEqual(g.coste_adicional_mirar(P1, P0, "castillo"), 0)
+        E.mirar(g, P1, n=1, zona="castillo", de="rival")
+        self.assertTrue(any(e.tipo == "mirar_resuelto" and e.jugador == P1
+                            for e in g.log.events))
 
-    def test_c1048_el_oro_pagado_no_levanta_la_prohibicion(self):
+    def test_c1048_el_oro_pagado_no_levanta_el_peaje(self):
         g = base(120032)
         con_abadia(g)
         g.state.oro_de_prueba(P0)
         oro = g.state.jugadores[P0].zona(Zone.RESERVA_ORO)[0]
         g.state.mover(oro, Zone.ORO_PAGADO, razon="test")
         self.assertEqual(g.state.jugadores[P0].zona(Zone.RESERVA_ORO), [])
-        self.assertIsNotNone(g.prohibicion_mirar(P1, P0, "castillo"))
+        self.assertEqual(g.coste_adicional_mirar(P1, P0, "castillo"), 1)
 
-    def test_c1048_al_salir_deja_de_prohibir_mirar(self):
+    def test_c1048_al_salir_deja_de_aplicar_peaje(self):
         g = base(120033)
         ab = con_abadia(g)
-        self.assertIsNotNone(g.prohibicion_mirar(P1, P0, "castillo"))
+        self.assertEqual(g.coste_adicional_mirar(P1, P0, "castillo"), 1)
         E.destruir(g, P0, carta=ab.uid, a="propio")
         responder_dracula(g, opcion="barajar")
-        self.assertIsNone(g.prohibicion_mirar(P1, P0, "castillo"))
+        self.assertEqual(g.coste_adicional_mirar(P1, P0, "castillo"), 0)
 
 
 if __name__ == "__main__":

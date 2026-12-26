@@ -27,7 +27,7 @@ from plantilla_dracula import (  # noqa: E402
 )
 
 from myl.engine import efectos as E  # noqa: E402
-from myl.engine.cards import EXP_PERMANENTE, estado_temporal  # noqa: E402
+from myl.engine.cards import EXP_PERMANENTE, EXP_FIN_TURNO, estado_temporal  # noqa: E402
 from myl.engine import filtros as F  # noqa: E402
 
 P0, P1 = 0, 1
@@ -74,9 +74,14 @@ class ComerInsectos1075(PlantillaDracula):
                          ["registro_pasos", "destruir", "registro_pasos",
                           "modificar_fuerza", "conceder_estado"])
         destruir = prog[1]["params"]
-        self.assertEqual((destruir["n"], destruir["hasta"],
-                          destruir["a"], destruir["filtro"]),
-                         (2, True, "propio", "con_habilidad_coste_1_o_mas"))
+        (ranura,) = e["resolucion_talisman"]["objetivos_declaracion"]
+        self.assertEqual(ranura, {"clave":"comer1075_destruir_propias",
+            "clase":"carta",
+            "zonas":["linea_defensa","linea_ataque","linea_apoyo",
+                     "reserva_oro","oro_pagado"],
+            "de":"propio","filtro":"con_habilidad_coste_1_o_mas",
+            "n":2,"minimo":0})
+        self.assertEqual(destruir, {"carta":{"ref":ranura["clave"]}})
         self.assertEqual(prog[3]["params"]["n"],
                          {"tipo": "resultado_paso", "clave": "destruidas",
                           "medida": "cartas"})
@@ -140,7 +145,7 @@ class ComerInsectos1075(PlantillaDracula):
         sin_texto = replace(con_texto, habilidad="")
         self.assertFalse(filtro(sin_texto, None))
 
-    # --- clausula 3: Fuerza permanente por cada destruida -------------
+    # --- clausula 3: Fuerza por el turno; nombre historico de test ----
     def test_c1075_fuerza_permanente_por_cada_destruida(self):
         g = base(121006)
         a1, a2, _a3 = con_candidatas(g)
@@ -152,7 +157,7 @@ class ComerInsectos1075(PlantillaDracula):
         self.assertEqual(g.fuerza_efectiva(testigo), impresa + 2)
         efectos = [e for e in testigo.efectos_temporales if e.clave == "fuerza"]
         self.assertTrue(efectos)
-        self.assertEqual(efectos[-1].expiracion, EXP_PERMANENTE)
+        self.assertEqual(efectos[-1].expiracion, EXP_FIN_TURNO)
 
     def test_c1075_marca_solo_a_tus_aliados(self):
         g = base(121007)

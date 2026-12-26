@@ -70,8 +70,32 @@ class LoteLibertadores28(unittest.TestCase):
         otro = colocar_libertadores(g, P0, 2057, Zone.CEMENTERIO)
         for _ in range(5):
             colocar_libertadores(g, P0, 2001, Zone.CASTILLO)
+        from myl.engine import Action
+        from myl.engine.marcos import MarcoHabilidad
+        g.modo_ventana_respuesta = "siempre"
         g.aplicar(activaciones_libertadores(g, horda)[0])
-        responder_libertadores(g, elegir=[caro.uid, otro.uid])
+        # Dos declaraciones antes de D. El helper de preferencias anterior
+        # elige el primer UID elegible en ambas ranuras; no representa dos
+        # elecciones distintas cuando los dos candidatos pertenecen al CEM.
+        self.assertEqual(g.elecciones[0].tipo.value, "cartas")
+        self.assertIn("horda_sube_mesa", g.elecciones[0].clave)
+        self.assertIn(caro.uid, g.elecciones[0].candidatos)
+        g.aplicar(Action.elegir_cartas((caro.uid,)))
+        self.assertEqual(g.elecciones[0].tipo.value, "cartas")
+        self.assertIn("horda_sube_cem_propio", g.elecciones[0].clave)
+        self.assertIn(otro.uid, g.elecciones[0].candidatos)
+        self.assertEqual(len(g.state.jugadores[P0].zona(Zone.CASTILLO)), 5)
+        g.aplicar(Action.elegir_cartas((otro.uid,)))
+        self.assertEqual(g.elecciones[0].tipo.value, "respuesta")
+        m = g._marco_por_id(g.elecciones[0].marco)
+        self.assertIsInstance(m, MarcoHabilidad)
+        self.assertEqual(m.fuente, horda.uid)
+        self.assertEqual({x["ref"]: x["uid"] for x in m.objetivos},
+                         {"horda_sube_mesa": caro.uid, "horda_sube_cem_propio": otro.uid})
+        self.assertIs(caro.zona, Zone.CEMENTERIO)
+        self.assertIs(otro.zona, Zone.CEMENTERIO)
+        self.assertEqual(len(g.state.jugadores[P0].zona(Zone.CASTILLO)), 2)
+        responder_libertadores(g)
         self.assertIs(caro.zona, Zone.MANO)
         self.assertIs(otro.zona, Zone.MANO)
         self.assertEqual(len(g.state.jugadores[P0].zona(Zone.CASTILLO)), 2)

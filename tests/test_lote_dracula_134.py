@@ -96,7 +96,7 @@ def desterrar_y_elegir(g, *, castillo_opcion="propio", bloqueador=None):
                 else e.candidatos[0]
             g.aplicar(Action.elegir_cartas((elegido,)))
         elif e.tipo.value == "opcion":
-            if e.clave == "bathory_castillo":
+            if e.clave in ("bathory_castillo", f"habilidad_modo:{e.jugador}:afectado:bathory_destierra_bloqueador_y_fondo"):
                 g.aplicar(Action.elegir_opcion(castillo_opcion))
             else:
                 g.aplicar(Action.elegir_opcion(e.opciones[0]))
@@ -114,7 +114,7 @@ class Bathory1194(PlantillaDracula):
         e = self.assert_entrada(BATHORY, completo_carta=True)
         (trigger,) = e["programa"]
         self.assertEqual(trigger["evento"], "afectado")
-        self.assertEqual(trigger["op"], "secuencia")
+        self.assertNotIn("op", trigger)
         condicion = trigger["condiciones"][0]
         self.assertEqual(condicion["tipo"], "alguna")
         self.assertEqual([c["turno"] for c in condicion["condiciones"]],
@@ -122,18 +122,20 @@ class Bathory1194(PlantillaDracula):
         for sub in condicion["condiciones"]:
             self.assertEqual(sub["evento"], "ataque")
             self.assertTrue(sub["fuente"])
-        bloqueador, castillo = trigger["pasos"]
-        self.assertEqual(bloqueador["v"], "desterrar_bloqueador")
-        self.assertEqual(castillo["op"], "elegir_entre")
-        self.assertEqual([o["clave"] for o in castillo["opciones"]],
-                         ["propio", "rival"])
-        for opcion in castillo["opciones"]:
-            desterrar = opcion["pasos"][0]
+        modos = trigger["modos_declaracion"]
+        self.assertEqual([m["id"] for m in modos], ["propio", "rival"])
+        for modo in modos:
+            bloqueador,desterrar=modo["pasos"]
+            (ranura,) = modo["objetivos_declaracion"]
+            self.assertEqual(ranura["clave"], "bathory_bloqueador_historico")
+            self.assertEqual((ranura["minimo"],ranura["n"]), (1,1))
+            self.assertTrue(ranura["en_medida_de_lo_posible"])
+            self.assertEqual(bloqueador, {"v":"desterrar",
+                "params":{"carta":{"ref":ranura["clave"]}}})
             self.assertEqual(desterrar["v"], "desterrar")
             self.assertEqual(desterrar["params"]["zonas"], ["fondo_castillo"])
             self.assertEqual(desterrar["params"]["a"],
-                             "controlador" if opcion["clave"] == "propio"
-                             else "rival")
+                             "controlador" if modo["id"] == "propio" else "rival")
 
     # --- clausula 1: disparo por efecto oponente ----------------------
     def test_c1194_dispara_con_un_efecto_oponente(self):
@@ -297,7 +299,14 @@ class Bathory1194(PlantillaDracula):
         historial_bloqueo(g, P0, otro, bathory)
         E.aplicar(g, ["modificar_fuerza"], P1, carta=bathory.uid,
                   signo="pierde", n=1, duracion="turno")
-        eleccion = next(e for e in g.elecciones if e.tipo.value == "cartas")
+        eleccion_castillo = g.elecciones[0]
+        self.assertEqual(eleccion_castillo.tipo.value, "opcion")
+        self.assertIn("propio", eleccion_castillo.opciones)
+        g.aplicar(Action.elegir_opcion("propio"))
+        self.assertTrue(g.elecciones)
+        eleccion = g.elecciones[0]
+        self.assertEqual(eleccion.tipo.value, "cartas")
+        self.assertEqual(eleccion.parametro, "objetivo")
         self.assertEqual(set(eleccion.candidatos), {uno.uid, otro.uid})
         desterrar_y_elegir(g, bloqueador=otro.uid, castillo_opcion="rival")
         self.assertIs(otro.zona, Zone.DESTIERRO)

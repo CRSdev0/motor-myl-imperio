@@ -60,10 +60,13 @@ def _clave_global(numero: int | str) -> str:
 
 def partida_onyria(seed: int = 1) -> Game:
     """Partida determinista con la edicion Onyria y su catalogo."""
+    # Las cartas sintéticas de algunos casos pertenecen a esta partida, no
+    # al catálogo común. CardDb.load reutiliza definiciones inmutables.
+    db = CardDb.load(RUTA_DB_ONYRIA)
     g = Game(
-        [construir_mazo(DB_ONYRIA, seed=seed, nombre="A"),
-         construir_mazo(DB_ONYRIA, seed=seed + 1, nombre="B")],
-        DB_ONYRIA,
+        [construir_mazo(db, seed=seed, nombre="A"),
+         construir_mazo(db, seed=seed + 1, nombre="B")],
+        db,
         seed=seed * 23,
         nombres=("A", "B"),
         programas_dir=DIR_PROGRAMAS_ONYRIA,
@@ -88,9 +91,9 @@ def partida_onyria(seed: int = 1) -> Game:
     return g
 
 
-def def_de_onyria(numero: int | str):
+def def_de_onyria(numero: int | str, db: CardDb = DB_ONYRIA):
     clave = _clave_global(numero)
-    return next(d for d in DB_ONYRIA.all() if d.numero == clave)
+    return next(d for d in db.all() if d.numero == clave)
 
 
 def entrada_de_onyria(numero: int | str) -> dict:
@@ -101,7 +104,7 @@ def colocar_onyria(
     g: Game, jugador: int, numero: int | str, zona: Zone, *,
     controlador: int | None = None,
 ) -> CardInst:
-    d = def_de_onyria(numero)
+    d = def_de_onyria(numero, g.db)
     if controlador is None and zona.en_juego:
         controlador = jugador
     inst = CardInst(

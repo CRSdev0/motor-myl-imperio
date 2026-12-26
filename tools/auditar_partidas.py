@@ -171,13 +171,41 @@ class Auditor:
     """Reglas semanticas que se pueden verificar leyendo el log."""
 
     hallazgos: list[Hallazgo] = field(default_factory=list)
+    # Sin una base explícita se conserva la compatibilidad con el auditor
+    # histórico de Vigilantes. Las partidas mixtas pasan su CardDb real.
+    db: CardDb | None = field(default=None, kw_only=True)
+    costes_no_verificados: list[Hallazgo] = field(default_factory=list, init=False)
+
+    def __post_init__(self) -> None:
+        if self.db is None:
+            self._db_auditoria = DB
+            self._costes_propios = COSTE_PROPIO_IDS
+            self._pendientes_coste = PENDIENTES_COSTE
+        else:
+            self._db_auditoria = self.db
+            self._costes_propios = _coste_propio_implementado(self.db)
+            self._pendientes_coste = (
+                frozenset(cartas_pendientes(self.db)) & _con_entrada(self.db)
+                - self._costes_propios
+            )
 
     def _add(self, regla: str, articulo: str, e: Event, detalle: str) -> None:
         self.hallazgos.append(
             Hallazgo(regla, articulo, detalle, e.datos.get("turno", 0), e.tick)
         )
 
-    def revisar(self, eventos: list[Event], n_cartas: dict[int, int] = 0) -> None:
+    def revisar(
+        self, eventos: list[Event], n_cartas: dict[int, int] = 0, *,
+        oro_esperado_por_tick: dict[int, int] | None = None,
+    ) -> None:
+        """Audita un log, con oráculo externo opcional de pago total (B1+B2).
+
+        El oráculo se indexa por tick de carta_jugada. Ante una reducción
+        propia posible y sin oráculo no se puede certificar B1 desde el log;
+        ese caso se guarda aparte de las infracciones verificables.
+        """
+        oro_esperado_por_tick = oro_esperado_por_tick or {}
+        self.costes_no_verificados.clear()
         # --- estado derivado del log ---
         mano: dict[int, int] = defaultdict(int)  # jugador -> cartas en mano
         oro_turno: dict[tuple[int, int], int] = defaultdict(int)  # (turno, jugador)
@@ -212,6 +240,9 @@ class Auditor:
         cartas_jugadas: Counter = Counter()
         #: uid -> def_id, para poder contrastar el coste pagado con el impreso.
         def_id_de: dict[int, int] = {}
+        # Declaración -> pago ordinario. Distingue el cobro de una jugada
+        # del de habilidades con la misma carta (ETB o su respuesta).
+        pagos_de_jugada: dict[tuple[int, int], list[int]] = {}
 
         for e in eventos:
             t = e.tipo
@@ -492,7 +523,16 @@ class Auditor:
             # R17 -- al pagar un coste, cada Oro se mueve UNA vez y el numero
             # de Oros movidos iguala el coste. Un uid repetido seria pagar dos
             # veces con la misma carta: un robo de recursos silencioso.
+            if t in ("jugada_declarada", "carta_jugada_declarada"):
+                uid_declarado = e.datos.get("carta")
+                if type(uid_declarado) is int:
+                    pagos_de_jugada[(j, uid_declarado)] = []
             if t == "coste_pagado":
+                k_pago = (j, e.datos.get("carta"))
+                if (k_pago in pagos_de_jugada
+                        and str(e.datos.get("motivo", "")).startswith("jugar ")
+                        and type(e.datos.get("coste")) is int):
+                    pagos_de_jugada[k_pago].append(e.datos["coste"])
                 oros = e.datos.get("oros", []) or []
                 coste = e.datos.get("coste", 0) or 0
                 if len(oros) != len(set(oros)):
@@ -516,11 +556,8 @@ class Auditor:
                         self._add("R18", "un Oro pagado debe quedar en la Zona de Oro Pagado", e,
                                   f"uid {uid} en {zona_de.get(uid)}")
 
-            # R19 -- el coste pagado debe ser el coste IMPRESO. En la Fase 7a
-            # no hay modificadores de coste, asi que cualquier desvio es un
-            # bug de cobro. Ademas se verifica que la carta jugada no sea una
-            # de las 15 con "Reduce su coste": si aparece, el motor esta
-            # jugando con un sobrecoste que nadie ve.
+            # R19 -- el coste impreso no es B1 cuando hay modificadores.
+            # Contrastamos evidencia de cobro y oráculo total si existen.
             if t == "recargo_afectar":
                 recargos_afectar[
                     (int(e.datos.get("hasta_turno", 0)),
@@ -582,41 +619,50 @@ class Auditor:
                         and zona_de.get(uid) not in (None, esperado)):
                     self._add("R21", "una carta jugada debe quedar en su zona de Permanente", e,
                               f"tipo={tipo} quedo en {zona_de.get(uid)}, esperaba {esperado}")
-                # el coste pagado debe ser el IMPRESO: en 7a no hay
-                # modificadores, y las 15 cartas con "Reduce su coste" estan
-                # excluidas del pool precisamente para que esta igualdad sea
-                # exacta. Si aparece una, el motor esta cobrando de mas.
+                pagado = e.datos.get("coste", -1)
+                pagos = pagos_de_jugada.pop((j, uid), ())
+                if len(pagos) == 1 and pagos[0] != pagado:
+                    self._add("R19", "el cobro ordinario debe coincidir con la jugada", e,
+                              f"debito={pagos[0]} carta_jugada={pagado}")
+                if e.tick in oro_esperado_por_tick:
+                    esperado_oro = oro_esperado_por_tick[e.tick]
+                    if pagado != esperado_oro:
+                        self._add("R19", "el coste pagado debe respetar DAR 6.B1 y B2", e,
+                                  f"pagado={pagado} esperado={esperado_oro}")
                 if tipo in ("aliado", "totem", "arma"):
                     def_id = def_id_de.get(uid)
                     if def_id is not None:
-                        d = DB.get(def_id)
-                        # F3 etapa 5: una jugada que no paga su coste impreso
-                        # (efecto «sin pagar su coste» o coste alternativo de
-                        # Azazel) lo declara en el evento; su cobro es otro.
-                        # F4 D.DANO (regresión): la que lo paga REDUCIDO por
-                        # un efecto también lo declara (`reduccion_efecto`),
-                        # porque el aviso CP-088 no identifica la carta y su
-                        # posición se pierde si hay otra jugada en medio.
-                        if (not e.datos.get("sin_pagar_coste")
-                                and not e.datos.get("reduccion_efecto")
-                                and not (reduccion_efecto_pendiente
-                                         and e.datos.get("coste", 0)
-                                         < (d.coste_oro or 0))
-                                and not _coste_explicado(
-                                    e.datos.get("coste", -1),
-                                    (d.coste_oro or 0)
-                                    + _b2_declarado(e.datos)
-                                    - (e.datos.get("descuento_por_descarte")
-                                       or 0),
-                                    recargos_afectar, turno, j)
-                                and not (def_id in COSTE_PROPIO_IDS
-                                         and 0 <= e.datos.get("coste", -1)
-                                         <= (d.coste_oro or 0))):
-                            self._add("R19", "el coste pagado debe ser el coste impreso", e,
-                                      f"pagado={e.datos.get('coste')} impreso={d.coste_oro}")
-                        if def_id in PENDIENTES_COSTE:
-                            self._add("R19", "una carta con 'Reduce su coste' no debe jugarse en 7a", e,
-                                      f"{d.nombre} se Pagaria de mas")
+                        d = self._db_auditoria.get(def_id)
+                        impreso = d.coste_oro or 0
+                        if e.tick not in oro_esperado_por_tick:
+                            esperado_sin_b1 = (
+                                impreso + _b2_declarado(e.datos)
+                                - (e.datos.get("descuento_por_descarte") or 0)
+                            )
+                            reduccion_por_efecto = (
+                                e.datos.get("reduccion_efecto")
+                                or (reduccion_efecto_pendiente and pagado < impreso)
+                            )
+                            # Una reducción propia conocida explica que el
+                            # impreso no sea el oráculo, no certifica el valor.
+                            if (type(pagado) is int and pagado >= 0
+                                    and (e.datos.get("sin_pagar_coste")
+                                         or reduccion_por_efecto
+                                         or (def_id in self._costes_propios
+                                             and pagado < esperado_sin_b1))):
+                                self.costes_no_verificados.append(Hallazgo(
+                                    "R19", "B1/B2 sin oráculo independiente",
+                                    f"{d.nombre}: pagado={pagado} impreso={impreso}",
+                                    turno, e.tick,
+                                ))
+                            elif (type(pagado) is not int or pagado < 0 or
+                                  not _coste_explicado(pagado, esperado_sin_b1,
+                                                       recargos_afectar, turno, j)):
+                                self._add("R19", "el coste pagado no se explica con el impreso y B2", e,
+                                          f"pagado={pagado} impreso={d.coste_oro}")
+                        if def_id in self._pendientes_coste:
+                            self._add("R19", "reducción impresa sin implementación en el catálogo", e,
+                                      f"{d.nombre} se pagaría de más")
                 # DAR 5.B habla de la primera accion de juego de la VIGILIA: una
                 # respuesta jugada antes (p. ej. en el Paso D de una disparada
                 # «Al comienzo del turno», F4 D.FASE) no cierra la ventana.
@@ -692,7 +738,7 @@ def jugar_partida(s: int, sembrar: bool = False, reglas: Counter | None = None,
     # F4 oleada 3: con las activadas nuevas el bot necesita mas acciones por
     # turno; 5 de 600 partidas (105, 125, 255, 535, 565) terminan de forma
     # natural entre 1500 y ~3000 acciones, sin bucles (comprobado con tope 8000).
-    while g.st.ganador is None and pasos < 4000:
+    while not g.st.terminada and pasos < 4000:
         pasos += 1
         dueno = g.st.turno_de
         # Sembrar Aliados fue necesario cuando el motor NO podia jugar
@@ -706,7 +752,7 @@ def jugar_partida(s: int, sembrar: bool = False, reglas: Counter | None = None,
                 if len(g.st.jugadores[jug].linea_defensa) < 2:
                     sembrar_aliados(g, jug, 1)
         g.auto_avanzar()
-        if g.st.ganador is not None:
+        if g.st.terminada:
             break
         try:
             acc = g.acciones_legales(g.quien_decide())
@@ -751,7 +797,7 @@ def correr(
     for s in range(n_partidas):
         g = jugar_partida(s, sembrar, reglas, ejemplos)
 
-        if g.st.ganador is None:
+        if not g.st.terminada:
             reglas["EXCEPCION:no termino"] += 1
             continue
         turnos.append(g.st.turno)

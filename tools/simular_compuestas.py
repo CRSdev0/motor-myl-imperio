@@ -113,11 +113,11 @@ def _invariantes(g: Game) -> list[str]:
                     errores.append(
                         f"UID {c.uid} en dos zonas: {vistos[c.uid]} y {z.value}")
                 vistos[c.uid] = (p.indice, z.value)
-                if c.jugandose and g.st.ganador is None:
+                if c.jugandose and not g.st.terminada:
                     errores.append(f"carta {c.uid} sigue jugandose")
-    if g.st.ganador is None and g.en_curso:
+    if not g.st.terminada and g.en_curso:
         errores.append(f"{len(g.en_curso)} marcos abiertos")
-    if g.st.ganador is None and g.elecciones:
+    if not g.st.terminada and g.elecciones:
         errores.append(f"{len(g.elecciones)} elecciones abiertas")
     for i, p in enumerate(g.st.jugadores):
         if len(p.reserva_oro) < 0:
@@ -153,10 +153,10 @@ def jugar(seed: int, max_pasos: int = 12000, perfil: str = "a") -> dict:
         while g.pendientes_mul:
             g.aplicar(g.acciones_legales()[0])
         pasos = 0
-        while g.st.ganador is None and pasos < max_pasos:
+        while not g.st.terminada and pasos < max_pasos:
             _resolver_elecciones(g)
             g.auto_avanzar()
-            if g.st.ganador is not None:
+            if g.st.terminada:
                 break
             a = _elegir_accion(g, rng, seed)
             if a is None:
@@ -187,14 +187,14 @@ def jugar(seed: int, max_pasos: int = 12000, perfil: str = "a") -> dict:
                         "turno": g.st.turno, "traza": traza[-25:],
                         "segundos": round(time.time() - inicio, 2)}
             pasos += 1
-        if g.st.ganador is None:
+        if not g.st.terminada:
             return {"seed": seed, "estado": "limite",
                     "detalle": f"{pasos} pasos sin ganador",
                     "pasos": pasos, "turno": g.st.turno,
                     "traza": traza[-25:],
                     "segundos": round(time.time() - inicio, 2)}
         return {"seed": seed, "estado": "ok",
-                "ganador": g.st.ganador, "pasos": pasos,
+                "ganador": g.st.ganador, "duelo_nulo": g.st.duelo_nulo, "pasos": pasos,
                 "turno": g.st.turno, "eventos": len(g.st.log.events),
                 "segundos": round(time.time() - inicio, 2)}
     except Exception as exc:  # noqa: BLE001 - la simulacion busca fallos
@@ -241,6 +241,8 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--salida", default="")
     args = ap.parse_args()
+    if args.partidas < 1:
+        ap.error("--partidas debe ser al menos 1")
 
     resultados = []
     t0 = time.time()
@@ -290,7 +292,7 @@ def main() -> int:
                        "turno_max", "pasos_medios")},
                      ensure_ascii=False, indent=1))
     print(f"detalle: {destino}")
-    return 0 if not salida["fallos"] else 1
+    return 0 if resultados and not salida["fallos"] else 1
 
 
 if __name__ == "__main__":

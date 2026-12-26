@@ -48,7 +48,8 @@ def buscar(g, n=1, filtro="aliado"):
                    castillo="propio")
 
 
-def resolver(g, *, cementerio_uid=None, buscar_uid=None, limite=40):
+def resolver(g, *, cementerio_uid=None, buscar_uid=None, limite=40,
+             fondo="castillo_propio", origen="castillo_propio"):
     """Contesta la ventana/elecciones de una búsqueda observada por Lilith."""
     for _ in range(limite):
         if not g.elecciones:
@@ -56,6 +57,11 @@ def resolver(g, *, cementerio_uid=None, buscar_uid=None, limite=40):
         e = g.elecciones[0]
         if e.tipo.value == "respuesta":
             g.aplicar(Action.no_responder())
+        elif e.tipo.value == "opcion":
+            self_opcion = (fondo if e.clave == "lilith_castillo_fondo"
+                           else origen if e.clave.startswith("buscar_origen:")
+                           else e.opciones[0])
+            g.aplicar(Action.elegir_opcion(self_opcion))
         elif e.tipo.value == "orden":
             # La elección de orden se contesta de UNA en UNA (uid a uid).
             g.aplicar(Action.elegir_orden(
@@ -174,6 +180,33 @@ class Lilith091(PlantillaCartas):
         resolver(g, buscar_uid=objetivo.uid)
         self.assertIs(objetivo.zona, Zone.MANO)
         self.assertEqual(len(disparos(g)), 1)
+
+    def test_c091_duelo_real_anuncia_una_busqueda_y_elige_fondo_independiente(self):
+        for origen, fondo, buscado, desterrado in (
+            ("castillo_propio", "castillo_rival", P0, P1),
+            ("castillo_rival", "castillo_propio", P1, P0),
+        ):
+            with self.subTest(origen=origen, fondo=fondo):
+                g, _, _, cem1 = montar(91, castillo=8, cementerios=1)
+                relleno(g, P1, Zone.CASTILLO, 8, permitir_conectadas=True)
+                meta = g.state.jugadores[buscado].castillo[0]
+                cartas_fondo = list(g.state.jugadores[desterrado].castillo)[-2:]
+                fondo_no_elegido = list(g.state.jugadores[buscado].castillo)[-2:]
+                duelo = colocar(g, P0, 278, Zone.MANO)
+                for _ in range(4):
+                    g.state.oro_de_prueba(P0)
+                g.state.tp = TP.VIGILIA_LIBRE
+                g.aplicar(Action.jugar(duelo.uid))
+                resolver(g, origen=origen, fondo=fondo,
+                         buscar_uid=meta.uid, cementerio_uid=cem1[0].uid)
+                self.assertEqual(len(disparos(g)), 1)
+                self.assertEqual(len(g.state.busquedas_este_turno), 1)
+                self.assertEqual(g.state.busquedas_este_turno[0]["castillo"],
+                                 buscado)
+                self.assertIs(meta.zona, Zone.ORO_PAGADO)
+                self.assertIs(cem1[0].zona, Zone.DESTIERRO)
+                self.assertTrue(all(c.zona is Zone.DESTIERRO for c in cartas_fondo))
+                self.assertTrue(all(c.zona is Zone.CASTILLO for c in fondo_no_elegido))
 
     def test_c091_dos_liliths_ordenan_sus_disparos_de_busqueda(self):
         # Regresión (auditoría 4b7af04): con dos Liliths en juego, una búsqueda

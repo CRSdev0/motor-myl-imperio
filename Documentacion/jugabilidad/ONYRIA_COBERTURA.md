@@ -3,8 +3,8 @@
 Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 
 - Cartas en la base: **384** (numeros 3001..3385; el 3310 no existe porque la ficha 310 es portada y no esta transcrita).
-- Completas: **384** | parciales: **0** | pendientes: **0** | sin habilidad: **0**.
-- Clausulas declaradas: **757** | tests `test_cNNNN_*` localizados: **938**.
+- Completas: **382** | parciales: **2** | pendientes: **0** | sin habilidad: **0**.
+- Clausulas declaradas: **758** | tests `test_cNNNN_*` localizados: **952**.
 - Completas sin un test por clausula: **0**.
 - Textos divergentes en completas: **0**.
 
@@ -25,8 +25,8 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3011 | Perder la Razon | Talismán | Ultra Real | 1 | 3 | completa |
 | 3012 | Estaca | Arma | Ultra Real | 3 | 3 | completa |
 | 3013 | Transilvania | Tótem | Ultra Real | 4 | 4 | completa |
-| 3014 | Dracula | Oro | Ultra Real | 4 | 4 | completa |
-| 3015 | Dracula | Oro | Real SP | 4 | 4 | completa |
+| 3014 | Dracula | Oro | Ultra Real | 5 | 5 | completa |
+| 3015 | Dracula | Oro | Real SP | 5 | 5 | completa |
 | 3016 | Alicia en el Pais de las Maravillas | Oro | Real SP | 2 | 2 | completa |
 | 3017 | Frankenstein o el Nuevo Prometeo | Oro | Real SP | 2 | 2 | completa |
 | 3018 | Moby Dick | Aliado | Mega Real | 2 | 4 | completa |
@@ -64,7 +64,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3050 | Mana-Yood-Sushai | Aliado | Real | 2 | 2 | completa |
 | 3051 | Muerte Roja | Aliado | Real | 1 | 2 | completa |
 | 3052 | Nodens | Aliado | Real | 2 | 2 | completa |
-| 3053 | Humpty Dumpty | Aliado | Real | 6 | 6 | completa |
+| 3053 | Humpty Dumpty | Aliado | Real | 5 | 6 | completa |
 | 3054 | Cheshire | Aliado | Real | 2 | 3 | completa |
 | 3055 | Ahab | Aliado | Real | 2 | 2 | completa |
 | 3056 | Long John Silver | Aliado | Real | 2 | 2 | completa |
@@ -137,7 +137,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3123 | Gnoll | Aliado | Vasallo | 2 | 4 | completa |
 | 3124 | Mycroft Holmes | Aliado | Vasallo | 2 | 2 | completa |
 | 3125 | Lord John Roxton | Aliado | Vasallo | 2 | 2 | completa |
-| 3126 | Roderick Usher | Aliado | Vasallo | 2 | 2 | completa |
+| 3126 | Roderick Usher | Aliado | Vasallo | 2 | 3 | completa |
 | 3127 | Come Tiempo | Aliado | Vasallo | 1 | 2 | completa |
 | 3128 | Tormenta Feroz | Aliado | Vasallo | 2 | 2 | completa |
 | 3129 | Gente Reptil | Aliado | Vasallo | 1 | 1 | completa |
@@ -160,7 +160,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3146 | Mi-Go | Aliado | Vasallo | 2 | 3 | completa |
 | 3147 | El Horla | Aliado | Vasallo | 2 | 3 | completa |
 | 3148 | Cae la Casa Usher | Talismán | Vasallo | 1 | 2 | completa |
-| 3149 | A Traves del Espejo | Talismán | Vasallo | 1 | 2 | completa |
+| 3149 | A Traves del Espejo | Talismán | Vasallo | 1 | 2 | parcial |
 | 3150 | Invocar Angeles | Talismán | Vasallo | 1 | 2 | completa |
 | 3151 | Los Descarnados | Talismán | Vasallo | 2 | 2 | completa |
 | 3152 | Jauria | Talismán | Vasallo | 2 | 2 | completa |
@@ -242,7 +242,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3228 | Gente Reptil | Aliado | Vasallo | 1 | 1 | completa |
 | 3229 | Kib | Aliado | Vasallo | 1 | 2 | completa |
 | 3230 | Nyctelios | Aliado | Vasallo | 2 | 2 | completa |
-| 3231 | Angel Eistibus | Aliado | Vasallo | 1 | 2 | completa |
+| 3231 | Angel Eistibus | Aliado | Vasallo | 1 | 3 | completa |
 | 3232 | Ziroonderel | Aliado | Vasallo | 2 | 2 | completa |
 | 3233 | Tweedledum y Tweedledee | Aliado | Vasallo | 2 | 2 | completa |
 | 3234 | Oruga Feerica | Aliado | Vasallo | 2 | 2 | completa |
@@ -259,7 +259,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3245 | Mi-Go | Aliado | Vasallo | 2 | 3 | completa |
 | 3246 | El Horla | Aliado | Vasallo | 2 | 2 | completa |
 | 3247 | Cae la Casa Usher | Talismán | Vasallo | 1 | 2 | completa |
-| 3248 | A Traves del Espejo | Talismán | Vasallo | 1 | 1 | completa |
+| 3248 | A Traves del Espejo | Talismán | Vasallo | 1 | 1 | parcial |
 | 3249 | Invocar Angeles | Talismán | Vasallo | 1 | 2 | completa |
 | 3250 | Los Descarnados | Talismán | Vasallo | 2 | 2 | completa |
 | 3251 | Jauria | Talismán | Vasallo | 2 | 2 | completa |
@@ -285,7 +285,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3271 | Ilunga Mbili | Aliado | Inmortal | 1 | 1 | completa |
 | 3272 | Odiseo | Aliado | Inmortal | 2 | 2 | completa |
 | 3273 | Endimion | Aliado | Inmortal | 2 | 2 | completa |
-| 3274 | Dis Pater | Aliado | Inmortal | 2 | 2 | completa |
+| 3274 | Dis Pater | Aliado | Inmortal | 2 | 3 | completa |
 | 3275 | Mama Uqllu | Aliado | Inmortal | 1 | 3 | completa |
 | 3276 | Lamia | Aliado | Inmortal | 1 | 3 | completa |
 | 3277 | Orcus | Aliado | Inmortal | 2 | 3 | completa |
@@ -340,14 +340,14 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3327 | Y Vivieron Felices | Talismán | Promocional | 3 | 3 | completa |
 | 3328 | Julio Verne | Talismán | Promocional | 1 | 2 | completa |
 | 3329 | H.P. Lovecraft | Talismán | Promocional | 1 | 2 | completa |
-| 3330 | E.A. Poe | Talismán | Promocional | 1 | 3 | completa |
+| 3330 | E.A. Poe | Talismán | Promocional | 1 | 4 | completa |
 | 3331 | R. L. Stevenson | Talismán | Promocional | 1 | 2 | completa |
 | 3332 | Conan Doyle | Talismán | Promocional | 1 | 1 | completa |
 | 3333 | Alicia en Wonderland | Aliado | Promocional | 2 | 2 | completa |
 | 3334 | Sabiduria de la Oruga | Talismán | Promocional | 1 | 2 | completa |
 | 3335 | El Rey y el Verdugo | Aliado | Promocional | 1 | 1 | completa |
 | 3336 | Jabberwocky Desatado | Aliado | Promocional | 2 | 4 | completa |
-| 3337 | Lider del Comite | Aliado | Promocional | 2 | 2 | completa |
+| 3337 | Lider del Comite | Aliado | Promocional | 2 | 5 | completa |
 | 3338 | Desafio de Humpty Dumpty | Talismán | Promocional | 1 | 2 | completa |
 | 3339 | Comite de Animales | Talismán | Promocional | 1 | 2 | completa |
 | 3340 | ¡Aqui Estan Todos Locos! | Talismán | Promocional | 1 | 2 | completa |
@@ -372,7 +372,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3359 | Yelmo de Mambrino | Arma | Promocional | 3 | 3 | completa |
 | 3360 | Cueva de Montesinos | Tótem | Promocional | 3 | 3 | completa |
 | 3361 | Biblioteca de Caballeria | Oro | Promocional | 1 | 4 | completa |
-| 3362 | Sancho Panza | Aliado | Promocional | 3 | 3 | completa |
+| 3362 | Sancho Panza | Aliado | Promocional | 3 | 7 | completa |
 | 3363 | Dulcinea | Aliado | Promocional | 1 | 2 | completa |
 | 3364 | Dorotea | Aliado | Promocional | 3 | 3 | completa |
 | 3365 | Caballero Espejado | Aliado | Promocional | 3 | 3 | completa |
@@ -393,6 +393,6 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3380 | Pistola de dos Canones | Arma | Promocional | 3 | 4 | completa |
 | 3381 | Abu Simbel | Oro | Promocional | 4 | 4 | completa |
 | 3382 | Sheut | Talismán | Promocional | 1 | 2 | completa |
-| 3383 | Dragon Dorado | Talismán | Promocional | 1 | 1 | completa |
-| 3384 | Ciempies SP | Talismán | Promocional | 1 | 2 | completa |
+| 3383 | Dragon Dorado | Talismán | Promocional | 1 | 2 | completa |
+| 3384 | Cienpies SP | Talismán | Promocional | 1 | 2 | completa |
 | 3385 | Red de Plata | Talismán | Promocional | 2 | 5 | completa |

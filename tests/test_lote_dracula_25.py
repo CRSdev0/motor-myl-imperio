@@ -59,11 +59,11 @@ class FortalezaHoshi1226(PlantillaDracula):
         self.assertEqual(req["filtro"], "totem_coste_2_o_menos")
         self.assertEqual(req["distinto"], "nombre")
         self.assertEqual(req["destino"], "castillo")
-        buscar = etb["pasos"][1]
-        self.assertEqual(buscar["v"], "buscar")
-        self.assertEqual(buscar["params"]["destino"], "jugar")
-        self.assertTrue(buscar["params"]["de_mostradas"])
-        self.assertTrue(buscar["params"]["sin_pagar_coste_impreso"])
+        jugar = etb["pasos"][1]
+        self.assertEqual(jugar["v"], "jugar_mostradas")
+        self.assertEqual(jugar["params"]["origen"], "castillo")
+        self.assertTrue(jugar["params"]["todas"])
+        self.assertTrue(jugar["params"]["sin_coste"])
         act = e["activadas"][0]
         self.assertTrue(act["una_vez_por_turno"])
         opciones = act["programa"][0]["opciones"]

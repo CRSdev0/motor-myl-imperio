@@ -6,6 +6,8 @@ inexistentes y perfiles vacíos. No ejecuta ninguna suite.
 from __future__ import annotations
 
 import os
+from contextlib import redirect_stderr
+from io import StringIO
 import sys
 import unittest
 from argparse import Namespace
@@ -28,6 +30,12 @@ class RegistroSuites(unittest.TestCase):
                   if not os.path.exists(os.path.join(RAIZ, "tests", a))]
         self.assertEqual(faltan, [])
 
+    def test_todos_los_tests_estan_registrados(self):
+        registrados = {a for _n, a, _l in run_all.SUITES}
+        en_disco = {a for a in os.listdir(os.path.join(RAIZ, "tests"))
+                    if a.startswith("test_") and a.endswith(".py")}
+        self.assertEqual(en_disco - registrados, run_all.ARCHIVOS_MUTACION)
+
     def test_perfiles_con_suites(self):
         self.assertIn("nuevo", run_all.PERFILES)
         lote = [s for s in run_all.SUITES
@@ -41,6 +49,13 @@ class RegistroSuites(unittest.TestCase):
         self.assertTrue(run_all._es_dracula(
             "lote_dracula_01", "test_lote_dracula_01.py"))
         self.assertFalse(run_all._es_dracula("costes", "test_costes.py"))
+
+    def test_el_runner_rechaza_nombre_incorrecto_aunque_haya_otra_suite_valida(self):
+        log = StringIO()
+        with redirect_stderr(log), self.assertRaises(SystemExit) as fallo:
+            run_all.main(["--suite", "costes", "--suite", "nombre_inexistente"])
+        self.assertEqual(fallo.exception.code, 2)
+        self.assertIn("nombre_inexistente", log.getvalue())
 
     def test_shards_nunca_exceden_los_trabajos_pedidos(self):
         args = Namespace(sin_fragmentar=False, jobs=10, perfil="completo")

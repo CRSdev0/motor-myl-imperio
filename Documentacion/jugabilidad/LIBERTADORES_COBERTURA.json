@@ -309,7 +309,7 @@
    "n_tests": 4,
    "nombre": "Padre de la Patria",
    "numero": 2017,
-   "pendiente": "Completa: una vez en tu turno genera un Oro para jugar Armas o Aliados Caballero por el turno; al entrar, puedes subir un Arma que controlas a la mano de su dueno para jugar un Arma de coste igual o menor desde tu mano sin pagar su coste.",
+   "pendiente": "Completa: una vez en tu turno genera un Oro para jugar Armas o Aliados Caballero por el turno; al entrar requiere un Arma en Mano antes de pagar Subir un Arma propia (FAQ Libertadores). Cancelar no devuelve el pago; al resolver se puede incluso jugar la que se subió si está en tu Mano, hasta el coste de la pagada.",
    "rareza": "Ultra Real",
    "tests": [
     "test_lote_libertadores_73.py::test_c2017_configuracion",
@@ -773,7 +773,7 @@
    "n_tests": 2,
    "nombre": "Desafiar la Autoridad",
    "numero": 2042,
-   "pendiente": "Completa: al jugarse se destierra; roba dos cartas, elige un Aliado con habilidad que controles (referencia de coste y nombre), busca en el Castillo oponente un Aliado del mismo coste y distinto nombre, lo juega sin pagar su coste y baraja el Aliado elegido.",
+   "pendiente": "Completa: se destierra en A; roba dos, Baraja el Aliado declarado y busca en Castillo rival otro Aliado del mismo coste/nombre distinto, gratis. La referencia vigente se captura antes de mover.",
    "rareza": "Mega Real",
    "tests": [
     "test_lote_libertadores_09.py::test_c2042_juega_aliado_del_mismo_coste_y_distinto_nombre",
@@ -1403,18 +1403,25 @@
    "codigo_coleccion": "LTD 071-157 R",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 6,
+   "n_tests": 13,
    "nombre": "Macuñ",
    "numero": 2077,
    "pendiente": "Completa: si controlas Aliados Caballero, Guerrero o Heroe gana Exhumar en tu Cementerio; el portador gana 2 de Fuerza y no puede ser convertido en cartas del mismo u otro tipo; una vez en tu turno puedes Barajar o Desterrar una carta de un Cementerio.",
    "rareza": "Real",
    "tests": [
     "test_lote_libertadores_79.py::test_c2077_baraja_de_cementerio",
+    "test_lote_libertadores_79.py::test_c2077_baraja_y_destierra_comparten_uso_sin_coste_de_oro",
     "test_lote_libertadores_79.py::test_c2077_configuracion",
+    "test_lote_libertadores_79.py::test_c2077_cueva_se_sube_antes_del_destierro_y_no_hay_sustituto",
     "test_lote_libertadores_79.py::test_c2077_destierra_de_cementerio",
+    "test_lote_libertadores_79.py::test_c2077_destierro_con_peaje_se_revalida_y_paga_una_vez",
     "test_lote_libertadores_79.py::test_c2077_gana_exhumar_con_aliado_valido",
+    "test_lote_libertadores_79.py::test_c2077_objetivo_que_vuelve_al_cementerio_no_se_sustituye",
+    "test_lote_libertadores_79.py::test_c2077_ofrece_solo_modos_y_objetivos_aplicables",
     "test_lote_libertadores_79.py::test_c2077_portador_mas2_y_no_convertible",
-    "test_lote_libertadores_79.py::test_c2077_sin_aliado_valido_no_gana_exhumar"
+    "test_lote_libertadores_79.py::test_c2077_respeta_cuota_de_barajar_del_cementerio",
+    "test_lote_libertadores_79.py::test_c2077_sin_aliado_valido_no_gana_exhumar",
+    "test_lote_libertadores_79.py::test_c2077_sin_objetivo_o_en_turno_rival_no_se_activa"
    ],
    "texto_divergente": false,
    "tipo": "Arma"
@@ -1455,16 +1462,17 @@
    "tipo": "Tótem"
   },
   {
-   "clausulas": 3,
+   "clausulas": 4,
    "codigo_coleccion": "LTD 074-157 R",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Plaza de Armas",
    "numero": 2080,
    "pendiente": "Completa: no puede ser Anulado; 1/turno muestra del tope hasta un Arma, la pone en tu Mano y genera un Oro para jugar Armas de coste 2 o mas; si controlas Aliados de coste 1 o mas, jugar Talismanes en Vigilia cuesta un Oro adicional.",
    "rareza": "Real",
    "tests": [
+    "test_lote_libertadores_76.py::test_c2080_inmunidad_durante_jugada_y_excepcion_caleuche",
     "test_lote_libertadores_76.py::test_c2080_muestra_arma_y_genera_oro",
     "test_lote_libertadores_76.py::test_c2080_no_puede_ser_anulado",
     "test_lote_libertadores_76.py::test_c2080_talismanes_en_vigilia_cuestan_mas_con_aliados"
@@ -1477,7 +1485,7 @@
    "codigo_coleccion": "LTD-075-157 R",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Tesoro de la Marquesa",
    "numero": 2081,
    "pendiente": "Completa: una vez en tu turno puedes Destruir un Oro de tu Reserva para buscar un Oro en tu Castillo y ponerlo en tu Reserva, barajando el resto; una vez por turno, cuando una carta sea puesta en un Cementerio, puedes Desterrarla.",
@@ -1485,7 +1493,8 @@
    "tests": [
     "test_lote_libertadores_43.py::test_c2081_carta_a_cementerio_se_destierra",
     "test_lote_libertadores_43.py::test_c2081_configuracion",
-    "test_lote_libertadores_43.py::test_c2081_destruye_oro_y_busca_oro_a_reserva"
+    "test_lote_libertadores_43.py::test_c2081_destruye_oro_y_busca_oro_a_reserva",
+    "test_lote_libertadores_43.py::test_c2081_muestra_primer_oro_no_elegir_segundo"
    ],
    "texto_divergente": false,
    "tipo": "Oro"
@@ -1654,16 +1663,19 @@
    "codigo_coleccion": "LTD-082-157 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 7,
    "nombre": "Juan Mackenna",
    "numero": 2091,
    "pendiente": "Completa: reduce su coste en un Oro si controlas Armas; una vez por turno puede nombrar una carta que no sea Oro, mirar la Mano oponente y elegir entre Barajar una carta de ahi con ese nombre o prohibir jugar cartas con ese nombre hasta su proximo turno.",
    "rareza": "Cortesano",
    "tests": [
-    "test_lote_libertadores_40.py::test_c2091_baraja_carta_nombrada_de_la_mano_rival",
+    "test_lote_libertadores_40.py::test_c2091_baraja_una_coincidencia_en_privado",
+    "test_lote_libertadores_40.py::test_c2091_cancelacion_antes_de_nombrar_o_mirar",
     "test_lote_libertadores_40.py::test_c2091_configuracion",
-    "test_lote_libertadores_40.py::test_c2091_prohibe_jugar_carta_nombrada",
-    "test_lote_libertadores_40.py::test_c2091_reduce_coste_si_controlas_armas"
+    "test_lote_libertadores_40.py::test_c2091_mano_vacia_o_sin_nombre_conserva_la_prohibicion",
+    "test_lote_libertadores_40.py::test_c2091_prohibe_nombre_en_ambos_lados_y_expira",
+    "test_lote_libertadores_40.py::test_c2091_reduce_coste_si_controlas_armas",
+    "test_lote_libertadores_40.py::test_c2091_terminal_protege_sin_inferir_si_hay_coincidencia"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -1752,7 +1764,7 @@
    "n_tests": 3,
    "nombre": "Illapa",
    "numero": 2096,
-   "pendiente": "Completa: al entrar, hasta dos Aliados cuyos costes sumen hasta 2 pierden su habilidad y no pueden Atacar ni Bloquear hasta la Fase Final del turno; puedes Barajarlo para generar un Oro por el turno para jugar Aliados o Tótem de coste 3 o más.",
+   "pendiente": "Completa: al entrar hasta dos Aliados suma coste 2 pierden habilidad y no pueden Atacar ni Bloquear hasta la proxima Fase Final del controlador del disparo, incluyendo la de este turno si es suyo; DAR 5.D.c. Conserva Barajarse para generar un Oro por el turno para jugar Aliados o Totem de coste 3 o mas.",
    "rareza": "Cortesano",
    "tests": [
     "test_lote_libertadores_46.py::test_c2096_barajarse_genera_oro_restringido",
@@ -1888,7 +1900,7 @@
    "n_tests": 2,
    "nombre": "Bandido Liberona",
    "numero": 2103,
-   "pendiente": "Completa: «Furia» impresa; al entrar mira cuatro cartas del tope del Castillo, pone una en la Mano y ordena el resto; si controlas dos o más Bandido, pone una segunda.",
+   "pendiente": "Completa: «Furia» impresa; al entrar muestra hasta cuatro cartas del tope del Castillo y pone una en la Mano; tomar otra es opcional si controlas dos o más Bandido; ordena las demás al tope.",
    "rareza": "Cortesano",
    "tests": [
     "test_lote_libertadores_07.py::test_c2103_con_dos_bandidos_pone_dos",
@@ -1937,13 +1949,14 @@
    "codigo_coleccion": "LTD-097-157 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 5,
    "nombre": "Húsares de la Muerte",
    "numero": 2106,
    "pendiente": "Completa: puedes jugar tus Aliados al comienzo del Bloqueo y no pueden ser Anulados; al entrar busca un Aliado en tu Castillo y lo pone en tu Mano; tus Aliados Heroe no pueden salir del juego en Batalla Mitologica.",
    "rareza": "Cortesano",
    "tests": [
     "test_lote_libertadores_41.py::test_c2106_aliados_no_anulados",
+    "test_lote_libertadores_41.py::test_c2106_batalla_no_solo_guerra_conducta",
     "test_lote_libertadores_41.py::test_c2106_etb_busca_aliado",
     "test_lote_libertadores_41.py::test_c2106_heroes_no_salen_en_guerra",
     "test_lote_libertadores_41.py::test_c2106_permite_jugar_aliados_en_bloqueo"
@@ -2025,7 +2038,7 @@
    "tipo": "Aliado"
   },
   {
-   "clausulas": 3,
+   "clausulas": 1,
    "codigo_coleccion": "LTD-102-157 C",
    "estado": "completa",
    "falta_test": false,
@@ -2103,7 +2116,7 @@
    "n_tests": 3,
    "nombre": "Duelo a Siete Pasos",
    "numero": 2115,
-   "pendiente": "Completa: Exhumar impresa; para jugar este Talisman, Destruye una carta que controles; elige una carta oponente de igual o menor coste, pierde su habilidad y es Destruida. La destruccion propia se modela como primer paso de la resolucion (mismo criterio que Jeremiel): si el Talisman se Anula, no llega a resolverse.",
+   "pendiente": "Completa: Exhumar impresa; coste de destruir propia fijado antes D, sin reembolso al anular; blanco rival de igual o menor coste. Pierde su habilidad sin duracion indicada (DAR abril 2026 7.5), luego es Destruida. El silencio permanece si sobrevive, se purga al salir de juego.",
    "rareza": "Cortesano",
    "tests": [
     "test_lote_libertadores_48.py::test_c2115_configuracion",
@@ -2549,16 +2562,17 @@
    "tipo": "Aliado"
   },
   {
-   "clausulas": 2,
+   "clausulas": 3,
    "codigo_coleccion": "LTD 131 - 157 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Sumpall",
    "numero": 2140,
    "pendiente": "Completa: jugable en la Guerra; al entrar hasta dos Aliados oponentes con Fuerza 0 por el turno; cuando un Aliado sea barajado de la Mano por la habilidad de un Aliado que controles, destierra dos cartas de un Cementerio.",
    "rareza": "Vasallo",
    "tests": [
+    "test_lote_libertadores_13.py::test_c2140_barajado_de_mesa_fuente_propia_y_rival",
     "test_lote_libertadores_13.py::test_c2140_etb_dos_aliados_oponentes_fuerza_0",
     "test_lote_libertadores_13.py::test_c2140_observa_aliado_barajado_de_la_mano"
    ],
@@ -2861,7 +2875,7 @@
    "codigo_coleccion": "LTD 148 - 157 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Monstruo de la Laguna",
    "numero": 2157,
    "pendiente": "Completa: roba una carta y busca un Aliado en tu Castillo y ponlo en tu Mano o Cementerio; si buscaste un Dinosaurio, busca adicionalmente un Aliado y ponlo en tu Cementerio.",
@@ -2869,6 +2883,7 @@
    "tests": [
     "test_lote_libertadores_23.py::test_c2157_busca_aliado_al_cementerio",
     "test_lote_libertadores_23.py::test_c2157_clausula_dinosaurio_conectada",
+    "test_lote_libertadores_23.py::test_c2157_dinosaurio_buscado_segundo_aliado_ambos_modos",
     "test_lote_libertadores_23.py::test_c2157_roba_y_busca_aliado_a_la_mano"
    ],
    "texto_divergente": false,
@@ -2915,7 +2930,7 @@
    "n_tests": 3,
    "nombre": "Sable Corto",
    "numero": 2160,
-   "pendiente": "Completa: reduce su coste en un Oro si controlas Armas; el portador gana 1 de Fuerza e Indestructible; en tu Vigilia, una vez por turno, el oponente muestra tantas cartas del tope de su Castillo como Fuerza tenga un Aliado que controles y las pone en su Cementerio.",
+   "pendiente": "Completa: reduce su coste en un Oro si controlas Armas; el portador gana 1 de Fuerza e Indesterrable; en tu Vigilia, una vez por turno, el oponente muestra tantas cartas del tope de su Castillo como Fuerza tenga un Aliado que controles y las pone en su Cementerio. Correccion documental local: imagen impresa LTD 151-157 V, SHA256 1BBD2BF3F8087EE340F3B30D22363D1C5F944377C5E994A832529F3F350DD739. Texto SQL original conservado; no se afirma una fe de erratas nominal.",
    "rareza": "Vasallo",
    "tests": [
     "test_lote_libertadores_34.py::test_c2160_oponente_muestra_tantas_como_fuerza",
@@ -3255,11 +3270,11 @@
    "tipo": "Arma"
   },
   {
-   "clausulas": 3,
+   "clausulas": 4,
    "codigo_coleccion": "LTD 170 S",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 5,
    "nombre": "Plaza de Armas",
    "numero": 2179,
    "pendiente": "Completa: no puede ser Anulado; 1/turno muestra del tope hasta un Arma, la pone en tu Mano y genera un Oro para jugar Armas de coste 2 o mas; si controlas Aliados de coste 1 o mas, jugar Talismanes en Vigilia cuesta un Oro adicional.",
@@ -3267,7 +3282,9 @@
    "tests": [
     "test_lote_libertadores_76.py::test_c2179_configuracion",
     "test_lote_libertadores_76.py::test_c2179_muestra_arma_y_genera_oro",
-    "test_lote_libertadores_76.py::test_c2179_no_anulado_y_recargo"
+    "test_lote_libertadores_76.py::test_c2179_no_anulado_y_recargo",
+    "test_lote_libertadores_76.py::test_c2179_oro_virtual_restringido_y_limite_real",
+    "test_lote_libertadores_76.py::test_c2179_recargo_bilateral_condicion_y_fase"
    ],
    "texto_divergente": false,
    "tipo": "Tótem"
@@ -3352,7 +3369,7 @@
    "n_tests": 5,
    "nombre": "Plaza de Armas - SP",
    "numero": 2184,
-   "pendiente": "Completa: no puede ser Anulado ni su habilidad cancelada; no puedes controlar mas copias; al entrar nombras un tipo que no sea Oro ni Aliado y ese tipo cuesta un Oro adicional mientras esta en juego; tus Aliados ganan 1 de Fuerza.",
+   "pendiente": "Oficial Fe de Erratas Julio 2026 p16 item30, LTD 175 SP: No puede ser Anulado; su ETB puede ser Cancelado, no cancela continuas. Divergencia documentada: texto SQLite local agrega ni su habilidad cancelada sin respaldo; se conserva SQLite byte a byte, programa aplica fuente oficial. No puedes controlar mas copias; recargo mientras en juego; tus Aliados ganan 1 de Fuerza.",
    "rareza": "Real SP",
    "tests": [
     "test_lote_libertadores_71.py::test_c2184_aliados_que_controlas_ganan_1",
@@ -3860,10 +3877,10 @@
    "n_tests": 4,
    "nombre": "Kwányip",
    "numero": 2212,
-   "pendiente": "Completa: no se puede Anular ni cancelar su habilidad; 1/Vigilia propia convierte hasta un Aliado y hasta un Totem de coste 3 o menos en Armas sin habilidad y las porta en portadores propios libres (AMB-352); 1/turno respuesta Paso D bota 2 para prevenir que una carta salga del juego.",
+   "pendiente": "Completa: no se puede Anular ni cancelar su habilidad; 1/Vigilia propia convierte hasta un Aliado sin limite de coste y hasta un Totem de coste 3 o menos en Armas sin habilidad y las porta en portadores propios libres (AMB-352); 1/turno respuesta Paso D bota 2 para prevenir que una carta salga del juego.",
    "rareza": "Promocional",
    "tests": [
-    "test_lote_libertadores_122.py::test_c2212_activada_rechaza_coste_4_y_sin_portador_libre",
+    "test_lote_libertadores_122.py::test_c2212_activada_limita_totem_y_requiere_portador_libre",
     "test_lote_libertadores_122.py::test_c2212_activada_vigilia_convierte_aliado_y_totem_en_armas_y_porta",
     "test_lote_libertadores_122.py::test_c2212_inmune_a_anular_y_cancelar",
     "test_lote_libertadores_122.py::test_c2212_respuesta_bota_dos_previene_salida_del_juego"
@@ -4285,7 +4302,7 @@
    "tipo": "Tótem"
   },
   {
-   "clausulas": 2,
+   "clausulas": 3,
    "codigo_coleccion": "MRN 00",
    "estado": "completa",
    "falta_test": false,
@@ -4343,7 +4360,7 @@
    "codigo_coleccion": "JO - 040",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 5,
+   "n_tests": 6,
    "nombre": "Ryujin el Atormentador",
    "numero": 2238,
    "pendiente": "Completa: Exhumar y Furia impresas; cuando lo juegues puedes Botar cuatro cartas para reducirlo un Oro; cuando ataca puedes Desterrar hasta dos cartas cuyos costes sumen 3 o menos; una vez por turno Baraja hasta tres cartas de tu Cementerio y Roba dos.",
@@ -4353,7 +4370,8 @@
     "test_lote_libertadores_113.py::test_c2238_baraja_tres_del_cementerio_y_roba_dos",
     "test_lote_libertadores_113.py::test_c2238_bota_cuatro_para_reducir_un_oro",
     "test_lote_libertadores_113.py::test_c2238_configuracion",
-    "test_lote_libertadores_113.py::test_c2238_furia_impresa"
+    "test_lote_libertadores_113.py::test_c2238_furia_impresa",
+    "test_lote_libertadores_113.py::test_c2238_no_bota_ocho_para_pagar_un_oro"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -4383,7 +4401,7 @@
    "n_tests": 3,
    "nombre": "Depredar",
    "numero": 2240,
-   "pendiente": "Completa: no puede ser Anulado (`inmunidades: [anular]`); reduce su coste en 1 por cada Aliado en juego, minimo 0; hasta tres Aliados con coste total <= 3 pierden su habilidad, tienen Fuerza 0 y no pueden salir del juego (estado `no_sale`, interpretacion conservadora de ?no pueden ser Destruidos?) por el turno.",
+   "pendiente": "Completa: no puede ser Anulado; reduce su coste por los Aliados en juego; hasta tres Aliados cuyos costes sumen 3 o menos pierden su habilidad, tienen Fuerza 0 y no pueden ser Destruidos este turno (estado indestructible; otras salidas no impedidas).",
    "rareza": "Promocional",
    "tests": [
     "test_lote_libertadores_49.py::test_c2240_configuracion",
@@ -4438,7 +4456,7 @@
    "n_tests": 4,
    "nombre": "Rey de Amarillo",
    "numero": 2243,
-   "pendiente": "Completa: Exhumar impresa; al entrar busca en un Castillo una carta por cada Aliado que controles mas una y las Destierra; una vez por turno, puedes Destruir uno de tus Aliados para que una carta de coste 3 o menos pierda su habilidad por el turno o para Robar dos cartas.",
+   "pendiente": "Completa: Exhumar impresa; entrada busca en un Castillo por Aliados propios mas uno y Destierra. Una vez por turno, Destruir uno de tus Aliados para cancelar una habilidad en curso de carta coste 3 o menos, o Robar dos cartas; grupo compartido. Imagen impresa JO-045 SHA718D480571EC9C754D4CE9F4DDD02B591EF7BA7DB422AC9FA62B88FC57BF0B7D y DAR 8 Cancelar.",
    "rareza": "Promocional",
    "tests": [
     "test_lote_libertadores_115.py::test_c2243_configuracion",
@@ -4509,7 +4527,7 @@
    "tipo": "Talismán"
   },
   {
-   "clausulas": 4,
+   "clausulas": 5,
    "codigo_coleccion": "JO-049",
    "estado": "completa",
    "falta_test": false,
@@ -4717,13 +4735,13 @@
  "resumen": {
   "catalogo_faltante": 0,
   "catalogo_sobrante": 0,
-  "clausulas": 541,
+  "clausulas": 544,
   "completas": 256,
   "completas_sin_tests": 0,
   "parciales": 0,
   "pendientes": 0,
   "sin_habilidad": 0,
-  "tests": 869,
+  "tests": 887,
   "textos_divergentes": 0,
   "total": 256
  },

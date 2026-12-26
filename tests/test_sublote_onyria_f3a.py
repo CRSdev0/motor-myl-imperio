@@ -155,6 +155,54 @@ class SubloteOnyriaF3A(unittest.TestCase):
         _resolver_elecciones_primera(g2)
         self.assertIs(totem.zona, Zone.LINEA_APOYO)
 
+    def test_alicia_no_ofrece_sin_candidata_o_sin_oro_restante(self):
+        for numero in (3016, 3035):
+            for con_totem in (False, True):
+                with self.subTest(numero=numero, con_totem=con_totem):
+                    g = partida_onyria(9)
+                    _vigilia(g, P0)
+                    alicia = colocar_onyria(g, P0, numero, Zone.RESERVA_ORO)
+                    if con_totem:
+                        colocar_onyria(g, P0, TOTEM_C2, Zone.MANO)
+                    relleno_onyria(g, P0, Zone.CASTILLO, 6, tipo=CardType.ORO)
+                    opciones = {
+                        g._activadas_de(alicia)[a.objetivo].get("opcion")
+                        for a in activaciones_onyria(g, alicia, P0)
+                        if _clave_de(g, alicia, a)
+                        == "activada:alicia_oro_robar_o_jugar"
+                    }
+                    self.assertEqual(opciones, {"robar_barajar"})
+
+    def test_alicia_no_cobra_por_accion_obsoleta_sin_portador(self):
+        g = partida_onyria(9)
+        _vigilia(g, P0)
+        alicia = colocar_onyria(g, P0, 3016, Zone.RESERVA_ORO)
+        arma = colocar_onyria(g, P0, 3012, Zone.MANO)  # Estaca
+        g.state.oro_de_prueba(P0)
+        idx = next(i for i, d in enumerate(g._activadas_de(alicia))
+                   if d.get("opcion") == "jugar_arma_totem")
+        a = Action.habilidad(alicia.uid, objetivo=idx)
+        self.assertNotIn(a, g.acciones_legales(P0))
+        with self.assertRaisesRegex(GameError, "no hay carta legal que jugar"):
+            g.aplicar(a)
+        self.assertIs(alicia.zona, Zone.RESERVA_ORO)
+        self.assertIs(arma.zona, Zone.MANO)
+        self.assertFalse(alicia.habilidades_usadas)
+
+    def test_alicia_puede_jugar_totem_coste_uno_con_ultimo_oro(self):
+        g = partida_onyria(13)
+        _vigilia(g, P0)
+        alicia = colocar_onyria(g, P0, 3016, Zone.RESERVA_ORO)
+        # París #3074 cuesta 1; el antiguo alias TOTEM_C1 no lo hace.
+        self.assertEqual(def_de_onyria(3074).coste_oro, 1)
+        totem = colocar_onyria(g, P0, 3074, Zone.MANO)
+        neutralizar_onyria(g, def_de_onyria(3074))
+        _activar(g, P0, alicia, "activada:alicia_oro_robar_o_jugar",
+                 opcion="jugar_arma_totem")
+        _resolver_elecciones_primera(g)
+        self.assertIs(alicia.zona, Zone.ORO_PAGADO)
+        self.assertIs(totem.zona, Zone.LINEA_APOYO)
+
     def test_c3016_poner_desde_mano(self):
         self._test_alicia_desde_mano(3016)
 
@@ -275,61 +323,57 @@ class SubloteOnyriaF3A(unittest.TestCase):
         self.assertEqual(len(g.state.jugadores[P0].castillo), 2)
 
     def _test_veinte_mil_vigilia(self, numero):
-        # 1) Desde Cementerio sube este mismo Oro descartando 1 carta
-        g = partida_onyria(13)
-        g.state.turno_de = g.state.activo = P0
-        g.state.inactivo = P1
-        g.primer_turno = False
-        g.state.tp = TP.AGRUPACION
-        oro = colocar_onyria(g, P0, numero, Zone.CEMENTERIO)
-        g.registrar_habilidades_de(oro)
-        descarte = colocar_onyria(g, P0, ALIADO_C1, Zone.MANO)
-        g._disparar_ventana("comienzo_vigilia")
-        _resolver_elecciones_primera(g)
-        self.assertIs(oro.zona, Zone.MANO)
-        self.assertIs(descarte.zona, Zone.CEMENTERIO)
+        # FAQ nominal Imperio: la fuente debe estar en Cementerio. Desde allí
+        # puede subir esa MISMA copia u otro Oro del Cementerio propio.
+        for jugador in (P0,P1):
+            rival=1-jugador
+            for otro in (False,True):
+                g=partida_onyria(13)
+                g.state.turno_de=g.state.activo=jugador
+                g.state.inactivo=rival
+                g.primer_turno=False
+                g.state.tp=TP.AGRUPACION
+                oro=colocar_onyria(g,jugador,numero,Zone.CEMENTERIO)
+                g.registrar_habilidades_de(oro)
+                descarte=colocar_onyria(g,jugador,ALIADO_C1,Zone.MANO)
+                oro_otro=colocar_onyria(g,jugador,ORO_SIN,Zone.CEMENTERIO) if otro else oro
+                ajeno=colocar_onyria(g,rival,ORO_SIN,Zone.CEMENTERIO)
+                g._disparar_ventana("comienzo_vigilia")
+                if otro:
+                    # Aceptar disparo y coste, no sustituir el oro por el de
+                    # la fuente automáticamente cuando realmente hay elección.
+                    for _ in range(15):
+                        if not g.elecciones:break
+                        e=g.elecciones[0]
+                        if e.clave.startswith("subir:"):break
+                        if e.tipo.value=="respuesta":g.aplicar(Action.no_responder())
+                        else:g.aplicar(Action.elegir_cartas(tuple(e.candidatos[:e.maximo or 1])))
+                    self.assertTrue(g.elecciones)
+                    self.assertEqual(set(g.elecciones[0].candidatos),{oro.uid,oro_otro.uid})
+                    g.aplicar(Action.elegir_cartas([oro_otro.uid]))
+                _resolver_elecciones_primera(g)
+                self.assertIs(oro_otro.zona,Zone.MANO)
+                if otro:self.assertIs(oro.zona,Zone.CEMENTERIO)
+                self.assertIs(descarte.zona,Zone.CEMENTERIO)
+                self.assertIs(ajeno.zona,Zone.CEMENTERIO)
 
-        # 2) Desde En Juego con otro Oro en Cementerio: ofrece ambos y puede subir el otro Oro
-        g2 = partida_onyria(14)
-        g2.state.turno_de = g2.state.activo = P0
-        g2.state.inactivo = P1
-        g2.primer_turno = False
-        g2.state.tp = TP.AGRUPACION
-        oro_en_juego = colocar_onyria(g2, P0, numero, Zone.RESERVA_ORO)
-        oro_cem = colocar_onyria(g2, P0, ORO_SIN, Zone.CEMENTERIO)
-        descarte2 = colocar_onyria(g2, P0, ALIADO_C1, Zone.MANO)
-        g2._disparar_ventana("comienzo_vigilia")
-        # Aceptar disparador opcional y pasar respuestas hasta la elección de subir
-        for _ in range(10):
-            if not g2.elecciones:
-                break
-            e = g2.elecciones[0]
-            if e.clave.startswith("subir:"):
-                break
-            if e.tipo.value == "respuesta":
-                g2.aplicar(Action.no_responder())
-            else:
-                g2.aplicar(Action.elegir_cartas(tuple(e.candidatos[: (e.maximo or 1)])))
-        self.assertTrue(g2.elecciones)
-        self.assertEqual(set(g2.elecciones[0].candidatos), {oro_cem.uid, oro_en_juego.uid})
-        g2.aplicar(Action.elegir_cartas([oro_cem.uid]))
-        _resolver_elecciones_primera(g2)
-        self.assertIs(oro_cem.zona, Zone.MANO)
-        self.assertIs(oro_en_juego.zona, Zone.RESERVA_ORO)
-        self.assertIs(descarte2.zona, Zone.CEMENTERIO)
-
-        # 3) Desde En Juego con Cementerio vacío: sube ESTE mismo Oro a la mano
-        g3 = partida_onyria(1401)
-        g3.state.turno_de = g3.state.activo = P0
-        g3.state.inactivo = P1
-        g3.primer_turno = False
-        g3.state.tp = TP.AGRUPACION
-        oro_propio = colocar_onyria(g3, P0, numero, Zone.RESERVA_ORO)
-        descarte3 = colocar_onyria(g3, P0, ALIADO_C1, Zone.MANO)
-        g3._disparar_ventana("comienzo_vigilia")
-        _resolver_elecciones_primera(g3)
-        self.assertIs(oro_propio.zona, Zone.MANO)
-        self.assertIs(descarte3.zona, Zone.CEMENTERIO)
+            # Controles de fuente en juego, con o sin otro Oro en Cementerio.
+            # No disparada, no coste pagado, ningún Oro subido.
+            for zona in (Zone.RESERVA_ORO,Zone.ORO_PAGADO):
+                for otro in (False,True):
+                    g=partida_onyria(14)
+                    g.state.turno_de=g.state.activo=jugador
+                    g.state.inactivo=rival
+                    g.primer_turno=False
+                    g.state.tp=TP.AGRUPACION
+                    fuente=colocar_onyria(g,jugador,numero,zona)
+                    oro_otro=colocar_onyria(g,jugador,ORO_SIN,Zone.CEMENTERIO) if otro else None
+                    descarte=colocar_onyria(g,jugador,ALIADO_C1,Zone.MANO)
+                    g._disparar_ventana("comienzo_vigilia")
+                    self.assertFalse(g.elecciones)
+                    self.assertIs(fuente.zona,zona)
+                    if oro_otro is not None:self.assertIs(oro_otro.zona,Zone.CEMENTERIO)
+                    self.assertIs(descarte.zona,Zone.MANO)
 
     def test_c3079_etb_muestra_hasta_oro(self):
         self._test_veinte_mil_etb(3079)

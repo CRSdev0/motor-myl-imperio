@@ -118,6 +118,10 @@ class CardDef:
     edicion_id: int | None = None
     #: Si la carta declara exencion del tope de 3 copias por nombre en mazo.
     sin_limite_copias: bool = False
+    #: (Nombre, slug) tal como los trae SQLite, sin los defaults de juego.
+    #: None indica una definición creada sin SQLite (p. ej., un fixture).
+    raza_catalogo_original: tuple[str | None, str | None] | None = field(
+        default=None, compare=False, repr=False)
 
     # -- helpers ------------------------------------------------------
     @property
@@ -179,12 +183,15 @@ class CardDef:
 #: turno del beneficiario ("hasta tu proximo turno").
 EXP_FIN_TURNO = "fin_de_turno"
 EXP_PROXIMO_TURNO = "hasta_proximo_turno"
+EXP_FIN_PROXIMO_PROPIO = "fin_proximo_turno_propio"
 EXP_PERMANENTE = "permanente"
 #: Vence al FINAL del turno ordinal ``datos["hasta_turno"]`` (F3 etapa 3: «el
 #: proximo turno» de Magog/Gog, que es de otro jugador y dura el turno entero).
 EXP_TURNO_ORDINAL = "turno_ordinal"
+EXP_MIENTRAS_FUENTE = "mientras_fuente_en_juego"
 EXPIRACIONES = frozenset({
-    EXP_FIN_TURNO, EXP_PROXIMO_TURNO, EXP_PERMANENTE, EXP_TURNO_ORDINAL,
+    EXP_FIN_TURNO, EXP_PROXIMO_TURNO, EXP_PERMANENTE, EXP_TURNO_ORDINAL, EXP_MIENTRAS_FUENTE,
+    EXP_FIN_PROXIMO_PROPIO,
 })
 
 #: Claves de efecto que interpretan los accesores efectivos de esta etapa.
@@ -209,6 +216,9 @@ EFECTO_NO_AGRUPABLE = "no_agrupable"
 #: completa, DAR 7.1). Sin carga. Lo lee ``continuas.silenciada``; las keywords
 #: efectivas de la instancia se anulan (D13.3).
 EFECTO_SILENCIO = "silencio"
+#: Silencio ya dictado para SOLO el turno siguiente; no afecta la caja
+#: hasta la Agrupación de ese turno. Se purga cuando la copia sale del juego.
+EFECTO_SILENCIO_SOLO_SIGUIENTE_TURNO = "silencio_solo_siguiente_turno"
 #: F3 etapa 2: «nombra una carta para que pierdan su habilidad en todas las
 #: Zonas mientras este Aliado este en juego» (#234). Vive en la FUENTE, que es
 #: quien lo registra; ``datos["nombre"]`` es el nombre silenciado. Es un efecto
@@ -289,8 +299,10 @@ EFECTO_OPCION_ELEGIDA = "opcion_elegida"
 #: ``continuas.puede_activar_habilidades`` y NO silencia la caja de texto
 #: (AMB-129: «utilizar las habilidades» es la activación).
 ESTADOS_TEMPORALES = ("no_sale", "debe_atacar", "inmune_oponentes",
+                      "tasa_afectar_desterrar_mano", "tasa_afectar_oro",
+    "no_modifica_fuerza",
                       "no_cancelar_ataque", "no_cancelable", "no_activa",
-                      "no_cambia_control",
+                      "no_cambia_control", "no_barajado",
                       # F5 (#1098 Toque Helado): ?no puede atacar ni bloquear?
                       # como estado independiente de la caja de texto.
                       "no_ataque", "no_bloquea",
@@ -622,6 +634,9 @@ class CardInst:
     # El DAR exige "permanecer en juego desde la ultima Fase de Agrupacion"
     # para poder declarar atacante.
     turno_entrada_juego: int = 0
+    # Ganar control no reinicia la entrada. El controlador nuevo espera su
+    # Agrupación real; la distinción importa para Furia vs. atacar al entrar.
+    espera_agrupacion_por_control: bool = False
     #:_uid de las Armas que porta (un Aliado porta como maximo un Arma).
     armas: list[int] = field(default_factory=list)
     #: "No puede salir del juego" (#085 Cam, #134 Azrael, #151 Azi Demoniaco,
@@ -641,6 +656,8 @@ class CardInst:
     #: Sin esta marca, esas cinco cartas no tendrian contra que reaccionar y
     #: fallarian sin dar ningun error.
     jugada_sin_coste_impreso: bool = False
+    #: Fuentes con «este turno» leen el turno del Paso B de esta jugada.
+    turno_jugada_sin_coste_impreso: int | None = None
     #: carta Anulada al jugarse: va al Cementerio sin efecto, pero cuenta como jugada.
     anulada: bool = False
     #: Un Talismán autorizado desde una zona fuera del juego permanece allí
@@ -788,7 +805,10 @@ def _cargar_db_cache(
         ediciones = {int(e["id"]): e for e in ed_rows}
         if edicion_id is not None:
             ed_rows = [e for e in ed_rows if int(e["id"]) == edicion_id]
-        edicion = ed_rows[0] if ed_rows else {}
+        if not ed_rows:
+            buscada = f" con id {edicion_id}" if edicion_id is not None else ""
+            raise ValueError(f"La base {path} no declara una edición{buscada}")
+        edicion = ed_rows[0]
 
         # --- pase 1: que nombres tienen alguna impresion Unica ---
         # Rarezas que implican "una sola copia" (DAR 4.1).
@@ -798,6 +818,26 @@ def _cargar_db_cache(
         else:
             filas = [dict(r) for r in con.execute(
                 "SELECT * FROM cartas WHERE edicion_id = ?", (edicion_id,))]
+        # ONY 132-160 V, fotos oficiales API 160/132 y 160/231:
+        # ambos nombres impresos son Ángel Eistibus (SHA de 231:
+        # 8006bf1fe6c58080c466693e0f21d77dddd444c88a4b144ec135f4038b3e6167).
+        # Overlay de la única impresión mal transcrita antes de agrupar
+        # por nombre. No altera identificadores, SQLite ni otros nombres.
+        for r in filas:
+            if (ediciones.get(r["edicion_id"], {}).get("slug")=="onyria"
+                    and (int(r["id"]),str(r["numero"]))==(50231,"3231")):
+                if r["nombre"] not in ("Angel Eístibus","Ángel Eistibus"):
+                    raise ValueError("Transcripcion ONY #3231 no reconocida")
+                r["nombre"]="Ángel Eistibus"
+        # ONY JO-037, imagen 160/384: Cienpiés SP (sin guion).
+        # Corrección del título impreso exacto en memoria. TIT4059 conserva
+        # su guion físico; ninguna homologación o normalización global.
+        for r in filas:
+            if (ediciones.get(r["edicion_id"], {}).get("slug")=="onyria"
+                    and (int(r["id"]),str(r["numero"]))==(50384,"3384")):
+                if r["nombre"] not in ("Ciempiés SP","Cienpiés SP"):
+                    raise ValueError("Transcripcion ONY #3384 no reconocida")
+                r["nombre"]="Cienpiés SP"
         nombres_unicos = {
             str(r["nombre"]) for r in filas
             if r["rareza"] in RAREZAS_UNICAS
@@ -806,7 +846,7 @@ def _cargar_db_cache(
         # --- pase 2: keywords mecanicas desde el texto de habilidad ---
         # Data-driven: no se hardcodea ninguna keyword por carta. El
         # parser es keywords.parsear_keywords.
-        from .keywords import KEYWORDS, KW_UNICA, parsear_keywords
+        from .keywords import KEYWORDS, KW_INDESTRUCTIBLE, KW_UNICA, parsear_keywords
 
         defs: dict[int, CardDef] = {}
         for r in filas:
@@ -816,7 +856,64 @@ def _cargar_db_cache(
                 if k.strip()
             )
             habilidad = r["habilidad"] or ""
+            # La impresion Titanes #4292 (25 Aniversario 19/25, arte API 162/292)
+            # dice "se resuelve sin efecto". Corrige la ficha visible, no el SQLite.
+            if (int(r["id"]) == 60292 and str(r["numero"]).lstrip("0") == "4292"
+                    and ediciones.get(r["edicion_id"], {}).get("slug") == "titanes"):
+                habilidad = habilidad.replace("se resuelve su efecto",
+                                               "se resuelve sin efecto", 1)
+            # ONY 033-160 M / INM-058 / INM-059: fotos oficiales API
+            # 160/033, 160/267 y 160/268 dicen Indesterrable, no
+            # Indestructible. Corregir transcripcion al cargar, no SQLite.
+            if (ediciones.get(r["edicion_id"], {}).get("slug") == "onyria"
+                    and (int(r["id"]), str(r["numero"]).lstrip("0")) in {
+                        (50033,"3033"), (50267,"3267"), (50268,"3268")}):
+                prefijo = ("Indestructible." if str(r["numero"]) == "3033"
+                           else "Única. Indestructible.")
+                if habilidad.startswith(prefijo):
+                    habilidad = habilidad.replace("Indestructible.",
+                                                   "Indesterrable.", 1)
+                    kws = tuple("Indesterrable" if k == "Indestructible" else k
+                                for k in kws)
+                elif not habilidad.startswith(prefijo.replace(
+                        "Indestructible.","Indesterrable.")):
+                    raise ValueError("Transcripcion ONY verificada no reconocida")
+            # ONY 110-160 C, imagen API 160/209 (foil). La normal
+            # 160/110 #3110 también dice Aliado Sherlock Holmes y su SQL
+            # ya es exacto; no tocarla ni cambiar el filtro Holmes de Mycroft.
+            if (ediciones.get(r["edicion_id"], {}).get("slug") == "onyria"
+                    and int(r["id"]) == 50209 and str(r["numero"]) == "3209"
+                    and r["nombre"] == "¡Elemental!" and r["tipo"] == CardType.TALISMAN.value):
+                if habilidad.count("Aliado Holmes") == 1:
+                    habilidad = habilidad.replace("Aliado Holmes", "Aliado Sherlock Holmes", 1)
+                elif habilidad.count("Aliado Sherlock Holmes") != 1:
+                    raise ValueError("Transcripcion ONY 110-160 C verificada no reconocida")
+            # Foto oficial 160/288, INM-079: Indesterrable del portador,
+            # no de esta Arma. Mantener importación SQLite intacta.
+            if (int(r["id"])==50288 and str(r["numero"])=="3288"
+                    and ediciones.get(r["edicion_id"],{}).get("slug")=="onyria"
+                    and r["nombre"]=="Ama-no-Saka-hoko"
+                    and r["tipo"]==CardType.ARMA.value):
+                anterior="El portador gana 1 de Fuerza y es Indestructible."
+                if habilidad.count(anterior)!=1:
+                    raise ValueError("Transcripción verificada INM-079 no reconocida")
+                habilidad=habilidad.replace(anterior,
+                    "El portador gana 1 de Fuerza y es Indesterrable.",1)
             texto_flags = parsear_keywords(habilidad)
+            # C12: en las dos impresiones verificadas el Indestructible
+            # de la columna SQL describe sólo al PORTADOR, no al Arma.
+            # El DSL conserva esa concesión. No tocar el texto ni la BD.
+            portador_impreso = {
+                (30103, "1103"): "El portador gana 1 de Fuerza e Indestructible.",
+                (30104, "1104"): "El portador gana 2 de Fuerza e Indestructible.",
+            }.get((int(r["id"]), str(r["numero"]).lstrip("0")))
+            if (portador_impreso
+                    and ediciones.get(r["edicion_id"], {}).get("slug") == "dracula"
+                    and r["tipo"] == CardType.ARMA.value
+                    and portador_impreso in habilidad
+                    and habilidad.casefold().count("indestructible") == 1
+                    and not texto_flags & KW_INDESTRUCTIBLE):
+                kws = tuple(k for k in kws if KEYWORDS.get(k,0)!=KW_INDESTRUCTIBLE)
             # La base separa las palabras clave en `palabras_clave` y a veces
             # no las repite al inicio de `habilidad` (p. ej. Exhumar en #1117 o
             # Furia en #1050/#1179 de Dracula). Son declaraciones estructuradas
@@ -831,6 +928,14 @@ def _cargar_db_cache(
             sin_limite = bool(_RE_SIN_LIMITE_COPIAS.search(habilidad))
             if sin_limite:
                 flags |= CardFlag.SIN_LIMITE_COPIAS
+            # Impresion ONY 124-160 V (API 160/124 y 160/223):
+            # ambas Mycroft Holmes F2 coste1. Corregir la transcripcion
+            # F1 de la normal sin escribir SQLite; otras impresiones intactas.
+            fuerza = int(r["fuerza"]) if r["fuerza"] not in (None, "") else None
+            if (ediciones.get(r["edicion_id"], {}).get("slug") == "onyria"
+                    and str(r["numero"]) == "3124" and r["nombre"] == "Mycroft Holmes"
+                    and r["tipo"] == CardType.ALIADO.value and fuerza == 1):
+                fuerza = 2
             defs[int(r["id"])] = CardDef(
                 id=int(r["id"]),
                 numero=r["numero"] or "",
@@ -841,7 +946,7 @@ def _cargar_db_cache(
                 raza_slug=r["raza_slug"] or "noraza",
                 rareza=r["rareza"] or "",
                 coste_oro=int(r["coste_oro"]) if r["coste_oro"] not in (None, "") else None,
-                fuerza=int(r["fuerza"]) if r["fuerza"] not in (None, "") else None,
+                fuerza=fuerza,
                 habilidad=habilidad,
                 sabores=r["sabores"] or "",
                 palabras_clave=kws,
@@ -852,6 +957,7 @@ def _cargar_db_cache(
                 edicion_id=(int(r["edicion_id"])
                             if r.get("edicion_id") is not None else None),
                 sin_limite_copias=sin_limite,
+                raza_catalogo_original=(r["raza"], r["raza_slug"]),
             )
         return defs, edicion, ediciones
     finally:
@@ -867,11 +973,66 @@ class CardDb:
     ) -> None:
         self._defs = defs
         self.edicion = edicion
+        self._es_mixta = False
         #: Todas las ediciones conocidas, indexadas por ``ediciones.id``.
         if ediciones is None:
             ediciones = ({int(edicion["id"]): edicion}
                          if edicion and edicion.get("id") is not None else {})
         self.ediciones = ediciones
+
+    @property
+    def es_mixta(self) -> bool:
+        return self._es_mixta
+
+    @classmethod
+    def combinar(cls, *bases: "CardDb") -> "CardDb":
+        """Compone explícitamente bases monoedición validadas, sin remapear IDs.
+
+        Una reimpresión conserva su definición de origen, no hereda programas
+        por nombre. Una colisión de ID es un error, nunca una sobrescritura.
+        """
+        if len(bases) < 2:
+            raise ValueError("Una base mixta requiere al menos dos ediciones")
+        defs = {}
+        ediciones = {}
+        slugs = set()
+        for base in bases:
+            edicion_id = base.edicion.get("id")
+            slug = base.edicion.get("slug")
+            cartas = base.all()
+            if (base.es_mixta or type(edicion_id) is not int
+                    or not isinstance(slug, str) or not slug.strip()
+                    or not cartas or any(c.edicion_id != edicion_id for c in cartas)):
+                raise ValueError("Las bases de una composición deben ser monoediciones coherentes")
+            if edicion_id in ediciones or slug in slugs:
+                raise ValueError(f"Edición repetida en composición: {slug!r}")
+            cruzados = defs.keys() & base._defs.keys()
+            if cruzados:
+                raise ValueError(f"IDs de cartas compartidos: {sorted(cruzados)[:8]}")
+            if any(k != c.id for k, c in base._defs.items()):
+                raise ValueError(f"Definición incoherente en {slug!r}")
+            defs.update(base._defs)
+            ediciones[edicion_id] = dict(base.edicion)
+            slugs.add(slug)
+        resultado = cls(defs, {"slug": "mixta"}, ediciones)
+        resultado._es_mixta = True
+        return resultado
+
+    def particiones(self) -> tuple["CardDb", ...]:
+        """Vistas monoedición conservando metadatos/IDs de la composición."""
+        if not self.es_mixta:
+            return (self,)
+        por_edicion: dict[int, dict[int, CardDef]] = {}
+        for did, carta in self._defs.items():
+            if did != carta.id or carta.edicion_id not in self.ediciones:
+                raise ValueError(f"Definición fuera de la composición: {did}")
+            por_edicion.setdefault(carta.edicion_id, {})[did] = carta
+        if por_edicion.keys() != self.ediciones.keys():
+            raise ValueError("La composición contiene una edición vacía")
+        return tuple(
+            CardDb(por_edicion[k], dict(self.ediciones[k]))
+            for k in sorted(por_edicion)
+        )
 
     def __len__(self) -> int:
         return len(self._defs)
@@ -930,7 +1091,7 @@ class Deck:
     TAMANO = 50
     SIDE_DECK = 15
     MIN_NO_ORO_IMPERIO = 17  # DAR 4.1: 17+ Aliados y/o Armas y/o Totem
-    MAX_ALIADOS_SIN_RAZA_RACIAL = 4  # DAR 4.1: Imperio Racial
+    MAX_ALIADOS_SIN_RAZA_RACIAL = 4  # Laboratorio histórico; torneo usa .torneo
 
     def __init__(self, def_ids: Sequence[int], db: CardDb, nombre: str = "mazo") -> None:
         self.nombre = nombre
@@ -1029,6 +1190,13 @@ class Deck:
                     + ", ".join(multiraza)
                 )
         return e
+
+    def validar_torneo(self, *, impresiones_verificadas=(), raza_original=None):
+        """Valida el perfil explícito de torneo, no el modo laboratorio."""
+        from .torneo import validar_torneo
+
+        return validar_torneo(self, impresiones_verificadas=impresiones_verificadas,
+                              raza_original=raza_original)
 
     def __len__(self) -> int:
         return len(self.main)

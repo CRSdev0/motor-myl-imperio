@@ -196,14 +196,14 @@ g._mul_cambiar(0, gratis=False)
 chk("el mulligan de pago roba n-1", len(p.mano) == n_antes - 1, f"mano={len(p.mano)} (antes {n_antes})")
 chk("el total de cartas se conserva (50)", sum(len(p.zona(z)) for z in Zone) == 50, str(sum(len(p.zona(z)) for z in Zone)))
 
-# B3b: mulligan gratis -> n  (se dispara solo si la mano tiene <= 1 Oro)
+# B3b: mulligan gratis -> n  (se elige solo si la mano tiene <= 1 Oro)
 g = en_setup()
 p = g.st.jugadores[0]
 fijar_oro_en_mano(g, p, 1)
 n_antes = len(p.mano)
 n_oro = sum(1 for c in p.mano if g.db.get(c.def_id).tipo is CardType.ORO)
-g._mul_cambiar(0, gratis=False)
-chk(f"con {n_oro} Oro(s) se activa el gratis automaticamente", p.mulligan_gratis_usado, f"Oros={n_oro}")
+g._mul_cambiar(0, gratis=True)
+chk(f"con {n_oro} Oro(s) se puede elegir el gratis", p.mulligan_gratis_usado, f"Oros={n_oro}")
 chk("el gratis roba la MISMA cantidad (n)", len(p.mano) == n_antes, f"mano={len(p.mano)} (antes {n_antes})")
 chk("total conservado tras el gratis", sum(len(p.zona(z)) for z in Zone) == 50)
 

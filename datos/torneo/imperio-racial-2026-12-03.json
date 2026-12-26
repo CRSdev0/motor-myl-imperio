@@ -1,0 +1,324 @@
+{
+  "version": "imperio-racial-2026-12-03",
+  "vigente_desde": "2026-12-03",
+  "verificado_hasta": "2026-12-18",
+  "fuentes": {
+    "banlist": "https://blog.myl.cl/banlists-actualizadas/",
+    "dar": "https://blog.myl.cl/como-jugar-imperio/"
+  },
+  "observacion": [
+    "Acabar la Esperanza",
+    "Cuero",
+    "Papa Legba",
+    "Ira"
+  ],
+  "restricciones": [
+    {
+      "nombre": "Tenshi X-2",
+      "edicion": "Escuadrón Mecha",
+      "estatus": "Prohibida",
+      "tope": 0
+    },
+    {
+      "nombre": "Cthulhu",
+      "edicion": "Onyria",
+      "estatus": "Prohibida",
+      "tope": 0
+    },
+    {
+      "nombre": "Hook",
+      "edicion": "Onyria",
+      "estatus": "Prohibida",
+      "tope": 0
+    },
+    {
+      "nombre": "Septimus",
+      "edicion": "Onyria",
+      "estatus": "Prohibida",
+      "tope": 0
+    },
+    {
+      "nombre": "Flechero",
+      "edicion": "Onyria",
+      "estatus": "Prohibida",
+      "tope": 0
+    },
+    {
+      "nombre": "Sherlok Holmes",
+      "edicion": "Onyria",
+      "estatus": "Limitada a dos copias",
+      "tope": 2
+    },
+    {
+      "nombre": "El Rey y el Verdugo",
+      "edicion": "Onyria",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "E.A. Poe",
+      "edicion": "Onyria",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Yelmo Mambrino",
+      "edicion": "Onyria",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Batallón de Ovejas",
+      "edicion": "Onyria",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "León Indiferente",
+      "edicion": "Onyria",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Watson",
+      "edicion": "Onyria",
+      "estatus": "Limitada a dos copias",
+      "tope": 2
+    },
+    {
+      "nombre": "San Bruno",
+      "edicion": "Libertadores",
+      "estatus": "Prohibida",
+      "tope": 0
+    },
+    {
+      "nombre": "Horda Tenebris",
+      "edicion": "Libertadores",
+      "estatus": "Prohibida",
+      "tope": 0
+    },
+    {
+      "nombre": "Creación de Temaukel",
+      "edicion": "Libertadores",
+      "estatus": "Prohibida",
+      "tope": 0
+    },
+    {
+      "nombre": "Cancha Rayada",
+      "edicion": "Libertadores",
+      "estatus": "Prohibida",
+      "tope": 0
+    },
+    {
+      "nombre": "Fusil Patriota",
+      "edicion": "Libertadores",
+      "estatus": "Prohibida",
+      "tope": 0
+    },
+    {
+      "nombre": "Manuel Bulnes",
+      "edicion": "Libertadores",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Padre de la Patria",
+      "edicion": "Libertadores",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Ramón Freire",
+      "edicion": "Libertadores",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Mariano Osorio",
+      "edicion": "Libertadores",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Legión Paladín",
+      "edicion": "Libertadores",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Lucerna",
+      "edicion": "Libertadores",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Levisterio",
+      "edicion": "Libertadores",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Tesoro de los Césares",
+      "edicion": "Libertadores",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Cueva de Xalpén",
+      "edicion": "Libertadores",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Monitor Araucano",
+      "edicion": "Libertadores",
+      "estatus": "Única",
+      "tope": 1
+    },
+    {
+      "nombre": "Quicaví",
+      "edicion": "Libertadores",
+      "estatus": "Única",
+      "tope": 1
+    },
+    {
+      "nombre": "Sheut",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Limitada a dos copias",
+      "tope": 2
+    },
+    {
+      "nombre": "Liberar Esclavos",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Prohibida",
+      "tope": 0
+    },
+    {
+      "nombre": "Akuma el Terrible",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Resistencia de Acero",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Prohibida",
+      "tope": 0
+    },
+    {
+      "nombre": "Voragh el Devorador",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Kuchiku el Cazador",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Azi Sruvara",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Limitada a dos copias",
+      "tope": 2
+    },
+    {
+      "nombre": "Nyssara Cautiva",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Limitada a dos copias",
+      "tope": 2
+    },
+    {
+      "nombre": "Crono Diamante",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Espada de O’higgins",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Duelo de Dragones",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Escamas de Dragón",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Shiji",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Daikaiju Furioso",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Única",
+      "tope": 1
+    },
+    {
+      "nombre": "Fisión Nuclear",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Única",
+      "tope": 1
+    },
+    {
+      "nombre": "Gurzil",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Única",
+      "tope": 1
+    },
+    {
+      "nombre": "Metalmorfo",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Única",
+      "tope": 1
+    },
+    {
+      "nombre": "Drácula",
+      "edicion": "Kaiju vs Mecha: Titanes",
+      "estatus": "Limitada a dos copias",
+      "tope": 2,
+      "tipo": "Oro"
+    },
+    {
+      "nombre": "Ángel Metatrón",
+      "edicion": "Ángeles y Demonios: Vigilantes",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Lilith",
+      "edicion": "Ángeles y Demonios: Vigilantes",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Jinete de la Peste",
+      "edicion": "Ángeles y Demonios: Vigilantes",
+      "estatus": "Limitada a una copia",
+      "tope": 1
+    },
+    {
+      "nombre": "Abraham",
+      "edicion": "Ángeles y Demonios: Vigilantes",
+      "estatus": "Única",
+      "tope": 1
+    },
+    {
+      "nombre": "Momificar",
+      "edicion": "Set Inmortal",
+      "estatus": "Prohibida",
+      "tope": 0
+    }
+  ]
+}

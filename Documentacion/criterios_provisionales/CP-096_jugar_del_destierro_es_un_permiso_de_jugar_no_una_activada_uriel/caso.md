@@ -14,7 +14,7 @@ Versión documental: **2026-11-01**. Procedencia: Especialista Claude (sub agent
 
 ## Decisión adoptada (criterio aportado por el Especialista; no es literal del DAR)
 
-Es una **jugada** con origen Destierro, como Exhumar con otra zona: no se cancela, no abre Paso C/D propio de habilidad, no dispara «cuando utilices una habilidad», no consume el límite por defecto de una vez por turno (el único tope es «un Uriel por turno», que ya cubre toda entrada) y **no se ofrece si no se puede pagar**. Tiempos de un Aliado (Vigilia propia). Se admiten reducciones B1; no hay coste alternativo ni «sin pagar su coste». Si se anula, va al Cementerio. Solo del Destierro **propio**.
+Es una **jugada** con origen Destierro, como Exhumar con otra zona: no se cancela, no abre Paso C/D propio de habilidad, no dispara «cuando utilices una habilidad», no consume el límite por defecto de una vez por turno (el único tope es «un Uriel por turno», que ya cubre toda entrada) y **no se ofrece si no se puede pagar**. Tiempos de un Aliado (Vigilia propia). Se admiten reducciones B1; no hay coste alternativo ni «sin pagar su coste». Si se anula, permanece en el Destierro (corrección posterior, por la FAQ de Alucard; antes iba al Cementerio). Solo del Destierro **propio**.
 
 ## Contrato técnico
 
@@ -26,7 +26,7 @@ Es una **jugada** con origen Destierro, como Exhumar con otra zona: no se cancel
 
 ## Pruebas
 
-`tests/test_ecl029.py::P1UrielDestierro`: sin Oro no se ofrece, se ofrece como jugar en la Vigilia propia, paga el coste y entra en juego, reimpresión, ni en la Guerra ni en turno ajeno, solo Destierro propio, carta sin permiso, sin marco de habilidad ni límite por turno, la activada no gasta el permiso, anulada va al Cementerio, incompatibilidades, rechazo sin cobro, silenciado, consulta pura, aviso. Se actualizan dos pruebas de `test_cartas_oleada3_trigmov.py`. Registro: [F4_ecl029](../../jugabilidad/F4_ecl029.md).
+`tests/test_ecl029.py::P1UrielDestierro`: sin Oro no se ofrece, se ofrece como jugar en la Vigilia propia, paga el coste y entra en juego, reimpresión, ni en la Guerra ni en turno ajeno, solo Destierro propio, carta sin permiso, sin marco de habilidad ni límite por turno, la activada no gasta el permiso, anulada permanece en el Destierro, incompatibilidades, rechazo sin cobro, silenciado, consulta pura, aviso. Se actualizan dos pruebas de `test_cartas_oleada3_trigmov.py`. Registro: [F4_ecl029](../../jugabilidad/F4_ecl029.md).
 
 ## Dudas abiertas
 

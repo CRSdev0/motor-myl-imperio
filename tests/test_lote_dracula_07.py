@@ -2,9 +2,10 @@
 
 * #1058 VOLVE NEGRE — Indestructible; Vigilia: descarta dos para que el
   oponente descarte una; los Aliados bloqueados no hacen dano de combate.
-* #1096 POETA DEL UPIR — ETB baraja una carta de coste 2 o menos del Cementerio
-  (y otra mas, robando, con dos o mas Totems); se Destierra desde Mano o
-  Cementerio para subir un Totem.
+* #1096 POETA DEL UPIR - ETB baraja una carta en juego de coste 2 o menos
+  (y otra mas, robando, con dos o mas Totems); objetivos publicos antes de D
+  (DAR Imperio 2026-04 Afectar y 7.3). Se Destierra desde Mano o Cementerio
+  para subir un Totem (activada independiente).
 * #1121 GUSANO VAMPIRO — Destierra dos del fondo o del tope del Castillo
   oponente; desde el Cementerio, -1 a los Aliados de coste 1 o menos con Furia.
 * #1182 CAZADOR ZUNGARO — Indestructible; al entrar o atacar Destruye una carta
@@ -86,39 +87,120 @@ class PoetaDelUpir1096(PlantillaDracula):
     def test_c1096_entrada_del_catalogo(self):
         e = self.assert_entrada(1096, completo_carta=True)
         etb = e["programa"][0]
-        self.assertEqual(etb["pasos"][0]["params"]["filtro"],
-                         "coste_2_o_menos")
-        cond = etb["pasos"][1]["condicion"]
-        self.assertEqual(cond, {"tipo": "controlas_al_menos",
-                                "de": "totem", "n": 2})
+        self.assertEqual(etb["evento"], "etb")
+        self.assertEqual(etb["clave"], "etb:poeta_baraja_coste_2")
+        modos = etb["modos_declaracion"]
+        doble = next(m for m in modos if len(m["objetivos_declaracion"]) == 2)
+        self.assertEqual(doble["condicion"], {"tipo": "controlas_al_menos",
+                                                "de": "totem", "n": 2})
+        r1, r2 = doble["objetivos_declaracion"]
+        self.assertEqual(r2["distinta_de"], [r1["clave"]])
+        for m in modos:
+            for r in m["objetivos_declaracion"]:
+                self.assertEqual(r["zonas"], ["en_juego"])
+                self.assertEqual(r["de"], "cualquiera")
+                self.assertEqual(r["filtro"], "coste_2_o_menos")
+                self.assertEqual((r["minimo"], r["n"]), (1, 1))
+        self.assertEqual(doble["pasos"][0],
+                         {"v":"barajar","params":{"carta":{"ref":r1["clave"]}}})
+        self.assertEqual(doble["pasos"][1]["entonces"],
+                         [{"v":"barajar","params":{"carta":{"ref":r2["clave"]}}},
+                          {"v":"robar","params":{"n":1}}])
         (act,) = e["activadas"]
         self.assertEqual(act["zona"], ["mano", "cementerio"])
+
+    def _poeta_declarar_antes_D(self, g, poeta, blancos, prohibidos):
+        from myl.engine import GameError
+        from myl.engine.marcos import MarcoHabilidad
+        g.modo_ventana_respuesta = "siempre"
+        jugar_dracula(g, poeta)
+        restantes = list(blancos)
+        selectores = 0
+        for _ in range(40):
+            self.assertTrue(g.elecciones, "Poeta debe abrir D con blancos publicos")
+            e = g.elecciones[0]
+            tipo = e.tipo.value
+            if tipo == "respuesta":
+                m = g._marco_por_id(e.marco)
+                if (isinstance(m, MarcoHabilidad) and m.fuente == poeta.uid
+                        and m.clave == "etb:poeta_baraja_coste_2"):
+                    self.assertEqual(restantes, [])
+                    self.assertEqual(selectores, len(blancos))
+                    self.assertEqual([x["uid"] for x in m.objetivos],
+                                     [x.uid for x in blancos])
+                    self.assertTrue(all(x.zona.en_juego for x in blancos))
+                    return m
+                g.aplicar(Action.no_responder())
+            elif tipo == "opcion":
+                self.assertEqual(len(e.opciones), 1,
+                                 "con estado fijo no se elige reducir cantidad")
+                g.aplicar(Action.elegir_opcion(e.opciones[0]))
+            elif e.parametro in ("declaracion_disparadores",
+                                  "declaracion_salida"):
+                g.aplicar(Action.elegir_cartas(tuple(e.candidatos)))
+            elif tipo == "cartas":
+                self.assertTrue(restantes)
+                blanco = restantes[0]
+                self.assertIn(blanco.uid, e.candidatos)
+                self.assertFalse(e.privada)
+                self.assertEqual((e.minimo, e.maximo), (1, 1))
+                for malo in prohibidos:
+                    self.assertNotIn(malo.uid, e.candidatos)
+                    antes=(len(g.log.events),g.rng.getstate(),tuple(e.eleccion_uids),
+                           tuple(e.candidatos),malo.zona,malo.identidad_copia)
+                    with self.assertRaises((GameError,ValueError)):
+                        g.aplicar(Action.elegir_cartas((malo.uid,)))
+                    self.assertEqual(antes,(len(g.log.events),g.rng.getstate(),
+                                     tuple(e.eleccion_uids),tuple(e.candidatos),
+                                     malo.zona,malo.identidad_copia))
+                g.aplicar(Action.elegir_cartas((blanco.uid,)))
+                if not g.elecciones or g.elecciones[0] is not e:
+                    restantes.pop(0)
+                    prohibidos = list(prohibidos) + [blanco]
+                    selectores += 1
+            elif tipo == "orden":
+                g.aplicar(Action.elegir_orden(e.candidatos[0]))
+            else:
+                self.fail("ventana no prevista en fixture de Poeta")
+        self.fail("No abrio el Paso D de Poeta")
 
     def test_c1096_etb_baraja_una_carta_de_coste_2_o_menos(self):
         g = partida_dracula(109601)
         con_castillo(g, P0, 4, excluir=(1096,))
-        barajable = poner(g, P0, ALIADO, Zone.CEMENTERIO)
-        caro = poner(g, P0, 1149, Zone.CEMENTERIO)     # coste 3
+        barajable = poner(g, P1, ALIADO, Zone.LINEA_DEFENSA)
+        caro = poner(g, P0, 1149, Zone.LINEA_DEFENSA)
+        cem = poner(g, P0, ALIADO, Zone.CEMENTERIO)
         poeta = colocar_dracula(g, P0, 1096, Zone.MANO)
-        jugar_dracula(g, poeta)
-        responder_dracula(g, elegir=[barajable.uid])
-        self.assertIn(barajable.uid,
-                      uids(g.state.jugadores[P0].castillo))
-        self.assertIs(caro.zona, Zone.CEMENTERIO)
+        m = self._poeta_declarar_antes_D(g, poeta, [barajable], [caro,cem])
+        self.assertFalse(m.cancelada)
+        responder_dracula(g)
+        self.assertIn(barajable.uid, uids(g.state.jugadores[P1].castillo))
+        self.assertIs(caro.zona, Zone.LINEA_DEFENSA)
+        self.assertIs(cem.zona, Zone.CEMENTERIO)
+        self.assertEqual(len(g.state.jugadores[P0].mano), 0)
 
     def test_c1096_con_dos_totems_baraja_otra_y_roba(self):
         g = partida_dracula(109602)
         con_castillo(g, P0, 6, excluir=(1096,))
-        colocar_dracula(g, P0, TOTEM, Zone.LINEA_APOYO)
-        colocar_dracula(g, P0, TOTEM, Zone.LINEA_APOYO)
-        a = poner(g, P0, ALIADO, Zone.CEMENTERIO)
-        b = poner(g, P0, ALIADO, Zone.CEMENTERIO)
+        # Two legal distinct Totem impressions, each cost 3, neither
+        # distracts the target pool and neither is played by this fixture.
+        poner(g, P0, 1163, Zone.LINEA_APOYO)
+        poner(g, P0, 1226, Zone.LINEA_APOYO)
+        a = poner(g, P1, ALIADO, Zone.LINEA_DEFENSA)
+        b = poner(g, P1, ALIADO, Zone.LINEA_DEFENSA)
+        otro = poner(g, P1, ALIADO, Zone.LINEA_DEFENSA)
+        cem = poner(g, P0, ALIADO, Zone.CEMENTERIO)
+        caro = poner(g, P0, 1149, Zone.LINEA_DEFENSA)
         poeta = colocar_dracula(g, P0, 1096, Zone.MANO)
-        jugar_dracula(g, poeta)
-        responder_dracula(g, elegir=[a.uid, b.uid])
-        castillo = uids(g.state.jugadores[P0].castillo)
+        m = self._poeta_declarar_antes_D(g, poeta, [a,b], [cem,caro])
+        self.assertFalse(m.cancelada)
+        responder_dracula(g)
+        castillo = uids(g.state.jugadores[P1].castillo)
         self.assertIn(a.uid, castillo)
         self.assertIn(b.uid, castillo)
+        self.assertIs(otro.zona, Zone.LINEA_DEFENSA)
+        self.assertIs(cem.zona, Zone.CEMENTERIO)
+        self.assertIs(caro.zona, Zone.LINEA_DEFENSA)
         self.assertEqual(len(g.state.jugadores[P0].mano), 1)
 
     def test_c1096_se_destierra_para_subir_un_totem(self):

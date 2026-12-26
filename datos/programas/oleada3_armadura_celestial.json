@@ -35,6 +35,11 @@
       ]
      },
      "opcional": true,
+     "condiciones": [
+      {
+       "tipo": "puede_recuperar_fuente_publica"
+      }
+     ],
      "coste": {
       "tipo": "accion",
       "accion": "descartar",
@@ -46,10 +51,19 @@
        "op": "pagar_coste_disparador"
       },
       {
-       "v": "subir",
-       "params": {
-        "fuente_propia": true
-       }
+       "op": "si",
+       "condicion": {
+        "tipo": "puede_recuperar_fuente_publica"
+       },
+       "entonces": [
+        {
+         "v": "subir",
+         "params": {
+          "fuente_propia": true,
+          "permitir_destierro": true
+         }
+        }
+       ]
       }
      ]
     }
@@ -119,7 +133,7 @@
    ],
    "completo": true,
    "completo_carta": true,
-   "pendiente": "Completa (F4 lote 6; AMB-120): el portador gana 1 de Fuerza e Indesterrable (continua de portador); cuando la Arma sale del juego (Cementerio, Destierro o Castillo; no Mano, donde ya está) puedes Descartar una carta para subirla (`salida` con coste `descartar` y `subir` `fuente_propia`); como respuesta puedes Destruir su portador (coste genérico `{accion: destruir, portador: true}`) para Anular un Talismán de coste <=2 (`jugada_en_curso` + filtro `talisman_coste_2_o_menos`) o cancelar la habilidad en curso de una carta que afecte a un Aliado (`habilidad_en_curso` + `respuesta.afecta: aliado`)."
+   "pendiente": "Completa (F4 lote 6; AMB-120): el portador gana 1 de Fuerza e Indesterrable (continua de portador); la salida a Cementerio o Destierro permite Descartar una carta para poner esa misma copia en la Mano del dueño que usa la habilidad; en Castillo no se ofrece ni cobra (copia privada no rastreable, DAR 2.1 y glosario Copia; no se comprobó un dictamen especial de #0141); como respuesta puedes Destruir su portador (coste genérico `{accion: destruir, portador: true}`) para Anular un Talismán de coste <=2 (`jugada_en_curso` + filtro `talisman_coste_2_o_menos`) o cancelar la habilidad en curso de una carta que afecte a un Aliado (`habilidad_en_curso` + `respuesta.afecta: aliado`)."
   }
  }
 }

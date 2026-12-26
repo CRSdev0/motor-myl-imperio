@@ -7,10 +7,8 @@ Clausulas (texto impreso):
    Desterrarla.»
 3. «Los Aliados en juego pierden 1 de Fuerza.»
 
-(1) es data con `mostrar` + `requisitos` + `modos_declaracion` (mismo patron que
-#1128 Nocturlabio). (3) es una continua `aliados_todos` (mismo patron que el
-Craneo). (2) exige el evento global `carta_a_cementerio`, capturado en el unico
-callback de movimientos y despachado al cerrar la accion.
+(1) revela en E y elige entre las cartas que efectivamente encontró.
+(2) usa carta_a_cementerio, capturada al cerrar la acción; (3) es una continua.
 """
 
 from __future__ import annotations
@@ -61,9 +59,11 @@ def al_tope(g, jugador, cartas):
         castillo.appendleft(carta)
 
 
-def montar_etb(seed, cartas, relleno=2):
+def montar_etb(seed, cartas, relleno=2, *, siempre=False):
     """Escudo en la Mano y un Castillo cuyo tope es ``cartas``."""
     g = base(seed)
+    if siempre:
+        g.modo_ventana_respuesta = "siempre"
     relleno_dracula(g, P0, Zone.CASTILLO, relleno)
     puestas = [colocar_dracula(g, P0, n, Zone.CASTILLO) for n in cartas]
     al_tope(g, P0, puestas)
@@ -93,9 +93,9 @@ class EscudoDeVladIII1237(PlantillaDracula):
         self.assertEqual([p["evento"] for p in e["programa"]],
                          ["etb", "carta_a_cementerio"])
         etb = e["programa"][0]
-        self.assertEqual([m["id"] for m in etb["modos_declaracion"]],
-                         ["aliado", "oro"])
-        mostrar = etb["modos_declaracion"][0]["pasos"][0]["params"]
+        self.assertNotIn("modos_declaracion", etb)
+        mostrar = etb["pasos"][0]["params"]
+        self.assertTrue(mostrar["escoger_una_de_grupos"])
         self.assertEqual(mostrar["objetivo"], "castillo")
         self.assertEqual([r["filtro"] for r in mostrar["requisitos"]],
                          ["oro", "aliado"])
@@ -114,7 +114,7 @@ class EscudoDeVladIII1237(PlantillaDracula):
     # --- clausula 1: muestra hasta Aliado y Oro -----------------------
     def test_c1237_muestra_hasta_aliado_y_oro_y_elige_aliado(self):
         g, esc, (oro, aliado) = montar_etb(1237001, (ORO, ALIADO))
-        responder_dracula(g, opcion="aliado")
+        responder_dracula(g, elegir=(aliado.uid,))
         self.assertIs(aliado.zona, Zone.MANO)
         self.assertIs(oro.zona, Zone.CASTILLO)
         resuelto = eventos_dracula(g, "mostrar_resuelto")[-1]
@@ -123,33 +123,33 @@ class EscudoDeVladIII1237(PlantillaDracula):
 
     def test_c1237_muestra_hasta_aliado_y_oro_y_elige_oro(self):
         g, esc, (oro, aliado) = montar_etb(1237002, (ORO, ALIADO))
-        responder_dracula(g, opcion="oro")
+        responder_dracula(g, elegir=(oro.uid,))
         self.assertIs(oro.zona, Zone.MANO)
         self.assertIs(aliado.zona, Zone.CASTILLO)
 
     def test_c1237_baraja_el_resto(self):
         g, esc, (oro, aliado) = montar_etb(1237003, (ORO, ALIADO), relleno=4)
         inicial = g._castillo_inicial
-        responder_dracula(g, opcion="aliado")
+        responder_dracula(g, elegir=(aliado.uid,))
         self.assertEqual(len(g.state.jugadores[P0].castillo), inicial - 1)
         self.assertTrue(eventos_dracula(g, "barajar_castillo"))
         self.assertTrue(eventos_dracula(g, "mostrar_resuelto")[-1]
                         .datos["barajado"])
 
-    def test_c1237_si_falta_el_oro_no_pone_nada_en_la_mano(self):
+    def test_c1237_si_falta_el_oro_pone_el_tipo_encontrado(self):
         g, esc, (aliado, totem) = montar_etb(
             1237004, (ALIADO, TOTEM), relleno=0)
-        responder_dracula(g, opcion="oro")
-        self.assertEqual(g.state.jugadores[P0].mano, [])
-        self.assertIs(aliado.zona, Zone.CASTILLO)
+        responder_dracula(g)
+        self.assertEqual(g.state.jugadores[P0].mano, [aliado])
+        self.assertIs(aliado.zona, Zone.MANO)
         self.assertIs(totem.zona, Zone.CASTILLO)
 
-    def test_c1237_si_falta_el_aliado_no_pone_nada_en_la_mano(self):
+    def test_c1237_si_falta_el_aliado_pone_el_tipo_encontrado(self):
         g, esc, (oro, totem) = montar_etb(
             1237005, (ORO, TOTEM), relleno=0)
-        responder_dracula(g, opcion="aliado")
-        self.assertEqual(g.state.jugadores[P0].mano, [])
-        self.assertIs(oro.zona, Zone.CASTILLO)
+        responder_dracula(g)
+        self.assertEqual(g.state.jugadores[P0].mano, [oro])
+        self.assertIs(oro.zona, Zone.MANO)
         self.assertIs(totem.zona, Zone.CASTILLO)
 
     def test_c1237_castillo_agotado_no_rompe(self):
@@ -162,12 +162,28 @@ class EscudoDeVladIII1237(PlantillaDracula):
     def test_c1237_revela_hasta_el_segundo_tipo(self):
         g, esc, (aliado, totem, oro) = montar_etb(
             1237007, (ALIADO, TOTEM, ORO), relleno=0)
-        responder_dracula(g, opcion="aliado")
+        responder_dracula(g, elegir=(aliado.uid,))
         self.assertIs(aliado.zona, Zone.MANO)
         self.assertIs(totem.zona, Zone.CASTILLO)
         self.assertIs(oro.zona, Zone.CASTILLO)
         resuelto = eventos_dracula(g, "mostrar_resuelto")[-1]
         self.assertEqual(resuelto.datos["n_reveladas"], 3)
+
+    def test_c1237_mostrar_sucede_antes_de_ofrecer_carta_no_antes_de_respuesta(self):
+        g, esc, (oro, distractor, aliado, cola) = montar_etb(
+            1237008, (ORO, TOTEM, ALIADO, TOTEM), siempre=True)
+        self.assertFalse(eventos_dracula(g, "mostrar_carta"))
+        while g.elecciones and g.elecciones[0].tipo.value == "respuesta":
+            g.aplicar(Action.no_responder())
+        self.assertEqual([e.datos["uid"] for e in eventos_dracula(g, "mostrar_carta")],
+                         [oro.uid, distractor.uid, aliado.uid])
+        self.assertEqual(set(g.elecciones[0].candidatos), {oro.uid, aliado.uid})
+        self.assertEqual((g.elecciones[0].minimo, g.elecciones[0].maximo), (1, 1))
+        self.assertNotIn(Action.elegir_cartas([cola.uid]), g.acciones_legales())
+        responder_dracula(g, elegir=(oro.uid,))
+        self.assertIs(oro.zona, Zone.MANO)
+        self.assertIs(aliado.zona, Zone.CASTILLO)
+        self.assertEqual(len(eventos_dracula(g, "mostrar_resuelto")), 1)
 
     # --- clausula 3: Aliados en juego pierden 1 -----------------------
     def test_c1237_los_aliados_en_juego_pierden_uno(self):
@@ -228,17 +244,65 @@ class EscudoDeVladIII1237(PlantillaDracula):
         self.assertIs(tercera.zona, Zone.DESTIERRO)
 
     def test_c1237_dos_cartas_en_el_mismo_movimiento_solo_una(self):
-        g = base(1237023)
-        con_escudo(g)
-        primera, segunda = descartar_por_limite(g, P0, 2)
-        self.assertEqual(len(g.elecciones[0].candidatos), 2)
-        responder_dracula(g)
-        destierro = g.state.jugadores[P0].zona(Zone.DESTIERRO)
-        cementerio = g.state.jugadores[P0].zona(Zone.CEMENTERIO)
-        self.assertEqual(len(destierro), 1)
-        self.assertEqual(len(cementerio), 1)
-        self.assertEqual(
-            {primera.zona, segunda.zona}, {Zone.DESTIERRO, Zone.CEMENTERIO})
+        from myl.engine import GameError
+        import re
+        for preferencia in (0, 1):
+            with self.subTest(preferencia=preferencia):
+                g = base(1237023)
+                escudo = con_escudo(g)
+                primera, segunda = descartar_por_limite(g, P0, 2)
+                p = g.elecciones[0]
+                self.assertEqual(len(p.candidatos), 2)
+                self.assertEqual((p.minimo, p.maximo), (0, 1))
+                # Both captured public arrivals remain genuine alternatives.
+                # Identify by public event witness, never by token/UID order.
+                mapa = {}
+                for token in p.candidatos:
+                    etiqueta = p.candidatos_etiquetas[token]
+                    m = re.search(r"entrada (\d+)$", etiqueta)
+                    self.assertIsNotNone(m)
+                    mapa[int(m.group(1))] = token
+                self.assertEqual(set(mapa), {primera.uid, segunda.uid})
+                tokens = tuple(p.candidatos)
+                legales = g.acciones_legales(P0)
+                self.assertIn(Action.elegir_cartas(()), legales)
+                for token in tokens:
+                    self.assertIn(Action.elegir_cartas((token,)), legales)
+                doble = Action.elegir_cartas(tokens)
+                self.assertNotIn(doble, legales)
+
+                def huella():
+                    return (g.state.turno, g.state.tp, g.quien_decide(),
+                            tuple((j, z, tuple(c.uid for c in g.state.jugadores[j].zona(z)))
+                                  for j in (P0, P1) for z in Zone),
+                            tuple((c.uid, c.identidad_copia) for c in (escudo, primera, segunda)),
+                            tuple((e.clave, e.jugador, tuple(e.candidatos), tuple(e.eleccion_uids))
+                                  for e in g.elecciones),
+                            tuple(escudo.habilidades_usadas.items()),
+                            g.rng.getstate(), tuple(repr(e) for e in g.log.events))
+
+                antes = huella()
+                with self.assertRaises(GameError):
+                    g.aplicar(doble)
+                self.assertEqual(huella(), antes)
+                elegida, otra = (primera, segunda) if preferencia == 0 else (segunda, primera)
+                accion = Action.elegir_cartas((mapa[elegida.uid],))
+                g.aplicar(accion)
+                if g.elecciones and g.elecciones[0] is p:
+                    self.assertEqual(tuple(p.eleccion_uids), (mapa[elegida.uid],))
+                    self.assertIn(accion, g.acciones_legales(P0))
+                    g.aplicar(accion)
+                responder_dracula(g)
+                destierro = g.state.jugadores[P0].zona(Zone.DESTIERRO)
+                cementerio = g.state.jugadores[P0].zona(Zone.CEMENTERIO)
+                self.assertEqual(len(destierro), 1)
+                self.assertEqual(len(cementerio), 1)
+                self.assertEqual({primera.zona, segunda.zona},
+                                 {Zone.DESTIERRO, Zone.CEMENTERIO})
+                self.assertEqual(destierro, [elegida])
+                self.assertEqual(cementerio, [otra])
+                self.assertIs(elegida.zona, Zone.DESTIERRO)
+                self.assertIs(otra.zona, Zone.CEMENTERIO)
 
     def test_c1237_tambien_desterra_del_cementerio_rival(self):
         g = base(1237024)

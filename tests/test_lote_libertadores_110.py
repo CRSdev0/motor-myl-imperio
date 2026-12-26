@@ -68,7 +68,39 @@ class LoteLibertadores110(unittest.TestCase):
         self.assertEqual(trigger["evento"], "robo")
         self.assertEqual(trigger["cuando"]["fuente_tipo"], ["oro"])
         self.assertTrue(trigger["opcional"])
-        self.assertEqual(trigger["pasos"][0]["v"], "convertir")
+        for j in (0, 1):
+            for aceptar in (True, False):
+                with self.subTest(j=j, aceptar=aceptar):
+                    from myl.engine import Action
+                    g = partida_libertadores(1)
+                    tuk = colocar_libertadores(g, j, 2235, Zone.RESERVA_ORO)
+                    rival = colocar_libertadores(g, 1-j, 2081, Zone.RESERVA_ORO)
+                    # Real response: Espíritu Desafiante can cancel an Oro ability.
+                    cancelar = colocar_libertadores(g, 1-j, 2257, Zone.LINEA_DEFENSA)
+                    g.modo_ventana_respuesta="siempre"
+                    otro = colocar_libertadores(g, j, 2081, Zone.RESERVA_ORO)
+                    relleno_libertadores(g, j, Zone.CASTILLO, 6)
+                    relleno_libertadores(g, 1-j, Zone.CASTILLO, 6)
+                    g.state.turno_de = g.state.activo = 1-j
+                    g.state.inactivo = j
+                    g.state.tp = TP.VIGILIA_LIBRE
+                    E.robar(g, j, n=1, a="rival", fuente=rival)
+                    self.assertTrue(g.elecciones)
+                    p = g.elecciones[0]
+                    self.assertEqual(p.parametro, "declaracion_disparadores")
+                    self.assertFalse(tuk.conversion)
+                    opciones = [a for a in g.acciones_legales() if a.tipo == Action.elegir_cartas(()).tipo]
+                    accion = max(opciones, key=lambda a:len(a.uids)) if aceptar else next(a for a in opciones if not a.uids)
+                    g.aplicar(accion)
+                    self.assertEqual(bool(tuk.conversion), aceptar)
+                    if aceptar:
+                        self.assertEqual(g.elecciones[0].tipo.value, "respuesta")
+                        self.assertFalse(C.silenciada(g, otro))
+                        self.assertTrue(any(a.uid==cancelar.uid for a in g.acciones_legales()))
+                        self.assertEqual(len(g.state.jugadores[j].mano), 0)
+                    responder_libertadores(g)
+                    self.assertEqual(C.silenciada(g, otro), aceptar)
+                    self.assertEqual(len(g.state.jugadores[j].mano), 2 if aceptar else 0)
 
 
 if __name__ == "__main__":

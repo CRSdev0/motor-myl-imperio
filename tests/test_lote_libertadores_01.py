@@ -279,7 +279,7 @@ class LoteLibertadores01(unittest.TestCase):
         entrada = entrada_de_libertadores(2119)
         self.assertIs(entrada["completo_carta"], True)
         self.assertEqual([p["evento"] for p in entrada["programa"]],
-                         ["entrada", "cambio_portador"])
+                         ["jugada", "cambio_portador"])
 
     # ------------------------------------------------------------ 2150
     def test_c2150_no_bloquea_y_anula_dano_combate(self):

@@ -1,0 +1,1 @@
+"""Adaptadores locales de contrato; el motor sigue siendo el único árbitro."""

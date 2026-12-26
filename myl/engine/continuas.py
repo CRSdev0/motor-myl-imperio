@@ -232,6 +232,9 @@ class Aura:
     #: valor)``; con ``contar`` cuenta los Oros Azi controlados y resta
     #: ``valor`` por cada uno. Se consulta en ``Game.dano_recibido``.
     reduccion_dano_castillo: list = field(default_factory=list)
+    reduccion_dano_castillo2: list = field(default_factory=list)
+    reduccion_dano_directo: int = 0
+    reduccion_dano_directo_alcance: str = 'ambos'
     #: F4 D.COSTE (#183 Heracles): recargos B2 que impone esta carta mientras
     #: esta en juego. Cada entrada es ``{"n": int, "filtro": dict | None}``:
     #: el rival paga ``n`` Oros adicionales al hacer objetivo a una carta del
@@ -615,10 +618,12 @@ class _Declaracion:
     #: F4 D.REST (#299): eventos a los que se acota `disparar`
     #: (`etb|entrada`). Vacio = todos.
     solo_evento: str = ""
+    en_cualquier_zona: bool = False
+    tipo_carta: str = ""
+    escape: Any = None
     #: F4 #045: zonas de ORIGEN a las que se acota la restriccion y peaje
     #: "a menos que" que la levanta ({"accion", "desde", "n"}).
     zonas: tuple = ()
-    escape: dict = field(default_factory=dict)
     #: F4 (#221 Was): acota `ser_cancelado` a UNA habilidad concreta de la
     #: fuente (su `clave`). Vacio = todas sus habilidades.
     habilidad: str = ""
@@ -732,10 +737,13 @@ def _auras_de_calc(game: "Game", jugador: int, *, registrar: bool = True) -> lis
     declaraciones = getattr(game, "continuas_declaradas", None) or {}
     salida: list[Aura] = []
     estado_silencio = _estado_silencio(game)
+    cementerios_sin_habilidad = _permanecen_cementerios_silenciados(game)
     fuentes = list(cartas_en_juego_de(game, jugador))
     fuentes += list(game.state.jugadores[jugador].zona(Zone.CEMENTERIO))
+    fuentes += list(game.state.jugadores[jugador].zona(Zone.DESTIERRO))
     for inst in fuentes:
         en_cementerio = inst.zona is Zone.CEMENTERIO
+        en_destierro = inst.zona is Zone.DESTIERRO
         decls = declaraciones.get(inst.def_id, ())
         if inst.efectos_temporales:
             extra = declaraciones_concedidas(inst, "continuas")
@@ -743,17 +751,22 @@ def _auras_de_calc(game: "Game", jugador: int, *, registrar: bool = True) -> lis
                 decls = list(decls) + extra
         # Una carta que ha perdido su habilidad no presenta ninguna continua
         # (F3 etapa 1; DAR 7.1). Un solo calculo del silencio por llamada.
-        if decls and inst.uid in estado_silencio.uids:
+        if decls and (inst.uid in estado_silencio.uids
+                      or en_cementerio and cementerios_sin_habilidad
+                      and not _ajo_protege_del_silencio_global(game, inst, estado_silencio)):
             continue
         for decl in decls:
             zona_decl = str(getattr(decl, "zona", "") or "").casefold()
             if zona_decl == "cementerio":
                 if not en_cementerio:
                     continue
+            elif zona_decl == "destierro":
+                if not en_destierro:
+                    continue
             elif zona_decl in ("reserva_oro", "reserva"):
                 if inst.zona.value != "Reserva de Oro":
                     continue
-            elif en_cementerio:
+            elif en_cementerio or (en_destierro and not game.habilidad_activa_en_destierro(inst)):
                 continue          # las continuas ordinarias no rigen fuera de juego
             if getattr(decl, "requiere_tipo", "") and not tipo_requerido_cumplido(
                     game, inst, decl.requiere_tipo):
@@ -771,6 +784,7 @@ def _auras_de_calc(game: "Game", jugador: int, *, registrar: bool = True) -> lis
                 excluye_fuente=bool(getattr(decl, "excluye_fuente", False)),
                 excluye_portador=bool(getattr(decl, "excluye_portador", False)),
                 filtro=dict(getattr(decl, "filtro", None) or {}),
+                zonas=tuple(getattr(decl, "zonas_alcance", ()) or ()),
             )
             for ef in decl.efectos:
                 _aplicar_efecto(aura, ef)
@@ -785,6 +799,8 @@ def _auras_de_calc(game: "Game", jugador: int, *, registrar: bool = True) -> lis
                     or aura.dano_combate_global is not None
                     or aura.destino_dano or aura.no_cancelar_ataque
                     or aura.reduccion_dano_castillo
+            or aura.reduccion_dano_castillo2
+                    or aura.reduccion_dano_directo
                     or aura.recargos_afectar or aura.recargos_accion
                     or aura.recargos_fase
                     or aura.recargos_jugar
@@ -921,6 +937,15 @@ def _aplicar_efecto(aura: Aura, ef: dict) -> None:
             ef.get("carta_tipo", ef.get("tipo_carta", ""))
         ).strip().lower()
         ventana = str(ef.get("ventana", "")).strip().lower()
+        # LIB #2106: "Puedes jugar tus Aliados al comienzo del Bloqueo".
+        # DAR C2b no limita ese permiso al jugador defensor; el motor
+        # abre el mismo instante con etiquetas distintas segun el asiento.
+        # Solo este productor exacto; otros permisos conservan su semantica.
+        if (aura.clave=="cont:husares_aliados_en_bloqueo"
+                and tipo_carta=="aliado" and ventana=="bloqueo"):
+            for momento in ("bloqueo","bloqueo_defensor"):
+                aura.permite_jugar.append({"tipo":tipo_carta,"ventana":momento})
+            return
         if (tipo_carta in ("aliado", "arma", "totem", "talisman")
                 and ventana in ("guerra", "bloqueo_defensor",
                                 "fase_final_propia", "fase_final_oponente",
@@ -940,7 +965,7 @@ def _aplicar_efecto(aura: Aura, ef: dict) -> None:
         # keyword: se consulta con ``puede_bloquear_imbloqueables``.
         aura.bloquea_imbloqueables = True
     elif tipo == "debe_atacar":
-        # F5 (#1060 Sanziana, #1067 Elijah): «deben atacar si pueden». Se
+        # F5 (#1060 Sanziana): «deben atacar si pueden». Se
         # consulta en ``Game.atacantes_obligados``.
         aura.debe_atacar = True
     elif tipo == "no_destruido_al_bloquear":
@@ -966,6 +991,7 @@ def _aplicar_efecto(aura: Aura, ef: dict) -> None:
                 # F5 (#1123 Zweihander): el recargo alcanza SOLO al portador
                 # de la fuente y, si se declara, solo mientras este en `zona`.
                 "solo_portador": bool(ef.get("solo_portador", False)),
+                "aliados_fuerza_maxima": ef.get("aliados_fuerza_maxima") is True,
                 "zona": zona if zona in ("linea_ataque", "linea_defensa",
                                         "linea_apoyo") else "",
                 # F5 lote 119 (#1214 Aubrey): «en Guerra de Talismanes»; si se
@@ -1035,6 +1061,8 @@ def _aplicar_efecto(aura: Aura, ef: dict) -> None:
         valor = int(ef.get("valor", 0))
         if fn is not None and valor:
             aura.reduccion_dano_castillo.append((fn, contar, valor))
+        elif nombre in CONTADORES2 and valor:
+            aura.reduccion_dano_castillo2.append((CONTADORES2[nombre], contar, valor))
     elif tipo == "dano_combate":
         # F4 oleada 3 (D.DANO 1B-1): modificador continuo del dano de combate
         # (#077 «los bloqueados no hacen dano», #183 «tus Heroes hacen doble
@@ -1056,6 +1084,11 @@ def _aplicar_efecto(aura: Aura, ef: dict) -> None:
     elif tipo == "no_cancelar_ataque":
         # #1199: proteccion continua frente a «cancela el ataque de ...».
         aura.no_cancelar_ataque = True
+    elif tipo == "reducir_dano_directo":
+        valor = ef.get("valor")
+        if type(valor) is int and valor > 0:
+            aura.reduccion_dano_directo += valor
+            aura.reduccion_dano_directo_alcance = str(ef.get("alcance", "ambos")).casefold()
     elif tipo == "bonus_dano_directo":
         # F5 (#1068 Mina Murray): «el dano directo de tus Totems aumenta en 2».
         # No se aplica como modificador de la carta: lo lee
@@ -1121,6 +1154,8 @@ def recargos_afectar(game: "Game", jugador: int) -> list[dict]:
     recargo vigente: ``{"n", "filtro"}``. El filtro alcanza a la CARTA
     objetivo, no al jugador.
     """
+    from .cards import CardType
+
     salida: list[dict] = []
     for aura in auras_de(game, jugador, registrar=False):
         portador_uid = None
@@ -1129,12 +1164,38 @@ def recargos_afectar(game: "Game", jugador: int) -> list[dict]:
                 if aura.fuente_uid is not None and aura.fuente_uid in c.armas:
                     portador_uid = c.uid
                     break
+        mas_fuertes = None
         for rec in aura.recargos_afectar:
+            uid = portador_uid if rec.get("solo_portador") else None
+            if rec.get("aliados_fuerza_maxima"):
+                if mas_fuertes is None:
+                    fuerzas = [(c.uid,game.fuerza_efectiva(c))
+                               for c in cartas_en_juego_de(game, aura.jugador)
+                               if game.state.tipo_efectivo(c) is CardType.ALIADO]
+                    cima = max((f for _,f in fuerzas),default=None)
+                    # Si hay empate, todas las cartas de fuerza máxima
+                    # satisfacen el predicado, no se cobran por separado.
+                    mas_fuertes = tuple(u for u,f in fuerzas if f==cima)
+                if not mas_fuertes:
+                    continue
+                uid = mas_fuertes
+            filtro = rec.get("filtro")
+            # ONY #3024: "este Aliado", including an actual granted copy of
+            # this exact active aura. Do not bind other taxes by name/scope.
+            if (aura.clave == "cont:allan_recargo_afectarle"
+                    and aura.ambito == "solo_fuente"
+                    and aura.texto == "A tu oponente le cuesta un Oro adicional jugar cartas o utilizar habilidades que afecten a este Aliado."
+                    and rec == {"n":1,"filtro":{"nombre_exacto":"Allan Quatermain"},
+                               "solo_portador":False,"aliados_fuerza_maxima":False,
+                               "zona":"","fases":()}
+                    and type(aura.fuente_uid) is int):
+                uid = aura.fuente_uid
+                filtro = None
             salida.append({
                 "jugador": aura.jugador, "n": rec["n"],
-                "filtro": rec.get("filtro"),
-                "objetivo_uid": (portador_uid
-                                 if rec.get("solo_portador") else None),
+                "filtro": filtro,
+                "objetivo_uid": uid,
+                "objetivo_dinamico": bool(rec.get("aliados_fuerza_maxima")),
                 "zona": rec.get("zona", ""),
                 "fases": rec.get("fases", ()),
             })
@@ -1227,8 +1288,26 @@ def reduccion_dano_castillo(game: "Game", jugador: int) -> int:
             raiz = str(contar.get("raiz", "azi"))
             zonas = tuple(contar.get("zonas") or ZONAS_ORO_EN_JUEGO)
             total += valor * int(fn(game, aura.jugador, raiz, zonas))
+        for fn2, contar2, valor2 in getattr(aura, "reduccion_dano_castillo2", ()):
+            total += valor2 * int(fn2(game, aura, contar2, None))
     return max(0, total)
 
+
+
+def reduccion_dano_directo(game: "Game", jugador: int) -> int:
+    """Reduccion continua numerica al dano directo recibido por ``jugador``. PURA."""
+    total = 0
+    for j in range(len(game.state.jugadores)):
+        for aura in auras_de(game, j, registrar=False):
+            if aura.reduccion_dano_directo <= 0:
+                continue
+            alc = aura.reduccion_dano_directo_alcance
+            if alc in ("controlador", "propio") and aura.jugador != jugador:
+                continue
+            if alc in ("rival", "oponente") and aura.jugador == jugador:
+                continue
+            total += aura.reduccion_dano_directo
+    return total
 
 def modos_dano_combate(
     game: "Game", inst: "CardInst", *, bloqueado: bool,
@@ -1321,7 +1400,8 @@ def no_cancelar_ataque(game: "Game", inst: "CardInst") -> bool:
     return False
 
 
-def destino_dano_combate(game: "Game", inst: "CardInst") -> str:
+def destino_dano_combate(game: "Game", inst: "CardInst", *,
+                        elecciones_renfield: dict | None = None) -> str:
     """Destino continuo del dano de combate de ``inst`` (D.DANO 1B-2).
 
     Consulta PURA. ``"destierro"`` si CUALQUIER aura que lo alcanza lo manda
@@ -1330,6 +1410,12 @@ def destino_dano_combate(game: "Game", inst: "CardInst") -> str:
     ``portando_arma`` y lo resuelve ``alcanza_aura``).
     """
     for a in auras_que_afectan(game, inst, registrar=False):
+        # Interpretación local #1072: el empate de esta fuente es una
+        # elección del controlador en C4, no un reemplazo colectivo.
+        if (elecciones_renfield and a.clave == "cont:renfield_menor_fuerza_destierro"
+                and a.fuente_uid in elecciones_renfield
+                and elecciones_renfield[a.fuente_uid] != (inst.uid, inst.identidad_copia)):
+            continue
         if a.destino_dano == "destierro":
             return "destierro"
     return "cementerio"
@@ -1410,6 +1496,32 @@ def cumple_filtro(game: "Game", inst: "CardInst", filtro: dict | None, *,
                 return False
         elif clave == "portando_arma":
             if bool(inst.armas) is not bool(valor):
+                return False
+        elif clave == "filtro_nombre":
+            from . import filtros as _F_cf
+            _pred = _F_cf.filtro_por_nombre(str(valor))
+            if not game.pasa_filtro_coste(_pred, inst, _F_cf.Contexto(game=game, instancia=inst)):
+                return False
+        elif clave == "zona":
+            _zmap = {
+                "linea_defensa": Zone.LINEA_DEFENSA,
+                "linea_ataque": Zone.LINEA_ATAQUE,
+                "linea_apoyo": Zone.LINEA_APOYO,
+                "reserva_oro": Zone.RESERVA_ORO,
+                "oro_pagado": Zone.ORO_PAGADO,
+            }
+            _z_esp = _zmap.get(str(valor).strip().casefold())
+            if _z_esp is None or inst.zona is not _z_esp:
+                return False
+        elif clave == "fuerza_menor_que_portador":
+            if not valor or not permitir_fuerza or fuente_uid is None:
+                return False
+            _f_arma = game._buscar_instancia(fuente_uid)
+            _port_ref = game._portador_de_arma(_f_arma) if _f_arma is not None else None
+            _port = (game._buscar_instancia(_port_ref) if type(_port_ref) is int else _port_ref)
+            if _port is None:
+                return False
+            if game.fuerza_efectiva(inst) >= game.fuerza_efectiva(_port):
                 return False
         elif clave == "furia_ajena":
             # F5 (#1184 Milena): «si ya tenía Furia» se mide sin la propia
@@ -1610,7 +1722,8 @@ def alcanza_aura(game: "Game", a: Aura, inst: "CardInst", *,
             return False
         if amb == "cartas_propias" and jugador_inst != a.jugador:
             return False
-        if amb == "cartas_oponentes" and jugador_inst == a.jugador:
+        _j_eff = jugador_inst if jugador_inst is not None else inst.owner
+        if amb == "cartas_oponentes" and _j_eff == a.jugador:
             return False
     elif amb == "portador":
         if (tipo is not CardType.ALIADO
@@ -1902,6 +2015,50 @@ def prioridad_guerra_de(game: "Game", jugador: int) -> bool:
     return any(a.prioridad_guerra for a in auras_de(game, jugador))
 
 
+def actualizar_prioridad_guerra(game: "Game") -> int | None:
+    """DAR 7.4 / FAQ Garfio Pirata: antiguedad solo si sigue activa.
+
+    Se llama en transiciones de juego, no al consultar las acciones legales.
+    Cada clave identifica la habilidad de una copia en su presencia actual.
+    Al dejar de aplicarse se quita; si reaparece, se anade al final.
+    Si varias empiezan juntas, rige su orden de entrada al juego.
+    """
+    defs = game._defs_prioridad_guerra
+    if not defs:
+        return None
+    fuentes = {
+        inst.uid: inst
+        for j in (0, 1)
+        for inst in cartas_en_juego_de(game, j)
+        if (inst.def_id in defs
+            or (inst.efectos_temporales and any(
+                ef.get("tipo") == "prioridad_guerra"
+                for decl in declaraciones_concedidas(inst, "continuas")
+                for ef in decl.efectos)))
+    }
+    actuales = [
+        (fuentes[a.fuente_uid], a)
+        for j in (0, 1) if any(c.controller == j for c in fuentes.values())
+        for a in auras_de(game, j, registrar=False)
+        if a.prioridad_guerra and a.fuente_uid in fuentes
+    ]
+    actuales.sort(key=lambda par: (
+        par[0].orden_entrada is None, par[0].orden_entrada or 0,
+        par[0].uid, par[1].clave))
+    vigentes = {
+        (inst.uid, inst.orden_entrada, aura.clave): aura.jugador
+        for inst, aura in actuales
+    }
+    orden = game._orden_prioridad_guerra
+    game._orden_prioridad_guerra = {
+        clave: vigentes[clave] for clave in orden if clave in vigentes
+    }
+    game._orden_prioridad_guerra.update(
+        (clave, jugador) for clave, jugador in vigentes.items()
+        if clave not in orden)
+    return next(iter(game._orden_prioridad_guerra.values()), None)
+
+
 def no_bloqueable_por_mayor_fuerza(game: "Game", inst: "CardInst") -> bool:
     """¿Una aura impide que ``inst`` sea bloqueado por Aliados de mayor Fuerza? PURA."""
     return any(
@@ -1923,13 +2080,13 @@ def dado_sin_etb_que_afecta(
 ) -> tuple | None:
     """Regla ``dado_sin_etb`` que alcanza a ``inst`` (PURA con registrar=False).
 
-    F5 (#1085 Manicomio). Devuelve ``(caras, paridad)`` de la primera aura que
+    F5 (#1085 Manicomio). Devuelve ``(caras, paridad, controlador_del_efecto)`` de la primera aura que
     alcanza a la carta, o ``None``. Varias copias no acumulan tiradas: basta
     una regla.
     """
     for a in auras_que_afectan(game, inst, registrar=registrar):
         if a.dado_sin_etb:
-            return a.dado_sin_etb
+            return (*a.dado_sin_etb, a.jugador)
     return None
 
 
@@ -1948,7 +2105,7 @@ def puede_bloquear_imbloqueables(game: "Game", inst: "CardInst") -> bool:
 def obliga_atacar(game: "Game", inst: "CardInst") -> bool:
     """¿Alguna continua que alcanza a ``inst`` le obliga a atacar? PURA.
 
-    F5 (#1060 Sanziana, #1067 Elijah): «deben atacar si pueden». Se consume en
+    F5 (#1060 Sanziana): «deben atacar si pueden». Se consume en
     ``Game.atacantes_obligados``; la obligacion solo muerde en el turno de su
     controlador, y alli ``atacantes_posibles`` ya filtra a quien no puede.
     """
@@ -1971,6 +2128,7 @@ def _bit_keyword(nombre: str) -> int:
         "indestructible": K.KW_INDESTRUCTIBLE,
         "indesterrable": K.KW_INDESTERRABLE,
         "exhumar": K.KW_EXHUMAR,
+        "ataque_al_entrar": K.KW_ATAQUE_AL_ENTRAR,
     }.get(str(nombre).strip().lower(), 0)
 
 
@@ -2098,8 +2256,10 @@ def tiene_keyword_por_aura(game: "Game", inst: "CardInst", keyword: str,
 # ---------------------------------------------------------------------------
 # Contadores de la oleada 1: firma ``(game, aura, contar, inst) -> int``
 # ---------------------------------------------------------------------------
-def _jugador_contado(aura: Aura, contar: dict) -> list[int]:
+def _jugador_contado(aura: Aura, contar: dict, inst: "CardInst | None" = None) -> list[int]:
     quien = str(contar.get("de", "propio"))
+    if quien == "controlador_objetivo" and inst is not None and inst.controller is not None:
+        return [inst.controller]
     if quien == "oponente":
         return [1 - aura.jugador]
     if quien == "ambos":
@@ -2135,9 +2295,11 @@ def contar_aliados_en_juego(game: "Game", aura: Aura, contar: dict,
                             inst: "CardInst") -> int:
     """Aliados en juego de ``de``, opcionalmente filtrados (raza, coste...)."""
     total = 0
-    for j in _jugador_contado(aura, contar):
+    for j in _jugador_contado(aura, contar, inst):
         for c in _aliados_en_juego(game, j):
             if contar.get("excluye_fuente") and c.uid == aura.fuente_uid:
+                continue
+            if contar.get("excluye_objetivo") and inst is not None and c.uid == inst.uid:
                 continue
             if cumple_filtro(game, c, contar.get("filtro")):
                 total += 1
@@ -2381,7 +2543,6 @@ class Restriccion:
     #: F4 #045: zonas de ORIGEN a las que se acota la restriccion y peaje
     #: "a menos que" que la levanta ({"accion", "desde", "n"}).
     zonas: tuple = ()
-    escape: dict = field(default_factory=dict)
     #: F4 D.CONTCEM (#117): limita la restricción a efectos de ciertas fuentes.
     #: ``""`` = cualquier fuente; ``"talisman_oponente"`` = solo Talismanes
     #: controlados por el rival del alcanzado.
@@ -2396,6 +2557,9 @@ class Restriccion:
     #: separados por `|` (p. ej. ``"etb"`` = solo "al entrar en juego").
     #: Vacio = todos los eventos.
     solo_evento: str = ""
+    en_cualquier_zona: bool = False
+    tipo_carta: str = ""
+    escape: Any = None
     #: F4 D.CONTRA (#046 Libro de Revelaciones): «los DEMÁS Oros». Excluye a la
     #: propia fuente del conjunto alcanzado, igual que ``Aura.excluye_fuente``.
     excluye_fuente: bool = False
@@ -2449,6 +2613,11 @@ def _totem_en_juego(game: "Game", inst: "CardInst") -> bool:
 SELECTORES["oro"] = _oro_en_juego
 SELECTORES["aliado"] = _aliado_en_juego
 SELECTORES["totem"] = _totem_en_juego
+def _arma_en_juego(game: "Game", inst: "CardInst") -> bool:
+    from .cards import CardType
+    return (game.state.tipo_efectivo(inst) is CardType.ARMA
+            and inst.zona in ZONAS_EN_JUEGO_AMBOS)
+SELECTORES["arma"] = _arma_en_juego
 
 
 def _cualquier_carta(game: "Game", inst: "CardInst") -> bool:
@@ -2532,14 +2701,36 @@ def restricciones_activas(game: "Game") -> list[Restriccion]:
             if any(str(getattr(d, "zona", "") or "").casefold() == "destierro"
                    for d in (decls.get(c.def_id) or ()))
         ]
+    from .cards import estado_temporal
+
+    cementerios_sin_habilidad = _permanecen_cementerios_silenciados(game)
     for inst in fuentes:
         en_cementerio = inst.zona is Zone.CEMENTERIO
+        if (en_cementerio and cementerios_sin_habilidad
+                and not _ajo_protege_del_silencio_global(game, inst, estado_silencio)):
+            continue
+        if (inst.zona.en_juego and inst.uid not in estado_silencio.uids
+                and inst.efectos_temporales and estado_temporal(inst, "no_barajado")):
+            salida.append(Restriccion(
+                clave="estado:no_barajado", fuente_uid=inst.uid,
+                texto="No puede ser Barajado.", objetivo="propia",
+                prohibe="ser_barajado", fuente_controlador=inst.jugador_de_juego,
+            ))
         d_inst = decls.get(inst.def_id, ())
         extra: list = []
         if inst.efectos_temporales:
             extra = declaraciones_concedidas(inst, "restricciones")
             if extra:
                 d_inst = list(d_inst) + extra
+        # Sin habilidad por conversion no equivale a perder la habilidad:
+        # la proteccion puede evitar que se agregue EFECTO_SILENCIO pero
+        # no conserva las restricciones impresas de la caja reemplazada.
+        if d_inst:
+            from .cards import HABILIDAD_SIN
+
+            conv = inst.conversion
+            if conv is not None and conv.habilidad == HABILIDAD_SIN:
+                d_inst = extra
         if d_inst and inst.uid in estado_silencio.uids:
             from .cards import EFECTO_SILENCIO
 
@@ -2586,7 +2777,6 @@ def restricciones_activas(game: "Game") -> list[Restriccion]:
                 primera_jugada=dict(getattr(decl, "primera_jugada", None)
                                     or {}),
                 zonas=tuple(getattr(decl, "zonas", ()) or ()),
-                escape=dict(getattr(decl, "escape", None) or {}),
                 fuentes_bloqueadas=str(
                     getattr(decl, "fuentes_bloqueadas", "") or ""),
                 objetivo_zona=str(
@@ -2595,6 +2785,9 @@ def restricciones_activas(game: "Game") -> list[Restriccion]:
                     getattr(decl, "propietario", "") or ""),
                 solo_evento=str(
                     getattr(decl, "solo_evento", "") or ""),
+                en_cualquier_zona=bool(getattr(decl, "en_cualquier_zona", False)),
+                tipo_carta=str(getattr(decl, "tipo_carta", "") or ""),
+                escape=dict(getattr(decl, "escape", None) or {}) or None,
                 excluye_fuente=bool(
                     getattr(decl, "excluye_fuente", False)),
                 habilidad=str(getattr(decl, "habilidad", "") or ""),
@@ -2620,7 +2813,7 @@ def _alcance_cumple(r: Restriccion, controlador_afectado: int) -> bool:
     """¿El ``alcance`` de ``r`` incluye a quien controla lo afectado?"""
     if r.alcance in ("oponente", "rival"):
         return controlador_afectado != r.fuente_controlador
-    if r.alcance == "controlador":
+    if r.alcance in ("controlador", "propio"):
         return controlador_afectado == r.fuente_controlador
     return True
 
@@ -2718,6 +2911,7 @@ def _controlador_de_la_fuente(game: "Game", fuente: "CardInst | None") -> "int |
 def fuente_bloqueada(
     game: "Game", r: Restriccion, fuente: "CardInst | None",
     controlador_objetivo: int, *, controlador: int | None = None,
+    objetivo: "CardInst | None" = None,
 ) -> bool:
     """¿La ``fuentes_bloqueadas`` de ``r`` cubre a ``fuente``? PURA.
 
@@ -2756,9 +2950,17 @@ def fuente_bloqueada(
             return False
         definicion = game.state.definicion_efectiva(fuente)
         return definicion is not None and definicion.coste_oro == valor
+    if modo == "oro_o_totem_oponente":
+        return (game.state.tipo_efectivo(fuente) in (CardType.ORO, CardType.TOTEM)
+                and controlador is not None
+                and controlador != controlador_objetivo)
     if modo == "oro_oponente":
         return (game.state.tipo_efectivo(fuente) is CardType.ORO
                 and fuente.jugador_de_juego != controlador_objetivo)
+    if modo == "aliado_u_oro_oponente":
+        return (game.state.tipo_efectivo(fuente) in (CardType.ALIADO, CardType.ORO)
+                and controlador is not None
+                and controlador != controlador_objetivo)
     if modo in ("aliado", "aliado_oponente"):
         if game.state.tipo_efectivo(fuente) is not CardType.ALIADO:
             return False
@@ -2777,6 +2979,18 @@ def fuente_bloqueada(
         if modo == "talisman":
             return True
         return controlador is not None and controlador != controlador_objetivo
+    if modo == "aliado_oponente_menor_coste_que_objetivo":
+        if game.state.tipo_efectivo(fuente) is not CardType.ALIADO:
+            return False
+        if controlador is None or controlador == controlador_objetivo:
+            return False
+        if objetivo is None or fuente.def_id < 0 or objetivo.def_id < 0:
+            return False
+        df = game.state.definicion_efectiva(fuente)
+        do = game.state.definicion_efectiva(objetivo)
+        if df is None or do is None or df.coste_oro is None or do.coste_oro is None:
+            return False
+        return df.coste_oro < do.coste_oro
     return False
 
 
@@ -2918,7 +3132,9 @@ def _controla_otra_copia(game: "Game", inst: "CardInst") -> bool:
     return False
 
 
-def puede_activar_habilidades(game: "Game", inst: "CardInst") -> tuple[bool, str]:
+def puede_activar_habilidades(
+    game: "Game", inst: "CardInst", *, quien_activa: int | None = None,
+) -> tuple[bool, str]:
     """Si ``inst`` puede ACTIVAR sus habilidades ahora mismo, y por que no.
 
     Es el punto de comprobacion de "Los jugadores no pueden activar habilidades de
@@ -2955,7 +3171,9 @@ def puede_activar_habilidades(game: "Game", inst: "CardInst") -> tuple[bool, str
     # cuentan cosas distintas: el total de activaciones (`limite_habilidades`)
     # y solo las que usan cartas FUERA del juego
     # (`limite_habilidades_fuera_del_juego`).
-    titular = game._titular_de(inst)
+    # Un permiso de usar una carta como si la controlaras no traspasa el
+    # cupo a su dueño: consultar al mismo jugador al que se le cobra en B.
+    titular = quien_activa if quien_activa is not None else game._titular_de(inst)
     if titular is not None:
         motivo_limite = _motivo_limite_habilidades(
             game, titular, "limite_habilidades", fuera_del_juego=False)
@@ -2973,8 +3191,10 @@ def puede_activar_habilidades(game: "Game", inst: "CardInst") -> tuple[bool, str
     # carta de su mano. El "a menos que" se cobra al declarar; esta consulta
     # es pura y solo decide si existe una via legal.
     if inst.zona in (Zone.CEMENTERIO, Zone.DESTIERRO):
-        veto = game.prohibicion_activar_desde_zona(
-            inst.jugador_de_juego, inst.zona)
+        # El permiso "como si la controlaras" se comprueba contra la Mano
+        # del efectivo activador, que es quien pagará el Paso B.
+        paga = inst.jugador_de_juego if quien_activa is None else quien_activa
+        veto = game.prohibicion_activar_desde_zona(paga, inst.zona)
         if veto is not None:
             return False, veto[1]
     return True, ""
@@ -3030,6 +3250,14 @@ def limite_barajadas_cementerio(game: "Game", jugador: int) -> int | None:
     return limite
 
 
+def fonda_protege_castillo(game: "Game", dueno: int, actor: int | None) -> bool:
+    """#2250: solo efectos del oponente contra el Castillo protegido."""
+    if type(actor) is not int or actor == dueno:
+        return False
+    return any(r.clave == "restr:fonda_protege_castillo" and r.alcance == "controlador"
+               and r.n == 0 for r in restricciones_sobre_jugador(
+                   game, dueno, "limite_botar_desterrar_castillo"))
+
 def limite_botar_desterrar_castillo(game: "Game") -> int | None:
     """Maximo de cartas que pueden salir de CADA Castillo por Botar/Desterrar.
 
@@ -3041,7 +3269,8 @@ def limite_botar_desterrar_castillo(game: "Game") -> int | None:
     """
     limite: int | None = None
     for r in restricciones_activas(game):
-        if r.prohibe != "limite_botar_desterrar_castillo":
+        if (r.prohibe != "limite_botar_desterrar_castillo"
+                or r.clave == "restr:fonda_protege_castillo"):
             continue
         if type(r.n) is int and r.n >= 0 and (limite is None or r.n < limite):
             limite = r.n
@@ -3091,6 +3320,15 @@ def limite_jugadas_por_tipo(
         n = int(entrada.get("n", 0))
         if n >= 0 and (limite is None or n < limite):
             limite = n
+    if jugador is not None:
+        for r in restricciones_sobre_jugador(game, jugador, "limite_jugadas_tipo"):
+            r_tipo = getattr(r, "tipo_carta", "") or ""
+            if r_tipo:
+                if tipo_norm is None or _norm_t(r_tipo) != tipo_norm:
+                    continue
+            rn = getattr(r, "n", None)
+            if type(rn) is int and rn >= 0 and (limite is None or rn < limite):
+                limite = rn
     return limite
 
 
@@ -3111,6 +3349,11 @@ def peajes_jugar_por_tipo(
     st = game.state
     salida: list[dict] = []
     for entrada in st.peajes_jugar_por_tipo:
+        # El peaje se atribuye al controlador cuando nació el efecto,
+        # no al poseedor actual de una fuente movida o sin habilidad.
+        if (jugador in (0,1) and entrada.get("controlador") == st.rival(jugador)
+                and game.jugador_protegido(jugador)):
+            continue
         hasta = int(entrada.get("hasta_turno", 0))
         if entrada.get("expira_fin_turno"):
             if st.turno > hasta:
@@ -3214,12 +3457,18 @@ def puede_disparar_habilidades(
         return False, motivo_fuerza
     from .cards import CardType
 
-    if (game.state.tipo_efectivo(inst) is CardType.ORO
+    # FAQ Libertadores Hiva: "sus Oros" = Oros controlados en juego.
+    # Una habilidad desde Mano/Cementerio no queda restringida por Hiva;
+    # las demas restricciones de disparo se comprueban normalmente.
+    if (inst.zona.en_juego
+            and game.state.tipo_efectivo(inst) is CardType.ORO
             and prohibe_oros_sin_aliados(
                 game, inst.controller if inst.controller is not None
                 else inst.owner)):
         return False, "oro_sin_aliados_no_dispara"
     for r in restricciones_sobre(game, inst, "disparar"):
+        if r.otra_copia and not _controla_otra_copia(game, inst):
+            continue
         acotado = str(getattr(r, "solo_evento", "") or "")
         if acotado and (evento is None
                         or evento not in acotado.split("|")):
@@ -3299,6 +3548,26 @@ def puede_atacar_con(game: "Game", inst: "CardInst") -> tuple[bool, str]:
     """¿Puede este Aliado atacar? (restricciones ``atacar`` sobre cartas)."""
     if prohibido_atacar(game, inst):
         return False, "no puede ser declarado atacante este turno"
+    st = game.state
+    if getattr(st, "protecciones_linea_ataque", None):
+        ctrl_atq = inst.controller if inst.controller is not None else inst.owner
+        f_atq = game.fuerza_efectiva(inst)
+        for _pr in st.protecciones_linea_ataque:
+            if _pr.get("dueno_efecto") == ctrl_atq:
+                continue
+            if _pr.get("duracion") == "proximo_turno":
+                if (st.turno > int(_pr.get("turno_activacion", -1))
+                        and st.turno_de == _pr.get("dueno_efecto")):
+                    continue
+            elif st.turno > int(_pr.get("hasta_turno", -1)):
+                continue
+            _ref = game._buscar_instancia(_pr.get("uid"))
+            if (_ref is not None and _ref.zona.en_juego
+                    and _ref.identidad_copia is not None
+                    and _pr.get("identidad_copia")==_ref.identidad_copia
+                    and _ref.zona is not Zone.LINEA_ATAQUE
+                    and f_atq > game.fuerza_efectiva(_ref)):
+                return False, "no puede atacar con Aliados de mayor Fuerza que el Aliado protegido"
     for r in restricciones_sobre(game, inst, "atacar_coste_hasta_contar"):
         controlador = (inst.controller if inst.controller is not None
                        else inst.owner)
@@ -3338,6 +3607,15 @@ def prohibido_atacar(game: "Game", inst: "CardInst") -> bool:
     for entrada in getattr(st, "prohibiciones_atacar", ()):
         if entrada.get("uid") != inst.uid:
             continue
+        f_uid = entrada.get("fuente_uid")
+        if f_uid is not None:
+            f_inst = game._buscar_instancia(f_uid)
+            if f_inst is None or not f_inst.zona.en_juego:
+                continue
+            if "presencia_fuente" in entrada and (
+                    f_inst.orden_entrada != entrada["presencia_fuente"]
+                    or inst.orden_entrada != entrada["presencia_blanco"]):
+                continue
         hasta = entrada.get("hasta_turno")
         if hasta is not None and st.turno > hasta:
             continue
@@ -3359,10 +3637,32 @@ def no_destruido_al_bloquear(game: "Game", inst: "CardInst") -> bool:
 
 def puede_bloquear_con(game: "Game", inst: "CardInst") -> tuple[bool, str]:
     """¿Puede este Aliado bloquear? (restricciones ``bloquear``)."""
+    for entrada in getattr(game.state, "prohibiciones_bloquear", ()):
+        if entrada.get("uid") != inst.uid:
+            continue
+        f_uid = entrada.get("fuente_uid")
+        if f_uid is not None:
+            f_inst = game._buscar_instancia(f_uid)
+            if f_inst is None or not f_inst.zona.en_juego:
+                continue
+            if "presencia_fuente" in entrada and (
+                    f_inst.orden_entrada != entrada["presencia_fuente"]
+                    or inst.orden_entrada != entrada["presencia_blanco"]):
+                continue
+        hasta = entrada.get("hasta_turno")
+        if hasta is not None and game.state.turno > hasta:
+            continue
+        return False, "este Aliado no puede bloquear"
     for r in restricciones_sobre(game, inst, "bloquear"):
         return False, _motivo(game, r)
     return True, ""
 
+
+def cupo_peaje_poner_aliado_destierro_castillo(game, jugador: int, n: int) -> bool:
+    # Pan/Señal affect Botar AND Desterrar; Duelo Mágico solo Botar is excluded.
+    if n<=0:return True
+    tope=limite_botar_desterrar_castillo(game)
+    return tope is None or (game.state.jugadores[jugador].botadas_desterradas_castillo_este_turno+n<=tope)
 
 def peaje_poner_aliado_destierro_castillo(
     game: "Game", jugador: int, inst: "CardInst",
@@ -3382,7 +3682,10 @@ def peaje_poner_aliado_destierro_castillo(
     d_imp = game.db.get(inst.def_id)
     if isinstance(conversion, dict) and conversion.get("a"):
         tipo_dest = str(conversion["a"]).strip().casefold()
-        if tipo_dest != "aliado":
+        if tipo_dest == "mismo_tipo":
+            if game.state.tipo_efectivo(inst) is not _CT.ALIADO:
+                return 0
+        elif tipo_dest != "aliado":
             return 0
         c_ent = (conversion.get("coste")
                  if type(conversion.get("coste")) is int
@@ -3455,9 +3758,7 @@ def puede_jugar_carta(game: "Game", jugador: int,
     # escape sea pagable; el pago se hace en el Paso B.
     tipo = game.state.tipo_historial(inst)
     aplicables = []
-    for r in restricciones_sobre_jugador(game, jugador, "jugar_mismo_tipo"):
-        if r.filtro and not cumple_filtro(game, inst, r.filtro):
-            continue
+    for r in game._restricciones_jugar_mismo_tipo(jugador, inst):
         umbral = r.n if type(r.n) is int else 1
         usadas = game.state.contar_historial(
             jugador, "este", "jugada", tipos=(tipo,))
@@ -3500,6 +3801,41 @@ def puede_jugar_carta(game: "Game", jugador: int,
                         return False, (
                             f"no se puede jugar más de {_lim} carta(s) sin "
                             f"pagar su coste por turno (ya jugadas: {_usadas_sc})")
+    for _j in (0, 1):
+        for _fuente in cartas_en_juego_de(game, _j):
+            _ent = game.habilidades.get(_fuente.def_id) or {}
+            _lim_c = _ent.get("limite_jugadas_condicion")
+            if not isinstance(_lim_c, dict) or silenciada(game, _fuente):
+                continue
+            _alc = str(_lim_c.get("alcance", "ambos")).casefold()
+            if _alc == "propio" and _j != jugador:
+                continue
+            if _alc == "oponente" and _j == jugador:
+                continue
+            _cmax = _lim_c.get("coste_max")
+            _inc_sc = bool(_lim_c.get("incluye_sin_coste", False))
+            _n_max = int(_lim_c.get("n", 0))
+            if _n_max <= 0:
+                continue
+            _d_inst = game.state.definicion_efectiva(inst)
+            _co_imp = _d_inst.coste_oro
+            _aplica_esta = (
+                (_cmax is not None and type(_co_imp) is int and _co_imp <= int(_cmax))
+                or (_inc_sc and sin_coste)
+            )
+            if not _aplica_esta:
+                continue
+            _usadas_c = 0
+            _st_h = game.state
+            _regs = [r for r in _st_h.jugadores[jugador].historial if r.turno == _st_h.turno]
+            _uids_sc = {r.uid for r in _regs if r.evento == "jugada_sin_coste"}
+            for _r in _regs:
+                if _r.evento == "jugada":
+                    _co_r = getattr(_r, "coste", None)
+                    if (_cmax is not None and type(_co_r) is int and _co_r <= int(_cmax)) or (_inc_sc and _r.uid in _uids_sc):
+                        _usadas_c += 1
+            if _usadas_c >= _n_max:
+                return False, f"no se puede jugar más de {_n_max} carta(s) de coste <= {_cmax} o sin pagar su coste por turno"
     # D.NOMBRAR N2: «esa carta no puede ser jugada hasta tu próximo turno»
     # (#007/#048) / «tu oponente no puede jugar cartas con ese nombre durante
     # su próximo turno» (#210).
@@ -3534,6 +3870,8 @@ def puede_jugar_carta(game: "Game", jugador: int,
     # Castillo al poner Aliados de coste impreso <= 2 en juego.
     peaje_pihuchen = peaje_poner_aliado_destierro_castillo(game, jugador, inst)
     if peaje_pihuchen > 0:
+        if not cupo_peaje_poner_aliado_destierro_castillo(game,jugador,peaje_pihuchen):
+            return False,"cupo de Botar/Desterrar insuficiente para pagar peaje Pihuchen"
         from .costes import Coste, puede_pagar_accion
 
         ok_pih, mot_pih = puede_pagar_accion(
@@ -3573,9 +3911,12 @@ def puede_jugar_carta(game: "Game", jugador: int,
     # F4 lote O (#282 Guerrillero Rodriguez, AMB-194): "Las cartas solo pueden
     # ser puestas en juego desde la mano de su dueno". La mitad "fuera de la
     # Mano" la cubren los vetos `jugar_desde_zona`; la mitad "de su dueno" se
-    # comprueba aqui, sobre la carta concreta.
+    # comprueba sobre la Mano que contiene la copia, no sobre el jugador que
+    # la está declarando con un permiso. FAQ Envidia: una carta anulada
+    # que nunca salió de la Mano de su dueño puede volver a jugarse bajo
+    # control oponente. La acción ordinaria sigue exigiendo su propia Mano.
     if (inst.zona is Zone.MANO
-            and inst.owner != jugador
+            and not any(c is inst for c in game.state.jugadores[inst.owner].mano)
             and restricciones_sobre_jugador(game, jugador, "jugar_desde_zona")):
         return False, ("solo puede ponerse en juego desde la Mano de su dueno "
                        "(restriccion jugar_desde_zona)")
@@ -3661,6 +4002,16 @@ def prohibido_por_verbo(game: "Game", inst: "CardInst",
                         game, r, fuente, inst.jugador_de_juego,
                         controlador=controlador)):
                 continue
+            return True
+        from .zones import Zone as _Z
+        from .cards import CardType as _CT
+        if (prohibe == "ser_desterrado"
+                and inst.zona is _Z.CEMENTERIO
+                and game.state.tipo_efectivo(inst) is _CT.ALIADO
+                and controlador is not None
+                and controlador != inst.owner
+                and game.state.permiso_liberar_esclavos(
+                    inst.owner, game.state.cementerio_aliados_inmune_desterrar_rival_hasta_turno)):
             return True
         return False
     return bool(restricciones_sobre(game, inst, prohibe))
@@ -3752,6 +4103,67 @@ def _fuentes_silencio(game: "Game", en_juego: list) -> list:
     return salida
 
 
+_NEGACION_TERMINAL = "restr:terminal_no_pierde_habilidad"
+
+
+def _identidad_fuente_silencio(inst: "CardInst") -> tuple:
+    # El orden de entrada se conserva si la fuente cambia entre líneas; no
+    # se conserva si realmente sale del juego y vuelve como una nueva entrada.
+    return inst.uid, inst.orden_entrada, inst.jugador_de_juego
+
+
+def _aura_continua_silencio(inst: "CardInst", decl) -> Aura:
+    return Aura(
+        clave=decl.clave, fuente_uid=inst.uid,
+        jugador=inst.jugador_de_juego, texto=decl.texto,
+        ambito=decl.ambito, excluye_fuente=bool(decl.excluye_fuente),
+        filtro=dict(decl.filtro or {}),
+        zonas=tuple(getattr(decl, "zonas_alcance", ()) or ()),
+    )
+
+
+def silenciadores_terminal_en_pagado(game: "Game", inst: "CardInst") -> frozenset:
+    """Fuentes continuas rivales que ya silencian a Terminal antes de agrupar.
+
+    La negación no se estrena de nuevo por pasar de Pagado a Reserva. Esto
+    no inventa un silencio de toda zona ni apaga la Terminal si deja de
+    alcanzarla el efecto anterior. Una entrada desde fuera del juego no
+    pasa por aquí y conserva su precedencia normal (FAQ Titanes, p. 5).
+    """
+    declaraciones = game.restricciones_declaradas.get(inst.def_id, ())
+    if (inst.zona is not Zone.ORO_PAGADO
+            or not any(d.clave == _NEGACION_TERMINAL for d in declaraciones)):
+        return frozenset()
+    estado = _estado_silencio(game)
+    if inst.uid not in estado.uids:
+        return frozenset()
+    en_juego = cartas_en_juego_de_ambos(game)
+    previo = game._silencio_hipotetico
+    game._silencio_hipotetico = estado
+    try:
+        fuentes = set()
+        for f, decl in _fuentes_silencio(game, en_juego):
+            if (f.jugador_de_juego == inst.jugador_de_juego
+                    or f.uid in estado.uids):
+                continue
+            zona_decl = str(getattr(decl, "zona", "") or "").casefold()
+            if (zona_decl in ("reserva_oro", "reserva") and f.zona is not Zone.RESERVA_ORO
+                    or zona_decl == "cementerio" and f.zona is not Zone.CEMENTERIO
+                    or decl.ambito == "nombrada"):
+                continue
+            if not _cumple(game, f.jugador_de_juego, f.uid, decl.condiciones,
+                           registrar=False):
+                continue
+            if (alcanza_aura(game, _aura_continua_silencio(f, decl), inst,
+                             permitir_fuerza=True)
+                    and inst.uid not in _protegidas(game, en_juego, estado,
+                                                     fuente=f)):
+                fuentes.add(_identidad_fuente_silencio(f))
+        return frozenset(fuentes)
+    finally:
+        game._silencio_hipotetico = previo
+
+
 def _defs_protegen_portador(game: "Game") -> frozenset:
     """``def_id`` con una continua ``no_pierde_habilidad`` de ambito portador.
 
@@ -3774,7 +4186,8 @@ def _defs_protegen_portador(game: "Game") -> frozenset:
 
 
 def _protegidas(game: "Game", en_juego: list, estado=None,
-                fuente: "CardInst | None" = None) -> frozenset:
+                fuente: "CardInst | None" = None, *,
+                controlador_fuente: int | None = None) -> frozenset:
     """UIDs que no pueden perder su habilidad ahora mismo.
 
     Reune las DOS formas generales de proteccion:
@@ -3846,7 +4259,14 @@ def _protegidas(game: "Game", en_juego: list, estado=None,
         # las fuentes que cubre. Sin fuente conocida (estado derivado) no se
         # asume proteccion: ``fuente_bloqueada`` falla cerrado.
         for r in restricciones_sobre(game, inst, "perder_habilidad"):
-            if fuente is None:
+            if (fuente is not None and r.clave == _NEGACION_TERMINAL
+                    and r.fuente_uid == inst.uid
+                    and _identidad_fuente_silencio(fuente) in
+                        game.state._silenciadores_terminal_agrupada.get(inst.uid, ())):
+                # Solo su propia negación contra una continua que ya sufría
+                # en Pagado. Otras Terminal y otras protecciones se evalúan.
+                continue
+            if fuente is None and controlador_fuente is None:
                 if str(getattr(r, "fuentes_bloqueadas", "") or ""):
                     continue
                 uids.add(inst.uid)
@@ -3854,7 +4274,8 @@ def _protegidas(game: "Game", en_juego: list, estado=None,
             controlador = inst.jugador_de_juego
             if controlador is None:
                 controlador = inst.owner
-            if fuente_bloqueada(game, r, fuente, controlador):
+            if fuente_bloqueada(game, r, fuente, controlador,
+                                controlador=controlador_fuente):
                 uids.add(inst.uid)
                 break
     # Autoproteccion "en cualquier Zona": las continuas `no_pierde_habilidad`
@@ -3966,6 +4387,7 @@ def _paso_continuo(game: "Game", fuentes: list, ignoradas: set,
     nombres = set(base_nombres)
     nombres_juego: set = set()
     activas = set()
+    silenciadas_antes_de_agrupar = set()
     protegidas_por_fuente: dict[int, frozenset] = {}
     for inst, decl in fuentes:
         if (inst.uid, decl.clave) in ignoradas or inst.uid in estado.uids:
@@ -3979,13 +4401,7 @@ def _paso_continuo(game: "Game", fuentes: list, ignoradas: set,
             if nombre:
                 nombres_juego.add(nombre)
             continue
-        aura = Aura(
-            clave=decl.clave, fuente_uid=inst.uid,
-            jugador=inst.jugador_de_juego, texto=decl.texto,
-            ambito=decl.ambito, excluye_fuente=bool(decl.excluye_fuente),
-            filtro=dict(decl.filtro or {}),
-            zonas=tuple(getattr(decl, "zonas_alcance", ()) or ()),
-        )
+        aura = _aura_continua_silencio(inst, decl)
         candidatas = en_juego
         if getattr(decl, "zonas_alcance", ()):
             candidatas = [c for jugador in game.state.jugadores
@@ -3999,7 +4415,15 @@ def _paso_continuo(game: "Game", fuentes: list, ignoradas: set,
                 continue
             if alcanza_aura(game, aura, c, permitir_fuerza=True):
                 uids.add(c.uid)
-    protegidas = _protegidas(game, en_juego, estado)
+                if (_identidad_fuente_silencio(inst) in
+                        game.state._silenciadores_terminal_agrupada.get(c.uid, ())):
+                    silenciadas_antes_de_agrupar.add(c.uid)
+    # La protección sin filtro de fuente, a diferencia de la de Vigilantes,
+    # también aparece en el cierre global del silencio. No puede reactivar
+    # su propia Terminal contra la misma continua ya resuelta en Pagado.
+    # Las protecciones de otras cartas ya se evaluaron por fuente arriba.
+    protegidas = (_protegidas(game, en_juego, estado) -
+                 silenciadas_antes_de_agrupar)
     return (_cerrar(game, uids, nombres, en_juego, protegidas,
                     frozenset(nombres_juego)), activas)
 
@@ -4095,6 +4519,27 @@ def _estado_silencio(game: "Game") -> _EstadoSilencio:
     return r
 
 
+def activar_silencios_nombrados_en_agrupacion(game: "Game") -> None:
+    """Aplica nombres resueltos ANTES de pasar Oros Pagados a Reserva."""
+    st = game.state
+    for regla in st.nombres_sin_habilidad:
+        if (regla.get("desde_turno") != st.turno
+                or "aplicadas" in regla):
+            continue
+        fuente = game._buscar_instancia(regla["fuente"])
+        # No reevalúes las mismas cartas tras agrupar. P-12 no hace
+        # recuperar una habilidad perdida en el Paso A (FAQ 01-05-2026).
+        regla["aplicadas"] = {
+            c.uid: not protegida(game, c, fuente,
+                                 controlador_fuente=regla["jugador"])
+            for j in st.jugadores for c in j.todas()
+            if c.def_id >= 0 and st.nombre_de(c) == regla["nombre"]
+        }
+        # No se registran UID ni zonas de cartas privadas en el log.
+        st.log.add("nombre_aplicado_agrupacion", regla["jugador"],
+                   nombre=regla["nombre"], fuente=regla["fuente"])
+
+
 def _estado_silencio_calc(game: "Game") -> _EstadoSilencio:
     """Recalcula entero el silencio (sin cache)."""
     from .cards import EFECTO_SILENCIO, EFECTO_SILENCIO_NOMBRE
@@ -4150,6 +4595,7 @@ def _estado_silencio_calc(game: "Game") -> _EstadoSilencio:
             if c.efectos_temporales and any(
                     e.clave == EFECTO_SILENCIO for e in c.efectos_temporales):
                 base_uids.add(c.uid)
+    nuevos_nombrados: list = []
     # Silencio por nombre persistente: sobrevive a que la fuente salga del
     # juego y caduca al alcanzarse ``hasta_turno``.
     for entrada in getattr(game.state, "nombres_sin_habilidad", ()):
@@ -4161,8 +4607,25 @@ def _estado_silencio_calc(game: "Game") -> _EstadoSilencio:
             except (TypeError, ValueError):
                 continue
         nom_sil = entrada.get("nombre")
-        if nom_sil:
+        if not nom_sil:
+            continue
+        if "desde_turno" not in entrada:
             base_nombres.add(nom_sil)
+            continue
+        aplicadas = entrada.get("aplicadas")
+        if aplicadas is None:
+            continue                    # todavía no llegó a Agrupación A
+        for j in game.state.jugadores:
+            for c in j.todas():
+                if c.def_id < 0 or game.state.nombre_de(c) != nom_sil:
+                    continue
+                if c.uid in aplicadas:
+                    if aplicadas[c.uid]:
+                        base_uids.add(c.uid)
+                else:
+                    # Copia creada/convertida durante el turno. Su nueva
+                    # coincidencia no existía cuando se aplicó el nombre.
+                    nuevos_nombrados.append((entrada, c))
     # F4 edicion 168 (#2072 Animas de Cucao): tipos nombrados cuyas cartas
     # en juego pierden su habilidad hasta el turno limite.
     for entrada in getattr(game.state, "tipos_sin_habilidad", ()):
@@ -4176,12 +4639,19 @@ def _estado_silencio_calc(game: "Game") -> _EstadoSilencio:
         for c in en_juego:
             if _slug_tipo(game.state.tipo_efectivo(c)) == objetivo:
                 base_uids.add(c.uid)
-    if not base_uids and not base_nombres and not fuentes:
+    if not base_uids and not base_nombres and not fuentes and not nuevos_nombrados:
         return _VACIO
     # Mientras se calcula, cualquier consulta anidada ve solo el silencio base.
     inicial = _EstadoSilencio(frozenset(base_uids), frozenset(base_nombres))
     game._silencio_hipotetico = inicial
     try:
+        if nuevos_nombrados:
+            for regla, c in nuevos_nombrados:
+                if not protegida(game, c, game._buscar_instancia(regla["fuente"]),
+                                 controlador_fuente=regla["jugador"]):
+                    base_uids.add(c.uid)
+            inicial = _EstadoSilencio(frozenset(base_uids), frozenset(base_nombres))
+            game._silencio_hipotetico = inicial
         estado = _cerrar(game, set(base_uids), set(base_nombres), en_juego,
                          _protegidas(game, en_juego, inicial))
         if not fuentes:
@@ -4258,7 +4728,8 @@ def _protegida_fuera_de_juego(game: "Game", inst: "CardInst") -> bool:
 
 
 def protegida(game: "Game", inst: "CardInst",
-              fuente: "CardInst | None" = None) -> bool:
+              fuente: "CardInst | None" = None, *,
+              controlador_fuente: int | None = None) -> bool:
     """¿«No puede perder su habilidad» protege a ``inst`` ahora mismo? (pura)
 
     ``fuente`` es la carta que intenta quitar la habilidad. Las restricciones
@@ -4268,14 +4739,52 @@ def protegida(game: "Game", inst: "CardInst",
         return _protegida_fuera_de_juego(game, inst)
     # La proteccion de una fuente silenciada no cuenta: se usa el estado real
     # (o la hipotesis en curso, si ya se esta calculando el silencio).
+    if inst.zona is Zone.CEMENTERIO and getattr(game.state, "cementerios_silenciados_hasta_turno", -1) >= game.state.turno:
+        return True
     estado = _estado_silencio(game)
     previo = getattr(game, "_silencio_hipotetico", None)
     game._silencio_hipotetico = estado
     try:
         return inst.uid in _protegidas(
-            game, cartas_en_juego_de_ambos(game), estado, fuente=fuente)
+            game, cartas_en_juego_de_ambos(game), estado, fuente=fuente,
+            controlador_fuente=controlador_fuente)
     finally:
         game._silencio_hipotetico = previo
+
+
+def _ajo_protege_del_silencio_global(game: "Game", inst: "CardInst", estado) -> bool:
+    """Solo #1087 frente al silencio temporal de ambos Cementerios.
+    No consulta restricciones_activas ni silenciada: esa consulta nos llama.
+    Se usa la condicion registrada de Ajo sobre la mesa, sin efectos nuevos.
+    """
+    if inst.zona is not Zone.CEMENTERIO:
+        return False
+    from .cards import HABILIDAD_SIN
+    decls = getattr(game, "restricciones_declaradas", None) or {}
+    for fuente in cartas_en_juego_de(game, inst.owner):
+        if fuente.def_id < 0 or fuente.uid in estado.uids:
+            continue
+        conv = fuente.conversion
+        if conv is not None and conv.habilidad == HABILIDAD_SIN:
+            continue
+        d = game.db.get(fuente.def_id)
+        if (str(d.numero).lstrip("0") != "1087"
+                or game.db.ediciones.get(d.edicion_id, {}).get("slug") != "dracula"):
+            continue
+        for decl in decls.get(fuente.def_id, ()):
+            if (decl.clave == "restr:ajo_cementerio_no_pierde_habilidad"
+                    and (decl.prohibe or decl.negacion) == "perder_habilidad"
+                    and decl.objetivo == "carta"
+                    and decl.objetivo_zona == "cementerio"
+                    and decl.propietario == "propio"
+                    and _cumple(game, fuente.jugador_de_juego, fuente.uid,
+                                decl.condiciones, registrar=False)):
+                return True
+    return False
+
+def _permanecen_cementerios_silenciados(game: "Game") -> bool:
+    # Asimilar Materia: la falta de habilidad afecta las dos zonas este turno.
+    return getattr(game.state, "cementerios_silenciados_hasta_turno", -1) >= game.state.turno
 
 
 def silenciada(game: "Game", inst: "CardInst") -> bool:
@@ -4296,11 +4805,16 @@ def silenciada(game: "Game", inst: "CardInst") -> bool:
         return True
     if inst.uid in estado.uids:
         return True
-    if estado.nombres and not inst.zona.en_juego:
-        return game.state.nombre_de(inst) in estado.nombres
+    if (estado.nombres and not inst.zona.en_juego
+            and game.state.nombre_de(inst) in estado.nombres):
+        return True
+    # Un nombre no afectado sigue sometido a otras restricciones vigentes.
     # F4 D.KWTEMP (#070 Danel): regla TEMPORAL "los <tipo> puestos en el
     # Cementerio este turno no tienen habilidad". Vale solo en su turno y solo
     # para las copias que estan en el Cementerio.
+    if (inst.zona is Zone.CEMENTERIO and _permanecen_cementerios_silenciados(game)
+            and not _ajo_protege_del_silencio_global(game, inst, estado)):
+        return True
     regla = getattr(game.state, "cementerio_sin_habilidad", None)
     if regla and inst.zona is Zone.CEMENTERIO:
         hasta = regla.get("hasta_turno")

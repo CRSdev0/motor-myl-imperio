@@ -166,10 +166,13 @@ def validar(cond: Any) -> None:
             raise ValueError("tipo de carta no válido en condición")
         if t != "no_controlas" and not _entero(cond.get("n", 1)):
             raise ValueError("cantidad de condición debe ser entero no negativo")
-        if "filtro" in cond and not isinstance(cond["filtro"], dict):
-            raise ValueError("filtro de condición debe ser un objeto")
+        if "filtro" in cond and not isinstance(cond["filtro"], (dict, str)):
+            raise ValueError("filtro de condición debe ser un objeto o un nombre")
         if cond.get("jugador", "propio") not in ("propio", "rival"):
             raise ValueError("jugador de condición debe ser propio o rival")
+    elif t == "mano_rival_elegible":
+        if cond.get("tipo_carta") not in (None, "talisman"):
+            raise ValueError("tipo_carta no soportado para mano_rival_elegible")
     elif t == "activaciones_rival_mas_de":
         if not _entero(cond.get("n", 1), minimo=0):
             raise ValueError(
@@ -206,7 +209,7 @@ def validar(cond: Any) -> None:
         pass
     elif t == "kwanyip_viable":
         # F4 edicion 168 (#2212 Kwanyip): exige >=1 portador propio libre y
-        # >=1 Aliado/Totem de coste <= 3 convertible distinto del unico portador.
+        # >=1 Aliado sin limite o Totem C<=3, distinto del unico portador.
         pass
     elif t == "mano_menos_que_rival":
         # F4 edicion 168 (#2087 Alicanto): ?si tienes menos cartas en la Mano
@@ -240,6 +243,9 @@ def validar(cond: Any) -> None:
                        and getattr(z, "value", None) not in _ZONAS_FUENTE.values()
                        for z in zonas)):
             raise ValueError("zonas de fuente_en_zona no válidas")
+    elif t == "puede_recuperar_fuente_publica":
+        if set(cond) - {"tipo", "t"}:
+            raise ValueError("puede_recuperar_fuente_publica no admite parámetros")
     elif t == "carta_en_zona":
         if cond.get("zona") not in _ZONAS_CARTA_EN_ZONA:
             raise ValueError("zona de carta_en_zona no válida")
@@ -367,7 +373,7 @@ def validar(cond: Any) -> None:
             except (KeyError, ValueError):
                 raise ValueError(
                     "filtro de tipos_distintos_en_zona desconocido") from None
-    elif t == "turno_propio":
+    elif t in ("turno_propio", "cementerio_minimo"):
         pass
     elif t == "todas":
         subs = cond.get("condiciones")
@@ -416,6 +422,11 @@ def validar(cond: Any) -> None:
             raise ValueError("negar de descarto_por_prevencion_dano debe ser booleano")
         if "jugador" in cond and cond["jugador"] not in ("propio", "rival"):
             raise ValueError("jugador de descarto_por_prevencion_dano debe ser propio o rival")
+    elif t == "carta_en_mano_jugable":
+        if not isinstance(cond.get("filtro"), str) or not cond["filtro"]:
+            raise ValueError("carta_en_mano_jugable necesita filtro")
+        if "sin_coste" in cond and type(cond["sin_coste"]) is not bool:
+            raise ValueError("sin_coste debe ser booleano")
     elif t == "puede_jugar_fuente":
         # F4 (#177 Lahmu Inmortal): «puedes jugarlo ... sin pagar su coste».
         if "sin_coste" in cond and type(cond["sin_coste"]) is not bool:
@@ -510,7 +521,9 @@ def evaluar(game: "Game", jugador: int, cond: dict, *,
 # Evaluadores
 # ---------------------------------------------------------------------------
 def _filtro_de(cond: dict) -> dict:
-    filtro = dict(cond.get("filtro") or {})
+    crudo = cond.get("filtro") or {}
+    # Un nombre suelto equivale a ``{"tipo": nombre}`` (#266: ``jinete``).
+    filtro = {"tipo": crudo} if isinstance(crudo, str) else dict(crudo)
     if "raza" in cond:
         filtro["raza"] = cond["raza"]
     return filtro
@@ -679,7 +692,7 @@ def _mano_tipo_compara(game, jugador, cond, fuente, contexto) -> bool:
         for c in game.state.jugadores[j].mano:
             if c.def_id < 0:
                 continue
-            if game.state.tipo_efectivo(c).value.casefold() == tipo:
+            if game.state.tipo_efectivo(c).name.casefold() == tipo:
                 total += 1
         return total
 
@@ -698,6 +711,27 @@ def _fuente_entro_desde(game, jugador, cond, fuente, contexto) -> bool:
     }.get(origen.value)
     resultado = nombre in cond["zonas"]
     return (not resultado) if cond.get("negar") else resultado
+
+
+def _puede_recuperar_fuente_publica(
+    game, jugador, cond, fuente, contexto,
+) -> bool:
+    """Poner la copia concreta en la mano de quien usa la habilidad.
+
+    Una carta en Castillo ya no es rastreable (DAR 2.1 y glosario «Copia»).
+    Aquí no se busca por nombre ni se persigue una nueva copia del mismo UID.
+    """
+    from .zones import Zone
+
+    identidad = contexto.get("identidad_copia_fuente")
+    return (
+        fuente is not None
+        and type(identidad) is int
+        and fuente.identidad_copia == identidad
+        and fuente.owner == jugador
+        and fuente.zona in (Zone.CEMENTERIO, Zone.DESTIERRO)
+        and game._estado_subir(fuente, fuente, permitir_destierro=True)[0]
+    )
 
 
 def _fuente_en_zona(game, jugador, cond, fuente, contexto) -> bool:
@@ -769,11 +803,13 @@ def _aliado_anulado_o_cancelado_turno_anterior(
                 and datos.get("tipo_carta") == CardType.ALIADO.value):
             return True
         if ev.tipo == "habilidad_cancelada":
-            uid_fuente = datos.get("fuente")
-            inst = (game._buscar_instancia(uid_fuente)
-                    if type(uid_fuente) is int else None)
-            if (inst is not None
-                    and game.state.tipo_efectivo(inst) is CardType.ALIADO):
+            # ONY #3361/TIT #4237: snapshot al ocurrir, incluso si la carta
+            # fuente cambia de tipo, copia o zona después. La traza antigua
+            # puede proporcionar tipo_carta explícito; no inventarlo leyendo
+            # la instancia actual cuando el historial no lo conservó.
+            tipo = ev.auditoria_interna.get(
+                "biblioteca_tipo_fuente_al_cancelar", datos.get("tipo_carta"))
+            if tipo == CardType.ALIADO.value:
                 return True
     return False
 
@@ -1067,15 +1103,7 @@ def _hay_portador_alternativo(game, jugador, cond, fuente, contexto) -> bool:
     activación no se ofrece: se evitaría pagar el Descarte para no poder
     cumplir el efecto.
     """
-    if fuente is None:
-        return False
-    controlador = fuente.controller if fuente.controller is not None else jugador
-    actual = game._portador_de_arma(fuente)
-    for candidato in game._portadores_legales_arma(
-            controlador, fuente, portadores="propios"):
-        if candidato.uid != actual:
-            return True
-    return False
+    return bool(game._destinos_cambio_portador(jugador, fuente))
 
 
 def _carta_en_zona(game, jugador, cond, fuente, contexto) -> bool:
@@ -1378,6 +1406,11 @@ def _resultado_paso(game, jugador, cond, fuente, contexto) -> bool:
         expresion["de_zona"] = cond["de_zona"]
     if cond.get("dueno") is not None:
         expresion["dueno"] = cond["dueno"]
+    # Existing record fields: controller immediately before moving, and exact verb.
+    if cond.get("controlador") is not None:
+        expresion["controlador"] = cond["controlador"]
+    if cond.get("razon") is not None:
+        expresion["razon"] = cond["razon"]
     movs = E._movimientos_de_registro(game, expresion, ctx, jugador)
     if not movs:
         # #1218: ?si Bota menos de diez cartas? tambien se cumple con cero.
@@ -1456,6 +1489,19 @@ def _puede_pagar_coste_de(game, jugador, cond, fuente, contexto) -> bool:
                 if puede_pagar_accion(game, jugador, Coste(oro=coste))[0]:
                     total += 1
     return total >= cond.get("n", 1)
+
+
+def _carta_en_mano_jugable(game, jugador, cond, fuente, contexto) -> bool:
+    """Existe jugada aplicable: consulta pura sin nombrar ni elegir de la Mano."""
+    from . import filtros as F
+
+    try:
+        filtro = F.filtro_por_nombre(cond["filtro"])
+    except KeyError:
+        return False
+    return bool(game.jugables_por_efecto(
+        jugador, "mano", filtro=filtro, fuente=fuente,
+        sin_coste=cond.get("sin_coste", False)))
 
 
 def _puede_jugar_fuente(game, jugador, cond, fuente, contexto) -> bool:
@@ -1560,12 +1606,12 @@ def _busco_en_castillo_rival_reciente(game, jugador, cond, fuente, contexto) -> 
     st = game.state
     turno = st.turno
     # Si es su turno, el anterior propio es turno-2; si no, turno-1.
-    desde = turno - (2 if st.turno_de == jugador else 1)
+    anterior_propio = turno - (2 if st.turno_de == jugador else 1)
     rival = st.rival(jugador)
     for entrada in getattr(st, "busquedas_historial", ()):
         if (entrada.get("jugador") == jugador
                 and entrada.get("castillo") == rival
-                and int(entrada.get("turno", -1)) >= desde):
+                and int(entrada.get("turno", -1)) in (turno, anterior_propio)):
             return True
     return False
 
@@ -1638,8 +1684,7 @@ def _en_ventana(game, jugador, cond, fuente, contexto) -> bool:
 
 
 def _kwanyip_viable(game, jugador, cond, fuente, contexto) -> bool:
-    """¿Existe ≥1 portador propio libre y ≥1 objetivo legal (Aliado o Tótem de
-    coste ≤ 3 distinto del único portador) para #2212 Kwányip? PURA."""
+    """¿Hay portador propio libre y un Aliado o Tótem C<=3 elegible? PURA."""
     from .cards import CardType, puede_interactuar
     from .zones import Zone
 
@@ -1668,16 +1713,135 @@ def _kwanyip_viable(game, jugador, cond, fuente, contexto) -> bool:
                 t = st.tipo_efectivo(c)
                 if t not in (CardType.ALIADO, CardType.TOTEM):
                     continue
-                coste = game.coste_en_juego(c)
-                if coste is None or coste > 3:
-                    continue
+                if t is CardType.TOTEM:
+                    coste = game.coste_en_juego(c)
+                    if coste is None or coste > 3:
+                        continue
                 if t is CardType.ALIADO and unico is not None and c.uid == unico:
                     continue
                 return True
     return False
 
 
+def _castillo_buscable(game, jugador, cond, fuente, contexto) -> bool:
+    from . import continuas as C
+
+    # Solo vetos públicos; jamás mira si existen cartas del tipo pedido.
+    if cond.get("con_cupo",False):
+        from .efectos import busqueda_repartida_viable
+        return busqueda_repartida_viable(game,jugador)
+    return (not game.prohibe_buscar_mirar_mostrar("castillo")
+            and game.prohibicion_buscar(jugador) is None
+            and not C.restricciones_sobre_jugador(
+                game, jugador, "buscar_en_castillos"))
+
+
+def _castillo_mirable(game, jugador, cond, fuente, contexto) -> bool:
+    """Consulta solo la prohibición pública de mirar el Castillo declarado."""
+    lado = cond.get("de")
+    if lado not in ("propio", "rival"):
+        return False
+    dueno = jugador if lado == "propio" else game.state.rival(jugador)
+    return (not game.prohibe_buscar_mirar_mostrar("castillo")
+            and game.prohibicion_mirar(jugador, dueno, "castillo") is None)
+
+
+def _mano_rival_elegible(game, jugador, cond, fuente, contexto) -> bool:
+    # No ofrecemos según los tipos en una Mano aún privada: eso revelaría
+    # información aun sin mostrar nombres. Una Mano ya pública sí es filtrable.
+    from .cards import CardType
+
+    rival = game.state.rival(jugador)
+    mano = game.state.jugadores[rival].mano
+    if not mano:
+        return False
+    if game.mano_publica_de(rival):
+        tipo = cond.get("tipo_carta")
+        return any(c.def_id >= 0 and c.puede_interactuar()
+                   and (tipo is None or game.db.get(c.def_id).tipo is CardType.TALISMAN)
+                   for c in mano)
+    return game.prohibicion_mirar(jugador, rival, "mano") is None
+
+
+def _aliado_anulado_este_turno(game, jugador, cond, fuente, contexto):
+    """True si algún Aliado fue Anulado en el turno actual."""
+    from .cards import CardType as _CT
+    turno_actual = game.state.turno
+    for ev in game.state.log.events:
+        datos = ev.datos or {}
+        if datos.get("turno") != turno_actual:
+            continue
+        if ev.tipo == "jugada_anulada" and datos.get("tipo_carta") == _CT.ALIADO.value:
+            return True
+    return False
+
+
+def _suma_coste_en_juego(game, jugador, cond, fuente, contexto):
+    """Evalúa si la suma de costes efectivos en juego de cartas que cumplen
+    `filtro` (del sujeto `de`: propio|rival|ambos) cumple `max`/`min`."""
+    from . import continuas as C
+    from . import modcoste as MC
+    from .cards import CardType as _CT
+
+    de = str(cond.get("de", "rival")).strip().casefold()
+    filtro = cond.get("filtro")
+    sujetos = (
+        [jugador] if de in ("propio", "controlador", "tu")
+        else ([game.state.rival(jugador)] if de in ("rival", "oponente")
+              else [0, 1])
+    )
+    total = 0
+    for j in sujetos:
+        for inst in C.cartas_en_juego_de(game, j):
+            if game.state.tipo_efectivo(inst) is _CT.ORO:
+                continue
+            if filtro and not C.cumple_filtro(game, inst, {"filtro_nombre": filtro} if isinstance(filtro, str) else filtro):
+                continue
+            c = MC.coste_en_juego(game, inst)
+            if type(c) is int:
+                total += c
+    max_v = cond.get("max")
+    min_v = cond.get("min")
+    if max_v is not None and total > int(max_v):
+        return False
+    if min_v is not None and total < int(min_v):
+        return False
+    return True
+
+
+def _controlador_aliado_mayor_fuerza(game, jugador, cond, fuente, contexto):
+    """True si ``quien`` (propio|rival) controla exclusivamente al Aliado de mayor Fuerza."""
+    from .cards import CardType as _CT
+    from .zones import Zone as _Z
+    quien = str(cond.get("quien", "propio")).strip().casefold()
+    max_f = None
+    ctrl_max: set[int] = set()
+    for j_id, jug in enumerate(game.state.jugadores):
+        for z in (_Z.LINEA_DEFENSA, _Z.LINEA_ATAQUE, _Z.LINEA_APOYO):
+            for c in jug.zona(z):
+                if game.state.tipo_efectivo(c) is not _CT.ALIADO:
+                    continue
+                f = game.fuerza_efectiva(c)
+                if max_f is None or f > max_f:
+                    max_f = f
+                    ctrl_max = {j_id}
+                elif f == max_f:
+                    ctrl_max.add(j_id)
+    if len(ctrl_max) != 1:
+        return False
+    unico = next(iter(ctrl_max))
+    if quien in ("propio", "controlador", "tu"):
+        return unico == jugador
+    if quien in ("rival", "oponente"):
+        return unico == game.state.rival(jugador)
+    return False
+
+
 _EVALUADORES: dict[str, Callable[..., bool]] = {
+    "castillo_buscable": _castillo_buscable,
+    "poner_oro_autorizado_propio": lambda g,j,cond,fuente,contexto: not g.prohibe_poner_oro(j),
+    "castillo_mirable": _castillo_mirable,
+    "mano_rival_elegible": _mano_rival_elegible,
     "kwanyip_viable": _kwanyip_viable,
     "en_ventana": _en_ventana,
     "busco_en_castillo_rival_reciente": _busco_en_castillo_rival_reciente,
@@ -1701,6 +1865,8 @@ _EVALUADORES: dict[str, Callable[..., bool]] = {
     "tipos_distintos_en_zona": _tipos_distintos_en_zona,
     "ataca_solo": _ataca_solo,
     "ataco_turno_anterior": _ataco_turno_anterior,
+    "tipos_en_destierro": lambda g, j, c, f, ctx: len({g.state.tipo_efectivo(x) for x in g.state.jugadores[j if c.get("de", "propio") == "propio" else g.state.rival(j)].destierro}) >= c.get("n", 1),
+    "jugaste_tipo_turno_anterior": lambda g, j, c, f, ctx: g.state.jugo_tipo_en_turno_propio_anterior(j, c["tipo_carta"]),
     "activaciones_rival_mas_de": _activaciones_rival_mas_de,
     "carta_en_zona": _carta_en_zona,
     "busqueda_en": _busqueda_en,
@@ -1720,7 +1886,13 @@ _EVALUADORES: dict[str, Callable[..., bool]] = {
     "cartas_en_mano": _cartas_en_mano,
     "fuente_entro_desde": _fuente_entro_desde,
     "fuente_en_zona": _fuente_en_zona,
+    "puede_recuperar_fuente_publica": _puede_recuperar_fuente_publica,
     "fuente_pago_coste": _fuente_pago_coste,
+    "pago_oros": lambda g, j, cond, fuente, contexto: (
+        __import__("myl.engine.efectos", fromlist=["oros_pagados_por"]).oros_pagados_por(
+            g, fuente.uid if fuente is not None else contexto.get("carta_fuente", -1)
+        ) >= int(cond.get("n", 1))
+    ),
     "aliado_anulado_o_cancelado_turno_anterior":
         _aliado_anulado_o_cancelado_turno_anterior,
     "dados_con_valor": _dados_con_valor,
@@ -1731,7 +1903,23 @@ _EVALUADORES: dict[str, Callable[..., bool]] = {
     "fuente_entro_este_turno": _fuente_entro_este_turno,
     "descarto_por_prevencion_dano": _descarto_por_prevencion_dano,
     "barajadas_cada_jugador": _barajadas_cada_jugador,
+    "carta_en_mano_jugable": _carta_en_mano_jugable,
     "puede_jugar_fuente": _puede_jugar_fuente,
     "puede_pagar_coste_de": _puede_pagar_coste_de,
     "opcion_elegida": _opcion_elegida,
+    "controlador_aliado_mayor_fuerza": _controlador_aliado_mayor_fuerza,
+    "suma_coste_en_juego": _suma_coste_en_juego,
+    "aliado_anulado_este_turno": _aliado_anulado_este_turno,
 }
+
+
+def _eval_cementerio_minimo(game, jugador, cond, fuente=None, *_):
+    from . import filtros as _F
+    p = game.state.jugadores[jugador]
+    n_req = int(cond.get("n", 1))
+    filtro = cond.get("filtro")
+    f_obj = _F.filtro_por_nombre(filtro) if isinstance(filtro, str) else None
+    cnt = sum(1 for c in p.cementerio if f_obj is None or f_obj(game.db.get(c.def_id), _F.Contexto(game=game, instancia=c)))
+    return cnt >= n_req
+
+_EVALUADORES["cementerio_minimo"] = _eval_cementerio_minimo

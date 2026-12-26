@@ -518,3 +518,89 @@ estar: 1): con 0 Sellos previos no Roba ni Bota; con n, n veces 2. El modo Robar
 | AMB-459 | Onyria #3002/#3162 Sherlock Holmes: «Cuando entra en juego o ataque, convierte hasta dos cartas que no sean Oro o del tope de un Castillo en Aliados de Fuerza 3 sin habilidad y gana su control. Roba dos cartas y los Aliados que controlas no pueden salir del juego hasta tu próximo turno» — ¿se pueden mezclar orígenes o se elige uno solo? | DECISIÓN USUARIO (2026-12-04, F4D-1) | **Modal exclusiva**: se elige un solo origen al resolver (`elegir_entre`): hasta 2 cartas en juego no-Oro (`convertir` con `n: 2`, `hasta: true`, `filtro: "no_oro"`, `a: "aliado"`, `fuerza: 3`, `sin_habilidad: true`, `ganar_control: true`), o 1–2 del tope de tu Castillo, o 1–2 del tope del Castillo oponente (`poner_en_juego` con `desde: "tope_castillo_propio"` / `"tope_castillo_rival"` y conversión a Aliado Fuerza 3 sin habilidad bajo tu control). Luego siempre Roba 2 cartas y otorga `no_sale` hasta tu próximo turno a todos tus Aliados controlados. | `myl/engine/efectos.py` (`convertir.hasta`, `convertir.ganar_control`); `datos/programas_onyria/onyria.json` (#3002/#3162); `tests/test_sublote_onyria_f4d.py` | CUBIERTA |
 | AMB-460 | Onyria #3009/#3169 Cthulhu: «Una vez en tu turno, por cada Aliado que controles, Destierra una carta del tope de un Castillo y Baraja hasta dos cartas de un Cementerio» — ¿el multiplicador por Aliado escala ambas acciones o solo la primera? | DECISIÓN USUARIO (2026-12-04, F4D-2) | **Escala ambas acciones**: por cada Aliado que controles (`N`), Destierra `N` cartas del tope de un Castillo elegido (`desterrar_tope_castillo_elegido` con fórmula `conteo` sobre `aliado` propio) y Baraja hasta `2N` cartas de un Cementerio elegido (`elegir_entre` entre `tu_cementerio` y `cementerio_oponente` con `barajar`, `hasta: true` y `conteo` con `multiplicador: 2`). Además su ETB convierte hasta 2 cartas en juego cuyos costes sumen ≤ 3 en Aliados sin habilidad bajo tu control (`convertir.suma_coste_max: 3`, `hasta: true`, `ganar_control: true`). | `myl/engine/efectos.py` (`desterrar_tope_castillo_elegido` dinámico, `convertir.suma_coste_max`); `datos/programas_onyria/onyria.json` (#3009/#3169); `tests/test_sublote_onyria_f4d.py` | CUBIERTA |
 | AMB-461 | Onyria #3267 Inti: «Una vez por turno, puedes activar la habilidad de un Tótem en juego o en tu Cementerio» — ¿cubre solo habilidades activadas o también disparadas/ETB? | DECISIÓN USUARIO (2026-12-04, F4D-3) | **Solo habilidades activadas** de un Tótem en juego (propio o rival) o en tu Cementerio (sin disparar ETB ni habilidades disparadas), mediante la generalización de `permitir_activar_fuera` (`AMB-324`) con `tipo: "totem"`, `coste_max: null`, `dueno_zonas_fuera: "propio"`, `incluir_en_juego: true`, `zonas: ["Cementerio"]`, `n: 1`, `duracion: "turno"`. | `myl/engine/efectos.py` (`permitir_activar_fuera`); `myl/engine/game.py` (`_permiso_activar_fuera`, `_acciones_activadas`); `datos/programas_onyria/onyria.json` (#3267); `tests/test_sublote_onyria_f4d.py` | CUBIERTA |
+
+
+### Intercambio de Nodens #3052 (Onyria): Defensa propia por Defensa rival
+
+**DEFAULT de laboratorio, confianza media.** Caso ejercitado con Nodens y Humpty
+Dumpty #3053. [FAQ oficial de Imperio](https://blog.myl.cl/ultimas-aclaraciones-de-interacciones-para-el-formato-imperio/)
+aclara que un Oro sin coste no es intercambiable; no indica cómo se conserva el
+uso de una habilidad en este intercambio. El [DAR Imperio, abril 2026](https://drive.google.com/file/d/1nKsn1ZtcgVa-bCDhKuKiPVhp8urNU6wZ/view?usp=sharing)
+(glosario, «Mover» y «Copia») describe zonas por jugador/controlador y un cambio
+de zona como copia nueva. Dos lecturas: la línea mantiene su *clase*, por lo
+que se arrastra la misma copia; o son zonas distintas de jugadores distintos,
+por lo que cambia la copia pero no hay entrada/salida del juego. Se adopta la
+segunda al ser coherente con la definición de zona. El motor ya coincidía:
+la carta pasó a control rival y tuvo una identidad nueva, sin salir del juego.
+Un ruling que considere una única Defensa para conservar límites exigiría
+mantener identidad/al menos los usos en este movimiento y actualizar la sonda.
+No se presenta este default como ruling de MyL.
+
+
+### Lote 943117: Ángel Jeremiel, Abu Simbel y recopia al pagar
+
+- **Ángel Jeremiel #1004/#1023 + Abu Simbel #1146:** con el control ajeno
+  prohibido desde antes del Paso A, no se declara el objetivo ni se destruye
+  el Tótem. Sin la restricción, ambos efectos conservan el comportamiento
+  de AMB-215. La FAQ «Abu Simbel vs armas oponentes» respalda devolver
+  el Aliado y enviar al Cementerio el Arma que se queda sin portador.
+- **No resuelto por este lote:** si el «para» de Jeremiel debe ser un coste
+  pagado en el Paso B o el primer efecto en el Paso E (AMB-215). La FAQ de
+  Santo, santo, santo es precedente de «para» como coste, no un ruling de
+  estas impresiones. La lectura estricta cambiaría el tratamiento ante
+  cancelación o prevención tardía. El filtro de Paso A es común a ambas
+  lecturas; no se cambió el momento del sacrificio ni se atribuye a MyL un
+  ruling específico. Para cambiarlo, verificar el caso exacto y la ligadura
+  entre el coste de Tótem y el límite de coste del objetivo.
+- **Sarcófago Impío #1034 y Sarcófago:** el replay mostró una activación antes
+  y otra después de que un pago distinto moviera el Oro de Reserva a Pagado,
+  con dos identidades de copia. Es conforme a la lectura literal del DAR de
+  abril 2026 (§§2.2–2.3 y §8 «Copia»). No se cambió la regla. Esto no adjudica
+  el caso de una habilidad que se paga con su propia fuente.
+
+[FAQ de Imperio](https://blog.myl.cl/ultimas-aclaraciones-de-interacciones-para-el-formato-imperio/)
+· [DAR de abril 2026, portal oficial](https://blog.myl.cl/como-jugar-imperio/)
+
+
+### Duelo estricto 996123: interpretación local de Bandidos Szgany
+
+- **Alcance:** el aura de Fuerza de Bandidos Szgany #1094 considera a Bandido Neira #2061
+  un Bandido elegible si coincide el tipo, raza y controlador. Se conserva el conjunto
+  previo de Bandido para esa aura. No se modifica el reclutamiento ni otros filtros o efectos.
+- **Fuentes y lecturas:** el texto (impresiones locales) dice «Aliado Bandido»;
+  la carta lleva Bandido en su nombre, pero el catálogo incluye títulos particulares
+  y no trae una categoría Bandido independiente de la raza. La alternativa estrecha
+  basada en los metadatos previos excluía Neira. En el cruce auditado el usuario aprobó
+  expresamente reconocer a Neira solo para este aura. **Interpretación local, no ruling oficial de MyL.**
+- **Evidencia:** dos asientos y controles de nombre, raza/tipo, controlador y aura silenciada;
+  Neira pasó de Fuerza 5 a 6 y el daño bruto de 10 a 11; Pan de Muerto dejó exactamente
+  las mismas nueve cartas efectivamente desterradas. Si MyL aclara el alcance del arquetipo,
+  revisar este filtro y la prueba, no otras habilidades. Replay privado separado, nunca
+  habilitado por defecto. Informe: MyL 996123 - Cierre duelo estricto auditado.zip.
+
+
+### Duelo 997231: criterios locales de Ereshkigal y Renfield
+
+- **Ereshkigal #4273 (Titanes).** Si una misma fuente física se observa en
+  origen y destino de su propio movimiento dentro de un efecto simultáneo,
+  registra una sola disparada del lote. Conserva el controlador de origen
+  para su salida. Dos fuentes distintas y dos efectos separados siguen
+  siendo distintos. FAQ Gurzil: analogía de simultaneidad, no ruling nominal.
+- **Renfield #1072 (Drácula).** Si hay empate material en la Fuerza mínima
+  de quienes contribuyen al daño, el controlador de esa fuente elige uno
+  después de responder. Conserva el bruto y las demás auras. En el caso
+  observado se repartió 9 Cementerio/1 Destierro en vez de 8/2, con el
+  mismo 10 bruto. Fuerza de Lugh (FAQ FX p. 9) es analogía; no hay dictamen
+  oficial de Imperio en ese cruce.
+- **Sarcófago #1014:** los blancos públicos preceden al pago y D. Que el
+  descarte no pueda crear el primer candidato si ambos Cementerios estaban
+  vacíos es criterio analógico, no un dictamen específico; «hasta» mantiene
+  cero cuando la activación ya era legal. No se generaliza a otras cartas.
+- La elección física explícita se mantiene optativa en laboratorio; no
+  sustituye los pagos históricos ni configura partidas nuevas por semilla.
+  No se adjudican aquí Fisión diferida ni Pulso con un blanco protegido.
+
+[Aclaraciones oficiales de Imperio](https://blog.myl.cl/ultimas-aclaraciones-de-interacciones-para-el-formato-imperio/)
+· [DAR Imperio, abril de 2026](https://blog.myl.cl/como-jugar-imperio/)
+· [FAQ Furia Extendido, p. 9 (analogía)](https://blog.myl.cl/wp-content/uploads/2024/01/Documento-de-Preguntas-Frecuentes-MyL-Furia-Extendido-Enero2024-15.pdf#page=9)
+

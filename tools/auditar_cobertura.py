@@ -18,8 +18,6 @@ from collections import defaultdict
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORIGENES = [
-    r'C:\Users\Zek\Desktop\Escritura\datos\verificacion\texto',
-    r'C:\Users\Zek\Desktop\Escritura',
     os.path.join(RAIZ, 'datos', 'verificacion', 'texto'),
 ]
 

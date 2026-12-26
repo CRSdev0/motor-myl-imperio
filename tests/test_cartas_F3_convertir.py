@@ -113,9 +113,9 @@ class Sibila181(PlantillaCartas):
         self.assertEqual(eventos(g, "convertir"), [])
         self.assertTrue(cp(g, "CP-060"))
 
-    def test_c181_etb_un_oro_ya_sin_habilidad_no_es_objetivo_util(self):
-        """Umbral del 0 % (ECL-007 Q2): convertir lo que ya esta sin habilidad
-        no cambia nada."""
+    def test_c181_etb_un_oro_silenciado_por_un_tiempo_si_es_objetivo_util(self):
+        """Convertir en un Oro sin habilidad es permanente: sobre un silencio
+        temporal tiene efecto, asi que supera el umbral del 0 %."""
         g = montar_turno(1812)
         oro = oro_con_habilidad(g, 1)
         g.state.silenciar(oro)
@@ -123,7 +123,9 @@ class Sibila181(PlantillaCartas):
         jugar_desde_mano(g, sib)
         sin_oro_de_prueba(g)
         responder(g)
-        self.assertEqual(eventos(g, "convertir"), [])
+        self.assertEqual([e.datos["carta"] for e in eventos(g, "convertir")],
+                         [oro.uid])
+        self.assertTrue(sin_habilidad(g, oro))
 
     def _sibila_en_juego(self, seed):
         g = montar_turno(seed)

@@ -152,8 +152,8 @@ Pool de 140 cartas operativas de `datos/habilidades_6b.json` correspondientes a 
 
 # Guardar en docs/dar/resolucion_reglas_6b.md y en Especialista/RESOLUCION_REGLAS_6B.md
 rutas = [
-    r"C:\Users\Zek\Desktop\Pruebas_Anonimo\docs\dar\resolucion_reglas_6b.md",
-    r"C:\Users\Zek\Desktop\Pruebas_Anonimo\Especialista\RESOLUCION_REGLAS_6B.md",
+    r"RUTA_LOCAL\Desktop\Pruebas_Anonimo\docs\dar\resolucion_reglas_6b.md",
+    r"RUTA_LOCAL\Desktop\Pruebas_Anonimo\Especialista\RESOLUCION_REGLAS_6B.md",
 ]
 
 for r in rutas:

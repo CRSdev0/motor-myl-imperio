@@ -93,7 +93,7 @@ def desterrar_y_elegir(g, *, castillo_opcion="propio", bloqueador=None,
                        else e.candidatos[0])
             g.aplicar(Action.elegir_cartas((elegido,)))
         elif e.tipo.value == "opcion":
-            if e.clave == "bathory_castillo":
+            if e.clave in ("bathory_castillo", f"habilidad_modo:{e.jugador}:afectado:bathory_destierra_bloqueador_y_fondo"):
                 g.aplicar(Action.elegir_opcion(castillo_opcion))
             else:
                 g.aplicar(Action.elegir_opcion(e.opciones[0]))
@@ -236,16 +236,38 @@ class Bloqueos1194(unittest.TestCase):
         uno = poner(g, P1, ALIADO, Zone.LINEA_DEFENSA)
         otro = poner(g, P1, ALIADO_2, Zone.LINEA_ATAQUE)
         castillo(g, P0)
+        castillo(g, P1)
+        fondo_rival = list(g.state.jugadores[P1].castillo)[-2:]
         historial_ataque(g, P0, bathory)
         historial_bloqueo(g, P0, uno, bathory)
         historial_bloqueo(g, P0, otro, bathory)
         E.aplicar(g, ["modificar_fuerza"], P1, carta=bathory.uid,
                   signo="pierde", n=1, duracion="turno")
-        eleccion = next(e for e in g.elecciones if e.tipo.value == "cartas")
+        eleccion_castillo = g.elecciones[0]
+        self.assertEqual(eleccion_castillo.tipo.value, "opcion")
+        self.assertEqual(eleccion_castillo.clave,
+                         f"habilidad_modo:{P0}:afectado:bathory_destierra_bloqueador_y_fondo")
+        self.assertEqual(eleccion_castillo.jugador, P0)
+        self.assertFalse(eleccion_castillo.privada)
+        self.assertEqual(set(eleccion_castillo.opciones), {"propio", "rival"})
+        self.assertEqual(len(g.state.jugadores[P0].castillo), 6)
+        self.assertEqual(len(g.state.jugadores[P1].castillo), 6)
+        g.aplicar(Action.elegir_opcion("rival"))
+        self.assertTrue(g.elecciones)
+        eleccion = g.elecciones[0]
+        self.assertEqual(eleccion.tipo.value, "cartas")
+        self.assertEqual(eleccion.clave,
+                         f"habilidad_objetivo:{P0}:afectado:bathory_destierra_bloqueador_y_fondo:bathory_bloqueador_historico")
+        self.assertEqual(eleccion.parametro, "objetivo")
+        self.assertEqual((eleccion.minimo, eleccion.maximo), (1, 1))
+        self.assertFalse(eleccion.privada)
         self.assertEqual(set(eleccion.candidatos), {uno.uid, otro.uid})
         desterrar_y_elegir(g, bloqueador=otro.uid, castillo_opcion="rival")
         self.assertIs(otro.zona, Zone.DESTIERRO)
         self.assertIs(uno.zona, Zone.LINEA_DEFENSA)
+        self.assertEqual(len(g.state.jugadores[P0].castillo), 6)
+        self.assertEqual(len(g.state.jugadores[P1].castillo), 4)
+        self.assertTrue(all(c.zona is Zone.DESTIERRO for c in fondo_rival))
 
     def test_n134_bloqueo_de_hace_dos_turnos_no_es_objetivo(self):
         g = base(134914)
@@ -266,11 +288,20 @@ class Bloqueos1194(unittest.TestCase):
         castillo(g, P0)
         castillo(g, P1)
         historial_ataque(g, P0, bathory)
+        fondo_rival = list(g.state.jugadores[P1].castillo)[-2:]
         E.aplicar(g, ["modificar_fuerza"], P1, carta=bathory.uid,
                   signo="pierde", n=1, duracion="turno")
+        eleccion_castillo = g.elecciones[0]
+        self.assertEqual(eleccion_castillo.tipo.value, "opcion")
+        self.assertEqual(eleccion_castillo.clave,
+                         f"habilidad_modo:{P0}:afectado:bathory_destierra_bloqueador_y_fondo")
+        self.assertEqual(eleccion_castillo.jugador, P0)
+        self.assertFalse(eleccion_castillo.privada)
+        self.assertEqual(set(eleccion_castillo.opciones), {"propio", "rival"})
         desterrar_y_elegir(g, castillo_opcion="rival")
         self.assertEqual(len(g.state.jugadores[0].castillo), 6)
         self.assertEqual(len(g.state.jugadores[1].castillo), 4)
+        self.assertTrue(all(c.zona is Zone.DESTIERRO for c in fondo_rival))
 
     def _dispara(self, verbo, seed, **kw):
         g, bathory, _ = preparar(seed, bloqueos=1)
@@ -388,11 +419,23 @@ class Bloqueos1194(unittest.TestCase):
 
     def test_n134_trigger_castillo_rival(self):
         g, bathory, _ = preparar(134956, bloqueos=1)
+        fondo_rival = list(g.state.jugadores[P1].castillo)[-2:]
+        bloqueadores = list(g.state.jugadores[P1].linea_defensa)
+        self.assertEqual(len(bloqueadores), 1)
         E.aplicar(g, ["modificar_fuerza"], P1, carta=bathory.uid,
                   signo="pierde", n=1, duracion="turno")
+        eleccion_castillo = g.elecciones[0]
+        self.assertEqual(eleccion_castillo.tipo.value, "opcion")
+        self.assertEqual(eleccion_castillo.clave,
+                         f"habilidad_modo:{P0}:afectado:bathory_destierra_bloqueador_y_fondo")
+        self.assertEqual(eleccion_castillo.jugador, P0)
+        self.assertFalse(eleccion_castillo.privada)
+        self.assertEqual(set(eleccion_castillo.opciones), {"propio", "rival"})
         desterrar_y_elegir(g, castillo_opcion="rival")
         self.assertEqual(len(g.state.jugadores[0].castillo), 6)
         self.assertEqual(len(g.state.jugadores[1].castillo), 4)
+        self.assertTrue(all(c.zona is Zone.DESTIERRO for c in fondo_rival))
+        self.assertIs(bloqueadores[0].zona, Zone.DESTIERRO)
 
     def test_n134_dos_verbos_un_disparo(self):
         g, bathory, _ = preparar(134957, bloqueos=1)

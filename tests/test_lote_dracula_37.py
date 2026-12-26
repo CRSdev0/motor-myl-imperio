@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from plantilla_dracula import (  # noqa: E402
     PlantillaDracula, TP, CardType, Zone, activaciones_dracula, activar_dracula,
-    colocar_dracula, def_de_dracula, neutralizar_dracula, partida_dracula,
+    colocar_dracula, def_de_dracula, jugar_dracula, neutralizar_dracula, partida_dracula,
     relleno_dracula, responder_dracula,
 )
 from myl.engine import Action, efectos as E  # noqa: E402
@@ -133,6 +133,26 @@ class DraigIfang1155(PlantillaDracula):
         self.assertIs(draig.zona, Zone.CASTILLO)
         self.assertIs(oro.zona, Zone.ORO_PAGADO)
 
+    def test_c1155_rotura_de_lote_mixto_conserva_estado_anterior(self):
+        g = partida_dracula(1155011)
+        castillo(g, P0, 8)
+        castillo(g, P1, 8)
+        draig = entra(g, DRAIG)
+        otro = entra(g, 1152)
+        oro = oro_en_castillo(g)
+        E.modificar_fuerza(g, P0, carta=draig.uid, n=1, signo="fijar")
+        E.modificar_fuerza(g, P0, carta=otro.uid, n=1, signo="fijar")
+        g.state.turno_de = g.state.activo = P1
+        g.state.inactivo = P0
+        fuente = colocar_dracula(g, P1, 1157, Zone.MANO)
+        jugar_dracula(g, fuente)
+        responder_dracula(g, aceptar=True, elegir=[oro.uid])
+        self.assertIs(draig.zona, Zone.CEMENTERIO)
+        self.assertIs(otro.zona, Zone.CEMENTERIO)
+        self.assertIs(oro.zona, Zone.CASTILLO)
+        self.assertFalse(any(e.tipo=="salida_dispara" and e.datos.get("carta")==draig.uid
+                             for e in g.log.events))
+
 
 class Bistritz1083(PlantillaDracula):
     def test_c1083_etb_roba_hasta_tres(self):
@@ -155,7 +175,7 @@ class Bistritz1083(PlantillaDracula):
         top = relleno(g, P0, Zone.CASTILLO, 1)[0]
         castillo(g, P0, 4)
         antes = len(g.state.jugadores[P0].castillo)
-        activar_dracula(g, bistritz, opcion="propio")
+        activar_dracula(g, bistritz, 0)
         nuevo = top
         self.assertEqual(len(g.state.jugadores[P0].castillo), antes - 1)
         self.assertIs(nuevo.zona, Zone.LINEA_DEFENSA)
@@ -169,7 +189,7 @@ class Bistritz1083(PlantillaDracula):
         bistritz = entra(g, BISTRITZ, Zone.LINEA_APOYO)
         top = relleno(g, P1, Zone.CASTILLO, 1)[0]
         castillo(g, P1, 4)
-        activar_dracula(g, bistritz, opcion="rival")
+        activar_dracula(g, bistritz, 1)
         self.assertIs(top.zona, Zone.LINEA_DEFENSA)
         self.assertEqual(top.controller, P0)
 
@@ -265,6 +285,8 @@ class AbrahamVanHelsing1041(PlantillaDracula):
         otro = poner(g, P0, 1156, Zone.LINEA_DEFENSA)
         # Un Talisman oponente fixture destruye un Aliado de P0.
         t = colocar_dracula(g, P1, 1169, Zone.MANO)
+        # Este Talismán es el doble de prueba que se redefine abajo; no es Trempulcahue real.
+        g.habilidades[t.def_id].pop("coste_jugada", None)
         g.habilidades.setdefault(t.def_id, {"nombre": "fixture", "texto": ""})["resolucion_talisman"] = {
             "objetivos_declaracion": [{
                 "clave": "objetivo", "clase": "carta",
@@ -299,6 +321,8 @@ class Keshalyi1113(PlantillaDracula):
         g = partida_dracula(1113001)
         entra(g, KESHALYI)
         t = colocar_dracula(g, P0, 1169, Zone.MANO)
+        # Este Talismán es el doble de prueba que se redefine abajo; no es Trempulcahue real.
+        g.habilidades[t.def_id].pop("coste_jugada", None)
         g.habilidades.setdefault(t.def_id, {"nombre": "fixture", "texto": ""})["resolucion_talisman"] = {
             "objetivos_declaracion": [],
             "programa": [{"v": "generar_oro", "params": {"n": 1}}],
@@ -332,6 +356,8 @@ class Keshalyi1113(PlantillaDracula):
             g.state.oro_de_prueba(P0)
         for i in range(3):
             t = colocar_dracula(g, P0, 1169 + i, Zone.MANO)
+            # Este Talismán es el doble de prueba que se redefine abajo; no es Trempulcahue real.
+            g.habilidades[t.def_id].pop("coste_jugada", None)
             g.habilidades.setdefault(t.def_id, {"nombre": "fixture", "texto": ""})["resolucion_talisman"] = {
                 "objetivos_declaracion": [],
                 "programa": [{"v": "generar_oro", "params": {"n": 1}}],

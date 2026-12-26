@@ -129,8 +129,15 @@ class ArmaduraCelestial141(PlantillaCartas):
         salida = next(p for p in e["programa"] if p["evento"] == "salida")
         self.assertTrue(salida["opcional"])
         self.assertEqual(salida["coste"]["accion"], "descartar")
-        self.assertEqual(salida["pasos"][-1]["v"], "subir")
-        self.assertTrue(salida["pasos"][-1]["params"]["fuente_propia"])
+        self.assertEqual(salida["condiciones"],
+                         [{"tipo": "puede_recuperar_fuente_publica"}])
+        retorno = salida["pasos"][-1]
+        self.assertEqual(retorno["op"], "si")
+        self.assertEqual(retorno["condicion"], salida["condiciones"][0])
+        self.assertEqual(retorno["entonces"], [
+            {"v": "subir", "params": {"fuente_propia": True,
+                                       "permitir_destierro": True}},
+        ])
         act = e["activadas"][0]
         self.assertEqual(act["coste"],
                          {"tipo": "accion", "accion": "destruir",
@@ -177,6 +184,59 @@ class ArmaduraCelestial141(PlantillaCartas):
         self.assertIs(descarte.zona, Zone.CEMENTERIO)
         self.assertIs(arma.zona, Zone.MANO)
         self.assertIn(arma.uid, [c.uid for c in g.state.jugadores[P0].mano])
+
+    def test_c141_barajada_no_ofrece_descartar_ni_rastrea_castillo(self):
+        g = montar(14112)
+        _portador, arma = con_portador(g)
+        descarte = colocar(g, P0, 0, Zone.MANO)
+        self.assertEqual(E.barajar(g, P1, carta=arma.uid), [arma.uid])
+        self.assertIn("salida_dispara", tipos(g))
+        self.assertEqual(g.elecciones, [])
+        self.assertIs(arma.zona, Zone.CASTILLO)
+        self.assertIs(descarte.zona, Zone.MANO)
+        self.assertNotIn("coste_accion", tipos(g))
+
+    def test_c141_desterrada_publicamente_vuelve_al_pagar(self):
+        g = montar(14113)
+        _portador, arma = con_portador(g)
+        descarte = colocar(g, P0, 0, Zone.MANO)
+        self.assertEqual(E.desterrar(g, P1, carta=arma.uid, a="rival"),
+                         [arma.uid])
+        self.assertIs(arma.zona, Zone.DESTIERRO)
+        resolver(g, elegir=[descarte.uid])
+        self.assertIs(descarte.zona, Zone.CEMENTERIO)
+        self.assertIs(arma.zona, Zone.MANO)
+
+    def test_c141_no_cobra_a_controlador_que_no_es_dueno(self):
+        g = montar(14114)
+        portador = colocar(g, P0, 0, Zone.LINEA_DEFENSA)
+        arma = colocar(g, P1, ARMADURA, Zone.LINEA_APOYO, controlador=P0)
+        g.state.jugadores[P1].linea_apoyo.remove(arma)
+        g.state.jugadores[P0].linea_apoyo.append(arma)
+        portador.armas.append(arma.uid)
+        g.registrar_habilidades_de(arma)
+        descarte = colocar(g, P0, 0, Zone.MANO)
+        self.assertEqual(E.destruir(g, P0, carta=arma.uid, a="propio"),
+                         [arma.uid])
+        self.assertEqual(g.elecciones, [])
+        self.assertIs(arma.zona, Zone.CEMENTERIO)
+        self.assertIn(arma, g.state.jugadores[P1].cementerio)
+        self.assertIs(descarte.zona, Zone.MANO)
+        self.assertNotIn("coste_accion", tipos(g))
+
+    def test_c141_no_paga_por_copia_mudada_antes_de_paso_a(self):
+        g = montar(14115)
+        _portador, arma = con_portador(g)
+        descarte = colocar(g, P0, 0, Zone.MANO)
+        self.assertEqual(E.destruir(g, P0, carta=arma.uid, a="propio"),
+                         [arma.uid])
+        self.assertTrue(g.elecciones)
+        # Simula un cambio entre captura y el Paso A individual.
+        g.state.mover(arma, Zone.DESTIERRO, razon="fixture")
+        resolver(g, elegir=[descarte.uid])
+        self.assertIs(arma.zona, Zone.DESTIERRO)
+        self.assertIs(descarte.zona, Zone.MANO)
+        self.assertNotIn("coste_accion", tipos(g))
 
     def test_c141_salida_sin_carta_en_mano_no_se_ofrece(self):
         g = montar(14104)

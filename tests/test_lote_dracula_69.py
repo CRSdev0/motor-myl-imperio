@@ -55,11 +55,13 @@ class CraneosVivos1235(PlantillaDracula):
             self.assertEqual(mostrar["requisitos"][0]["n"], 2)
             self.assertEqual(mostrar["destino"], "destierro")
         (act,) = e["activadas"]
-        self.assertEqual(act["coste"],
-                         {"tipo": "accion", "accion": "pagar",
-                          "fuente": True})
-        self.assertEqual(act["programa"][0]["v"], "convertir")
-        botar = act["programa"][1]["params"]
+        self.assertEqual(act["coste"]["tipo"], "compuesto")
+        self.assertEqual(act["coste"]["acciones"], [
+            {"tipo": "accion", "accion": "pagar", "fuente": True},
+            {"tipo": "accion", "accion": "convertir_oro_sin_habilidad", "fuente": True},
+        ])
+        self.assertEqual([p["v"] for p in act["programa"]], ["botar"])
+        botar = act["programa"][0]["params"]
         self.assertEqual(botar["a"], "rival")
         self.assertEqual(botar["n"]["tipo"], "conteo_distintos")
         self.assertEqual(botar["n"]["por"], "tipo")

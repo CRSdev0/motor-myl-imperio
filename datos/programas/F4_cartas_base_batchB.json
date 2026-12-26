@@ -10,27 +10,38 @@
      "ambito": "solo_fuente",
      "condiciones": [
       {
-       "tipo": "historial",
-       "turno": "anterior_propio",
-       "evento": [
-        "entrada",
-        "genero"
-       ],
-       "tipo_carta": "oro",
-       "jugador": "rival",
-       "min": 2
+       "tipo": "alguna",
+       "condiciones": [
+        {
+         "tipo": "historial",
+         "turno": "anterior_propio",
+         "evento": "entrada",
+         "tipo_carta": "oro",
+         "jugador": "rival",
+         "min": 2
+        },
+        {
+         "tipo": "historial",
+         "turno": "anterior_propio",
+         "evento": "genero",
+         "tipo_carta": "oro",
+         "jugador": "rival",
+         "min": 2
+        }
+       ]
       }
      ],
      "efectos": [
       {
        "tipo": "oro_como_dos",
-       "valor": 1
+       "valor": 1,
+       "accion": "jugar_carta"
       }
      ]
     }
    ],
    "completo_carta": true,
-   "pendiente": "Completa (F4 D.COSTE/D.HIST): ETB de Mirar repartido y clausula continua de Oro como dos. La condicion cuenta los hechos del turno anterior del rival (Oros puestos en juego y Oros generados) y la unidad doble se aplica en el calculo y cobro de costes, no al ETB. AMB-135."
+   "pendiente": "Completa (F4 D.COSTE/D.HIST): ETB de Mirar repartido y clausula continua de Oro como dos. La FAQ de Dracula 26-10-2026 exige dos Oros puestos en juego O dos generados en el turno anterior del rival, sin sumar categorias y la unidad doble se aplica en el calculo y cobro de costes, no al ETB. AMB-135."
   },
   "0046": {
    "continuas": [
@@ -88,27 +99,38 @@
      "ambito": "solo_fuente",
      "condiciones": [
       {
-       "tipo": "historial",
-       "turno": "anterior_propio",
-       "evento": [
-        "entrada",
-        "genero"
-       ],
-       "tipo_carta": "oro",
-       "jugador": "rival",
-       "min": 2
+       "tipo": "alguna",
+       "condiciones": [
+        {
+         "tipo": "historial",
+         "turno": "anterior_propio",
+         "evento": "entrada",
+         "tipo_carta": "oro",
+         "jugador": "rival",
+         "min": 2
+        },
+        {
+         "tipo": "historial",
+         "turno": "anterior_propio",
+         "evento": "genero",
+         "tipo_carta": "oro",
+         "jugador": "rival",
+         "min": 2
+        }
+       ]
       }
      ],
      "efectos": [
       {
        "tipo": "oro_como_dos",
-       "valor": 1
+       "valor": 1,
+       "accion": "jugar_carta"
       }
      ]
     }
    ],
    "completo_carta": true,
-   "pendiente": "Completa (F4 D.COSTE/D.HIST): ETB de Mirar repartido y clausula continua de Oro como dos. La condicion cuenta los hechos del turno anterior del rival (Oros puestos en juego y Oros generados) y la unidad doble se aplica en el calculo y cobro de costes, no al ETB. AMB-135."
+   "pendiente": "Completa (F4 D.COSTE/D.HIST): ETB de Mirar repartido y clausula continua de Oro como dos. La FAQ de Dracula 26-10-2026 exige dos Oros puestos en juego O dos generados en el turno anterior del rival, sin sumar categorias y la unidad doble se aplica en el calculo y cobro de costes, no al ETB. AMB-135."
   }
  }
 }

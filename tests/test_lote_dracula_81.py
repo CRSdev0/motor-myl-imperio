@@ -43,7 +43,7 @@ class ElLobo1001(PlantillaDracula):
                              {"tipo": "aliados_fuerzas_distintas", "n": 3})
             (etb,) = e["programa"]
             self.assertEqual(etb["evento"], "etb")
-            self.assertEqual(etb["pasos"][0]["params"], {"n": 2})
+            self.assertEqual(etb["pasos"][0]["params"], {"n": 2, "hasta": True})
             self.assertEqual(etb["pasos"][1]["params"]["n"], 2)
 
     def test_c1001_reduce_coste_con_tres_fuerzas_distintas(self):
@@ -80,7 +80,7 @@ class ElLobo1001(PlantillaDracula):
         relleno_dracula(g, P0, Zone.CASTILLO, 4)
         base = {c.uid: g.fuerza_efectiva(c) for c in (uno, dos, tres)}
         jugar_dracula(g, lobo)
-        responder_dracula(g, elegir=[uno.uid, dos.uid])
+        responder_dracula(g, elegir=[uno.uid, dos.uid], opcion='2')
         self.assertEqual(len(g.state.jugadores[P0].mano), 2)
         self.assertEqual(g.fuerza_efectiva(uno), base[uno.uid] + 2)
         self.assertEqual(g.fuerza_efectiva(dos), base[dos.uid] + 2)
@@ -94,7 +94,7 @@ class ElLobo1001(PlantillaDracula):
         relleno_dracula(g, P0, Zone.CASTILLO, 4)
         base = g.fuerza_efectiva(aliado)
         jugar_dracula(g, lobo)
-        responder_dracula(g, elegir=[aliado.uid])
+        responder_dracula(g, elegir=[aliado.uid], opcion='2')
         self.assertEqual(g.fuerza_efectiva(aliado), base + 2)
         self.assertEqual(len(g.state.jugadores[P0].mano), 2)
 
@@ -107,7 +107,7 @@ class ElLobo1001(PlantillaDracula):
         relleno_dracula(g, P0, Zone.CASTILLO, 4)
         self.assertEqual(g.coste_efectivo(lobo), 2)
         jugar_dracula(g, lobo)
-        responder_dracula(g, elegir=[aliados[0].uid, aliados[1].uid])
+        responder_dracula(g, elegir=[aliados[0].uid, aliados[1].uid], opcion='2')
         self.assertEqual(len(g.state.jugadores[P0].mano), 2)
 
 

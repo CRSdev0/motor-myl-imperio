@@ -228,7 +228,7 @@ nadie miró.
 
 Estos dos no son dudas de reglas: son el especialista recordando un texto de
 memoria, y las dos veces se equivoco en la MISMA direccion. La transcripcion en
-`C:\Users\Zek\Desktop\Escritura\datos\verificacion\texto` es la fuente de
+`RUTA_LOCAL\Desktop\Escritura\datos\verificacion\texto` es la fuente de
 verdad, y el impreso lo confirma.
 
 ### #061 Sexto Sello — el texto NUESTRO es el correcto

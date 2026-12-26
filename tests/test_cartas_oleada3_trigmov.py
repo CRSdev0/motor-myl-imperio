@@ -505,7 +505,15 @@ class Lanza235(PlantillaCartas):
         otras = relleno(g, P0, Zone.CEMENTERIO, 3)
         g.destruir(arma)
         pasar_decisiones(g)
+        # El modo (sola, o con cartas de un Cementerio) se declara en el Paso A.
+        self.assertEqual(g.elecciones[0].opciones, ("solo_lanza", "propio"))
+        g.aplicar(Action.elegir_opcion("propio"))
+        self.assertEqual(g.elecciones[0].maximo, 2)
+        g.aplicar(Action.elegir_cartas([c.uid for c in otras[:2]]))
+        self.assertEqual(g.elecciones, [])
         self.assertEqual(arma.zona, Zone.CASTILLO)
+        self.assertEqual([c.zona for c in otras],
+                         [Zone.CASTILLO, Zone.CASTILLO, Zone.CEMENTERIO])
 
     def test_c235_en_el_cementerio_ajeno_no_se_dispara(self):
         # ECL-026 P6 (decision 8): dueno P0, la controla P1.

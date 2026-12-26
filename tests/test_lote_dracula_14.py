@@ -78,10 +78,24 @@ class LucyWestenra1073(PlantillaDracula):
 class PlagaDeRatas1109(PlantillaDracula):
     def test_c1109_entrada_del_catalogo(self):
         e = self.assert_entrada(1109, completo_carta=True)
-        buscar = e["programa"][0]["pasos"][0]["params"]
-        self.assertEqual(buscar["filtro"], "mismo_nombre")
-        self.assertEqual(buscar["destino"], "jugar")
-        self.assertTrue(buscar["sin_pagar_coste_impreso"])
+        (disparo,) = e["programa"]
+        self.assertTrue(disparo["opcional"])
+        castillo, cementerio = disparo["modos_declaracion"]
+        self.assertEqual([castillo["id"], cementerio["id"]],
+                         ["castillo_propio", "cementerio_propio"])
+        privado = castillo["pasos"][0]["params"]
+        publico = cementerio["pasos"][0]["params"]
+        self.assertEqual(privado["filtro"], "mismo_nombre")
+        self.assertNotIn("carta", privado)
+        self.assertEqual(publico["filtro"], "nombre_plaga_ratas_exacto")
+        self.assertEqual(publico["carta"], {"ref": "plaga_cem"})
+        (ranura,) = cementerio["objetivos_declaracion"]
+        self.assertEqual((ranura["clave"], ranura["de"], ranura["zonas"]),
+                         ("plaga_cem", "propio", ["cementerio"]))
+        self.assertEqual((ranura["minimo"], ranura["n"]), (1, 1))
+        for buscar in (privado, publico):
+            self.assertEqual(buscar["destino"], "jugar")
+            self.assertTrue(buscar["sin_pagar_coste_impreso"])
         (act,) = e["activadas"]
         self.assertEqual([o["id"] for o in act["opciones"]],
                          ["barajar", "fuerza"])

@@ -50,6 +50,30 @@ class LoteLibertadores113(unittest.TestCase):
         self.assertEqual(len(g.state.jugadores[P0].castillo), 4)
         self.assertEqual(len(g.state.jugadores[P0].zona(Zone.RESERVA_ORO)), 0)
 
+    def test_c2238_no_bota_ocho_para_pagar_un_oro(self):
+        for exhuma in (False, True):
+            with self.subTest(exhuma=exhuma):
+                g = partida_libertadores(31)
+                zona = Zone.CEMENTERIO if exhuma else Zone.MANO
+                ryu = colocar_libertadores(g, P0, 2238, zona)
+                relleno_libertadores(g, P0, Zone.CASTILLO, 12)
+                relleno_libertadores(g, P1, Zone.CASTILLO, 7)
+                g.state.tp = TP.VIGILIA_LIBRE
+                oro_uno = g.state.oro_de_prueba(P0)
+                a = Action.jugar(ryu.uid, via_exhumar=exhuma)
+                self.assertNotIn(a, g.acciones_legales(P0))
+                self.assertEqual(len(g.state.jugadores[P0].castillo), 12)
+                g.state.oro_de_prueba(P0)
+                self.assertIn(a, g.acciones_legales(P0))
+                g.aplicar(a)
+                self.assertEqual(tuple(g.elecciones[0].opciones), ("1",))
+                self.assertNotIn(Action.elegir_opcion("2"), g.acciones_legales(P0))
+                self.assertIs(oro_uno.zona, Zone.RESERVA_ORO)
+                g.aplicar(Action.elegir_opcion("1"))
+                self.assertIs(ryu.zona, Zone.LINEA_DEFENSA)
+                self.assertEqual(len(g.state.jugadores[P0].castillo), 8)
+                self.assertEqual(len(g.state.jugadores[P0].oro_pagado), 2)
+
     def test_c2238_ataque_destierra_dos_cartas_suma_tres(self):
         g, ryujin = _base()
         c1 = colocar_libertadores(g, P1, 2018, Zone.LINEA_DEFENSA)  # coste 1
@@ -78,7 +102,7 @@ class LoteLibertadores113(unittest.TestCase):
         e = entrada_de_libertadores(2238)
         self.assertTrue(e["completo_carta"])
         self.assertEqual(e["reduccion_por_botar"],
-                         {"minimo": 0, "por_oro": 4})
+                         {"minimo": 0, "por_oro": 4, "tope": 1})
         ataque = e["programa"][0]
         self.assertEqual(ataque["evento"], "ataque")
         self.assertTrue(ataque["opcional"])

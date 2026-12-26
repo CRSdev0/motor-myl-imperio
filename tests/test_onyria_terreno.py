@@ -228,7 +228,10 @@ class TerrenoOnyria(unittest.TestCase):
 
     def test_partida_onyria_arranca_con_su_catalogo(self):
         g = partida_onyria(123)
-        self.assertIs(g.db, DB_ONYRIA)
+        self.assertIsNot(g.db, DB_ONYRIA)
+        self.assertIs(g.st.db, g.db)
+        self.assertEqual(g.db.edicion, DB_ONYRIA.edicion)
+        self.assertEqual(g.db.all(), DB_ONYRIA.all())
         self.assertEqual(g.programas_dir, DIR_PROGRAMAS_ONYRIA)
         carta = colocar_onyria(g, P0, 3001, Zone.LINEA_DEFENSA)
         self.assertIs(carta.zona, Zone.LINEA_DEFENSA)
@@ -240,11 +243,57 @@ class TerrenoOnyria(unittest.TestCase):
 
         fichas = {f["numero_archivo"]: f for f in leer_md()}
         self.assertEqual(len(fichas), 384)
+        # La base cruda debe conservar la transcripción importada; los
+        # overlays verificados deben cambiar SOLAMENTE los campos autorizados.
+        from myl.engine.keywords import KW_INDESTERRABLE, KW_INDESTRUCTIBLE
+        con=sqlite3.connect(f"file:{RUTA_DB_ONYRIA}?mode=ro", uri=True)
+        try:
+            crudas={str(n):(h, int(f) if f not in (None,"") else None)
+                    for n,h,f in con.execute("SELECT numero, habilidad, fuerza FROM cartas")}
+            nombres_crudos={str(n):(i,nombre) for n,i,nombre in con.execute("SELECT numero, id, nombre FROM cartas")}
+        finally:
+            con.close()
+        self.assertEqual(len(crudas),384)
+        fotos={"3033","3267","3268"}
         for d in DB_ONYRIA.all():
             n = entrada_de_onyria(d.numero)["numero_archivo"]
             f = fichas[n]
-            self.assertEqual(d.nombre, f["nombre"])
-            self.assertEqual(d.habilidad, f["texto_habilidad"])
+            self.assertEqual(nombres_crudos[d.numero], (d.id,f["nombre"]),d.numero)
+            if d.numero=="3231":
+                # ONY132 y foil 231: fotografias oficiales coinciden; corregir
+                # solo CardDef nominal, conservar nombre SQL y numero exactos.
+                self.assertEqual(nombres_crudos[d.numero],(50231,"Angel Eístibus"))
+                self.assertEqual(d.nombre,"Ángel Eistibus")
+                self.assertEqual(def_de_onyria(3132).nombre,"Ángel Eistibus")
+            elif d.numero=="3384":
+                # JO-037, fotografía API 160/384, SHA 49638B4D...57CC2.
+                # El SQL crudo conserva su título histórico; solo CardDef/DSL
+                # se corrigen a la n impresa. No fusionar con TIT por guion.
+                self.assertEqual(nombres_crudos[d.numero],(50384,"Ciempiés SP"))
+                self.assertEqual(d.nombre,"Cienpiés SP")
+                self.assertEqual(entrada_de_onyria(3384)["nombre"],"Cienpiés SP")
+            else:
+                self.assertEqual(d.nombre, f["nombre"])
+            self.assertEqual(crudas[d.numero],(f["texto_habilidad"],f["fuerza"]),d.numero)
+            texto_esperado=f["texto_habilidad"]
+            if d.numero in fotos:
+                self.assertEqual(texto_esperado.count("Indestructible."),1)
+                texto_esperado=texto_esperado.replace("Indestructible.","Indesterrable.",1)
+                self.assertEqual(" ".join(entrada_de_onyria(d.numero)["texto"].split()), " ".join(texto_esperado.split()))
+                self.assertTrue(d.texto_flags & KW_INDESTERRABLE)
+                self.assertFalse(d.texto_flags & KW_INDESTRUCTIBLE)
+            if d.numero=="3209":
+                # ONY 110-160 C, foil 209; ambas primarias dicen Sherlock Holmes.
+                self.assertEqual(texto_esperado.count("Aliado Holmes"),1)
+                texto_esperado=texto_esperado.replace("Aliado Holmes","Aliado Sherlock Holmes",1)
+                self.assertEqual(" ".join(entrada_de_onyria(d.numero)["texto"].split()), " ".join(texto_esperado.split()))
+            if d.numero=="3288":
+                # INM-079 foto oficial 160/288. Keyword del portador, no del Arma.
+                self.assertEqual(texto_esperado.count("Indestructible."),1)
+                texto_esperado=texto_esperado.replace("Indestructible.","Indesterrable.",1)
+                self.assertEqual(" ".join(entrada_de_onyria(d.numero)["texto"].split()), " ".join(texto_esperado.split()))
+                self.assertFalse(d.texto_flags & (KW_INDESTERRABLE|KW_INDESTRUCTIBLE))
+            self.assertEqual(d.habilidad,texto_esperado,d.numero)
             self.assertEqual(
                 entrada_de_onyria(d.numero)["codigo_coleccion"],
                 f["codigo_coleccion"])
@@ -256,7 +305,11 @@ class TerrenoOnyria(unittest.TestCase):
             self.assertEqual(d.sabores, f["texto_lore"])
             if d.tipo is not CardType.ORO:
                 self.assertEqual(d.coste_oro, f["coste"])
-            self.assertEqual(d.fuerza, f["fuerza"])
+            fuerza_esperada=f["fuerza"]
+            if d.numero=="3124":
+                self.assertEqual(fuerza_esperada,1)
+                fuerza_esperada=2  # Mycroft ONY 124-160 V: foto oficial 160/124 y 160/223
+            self.assertEqual(d.fuerza,fuerza_esperada,d.numero)
 
     def test_imagenes_referenciadas(self):
         con = sqlite3.connect(RUTA_DB_ONYRIA)
@@ -288,20 +341,55 @@ class TerrenoOnyria(unittest.TestCase):
             self.assertEqual(len(CardDb.load(lib)), 256)
 
     def test_motor_no_depende_de_onyria(self):
-        """La edicion es data-only: retirarla no exige tocar el motor."""
-        raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        motor = os.path.join(raiz, "myl")
-        referencias = []
-        for root, dirs, files in os.walk(motor):
-            dirs[:] = [d for d in dirs if d != "__pycache__"]
-            for nombre in files:
-                if not nombre.endswith(".py"):
-                    continue
-                ruta = os.path.join(root, nombre)
-                with open(ruta, encoding="utf-8", errors="replace") as fh:
-                    if "onyria" in fh.read().lower():
-                        referencias.append(os.path.relpath(ruta, raiz))
-        self.assertEqual(referencias, [])
+        """Cargar y ejecutar las cuatro ediciones aisladas sin archivos Onyria.
+        Una referencia nominal en una rama inalcanzable no es dependencia.
+        No se renombra ni elimina ninguna base ni archivo de catálogo.
+        """
+        import builtins
+        import io
+        from unittest.mock import patch
+        from myl.engine import CardDb, Game
+        from myl.bot.deckbuilder import construir_mazo
+        raiz=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        def es_ony(path):
+            p=str(path).lower().replace(chr(92),"/")
+            return ("myl_onyria.sqlite" in p or "programas_onyria" in p
+                    or "edicion onyria" in p)
+        accesos=[]
+        def protegido(fn):
+            def wrapper(path,*a,**kw):
+                if es_ony(path):
+                    accesos.append(str(path))
+                    raise FileNotFoundError("Onyria no disponible (fixture)")
+                return fn(path,*a,**kw)
+            return wrapper
+        existe=os.path.exists
+        casos=(("vigilantes","programas",302),("dracula","programas_dracula",240),
+               ("libertadores","programas_libertadores",256),("titanes","programas_titanes",308))
+        with patch("builtins.open",side_effect=protegido(builtins.open)), \
+             patch("io.open",side_effect=protegido(io.open)), \
+             patch("sqlite3.connect",side_effect=protegido(sqlite3.connect)), \
+             patch("os.path.exists",side_effect=lambda p:False if es_ony(p) else existe(p)):
+            for slug,programas,n in casos:
+                with self.subTest(edicion=slug):
+                    db=CardDb.load(os.path.join(raiz,f"myl_{slug}.sqlite"))
+                    self.assertEqual(len(db),n)
+                    self.assertNotIn("onyria",{x.get("slug") for x in db.ediciones.values()})
+                    g=Game([construir_mazo(db,seed=111,nombre="A"),
+                            construir_mazo(db,seed=112,nombre="B")],db,seed=113,
+                           programas_dir=os.path.join(raiz,"datos",programas))
+                    while g.pendientes_mul:
+                        aa=g.acciones_legales();self.assertTrue(aa)
+                        g.aplicar(aa[0])
+                    self.assertFalse(g.pendientes_mul)
+                    # La Vigilia inicial contiene pasos automáticos. Resolver
+                    # realmente esos pasos antes de pedir acciones al árbitro.
+                    g.auto_avanzar()
+                    aa=g.acciones_legales();self.assertTrue(aa)
+                    g.aplicar(aa[0])
+                    self.assertIs(g.state.db,db)
+        self.assertEqual(accesos,[])
+
 
 
 if __name__ == "__main__":

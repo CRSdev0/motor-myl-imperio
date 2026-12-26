@@ -1,6 +1,6 @@
 """Importa la edicion Onyria desde ``Edicion Onyria/Onyria.md``.
 
-Genera:
+Exporta a una carpeta nueva (no modifica los datos publicados):
   * ``myl_onyria.sqlite``: base separada, con una fila en ``ediciones`` y
     las 384 cartas transcritas. Los numeros globales son 3001..3385 para no
     colisionar con Angeles y Demonios (001..302), Dracula (1001..1240) ni
@@ -18,10 +18,15 @@ import argparse
 import json
 import os
 import re
-import shutil
 import sqlite3
 import sys
 import unicodedata
+from pathlib import Path
+
+if __package__:
+    from ._importacion_segura import carpeta_nueva, escribir_comun, validar_base
+else:
+    from _importacion_segura import carpeta_nueva, escribir_comun, validar_base
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if RAIZ not in sys.path:
@@ -30,8 +35,8 @@ if RAIZ not in sys.path:
 from myl.engine.keywords import keywords_de  # noqa: E402
 
 FUENTE = os.path.join(RAIZ, "Edicion Onyria", "Onyria.md")
-DB_DESTINO = os.path.join(RAIZ, "myl_onyria.sqlite")
-DIR_PROGRAMAS = os.path.join(RAIZ, "datos", "programas_onyria")
+DB_NOMBRE = "myl_onyria.sqlite"
+DIR_NOMBRE = "programas_onyria"
 DIR_BASE = os.path.join(RAIZ, "datos", "programas")
 
 EDICION_ID = 169
@@ -276,15 +281,23 @@ def _crear_esquema(con: sqlite3.Connection) -> None:
     )
 
 
-def importar(*, escribir_catalogo: bool = True,
+def importar(*, destino, escribir_catalogo: bool = False,
              fuente: str = FUENTE) -> tuple[int, int]:
+    with carpeta_nueva(destino) as salida:
+        cartas, programas = _generar(salida, escribir_catalogo, fuente)
+        validar_base(salida / DB_NOMBRE, EDICION_SLUG, cartas)
+    return cartas, programas
+
+
+def _generar(salida: Path, escribir_catalogo: bool,
+             fuente: str) -> tuple[int, int]:
+    db_destino = salida / DB_NOMBRE
+    dir_programas = salida / DIR_NOMBRE
     cartas = leer_md(fuente)
     if not cartas:
         raise SystemExit("el fichero no contiene cartas")
 
-    if os.path.exists(DB_DESTINO):
-        os.remove(DB_DESTINO)
-    con = sqlite3.connect(DB_DESTINO)
+    con = sqlite3.connect(db_destino)
     try:
         _crear_esquema(con)
         con.execute(
@@ -351,11 +364,9 @@ def importar(*, escribir_catalogo: bool = True,
 
     total = 0
     if escribir_catalogo:
-        os.makedirs(DIR_PROGRAMAS, exist_ok=True)
-        shutil.copyfile(
-            os.path.join(DIR_BASE, "_comun.json"),
-            os.path.join(DIR_PROGRAMAS, "_comun.json"),
-        )
+        dir_programas.mkdir()
+        escribir_comun(os.path.join(DIR_BASE, "_comun.json"),
+                       dir_programas / "_comun.json", EDICION_SLUG)
         catalogo = {
             "_nota": (
                 "Edicion Onyria: 384 fichas (ONY, ORP, INM, MA, MDQ, JO, "
@@ -381,24 +392,35 @@ def importar(*, escribir_catalogo: bool = True,
                 "pendiente": "Sin implementar: definir programa y pruebas.",
             }
             total += 1
-        with open(os.path.join(DIR_PROGRAMAS, "onyria.json"),
-                  "w", encoding="utf-8") as fh:
+        with (dir_programas / "onyria.json").open("x", encoding="utf-8") as fh:
             json.dump(catalogo, fh, ensure_ascii=False, indent=1)
     return len(cartas), total
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Importa la edicion Onyria")
-    ap.add_argument("--sin-catalogo", action="store_true",
-                    help="solo genera la base de datos")
+    ap.add_argument("--destino", required=True, type=Path,
+                    help="carpeta nueva de exportación; no puede existir")
+    modos = ap.add_mutually_exclusive_group()
+    modos.add_argument("--crear-catalogo", action="store_true",
+                       dest="escribir_catalogo",
+                       help="además de la base, crea un catálogo inicial INCOMPLETO")
+    modos.add_argument("--sin-catalogo", action="store_false",
+                       dest="escribir_catalogo",
+                       help="solo exporta la base (por defecto)")
+    ap.set_defaults(escribir_catalogo=False)
     ap.add_argument("--fuente", default=FUENTE,
-                    help="ruta alternativa al .md de transcripcion")
+                    help="ruta alternativa al archivo maestro")
     args = ap.parse_args()
-    n, m = importar(escribir_catalogo=not args.sin_catalogo,
-                    fuente=args.fuente)
-    print(f"DB: {DB_DESTINO}")
+    try:
+        n, m = importar(destino=args.destino, escribir_catalogo=args.escribir_catalogo,
+                        fuente=args.fuente)
+    except (OSError, ValueError, sqlite3.Error) as exc:
+        ap.error(str(exc))
+    print(f"DB: {args.destino / DB_NOMBRE}")
     print(f"Cartas: {n}; entradas de catalogo: {m}")
-    print(f"Programas: {DIR_PROGRAMAS}")
+    if args.escribir_catalogo:
+        print(f"Programas: {args.destino / DIR_NOMBRE}")
     return 0
 
 

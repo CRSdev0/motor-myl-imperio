@@ -300,12 +300,14 @@ class Baobhan1201(PlantillaDracula):
         arma2 = poner(g, P0, ARMA_2, Zone.MANO)
         spare2 = poner(g, P0, ALIADO, Zone.MANO)
         jugar_dracula(g, arma1, objetivo=portador.uid)
+        responder_dracula(g, elegir=[spare2.uid])
         self.assertIs(spare2.zona, Zone.DESTIERRO)
         jugar_dracula(g, arma2, objetivo=portador2.uid)
+        responder_dracula(g, elegir=[spare1.uid])
         self.assertIs(spare1.zona, Zone.DESTIERRO)
         self.assertEqual(len(eventos_dracula(g, "peaje_jugar_tipo")), 2)
 
-    def test_c1201_elige_de_forma_determinista_la_ultima_de_la_mano(self):
+    def test_c1201_el_jugador_puede_elegir_la_primera_o_ultima_de_su_mano(self):
         g = base(127205)
         jugar_baobhan(g, "Arma")
         portador = poner(g, P0, ALIADO, Zone.LINEA_DEFENSA)
@@ -313,8 +315,14 @@ class Baobhan1201(PlantillaDracula):
         arma = poner(g, P0, ARMA, Zone.MANO)
         ultima = poner(g, P0, ALIADO, Zone.MANO)
         jugar_dracula(g, arma, objetivo=portador.uid)
-        self.assertIs(primera.zona, Zone.MANO)
-        self.assertIs(ultima.zona, Zone.DESTIERRO)
+        pendiente = g.elecciones[0]
+        self.assertEqual(set(pendiente.candidatos), {primera.uid, ultima.uid})
+        self.assertTrue(pendiente.privada)
+        self.assertIs(arma.zona, Zone.MANO)
+        self.assertFalse(eventos_dracula(g, "peaje_jugar_tipo"))
+        responder_dracula(g, elegir=[primera.uid])
+        self.assertIs(primera.zona, Zone.DESTIERRO)
+        self.assertIs(ultima.zona, Zone.MANO)
 
     def test_c1201_el_peaje_alcanza_al_oponente(self):
         g = base(127206)
@@ -409,9 +417,10 @@ class Baobhan1201(PlantillaDracula):
         arma = poner(g, P0, ARMA, Zone.MANO)
         self.assertTrue(g.puede_jugar_carta(P0, arma)[0])
         jugar_dracula(g, arma, objetivo=portador.uid)
+        responder_dracula(g, elegir=[spare2.uid])
         self.assertIs(arma.zona, Zone.LINEA_APOYO)
-        # #1086 Baraja la ultima de la Mano; #1201 Destierra la ultima que
-        # queda: dos cartas distintas, ninguna reutilizada.
+        # El jugador asigna una al primer coste y queda exactamente una
+        # candidata para el segundo. No se reuse la carta ya elegida.
         self.assertIs(spare2.zona, Zone.CASTILLO)
         self.assertIs(spare1.zona, Zone.DESTIERRO)
         self.assertTrue(eventos_dracula(g, "peaje_jugar_mismo_tipo"))

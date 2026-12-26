@@ -70,8 +70,15 @@ class CarruajeInfernal1013(PlantillaDracula):
         trigger = e["programa"][0]
         self.assertEqual(trigger["evento"], "fase_final")
         self.assertEqual(trigger["turno"], "oponente")
-        opciones = trigger["pasos"][0]["opciones"]
-        self.assertEqual([o["clave"] for o in opciones], ["bota", "baraja"])
+        opciones = trigger["modos_declaracion"]
+        self.assertEqual([o["id"] for o in opciones], ["bota", "baraja"])
+        self.assertEqual(opciones[0]["pasos"], [{"v":"botar", "params":{"n":2,"a":"rival"}}])
+        (ranura,) = opciones[1]["objetivos_declaracion"]
+        self.assertEqual(ranura, {"clave":"carruaje_baraja_final", "clase":"carta",
+            "zonas":["cementerio"], "de":"propio", "n":2, "minimo":0,
+            "movimiento_cementerio":"barajar"})
+        self.assertEqual(opciones[1]["pasos"], [{"v":"barajar", "params":{
+            "carta":{"ref":ranura["clave"]}}}])
 
     def test_c1013_portador_gana_1(self):
         g = partida_dracula(101301)
@@ -90,7 +97,7 @@ class CarruajeInfernal1013(PlantillaDracula):
         carruaje, _ = con_carruaje(g)
         propio = con_cementerio(g, P0, 1, excluir=(CARRUAJE, PORTADOR))
         rival = con_cementerio(g, P1, 1)
-        activar_dracula(g, carruaje, 0, opcion="rival")
+        activar_dracula(g, carruaje, 0, elegir=[rival[0].uid])
         self.assertIs(rival[0].zona, Zone.DESTIERRO)
         self.assertIs(propio[0].zona, Zone.CEMENTERIO)
 

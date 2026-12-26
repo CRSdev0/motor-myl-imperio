@@ -89,3 +89,11 @@ def destino_via_gratuita_de(def_card: Any) -> "str | None":
         if clave.lstrip("0") == numero:
             return valor.get("destino_via_gratuita")
     return None
+
+def destierro_al_declarar_via_gratuita_de(def_card: Any) -> bool:
+    """Indica si la vía gratuita compromete la carta en Destierro en A."""
+    numero = (def_card.numero or "").lstrip("0")
+    for clave, valor in _datos().get("cartas", {}).items():
+        if clave.lstrip("0") == numero:
+            return valor.get("destierro_al_declarar_via_gratuita") is True
+    return False

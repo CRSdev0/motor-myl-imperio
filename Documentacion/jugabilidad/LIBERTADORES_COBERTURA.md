@@ -4,7 +4,7 @@ Generado por `tools/manifiesto_cobertura_libertadores.py`. No editar a mano.
 
 - Cartas en la base: **256** (numeros 2001..2257; el 2186 no existe porque la ficha 186 no esta transcrita).
 - Completas: **256** | parciales: **0** | pendientes: **0** | sin habilidad: **0**.
-- Clausulas declaradas: **541** | tests `test_cNNNN_*` localizados: **869**.
+- Clausulas declaradas: **544** | tests `test_cNNNN_*` localizados: **887**.
 - Completas sin un test por clausula: **0**.
 - Textos divergentes en completas: **0**.
 
@@ -88,11 +88,11 @@ Generado por `tools/manifiesto_cobertura_libertadores.py`. No editar a mano.
 | 2074 | Paso del Camahueto | Talismán | Real | 1 | 2 | completa |
 | 2075 | Cruzar la Cordillera | Talismán | Real | 1 | 3 | completa |
 | 2076 | Duelo Magico | Talismán | Real | 1 | 4 | completa |
-| 2077 | Macun | Arma | Real | 4 | 6 | completa |
+| 2077 | Macun | Arma | Real | 4 | 13 | completa |
 | 2078 | Corvo Campesino | Arma | Real | 2 | 3 | completa |
 | 2079 | Cueva de Salamanca | Tótem | Real | 1 | 2 | completa |
-| 2080 | Plaza de Armas | Tótem | Real | 3 | 3 | completa |
-| 2081 | Tesoro de la Marquesa | Oro | Real | 2 | 3 | completa |
+| 2080 | Plaza de Armas | Tótem | Real | 4 | 4 | completa |
+| 2081 | Tesoro de la Marquesa | Oro | Real | 2 | 4 | completa |
 | 2082 | Monitor Araucano | Oro | Real | 2 | 3 | completa |
 | 2083 | Levisterio | Oro | Real | 2 | 2 | completa |
 | 2084 | Rey de los Pajaros | Aliado | Real | 3 | 3 | completa |
@@ -102,7 +102,7 @@ Generado por `tools/manifiesto_cobertura_libertadores.py`. No editar a mano.
 | 2088 | Dinosaurio Carnotaurus | Aliado | Cortesano | 2 | 4 | completa |
 | 2089 | Tuyango | Aliado | Cortesano | 2 | 2 | completa |
 | 2090 | Manuel Bulnes | Aliado | Cortesano | 3 | 3 | completa |
-| 2091 | Juan Mackenna | Aliado | Cortesano | 1 | 4 | completa |
+| 2091 | Juan Mackenna | Aliado | Cortesano | 1 | 7 | completa |
 | 2092 | Ambrosio O'Higgins | Aliado | Cortesano | 2 | 6 | completa |
 | 2093 | Culebron | Aliado | Cortesano | 1 | 3 | completa |
 | 2094 | Basilisco Chilote | Aliado | Cortesano | 2 | 3 | completa |
@@ -117,12 +117,12 @@ Generado por `tools/manifiesto_cobertura_libertadores.py`. No editar a mano.
 | 2103 | Bandido Liberona | Aliado | Cortesano | 1 | 2 | completa |
 | 2104 | San Bruno | Aliado | Cortesano | 2 | 3 | completa |
 | 2105 | Luis Carrera | Aliado | Cortesano | 1 | 2 | completa |
-| 2106 | Husares de la Muerte | Aliado | Cortesano | 4 | 4 | completa |
+| 2106 | Husares de la Muerte | Aliado | Cortesano | 4 | 5 | completa |
 | 2107 | Javiera Carrera | Aliado | Cortesano | 2 | 3 | completa |
 | 2108 | Agueda Monasterio | Aliado | Cortesano | 2 | 5 | completa |
 | 2109 | Isabel Riquelme | Aliado | Cortesano | 2 | 3 | completa |
 | 2110 | Brujo Mendigo | Aliado | Cortesano | 2 | 2 | completa |
-| 2111 | Chon Chon | Aliado | Cortesano | 3 | 3 | completa |
+| 2111 | Chon Chon | Aliado | Cortesano | 1 | 3 | completa |
 | 2112 | La Fiura | Aliado | Cortesano | 1 | 3 | completa |
 | 2113 | Invunche | Aliado | Cortesano | 2 | 2 | completa |
 | 2114 | Ataque Bandido | Talismán | Cortesano | 2 | 3 | completa |
@@ -151,7 +151,7 @@ Generado por `tools/manifiesto_cobertura_libertadores.py`. No editar a mano.
 | 2137 | Abuelito Huenteao | Aliado | Vasallo | 3 | 3 | completa |
 | 2138 | Pucatrihuekeche | Aliado | Vasallo | 1 | 5 | completa |
 | 2139 | Chuvino | Aliado | Vasallo | 2 | 2 | completa |
-| 2140 | Sumpall | Aliado | Vasallo | 2 | 2 | completa |
+| 2140 | Sumpall | Aliado | Vasallo | 3 | 3 | completa |
 | 2141 | Tres Pascualas | Aliado | Vasallo | 2 | 3 | completa |
 | 2142 | Pablo Pincheira | Aliado | Vasallo | 2 | 4 | completa |
 | 2143 | Vicente Benavides | Aliado | Vasallo | 2 | 2 | completa |
@@ -168,7 +168,7 @@ Generado por `tools/manifiesto_cobertura_libertadores.py`. No editar a mano.
 | 2154 | Chivateo del Mandinga | Talismán | Vasallo | 1 | 2 | completa |
 | 2155 | Bajo la Higuera | Talismán | Vasallo | 1 | 3 | completa |
 | 2156 | Vuelo del Raiquen | Talismán | Vasallo | 1 | 4 | completa |
-| 2157 | Monstruo de la Laguna | Talismán | Vasallo | 1 | 3 | completa |
+| 2157 | Monstruo de la Laguna | Talismán | Vasallo | 1 | 4 | completa |
 | 2158 | Forma Canina | Talismán | Vasallo | 2 | 2 | completa |
 | 2159 | Lanza de Madera | Arma | Vasallo | 1 | 1 | completa |
 | 2160 | Sable Corto | Arma | Vasallo | 2 | 3 | completa |
@@ -190,7 +190,7 @@ Generado por `tools/manifiesto_cobertura_libertadores.py`. No editar a mano.
 | 2176 | El Caleuche | Talismán | Secreta | 1 | 1 | completa |
 | 2177 | Abrazo de Maipu | Talismán | Secreta | 1 | 2 | completa |
 | 2178 | Espada de O'Higgins | Arma | Secreta | 3 | 4 | completa |
-| 2179 | Plaza de Armas | Tótem | Secreta | 3 | 3 | completa |
+| 2179 | Plaza de Armas | Tótem | Secreta | 4 | 5 | completa |
 | 2180 | Escarapela Nacional | Oro | Secreta | 2 | 3 | completa |
 | 2181 | Hijo de la Rebeldia | Aliado | Real SP | 2 | 4 | completa |
 | 2182 | Los Pincheira | Talismán | Real SP | 1 | 2 | completa |
@@ -245,10 +245,10 @@ Generado por `tools/manifiesto_cobertura_libertadores.py`. No editar a mano.
 | 2232 | Tapati | Talismán | Promocional | 1 | 4 | completa |
 | 2233 | Aringa Ora | Talismán | Promocional | 1 | 3 | completa |
 | 2234 | Hiva | Tótem | Promocional | 3 | 4 | completa |
-| 2235 | Tukuturi | Oro | Promocional | 2 | 4 | completa |
+| 2235 | Tukuturi | Oro | Promocional | 3 | 4 | completa |
 | 2236 | Cristo de Mayo | Oro | Promocional | 3 | 3 | completa |
 | 2237 | Behemot | Aliado | Promocional | 2 | 2 | completa |
-| 2238 | Ryujin el Atormentador | Aliado | Promocional | 2 | 5 | completa |
+| 2238 | Ryujin el Atormentador | Aliado | Promocional | 2 | 6 | completa |
 | 2239 | Veborg | Aliado | Promocional | 2 | 2 | completa |
 | 2240 | Depredar | Talismán | Promocional | 1 | 3 | completa |
 | 2241 | Shoki | Aliado | Promocional | 2 | 4 | completa |
@@ -257,7 +257,7 @@ Generado por `tools/manifiesto_cobertura_libertadores.py`. No editar a mano.
 | 2244 | Tyet | Oro | Promocional | 3 | 4 | completa |
 | 2245 | Carcosa | Tótem | Promocional | 4 | 9 | completa |
 | 2246 | Dragon Dorado | Talismán | Promocional | 1 | 1 | completa |
-| 2247 | Dracula | Oro | Promocional | 4 | 5 | completa |
+| 2247 | Dracula | Oro | Promocional | 5 | 5 | completa |
 | 2248 | Chakram | Arma | Promocional | 2 | 3 | completa |
 | 2249 | Terremoto | Talismán | Promocional | 1 | 3 | completa |
 | 2250 | Fonda | Tótem | Promocional | 2 | 3 | completa |

@@ -52,13 +52,41 @@ class LoteLibertadores98(unittest.TestCase):
         self.assertEqual(g.fuerza_efectiva(aliado), 5)
 
     def test_c2060_configuracion(self):
+        from myl.engine import Action
+        from myl.engine.timing import TP
         e = entrada_de_libertadores(2060)
         self.assertTrue(e["completo_carta"])
         self.assertEqual(e["programa"][0]["evento"], "habilidad_cancelada")
-        act = e["activadas"][0]
-        self.assertEqual(act["limite"], "en_tu_turno")
-        self.assertEqual(act["programa"][-1]["params"]["n"]["tipo"],
-                         "coste_carta")
+        # "Una vez por turno", no "en tu turno". Usar ventana de Guerra
+        # con prioridad del controlador en ambos turnos, y mismo uso.
+        for turno in (P0,P1):
+            with self.subTest(turno=turno):
+                g,santos,aliado=self._base()
+                carta=colocar_libertadores(g,P1,2001,Zone.CEMENTERIO)
+                otra=colocar_libertadores(g,P1,2059,Zone.CEMENTERIO)
+                g.state.turno_de=g.state.activo=turno
+                g.state.inactivo=1-turno
+                g.state.tp=TP.GUERRA_TALISMANES
+                g.state.prioridad=P0
+                g.modo_ventana_respuesta="siempre"
+                aa=activaciones_libertadores(g,santos,P0)
+                self.assertTrue(aa)
+                g.aplicar(aa[0])
+                if g.elecciones and g.elecciones[0].tipo.value=="cartas":
+                    g.aplicar(Action.elegir_cartas((carta.uid,)))
+                self.assertTrue(g.elecciones)
+                self.assertEqual(g.elecciones[0].tipo.value,"respuesta")
+                m=g._marco_por_id(g.elecciones[0].marco)
+                self.assertEqual(m.fuente,santos.uid)
+                self.assertTrue(any(c["uid"]==carta.uid for c in m.objetivos))
+                self.assertIs(carta.zona,Zone.CEMENTERIO)
+                responder_libertadores(g)
+                self.assertIs(carta.zona,Zone.DESTIERRO)
+                self.assertEqual(g.fuerza_efectiva(aliado),5)
+                self.assertIs(otra.zona,Zone.CEMENTERIO)
+                g.state.prioridad=P0
+                self.assertFalse(activaciones_libertadores(g,santos,P0))
+
 
 
 if __name__ == "__main__":

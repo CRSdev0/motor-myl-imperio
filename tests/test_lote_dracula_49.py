@@ -87,6 +87,18 @@ class HijaDelCaos1102(PlantillaDracula):
         self.assertEqual(len(g.state.jugadores[P0].castillo), 2)
         self.assertEqual(len(g.state.jugadores[P1].castillo), 3)
 
+
+    def test_c1102_roba_y_recien_despues_baraja_por_mostrar(self):
+        g = partida_dracula(1102010)
+        rellenar = [colocar_dracula(g, P0, 1050, Zone.CASTILLO) for _ in range(6)]
+        carta = colocar_dracula(g, P0, HIJA, Zone.MANO)
+        jugar_dracula(g,carta)
+        responder_dracula(g)
+        tipos = [e.tipo for e in g.log.events if e.jugador == P0
+                 and e.tipo in ("barajar_castillo","mostrar_carta","robar")]
+        self.assertEqual(tipos, ["barajar_castillo","mostrar_carta","robar","barajar_castillo"])
+        self.assertEqual(sum(c.zona is Zone.MANO for c in rellenar), 2)
+
     def test_c1102_oro_no_roba_ni_destierra(self):
         g = partida_dracula(1102005)
         hija = colocar_dracula(g, P0, HIJA, Zone.MANO)

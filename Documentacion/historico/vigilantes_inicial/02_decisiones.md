@@ -579,7 +579,7 @@ movió, no se la mueve de nuevo. No hay ETB. El catálogo no se modifica ni se c
 3. Las selecciones explícitas que incluyan cartas protegidas son rechazadas tanto en `puede_pagar_accion()` como en `pagar_accion()`, asegurando paridad absoluta y pureza en la consulta.
 4. El cobro de Oro en `pagar_accion()` se ejecuta únicamente después de haber validado con éxito la totalidad de las cartas y selecciones de la acción de coste.
 
-**Verificación.** [`tests/test_costes.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_costes.py) ampliado de 51 a 97 aserciones cubriendo los dos fallos, selecciones mixtas, cartas ajenas en Mano, pureza de consultas, demostración de escasez y las 55/55 suites del proyecto.
+**Verificación.** [`tests/test_costes.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_costes.py) ampliado de 51 a 97 aserciones cubriendo los dos fallos, selecciones mixtas, cartas ajenas en Mano, pureza de consultas, demostración de escasez y las 55/55 suites del proyecto.
 
 ---
 
@@ -614,7 +614,7 @@ movió, no se la mueve de nuevo. No hay ETB. El catálogo no se modifica ni se c
    - El movimiento real de cartas preserva estrictamente el orden físico del Castillo, impidiendo reordenar las cartas consumidas según el orden del vector de selección recibido.
    - Para $N=0$, solo admite selección vacía o ausente (`None`, `()`, `[]`); una selección no vacía es rechazada antes de cobrar Oro si el paquete incluye coste de Oro.
 
-**Verificación.** [`tests/test_costes.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/test_costes.py) ampliado a 194 aserciones con secciones C14, C15 y C16 (verificando selección duplicada rechazada, tipos no enteros, cantidad dispar, omisión de tope legal, orden físico preservado, cartas intercaladas protegidas, escasez, $N=0$ y pagos mixtos); suite general [`tests/run_all.py`](file:///C:/Users/Zek/Desktop/Pruebas_Anonimo/tests/run_all.py) pasando 55/55 suites limpias.
+**Verificación.** [`tests/test_costes.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/test_costes.py) ampliado a 194 aserciones con secciones C14, C15 y C16 (verificando selección duplicada rechazada, tipos no enteros, cantidad dispar, omisión de tope legal, orden físico preservado, cartas intercaladas protegidas, escasez, $N=0$ y pagos mixtos); suite general [`tests/run_all.py`](file:///RUTA_LOCAL/Desktop/Pruebas_Anonimo/tests/run_all.py) pasando 55/55 suites limpias.
 
 ## D28 — Subir como coste usa un origen declarado y autorizado ⚠️
 

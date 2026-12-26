@@ -126,7 +126,8 @@ def jugar(seed: int, bot: str = "objetivo", *, mazo_seed: str = "seed7",
         guarda = 0
         while g.pendientes_mul:
             guarda += 1
-            if guarda > 10:
+            # Hasta 8 cambios normales, 1 gratis y 1 conservar por jugador.
+            if guarda > 20:
                 return "ERR", "loop en el mulligan"
             acc = g.acciones_legales()
             g.aplicar(acc[-1] if len(acc) > 1 and rng.random() < 0.5 else acc[0])
@@ -139,11 +140,11 @@ def jugar(seed: int, bot: str = "objetivo", *, mazo_seed: str = "seed7",
                            else Zone.RESERVA_ORO)
                 g.state.mover(copia, destino, razon="fixture_forzada")
         rng_bot = random.Random(seed * 31 + 7)
-        while g.st.ganador is None:
+        while not g.st.terminada:
             # Sin topes artificiales de pasos ni turnos.
             _resolver_elecciones(g)
             g.auto_avanzar()
-            if g.st.ganador is not None:
+            if g.st.terminada:
                 break
             acciones = g.acciones_legales()
             objetivo = []
@@ -180,7 +181,7 @@ def jugar(seed: int, bot: str = "objetivo", *, mazo_seed: str = "seed7",
         # interrumpido por el fin (el motor no admite acciones con ganador);
         # no es una accion ofrecida y rechazada. Solo se denuncia si la
         # partida sigue viva.
-        if g.elecciones and g.st.ganador is None:
+        if g.elecciones and not g.st.terminada:
             return "ERR", f"quedan {len(g.elecciones)} elecciones abiertas"
         return "ok", ""
     except Exception as exc:  # noqa: BLE001

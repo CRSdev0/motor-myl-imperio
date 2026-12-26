@@ -24,7 +24,9 @@ class LoteLibertadores71(unittest.TestCase):
         g = partida_libertadores(1)
         plaza = colocar_libertadores(g, P0, 2184, Zone.LINEA_DEFENSA)
         self.assertTrue(C.prohibido_por_verbo(g, plaza, "ser_anulado"))
-        self.assertTrue(C.prohibido_por_verbo(g, plaza, "ser_cancelado"))
+        # Nombre de prueba historico. Errata julio 2026 p16 item30,
+        # LTD 175 SP: no puede ser Anulado, pero no inmuniza su ETB.
+        self.assertFalse(C.prohibido_por_verbo(g, plaza, "ser_cancelado"))
 
     def test_c2184_no_puedes_controlar_mas_copias(self):
         g = partida_libertadores(1)

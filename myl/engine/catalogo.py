@@ -23,6 +23,8 @@ from __future__ import annotations
 import copy
 import json
 import os
+from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import lru_cache
 
 DIR_PROGRAMAS = os.path.join(
@@ -32,6 +34,11 @@ DIR_PROGRAMAS = os.path.join(
 )
 ARCHIVO_COMUN = "_comun.json"
 ARCHIVO_BASE = "base.json"
+DIR_DATOS = os.path.dirname(DIR_PROGRAMAS)
+_RUTA_EDICIONES = os.path.join(DIR_DATOS, "catalogos_edicion.json")
+_CATALOGO_FIXTURE: ContextVar[str | None] = ContextVar(
+    "catalogo_fixture", default=None,
+)
 
 
 class ErrorCatalogo(ValueError):
@@ -178,6 +185,74 @@ def _catalogo_fusionado(
             cartas[clave_carta] = {**cartas[clave_carta], **campos}
     catalogo["cartas"] = cartas
     return catalogo
+
+
+@contextmanager
+def _usar_catalogo_fixture(directorio):
+    """Ámbito local para una referencia histórica/fixture deliberadamente parcial."""
+    token = _CATALOGO_FIXTURE.set(os.fspath(directorio))
+    try:
+        yield
+    finally:
+        _CATALOGO_FIXTURE.reset(token)
+
+
+@lru_cache(maxsize=1)
+def _cargar_rutas_ediciones() -> dict:
+    return _leer(_RUTA_EDICIONES)
+
+
+def directorio_registrado(slug: str) -> str:
+    relativo = _cargar_rutas_ediciones().get(slug)
+    if not isinstance(relativo, str) or not relativo:
+        raise ErrorCatalogo(f"No hay catálogo registrado para la edición {slug!r}")
+    return os.path.join(DIR_DATOS, relativo)
+
+
+def _numero(valor) -> str:
+    return str(valor).lstrip("0") or "0"
+
+
+def cargar_para_partida(db, directorio=None) -> tuple[dict, bool]:
+    """Vincula DB y programas; indica si es un fixture histórico/disminuido."""
+    fixture = _CATALOGO_FIXTURE.get() if directorio is None else None
+    parcial = fixture is not None
+    if parcial:
+        directorio = fixture
+    slug = db.edicion.get("slug")
+    cartas_db = db.all()
+    if not slug:
+        # Fixtures sin edición ni datos impresos oficiales pueden ser mínimos.
+        if (directorio is None and not db.edicion and not db.ediciones
+                and all(d.edicion_id is None for d in cartas_db)):
+            return {"cartas": {}}, True
+        raise ErrorCatalogo("La base no identifica la edición de la partida")
+    id_edicion = db.edicion.get("id")
+    if id_edicion is None or any(d.edicion_id != id_edicion for d in cartas_db):
+        raise ErrorCatalogo(f"Base inconsistente: las cartas no son de la edición {slug!r}")
+    if directorio is None:
+        directorio = directorio_registrado(slug)
+    if not os.fspath(directorio):
+        raise ErrorCatalogo(f"Ruta de programas vacía para la edición {slug!r}")
+    datos = cargar_catalogo(directorio)
+    declarada = datos.get("_edicion")
+    if declarada != slug:
+        raise ErrorCatalogo(
+            f"Edición de catálogo incorrecta en {directorio!s}: "
+            f"se esperaba {slug!r}, se encontró {declarada!r}"
+        )
+    fichas = {_numero(d.numero) for d in cartas_db}
+    programas = {_numero(n) for n in datos["cartas"]}
+    falta = fichas - programas
+    sobra = programas - fichas
+    if (not fichas or not programas or sobra or (falta and not parcial)
+            or len(fichas) != len(cartas_db)):
+        raise ErrorCatalogo(
+            f"Catálogo incompatible con la base {slug!r} en {directorio!s}: "
+            f"{len(falta)} fichas sin entrada, {len(sobra)} entradas ajenas "
+            f"(base: {len(cartas_db)}, catálogo: {len(programas)})"
+        )
+    return datos, parcial
 
 
 def cargar_catalogo(directorio: str | None = None) -> dict:

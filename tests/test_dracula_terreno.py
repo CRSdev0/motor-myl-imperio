@@ -74,7 +74,10 @@ class TerrenoDracula(unittest.TestCase):
 
     def test_partida_dracula_arranca_con_su_catalogo(self):
         g = partida_dracula(123)
-        self.assertIs(g.db, DB_DRACULA)
+        self.assertIsNot(g.db, DB_DRACULA)
+        self.assertIs(g.st.db, g.db)
+        self.assertEqual(g.db.edicion, DB_DRACULA.edicion)
+        self.assertEqual(g.db.all(), DB_DRACULA.all())
         self.assertEqual(g.programas_dir, DIR_PROGRAMAS_DRACULA)
         carta = colocar_dracula(g, P0, 1001, Zone.LINEA_DEFENSA)
         self.assertIs(carta.zona, Zone.LINEA_DEFENSA)

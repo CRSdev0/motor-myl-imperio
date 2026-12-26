@@ -1,7 +1,7 @@
 # CONSULTA 02 — Habilidades continuas, activadas y ventana de respuesta
 
 **Destinatario:** especialista de reglas de *Ángeles y Demonios: Vigilantes*
-**Solicitante:** equipo de desarrollo del simulador (`C:\Users\Zek\Desktop\Pruebas_Anonimo`)
+**Solicitante:** equipo de desarrollo del simulador (`RUTA_LOCAL\Desktop\Pruebas_Anonimo`)
 **Fecha:** 2026-09-26
 **Documento previo relacionado:** `docs/dar/resolucion_reglas_6b.md` (dictamen D1–D6)
 **Motivo de la consulta:** el pool de 200 cartas está clasificado al 100% y el motor ejecuta

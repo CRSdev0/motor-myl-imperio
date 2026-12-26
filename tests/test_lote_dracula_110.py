@@ -244,7 +244,7 @@ class Manicomio1085(PlantillaDracula):
         # El ETB propio se dispara con normalidad.
         self.assertEqual(len(g.state.jugadores[P0].mano), antes)
 
-    def test_c1085_el_rival_tambien_lanza_el_dado(self):
+    def test_c1085_el_controlador_del_efecto_lanza_para_el_aliado_rival(self):
         g = partida_dracula(108517)
         mani = colocar_dracula(g, P0, MANI, Zone.LINEA_APOYO)
         g.registrar_habilidades_de(mani)
@@ -257,7 +257,8 @@ class Manicomio1085(PlantillaDracula):
         jugar_dracula(g, aliado)
         responder_dracula(g)
         (tirada,) = tirar_dados(g)
-        self.assertEqual(tirada.jugador, P1)
+        # FAQ Temporada Drácula (26/10/2026), Manicomio: dueño del efecto.
+        self.assertEqual(tirada.jugador, P0)
         self.assertIs(aliado.zona, Zone.LINEA_DEFENSA)
 
     def test_c1085_dos_copias_una_sola_tirada(self):

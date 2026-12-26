@@ -43,17 +43,29 @@ def montar(seed, *, castillo=8):
 
 
 def resolver_reparto(g, barajar=(), desterrar=()):
-    """Contesta las dos elecciones de `repartir` (barajar y desterrar)."""
-    g.aplicar(Action.elegir_cartas(tuple(barajar)))
-    if (g.elecciones
-            and g.elecciones[0].clave.endswith(":barajar")):
-        # El protocolo acumulativo exige confirmar la seleccion parcial.
-        g.aplicar(Action.elegir_cartas(tuple(barajar)))
-    if g.elecciones:
-        g.aplicar(Action.elegir_cartas(tuple(desterrar)))
-        if (g.elecciones
-                and g.elecciones[0].clave.endswith(":desterrar")):
-            g.aplicar(Action.elegir_cartas(tuple(desterrar)))
+    """Declara las dos ranuras publicas antes de D; confirma las mismas marcas."""
+    for verbo, uids in (("barajar", tuple(barajar)), ("desterrar", tuple(desterrar))):
+        if not g.elecciones:
+            assert not uids, ("se omitio una ranura con blancos", verbo)
+            break
+        e = g.elecciones[0]
+        clave = f"habilidad_objetivo:{P0}:activada:white_worm_reparte_cementerios:reparto_1037_{verbo}"
+        if e.clave != clave:
+            # El presupuesto puede quedar agotado o no existir candidatas:
+            # solo se admite la ausencia de una ranura con lista vacia.
+            assert not uids, (clave, e.clave)
+            continue
+        assert e.parametro == "objetivo" and not e.privada
+        assert e.jugador == P0 and e.minimo <= len(uids) <= e.maximo
+        assert set(uids) <= set(e.candidatos)
+        if verbo == "desterrar":
+            assert e.maximo <= 3 - len(barajar)
+            assert not set(barajar) & set(e.candidatos)
+        g.aplicar(Action.elegir_cartas(uids))
+        if g.elecciones and g.elecciones[0] is e:
+            assert set(e.eleccion_uids) == set(uids)
+            g.aplicar(Action.elegir_cartas(uids))
+        assert not g.elecciones or g.elecciones[0] is not e
     responder_dracula(g)
 
 
@@ -65,11 +77,22 @@ class WhiteWorm1037(PlantillaDracula):
                          "no_oro")
         self.assertEqual(primera["objetivos_declaracion"][0]["de"],
                          "cualquiera")
-        self.assertEqual(segunda["programa"][0]["op"], "repartir")
-        self.assertEqual(segunda["programa"][0]["n"], 3)
-        self.assertEqual(
-            [v["v"] for v in segunda["programa"][0]["verbos"]],
-            ["barajar", "desterrar"])
+        b, d = segunda["objetivos_declaracion"]
+        for ranura, verbo in ((b, "barajar"), (d, "desterrar")):
+            self.assertEqual(ranura["clave"], f"reparto_1037_{verbo}")
+            self.assertEqual(ranura["clase"], "carta")
+            self.assertEqual(ranura["zonas"], ["cementerio"])
+            self.assertEqual(ranura["de"], "cualquiera")
+            self.assertEqual((ranura["minimo"], ranura["n"]), (0, 3))
+            self.assertEqual(ranura["movimiento_cementerio"], verbo)
+            self.assertEqual(ranura["presupuesto"],
+                             {"grupo": "reparto_cementerios_1037", "max": 3})
+        self.assertEqual(d["distinta_de"], [b["clave"]])
+        self.assertEqual(segunda["programa"], [
+            {"v": "barajar", "params": {"carta": {"ref": b["clave"]}}},
+            {"v": "desterrar", "params": {"carta": {"ref": d["clave"]}}},
+            {"v": "robar", "params": {"n": 1}},
+        ])
 
     def test_c1037_convierte_aliado_rival_de_coste_3_y_baraja(self):
         g, white = montar(1037001)

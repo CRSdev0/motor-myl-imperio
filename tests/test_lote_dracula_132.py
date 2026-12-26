@@ -308,6 +308,11 @@ class Pedrenyal1104(PlantillaDracula):
                          [{"tipo": "portador_afectado"},
                           {"tipo": "hay_portador_alternativo"}])
         self.assertEqual(act["coste"]["accion"], "descartar")
+        self.assertTrue(act["objetivos_declaracion"][0]["portador_alternativo"])
+        self.assertEqual(
+            act["programa"][0]["params"]["carta"],
+            {"ref": "nuevo_portador"},
+        )
 
     def test_c1104_el_portador_gana_dos_de_fuerza_e_indestructible(self):
         g = base(132100)
@@ -366,8 +371,10 @@ class Pedrenyal1104(PlantillaDracula):
         accion = [a for a in g.acciones_legales(P0) if a.uid == arma.uid][0]
         g.aplicar(accion)
         (eleccion,) = g.elecciones
-        self.assertEqual(eleccion.parametro, "portador")
         self.assertEqual(set(eleccion.candidatos), {otro.uid, tercero.uid})
+        # El portador es un objetivo de Paso A (FAQ Drácula, 26-10-2026);
+        # el descarte aún no se paga.
+        self.assertIs(descartable.zona, Zone.MANO)
         g.aplicar(Action.elegir_cartas((otro.uid,)))
         responder_dracula(g)
         self.assertEqual(portador.armas, [])

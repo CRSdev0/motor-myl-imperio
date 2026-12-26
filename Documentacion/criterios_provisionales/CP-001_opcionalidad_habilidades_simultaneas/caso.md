@@ -6,7 +6,7 @@ Fecha: 2026-10-04. Relación: D31, etapa 4 de `poner_en_juego`, P4-12.
 
 **Contrato provisional adoptado por el usuario a partir del Especialista C, complementado por sus decisiones explícitas sobre declaración, uso por turno y recursos compartidos. No es un ruling oficial específico.** La implementación actual está registrada y probada por escenario en [la matriz CP-001](matriz_implementacion.md). No se modifica el catálogo ni la completitud de cartas; la verificación no convierte la interpretación en oficial.
 
-Especialista C es el tercer especialista consultado, identificado así por el usuario. No se acredita aquí una identidad, cargo arbitral o autoridad oficial. Su informe completo se conserva sin modificaciones en [justificacion_especialista_C.md](justificacion_especialista_C.md). Archivo recibido: `C:/Users/Zek/Downloads/analisis_myl_lamec_paladin_habilidades_simultaneas.md`.
+Especialista C es el tercer especialista consultado, identificado así por el usuario. No se acredita aquí una identidad, cargo arbitral o autoridad oficial. Su informe completo se conserva sin modificaciones en [justificacion_especialista_C.md](justificacion_especialista_C.md). Archivo recibido: `RUTA_LOCAL/Downloads/analisis_myl_lamec_paladin_habilidades_simultaneas.md`.
 
 ## Problema
 

@@ -10,9 +10,11 @@ categoría (`game.categorias_respuesta_aplicables`). Sin ampliar el catálogo
 
 Contrato probado:
   - Equivalencia: en el modo por defecto (`solo_si_hay_respuesta`) el log
-    completo y los dos RNG son idénticos a los del commit `c5b4d58` (antes de
-    la etapa 4), fijados con huellas de referencia (`paso_d_referencia.json`,
-    regenerable con `--regenerar` desde ese commit). El modo `siempre` solo
+    completo y los dos RNG de los escenarios son idénticos a los del commit
+    `c5b4d58` (antes de la etapa 4), fijados con huellas de referencia
+    (`paso_d_referencia.json`, regenerable con `--regenerar` desde ese commit).
+    Las partidas completas se comparan con `paso_d_referencia_vigente.json`
+    (`--regenerar-vigente`, con las reglas actuales). El modo `siempre` solo
     añade los eventos de la ventana.
   - `siempre`: tras cada declaración deciden el rival y luego el controlador
     (`NO_RESPONDER`), y entonces se resuelve el Paso E; `acciones_legales` del
@@ -53,8 +55,20 @@ from tests.test_buscar_jugar_talismanes import (  # noqa: E402
 P0, P1 = 0, 1
 REFERENCIA = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "paso_d_referencia.json")
+#: Huellas de las partidas completas con las reglas actuales: `saltar_batalla`
+#: en el menú de Vigilia, el bloqueo registrado a nombre del defensor y las
+#: correcciones de cartas cambian la trayectoria respecto a `c5b4d58`.
+REFERENCIA_VIGENTE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "paso_d_referencia_vigente.json")
 N_PARTIDAS_REF = 60
 N_REGRESION_REF = 40
+
+
+def setUpModule():
+    catalogo_historico = E.catalogo_previo_a_f4()
+    catalogo_historico.__enter__()
+    unittest.addModuleCleanup(catalogo_historico.__exit__, None, None, None)
 
 
 # ----------------------------------------------------------------------
@@ -204,17 +218,23 @@ class Equivalencia(unittest.TestCase):
     def setUpClass(cls):
         with open(REFERENCIA, encoding="utf-8") as f:
             cls.ref = json.load(f)
+        with open(REFERENCIA_VIGENTE, encoding="utf-8") as f:
+            cls.vigente = json.load(f)
 
-    def test_partidas_sembradas_identicas_al_commit_anterior(self):
-        actual = E.huellas_partidas(N_PARTIDAS_REF)
-        self.assertEqual(actual, self.ref["partidas"])
+    def test_partidas_sembradas_identicas_a_la_referencia_vigente(self):
+        with E.mulligan_previo_a_dar_2026():
+            actual = E.huellas_partidas(N_PARTIDAS_REF)
+        self.assertEqual(actual, self.vigente["partidas"])
 
-    def test_partidas_de_regresion_identicas_al_commit_anterior(self):
-        actual = E.huellas_regresion(N_REGRESION_REF)
-        self.assertEqual(actual, self.ref["regresion"])
+    def test_partidas_de_regresion_identicas_a_la_referencia_vigente(self):
+        with E.mulligan_previo_a_dar_2026():
+            actual = E.huellas_regresion(N_REGRESION_REF)
+        self.assertEqual(actual, self.vigente["regresion"])
 
     def test_escenarios_con_fixtures_identicos_al_commit_anterior(self):
-        self.assertEqual(E.huellas_escenarios(), self.ref["escenarios"])
+        with E.mulligan_previo_a_dar_2026():
+            actual = E.huellas_escenarios()
+        self.assertEqual(actual, self.ref["escenarios"])
 
     def test_la_referencia_cubre_lo_esperado(self):
         self.assertEqual(len(self.ref["partidas"]), N_PARTIDAS_REF)
@@ -1266,27 +1286,39 @@ class SinBuclesEnSiempre(unittest.TestCase):
         from myl.engine import CardDb
 
         db = CardDb.load()
+        # bot_aleatorio uses the process-global RNG, separate from Game.seed.
+        # The 16 trajectories below are reproducible and compared on base/candidate.
+        self.addCleanup(random.setstate, random.getstate())
         ventanas = 0
         for seed in range(16):
+            random.seed(500 + seed)
             decks = [construir_mazo(db, seed=seed * 5 + i, nombre=f"p{i}")
                      for i in range(2)]
             g = Game(decks, db, seed=seed, nombres=("A", "B"),
                      modo_ventana_respuesta="siempre")
             while g.pendientes_mul:
-                g.aplicar(g.acciones_legales()[0])
+                acciones = g.acciones_legales()
+                self.assertTrue(acciones, f"semilla {seed}: mulligan sin acciones")
+                g.aplicar(acciones[0])
             bot = bot_primera if seed % 2 else bot_aleatorio
             pasos = 0
-            while g.st.ganador is None and pasos < 3000:
+            # A simultaneous loss can be terminal with ganador=None.
+            while not g.st.terminada and pasos < 3000:
                 pasos += 1
                 g.auto_avanzar()
-                if g.st.ganador is not None:
+                if g.st.terminada:
                     break
                 if ventana(g) is not None:
                     ventanas += 1
-                g.aplicar(bot(g.st, g.acciones_legales()))
+                acciones = g.acciones_legales()
+                self.assertTrue(acciones, f"semilla {seed}, paso {pasos}: "
+                                f"sin acciones en estado NO terminal, "
+                                f"fase {g.st.tp.name}, actor {g.quien_decide()}")
+                g.aplicar(bot(g.st, acciones))
             self.assertLess(pasos, 3000, f"semilla {seed} no termina")
-            if not g.elecciones:
-                self.assertEqual(g.en_curso, [])
+            self.assertTrue(g.st.terminada, f"semilla {seed} no termina")
+            self.assertFalse(g.elecciones, f"semilla {seed} termina con elecciones")
+            self.assertEqual(g.en_curso, [], f"semilla {seed} termina con marcos")
         self.assertGreater(ventanas, 0)
 
 
@@ -1294,14 +1326,26 @@ if __name__ == "__main__":
     if "--regenerar" in sys.argv:
         # Regenera la referencia. Debe ejecutarse con el código del commit
         # c5b4d58 (antes de la etapa 4) para conservar su sentido.
-        datos = {
-            "commit_referencia": "c5b4d58",
-            "partidas": E.huellas_partidas(N_PARTIDAS_REF),
-            "regresion": E.huellas_regresion(N_REGRESION_REF),
-            "escenarios": E.huellas_escenarios(),
-        }
+        with E.catalogo_previo_a_f4():
+            datos = {
+                "commit_referencia": "c5b4d58",
+                "partidas": E.huellas_partidas(N_PARTIDAS_REF),
+                "regresion": E.huellas_regresion(N_REGRESION_REF),
+                "escenarios": E.huellas_escenarios(),
+            }
         with open(REFERENCIA, "w", encoding="utf-8") as f:
             json.dump(datos, f, indent=1)
         print("referencia escrita en", REFERENCIA)
+        sys.exit(0)
+    if "--regenerar-vigente" in sys.argv:
+        with E.catalogo_previo_a_f4(), E.mulligan_previo_a_dar_2026():
+            datos = {
+                "partidas": E.huellas_partidas(N_PARTIDAS_REF),
+                "regresion": E.huellas_regresion(N_REGRESION_REF),
+            }
+        with open(REFERENCIA_VIGENTE, "w", encoding="utf-8") as f:
+            json.dump(datos, f, indent=1)
+            f.write("\n")
+        print("referencia escrita en", REFERENCIA_VIGENTE)
         sys.exit(0)
     unittest.main()

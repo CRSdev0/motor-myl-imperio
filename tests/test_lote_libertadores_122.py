@@ -242,7 +242,7 @@ class TestLoteLibertadores122(unittest.TestCase):
         g = partida_libertadores(20)
         kw = colocar_libertadores(g, P0, 2212, Zone.LINEA_DEFENSA)
         portador2 = colocar_libertadores(g, P0, 2001, Zone.LINEA_DEFENSA)
-        aliado_op = colocar_libertadores(g, P1, 2019, Zone.LINEA_DEFENSA)  # C:1
+        aliado_op = colocar_libertadores(g, P1, 2004, Zone.LINEA_DEFENSA)  # C:4
         totem_op = colocar_libertadores(g, P1, 2013, Zone.LINEA_APOYO)     # Tótem C:2
 
         acts = activaciones_libertadores(g, kw)
@@ -267,20 +267,43 @@ class TestLoteLibertadores122(unittest.TestCase):
         self.assertIn(totem_op.uid, portador2.armas)
         self.assertEqual(activaciones_libertadores(g, kw), [])
 
-    def test_c2212_activada_rechaza_coste_4_y_sin_portador_libre(self):
-        """AMB-352: sin objetivos coste <= 3 distintos del único portador, o sin
-        portador libre, la activada no se ofrece (>0%)."""
+    def test_c2212_activada_limita_totem_y_requiere_portador_libre(self):
+        """FAQ: el aliado C4 es legal; el tótem C>3 y el autopórtate no."""
         g = partida_libertadores(21)
         kw = colocar_libertadores(g, P0, 2212, Zone.LINEA_DEFENSA)
         self.assertEqual(activaciones_libertadores(g, kw), [])
-        # Con un Aliado oponente de coste 4 (2004 Ngenechén, C:4) -> sigue sin objetivo <= 3.
-        colocar_libertadores(g, P1, 2004, Zone.LINEA_DEFENSA)
+        caro = next(d for d in g.db.all()
+                    if d.tipo is CardType.TOTEM and (d.coste_oro or 0) > 3)
+        totem = colocar_libertadores(g, P1, int(caro.numero), Zone.LINEA_APOYO)
         self.assertEqual(activaciones_libertadores(g, kw), [])
-        # Si Kwányip ya porta un Arma, aunque haya un Tótem C:2 no tiene portador libre.
+        aliado = colocar_libertadores(g, P1, 2004, Zone.LINEA_DEFENSA)
+        acts = activaciones_libertadores(g, kw)
+        self.assertEqual(len(acts), 1)
+        g.aplicar(acts[0])
+        escoger = Action.elegir_cartas((aliado.uid,))
+        self.assertIn(escoger, g.acciones_legales(P0))
+        g.aplicar(escoger)
+        if g.elecciones:
+            self.assertNotIn(Action.elegir_cartas((totem.uid,)),
+                             g.acciones_legales(P0))
+            self.assertIn(Action.elegir_cartas(()), g.acciones_legales(P0))
+            g.aplicar(Action.elegir_cartas(()))
+        self.assertIs(g.state.tipo_efectivo(totem), CardType.TOTEM)
+        self.assertIs(g.state.tipo_efectivo(aliado), CardType.ARMA)
+        self.assertIn(aliado.uid, kw.armas)
+        self.assertEqual(activaciones_libertadores(g, kw), [])
+
+        g = partida_libertadores(22)
+        kw = colocar_libertadores(g, P0, 2212, Zone.LINEA_DEFENSA)
+        colocar_libertadores(g, P1, 2004, Zone.LINEA_DEFENSA)
+        colocar_libertadores(g, P1, 2013, Zone.LINEA_APOYO)
+        g.state.tp = TP.GUERRA_TALISMANES
+        self.assertEqual(activaciones_libertadores(g, kw), [])
+        g.state.tp = TP.VIGILIA_LIBRE
+        self.assertTrue(activaciones_libertadores(g, kw))
         arma_prev = colocar_libertadores(g, P0, 2012, Zone.LINEA_DEFENSA)
         kw.armas.append(arma_prev.uid)
         g.state._armas_version += 1
-        colocar_libertadores(g, P1, 2013, Zone.LINEA_APOYO)
         self.assertEqual(activaciones_libertadores(g, kw), [])
 
     def test_c2212_respuesta_bota_dos_previene_salida_del_juego(self):
@@ -472,13 +495,62 @@ class TestLoteLibertadores122(unittest.TestCase):
         portador.armas.append(aho.uid)
         totem_op = colocar_libertadores(g, P1, 2013, Zone.LINEA_APOYO)
         castillo_p1_antes = len(g.state.jugadores[P1].castillo)
+        mano_p1_antes = len(g.state.jugadores[P1].mano)
+        castillo_p0_antes = len(g.state.jugadores[P0].castillo)
 
-        g.aplicar(activaciones_libertadores(g, aho)[0])
-        g.aplicar(Action.elegir_cartas((totem_op.uid,)))
+        g.modo_ventana_respuesta = "siempre"
+        idx = next(i for i,d in enumerate(g._activadas_de(aho))
+                   if d.get("opcion") == "castillo_rival")
+        acc = [a for a in activaciones_libertadores(g,aho) if a.objetivo==idx]
+        self.assertTrue(acc)
+        g.aplicar(acc[0])
+        # La declaracion de blanco ocurre antes de D; incluso si se
+        # elige automaticamente por singleton, el marco conserva su UID.
+        if g.elecciones and g.elecciones[0].tipo.value=="cartas":
+            g.aplicar(Action.elegir_cartas((totem_op.uid,)))
         self.assertTrue(g.elecciones)
-        g.aplicar(Action.elegir_opcion("Castillo oponente"))
+        self.assertEqual(g.elecciones[0].tipo.value,"respuesta")
+        m = g._marco_por_id(g.elecciones[0].marco)
+        self.assertEqual(m.fuente,aho.uid)
+        self.assertTrue(any(c["uid"]==totem_op.uid for c in m.objetivos))
+        self.assertTrue(any(p.get("v")=="desterrar_tope" and p["params"]["a"]=="rival"
+                            for p in g._pasos_previstos(m)))
+        self.assertIs(totem_op.zona,Zone.LINEA_APOYO)
+        # Ciudad de los Cesares (#2013) tiene habilidad obligatoria de
+        # salida: Baraja hasta una carta oponente de coste <=3 y Roba dos.
+        # Su selector de A propio NO es un selector tardio de Aho. No se
+        # admite ninguna otra eleccion tras D. Se elige zero del "hasta una"
+        # para aislar efecto de salida y conservar el portador/Arma.
+        cesares_obj=0
+        for _ in range(30):
+            if not g.elecciones:break
+            pend=g.elecciones[0]
+            if pend.tipo.value=="respuesta":
+                marco=g._marco_por_id(pend.marco)
+                if marco is not m:
+                    self.assertEqual(marco.fuente,totem_op.uid)
+                g.aplicar(Action.no_responder())
+            elif pend.tipo.value=="cartas" and pend.clave.endswith(":salida:cesares_baraja_y_roba:cesares_barajar"):
+                self.assertEqual(pend.jugador,P1)
+                self.assertEqual(pend.minimo,0)
+                self.assertLessEqual(pend.maximo,1)
+                self.assertIs(totem_op.zona,Zone.DESTIERRO)
+                cesares_obj+=1
+                g.aplicar(Action.elegir_cartas(()))
+            elif pend.tipo.value=="cartas" and pend.parametro=="declaracion_disparadores":
+                self.assertEqual(pend.jugador,P1)
+                self.assertTrue(pend.candidatos_etiquetas)
+                self.assertEqual(len(pend.candidatos),1)
+                self.assertTrue(any("cesar" in x.lower() or "césar" in x.lower() for x in pend.candidatos_etiquetas.values()),pend.candidatos_etiquetas)
+                g.aplicar(Action.elegir_cartas(tuple(pend.candidatos)))
+            else:
+                self.fail(f"Selector inesperado tras D de Aho: {pend.clave} ({pend.tipo.value})")
+        self.assertFalse(g.elecciones)
+        self.assertEqual(cesares_obj,1)
         self.assertIs(totem_op.zona, Zone.DESTIERRO)
-        self.assertEqual(len(g.state.jugadores[P1].castillo), castillo_p1_antes - 5)
+        self.assertEqual(len(g.state.jugadores[P0].castillo),castillo_p0_antes)
+        self.assertEqual(len(g.state.jugadores[P1].castillo), castillo_p1_antes - 5 - 2)
+        self.assertEqual(len(g.state.jugadores[P1].mano), mano_p1_antes + 2)
         self.assertEqual(len(g.state.jugadores[P1].destierro), 6)
         self.assertEqual(activaciones_libertadores(g, aho), [])
 

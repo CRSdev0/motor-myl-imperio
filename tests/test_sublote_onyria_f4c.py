@@ -436,6 +436,8 @@ class TestSubloteOnyriaF4C(unittest.TestCase):
         _neutralizar(g, blanco_c4)
 
         g.state.tp = TP.INICIO_BATALLA
+        g.auto_avanzar()
+        assert g.state.tp is TP.DECLARAR_ATAQUE
         g.aplicar(Action.atacar((dhampir.uid,)))
         _pasar_respuestas(g)
         if g.elecciones and g.elecciones[0].tipo.name == "CARTAS":
@@ -806,44 +808,58 @@ class TestSubloteOnyriaF4C(unittest.TestCase):
     # ------------------------------------------------------------------
 
     def _check_roderick_etb(self, def_id):
-        # Opción 1: cambiar de portador un Arma que controles
-        g = partida_onyria()
-        _vigilia(g, P0)
-        _relleno_castillos(g, 8)
-        _oros(g, P0, 1)
-
-        portador_orig = colocar_onyria(g, P0, ALIADO_C3, Zone.LINEA_DEFENSA)
-        _neutralizar(g, portador_orig)
-        arma = colocar_onyria(g, P0, ARMA_C1, Zone.LINEA_DEFENSA)
-        _neutralizar(g, arma)
-        portador_orig.armas.append(arma.uid)
-
-        roderick = colocar_onyria(g, P0, def_id, Zone.MANO)
-        self.assertTrue(bool(roderick.texto_flags & K.KW_IMBLOQUEABLE))
-        g.aplicar(Action.jugar(roderick.uid))
-        _pasar_respuestas(g)
-        _responder_opcional(g, aceptar=True)
-        _elegir_opcion(g, "cambiar_portador")
-
-        self.assertNotIn(arma.uid, portador_orig.armas)
-        self.assertIn(arma.uid, roderick.armas)
-
-        # Opción 2: subir un Aliado o Arma de tu Cementerio a tu mano
-        g2 = partida_onyria()
-        _vigilia(g2, P0)
-        _relleno_castillos(g2, 8)
-        _oros(g2, P0, 1)
-
-        arma_cem = colocar_onyria(g2, P0, ARMA_C1, Zone.CEMENTERIO)
-        oro_cem = colocar_onyria(g2, P0, ORO_SIN, Zone.CEMENTERIO)
-        roderick2 = colocar_onyria(g2, P0, def_id, Zone.MANO)
-        g2.aplicar(Action.jugar(roderick2.uid))
-        _pasar_respuestas(g2)
-        _responder_opcional(g2, aceptar=True)
-        _elegir_opcion(g2, "subir_cementerio")
-
-        self.assertIs(arma_cem.zona, Zone.MANO)
-        self.assertIs(oro_cem.zona, Zone.CEMENTERIO)
+        for en_mesa, en_cementerio, modo in (
+            (False, False, None),
+            (True, False, "cambiar_portador"),
+            (False, True, "subir_cementerio"),
+            (True, True, "cambiar_portador"),
+            (True, True, "subir_cementerio"),
+            (True, True, "declinar"),
+        ):
+            with self.subTest(ficha=def_id, mesa=en_mesa,
+                              cementerio=en_cementerio, modo=modo):
+                g = partida_onyria()
+                _vigilia(g, P0)
+                _relleno_castillos(g, 8)
+                _oros(g, P0, 1)
+                oro = colocar_onyria(g, P0, ORO_SIN, Zone.CEMENTERIO)
+                rival = colocar_onyria(g, P1, ALIADO_C3, Zone.CEMENTERIO)
+                arma = recuperar = portador = None
+                if en_mesa:
+                    portador = colocar_onyria(g, P0, ALIADO_C3,
+                                              Zone.LINEA_DEFENSA)
+                    arma = colocar_onyria(g, P0, ARMA_C1, Zone.LINEA_DEFENSA)
+                    _neutralizar(g, portador)
+                    _neutralizar(g, arma)
+                    portador.armas.append(arma.uid)
+                if en_cementerio:
+                    recuperar = colocar_onyria(g, P0, ARMA_C1, Zone.CEMENTERIO)
+                r = colocar_onyria(g, P0, def_id, Zone.MANO)
+                self.assertTrue(bool(r.texto_flags & K.KW_IMBLOQUEABLE))
+                self.assertIn(Action.jugar(r.uid), g.acciones_legales())
+                g.aplicar(Action.jugar(r.uid))
+                _pasar_respuestas(g)
+                if modo is None:
+                    self.assertFalse(g.elecciones, "No ofrecer un efecto con 0%")
+                else:
+                    _responder_opcional(g, aceptar=modo != "declinar")
+                    if en_mesa and en_cementerio and modo != "declinar":
+                        self.assertEqual(
+                            {a.eleccion for a in g.acciones_legales()},
+                            {"cambiar_portador", "subir_cementerio"},
+                        )
+                        _elegir_opcion(g, modo)
+                    self.assertFalse(g.elecciones)
+                self.assertIs(r.zona, Zone.LINEA_DEFENSA)
+                self.assertIs(oro.zona, Zone.CEMENTERIO)
+                self.assertIs(rival.zona, Zone.CEMENTERIO)
+                if arma is not None:
+                    self.assertEqual(arma.uid in r.armas, modo == "cambiar_portador")
+                    self.assertEqual(arma.uid in portador.armas,
+                                     modo != "cambiar_portador")
+                if recuperar is not None:
+                    self.assertIs(recuperar.zona, Zone.MANO if modo == "subir_cementerio"
+                                  else Zone.CEMENTERIO)
 
     def _check_roderick_jugar_armas_fase_final(self, def_id):
         for turno_de in (P0, P1):
@@ -871,6 +887,39 @@ class TestSubloteOnyriaF4C(unittest.TestCase):
 
     def test_c3225_continua_jugar_armas_en_fase_final(self):
         self._check_roderick_jugar_armas_fase_final(3225)
+
+    def test_c3126_y_c3225_no_sustituyen_un_objetivo_caducado(self):
+        for def_id in (3126, 3225):
+            with self.subTest(ficha=def_id):
+                g = partida_onyria()
+                _vigilia(g, P0)
+                _relleno_castillos(g)
+                _oros(g, P0)
+                _oros(g, P1)
+                r = colocar_onyria(g, P0, def_id, Zone.MANO)
+                objetivo = colocar_onyria(g, P0, ARMA_C1, Zone.CEMENTERIO)
+                alternativa = colocar_onyria(g, P0, ALIADO_C3, Zone.CEMENTERIO)
+                red = colocar_onyria(g, P1, 3385, Zone.MANO)
+                g.aplicar(Action.jugar(r.uid))
+                self.assertEqual(g.elecciones[0].tipo.value, "respuesta")
+                _pasar_respuestas(g)
+                _responder_opcional(g)
+                self.assertEqual(set(g.elecciones[0].candidatos),
+                                 {objetivo.uid, alternativa.uid})
+                g.aplicar(Action.elegir_cartas((objetivo.uid,)))
+                self.assertEqual(g.elecciones[0].tipo.value, "respuesta")
+                self.assertTrue(any(a.uid == red.uid for a in g.acciones_legales(P1)))
+
+                # Fixture: la misma instancia reaparece como copia nueva
+                # entre los pasos A/E; el evento no reemplaza el objetivo.
+                copia = objetivo.identidad_copia
+                g.state.mover(objetivo, Zone.DESTIERRO, razon="fixture_objetivo")
+                g.state.mover(objetivo, Zone.CEMENTERIO, razon="fixture_objetivo")
+                self.assertNotEqual(objetivo.identidad_copia, copia)
+                _pasar_respuestas(g)
+                self.assertIs(objetivo.zona, Zone.CEMENTERIO)
+                self.assertIs(alternativa.zona, Zone.CEMENTERIO)
+                self.assertFalse(g.elecciones)
 
     # ------------------------------------------------------------------
     # #3273 Endimión
@@ -945,40 +994,48 @@ class TestSubloteOnyriaF4C(unittest.TestCase):
     # ------------------------------------------------------------------
 
     def test_c3335_imbloqueable_reduccion_mostrar_minimo_0_y_etb_baraja_armas_destierro(self):
-        g = partida_onyria()
-        _vigilia(g, P0)
-        _relleno_castillos(g, 8)
-        # 0 Oros en reserva: reduce su coste (2) a 0 mostrando 1 Arma de mano y 1 de Cementerio
-        rey = colocar_onyria(g, P0, 3335, Zone.MANO)
-        self.assertTrue(bool(rey.texto_flags & K.KW_IMBLOQUEABLE))
-        arma_mano = colocar_onyria(g, P0, ARMA_C1, Zone.MANO)
-        arma_cem = colocar_onyria(g, P0, ARMA_C1, Zone.CEMENTERIO)
-        arma_dest1 = colocar_onyria(g, P0, ARMA_C1, Zone.DESTIERRO)
-        arma_dest2 = colocar_onyria(g, P0, ARMA_C1, Zone.DESTIERRO)
-        totem_dest = colocar_onyria(g, P0, TOTEM_C2, Zone.DESTIERRO)
-        _neutralizar(g, arma_mano)
-
-        self.assertTrue(
-            any(a.tipo is ActionType.JUGAR_CARTA and a.uid == rey.uid
-                for a in g.acciones_legales(P0))
-        )
-        g.aplicar(Action.jugar(rey.uid))
-        pend = g.elecciones[0]
-        self.assertEqual(pend.minimo, 2)
-        self.assertEqual(pend.maximo, 2)
-        self.assertIn(arma_mano.uid, pend.candidatos)
-        self.assertIn(arma_cem.uid, pend.candidatos)
-
-        mano_antes = len(g.state.jugadores[P0].mano)  # rey + arma_mano = 2
-        _elegir_cartas(g, (arma_mano.uid, arma_cem.uid))
-
-        self.assertIs(rey.zona, Zone.LINEA_DEFENSA)
-        self.assertEqual(len(g.state.jugadores[P0].oro_pagado), 0)
-        # ETB: barajó TODAS las Armas del Destierro (no el Tótem) y robó 1 carta
-        self.assertIs(arma_dest1.zona, Zone.CASTILLO)
-        self.assertIs(arma_dest2.zona, Zone.CASTILLO)
-        self.assertIs(totem_dest.zona, Zone.DESTIERRO)
-        self.assertEqual(len(g.state.jugadores[P0].mano), mano_antes)
+        # FAQ Imperio: las dos Armas deben estar en la MISMA zona; la
+        # mezcla Mano/CEM no paga coste 0. Mantener ETB separado y no contar
+        # Armas de Destierro para descuento.
+        from myl.engine import GameError
+        for jugador in (P0,P1):
+            for zonas in ((Zone.MANO,Zone.MANO),(Zone.CEMENTERIO,Zone.CEMENTERIO),
+                          (Zone.MANO,Zone.CEMENTERIO)):
+                g=partida_onyria();_vigilia(g,jugador);_relleno_castillos(g,8)
+                rey=colocar_onyria(g,jugador,3335,Zone.MANO)
+                self.assertTrue(bool(rey.texto_flags & K.KW_IMBLOQUEABLE))
+                armas=[colocar_onyria(g,jugador,ARMA_C1,z) for z in zonas]
+                arma_dest1=colocar_onyria(g,jugador,ARMA_C1,Zone.DESTIERRO)
+                arma_dest2=colocar_onyria(g,jugador,ARMA_C1,Zone.DESTIERRO)
+                totem_dest=colocar_onyria(g,jugador,TOTEM_C2,Zone.DESTIERRO)
+                _neutralizar(g,armas[0])
+                legal=[a for a in g.acciones_legales(jugador)
+                       if a.tipo is ActionType.JUGAR_CARTA and a.uid==rey.uid]
+                if zonas[0] is not zonas[1]:
+                    self.assertEqual(legal,[])
+                    with self.assertRaises(GameError):g.aplicar(Action.jugar(rey.uid))
+                    self.assertIs(rey.zona,Zone.MANO)
+                    self.assertEqual([c.zona for c in armas],list(zonas))
+                    self.assertIs(arma_dest1.zona,Zone.DESTIERRO)
+                    self.assertIs(arma_dest2.zona,Zone.DESTIERRO)
+                    continue
+                self.assertTrue(legal)
+                mano_antes=len(g.state.jugadores[jugador].mano)
+                g.aplicar(legal[0])
+                self.assertTrue(g.elecciones)
+                pend=g.elecciones[0]
+                self.assertEqual((pend.minimo,pend.maximo),(2,2))
+                self.assertEqual(set(pend.candidatos),{a.uid for a in armas})
+                self.assertNotIn(arma_dest1.uid,pend.candidatos)
+                self.assertNotIn(arma_dest2.uid,pend.candidatos)
+                _elegir_cartas(g,tuple(a.uid for a in armas))
+                self.assertIs(rey.zona,Zone.LINEA_DEFENSA)
+                self.assertEqual(len(g.state.jugadores[jugador].oro_pagado),0)
+                self.assertEqual([a.zona for a in armas],list(zonas))
+                self.assertIs(arma_dest1.zona,Zone.CASTILLO)
+                self.assertIs(arma_dest2.zona,Zone.CASTILLO)
+                self.assertIs(totem_dest.zona,Zone.DESTIERRO)
+                self.assertEqual(len(g.state.jugadores[jugador].mano),mano_antes)
 
     # ------------------------------------------------------------------
     # #3375 Imentet

@@ -173,6 +173,59 @@ class TestLibertadoresFAQ(unittest.TestCase):
         self.assertEqual(len(en_reserva), 1)
         self.assertEqual(len(en_mano), 1)
 
+    def test_faq_escarapela_solo_ofrece_desde_mano_en_vigilia_rival(self):
+        for ficha in (2014, 2180):
+            for zona, turno in ((Zone.ORO_PAGADO, P1), (Zone.RESERVA_ORO, P1),
+                                (Zone.CEMENTERIO, P1), (Zone.MANO, P0),
+                                (Zone.MANO, P1)):
+                with self.subTest(ficha=ficha, zona=zona, turno=turno):
+                    g = partida_libertadores(8)
+                    esc = colocar_libertadores(g, P0, ficha, zona)
+                    for _ in range(3):
+                        colocar_libertadores(g, P1, 2035, Zone.RESERVA_ORO)
+                    relleno_libertadores(g, P0, Zone.CASTILLO, 9)
+                    g.state.turno_de = g.state.activo = turno
+                    g.state.inactivo = 1 - turno
+                    g.state.tp = TP.INICIO_DE_VIGILIA
+                    g._disparar_ventana("comienzo_vigilia")
+                    legal = zona is Zone.MANO and turno == P1
+                    self.assertEqual(bool(g.elecciones), legal)
+                    if legal:
+                        responder_libertadores(g, opcion="robar")
+                        self.assertIs(esc.zona, Zone.RESERVA_ORO)
+                        self.assertEqual(len(g.state.jugadores[P0].mano), 2)
+                    else:
+                        self.assertIs(esc.zona, zona)
+                    self.assertEqual(any(
+                        e.tipo == "prohibir_poner_oro" for e in g.state.log.events), legal)
+                    self.assertFalse(any(
+                        e.datos.get("errores") for e in g.state.log.events))
+
+    def test_faq_escarapela_declinar_o_salir_en_paso_d_no_impone_veto(self):
+        for salir in (False, True):
+            with self.subTest(salir=salir):
+                g = partida_libertadores(8)
+                g.modo_ventana_respuesta = "siempre"
+                esc = colocar_libertadores(g, P0, 2014, Zone.MANO)
+                for _ in range(2):
+                    colocar_libertadores(g, P1, 2035, Zone.RESERVA_ORO)
+                g.state.turno_de = g.state.activo = P1
+                g.state.inactivo = P0
+                g.state.tp = TP.INICIO_DE_VIGILIA
+                g._disparar_ventana("comienzo_vigilia")
+                self.assertTrue(g.elecciones)
+                if salir:
+                    g.aplicar(Action.elegir_cartas(tuple(g.elecciones[0].candidatos)))
+                    self.assertEqual(g.elecciones[0].tipo.value, "respuesta")
+                    g.state.mover(esc, Zone.CEMENTERIO, razon="fixture_paso_d")
+                else:
+                    g.aplicar(Action.elegir_cartas(()))
+                responder_libertadores(g)
+                self.assertIs(esc.zona, Zone.CEMENTERIO if salir else Zone.MANO)
+                self.assertFalse(any(e.tipo == "prohibir_poner_oro" or
+                                     e.datos.get("errores")
+                                     for e in g.state.log.events))
+
     # -------------------------------------------------------- Duelo Mágico
     def test_faq_2076_duelo_magico_cuenta_en_total_y_empate_sin_efecto(self):
         """FAQ pág. 5: Duelo Mágico (C:1) cuenta en el total de tu Mano al

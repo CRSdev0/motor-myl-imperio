@@ -33,20 +33,101 @@ from myl.engine.timing import TP  # noqa: E402
 # generadas). Es una copia temporal; el catalogo real no se toca.
 import shutil  # noqa: E402
 import tempfile  # noqa: E402
+from contextlib import contextmanager  # noqa: E402
 
 from myl.engine import catalogo as _catalogo  # noqa: E402
-from myl.engine import game as _game_mod  # noqa: E402
 
 
-def _fijar_catalogo_previo_a_f4() -> str:
-    destino = tempfile.mkdtemp(prefix="catalogo_previo_f4_")
-    for nombre in (_catalogo.ARCHIVO_COMUN, _catalogo.ARCHIVO_BASE):
-        shutil.copy(os.path.join(_catalogo.DIR_PROGRAMAS, nombre), destino)
-    _game_mod.RUTA_PROGRAMAS = destino
-    return destino
+@contextmanager
+def catalogo_previo_a_f4():
+    with tempfile.TemporaryDirectory(prefix="catalogo_previo_f4_") as destino:
+        for nombre in (_catalogo.ARCHIVO_COMUN, _catalogo.ARCHIVO_BASE):
+            shutil.copy(os.path.join(_catalogo.DIR_PROGRAMAS, nombre), destino)
+        with _catalogo._usar_catalogo_fixture(destino):
+            yield
 
 
-_fijar_catalogo_previo_a_f4()
+@contextmanager
+def mulligan_previo_a_dar_2026():
+    """Congela el arranque y el Botar múltiple de la referencia histórica.
+
+    El mulligan y el Botar simultáneo modernos se comprueban en sus suites
+    dirigidas. No normalizamos ni descartamos eventos de la huella.
+    """
+    from contextlib import ExitStack
+    from unittest.mock import patch
+
+    from myl.engine import Game
+
+    # El propio commit de referencia ya usa el mulligan historico.
+    if not hasattr(ActionType, "MULLIGAN_CAMBIAR_GRATIS"):
+        yield
+        return
+
+    setup = Game._setup
+    cambiar = Game._mul_cambiar
+
+    def setup_previo(game):
+        setup(game)
+        game.pendientes_mul = [p.indice for p in game.state.jugadores]
+
+    def opciones_previas(game, jugador):
+        p = game.state.jugadores[jugador]
+        opciones = [Action(ActionType.MULLIGAN_QUEDARSE)]
+        if len(p.mano) > 1 and p.castillo:
+            opciones.append(Action(ActionType.MULLIGAN_CAMBIAR))
+        return opciones
+
+    def cambiar_previo(game, jugador, *, gratis):
+        p = game.state.jugadores[jugador]
+        if not gratis and not p.mulligan_gratis_usado:
+            gratis = game._oros_en_mano_mulligan(jugador) <= 1
+        cambiar(game, jugador, gratis=gratis)
+        game._mul_irse(jugador)
+
+    def botar_previo(game, cantidades, *, jugador, fuente, destino,
+                      no_reducible=False):
+        # El snapshot anterior al Paso D también usa Botar por jugador
+        # completo, no las rondas simultáneas del FAQ de octubre de 2026.
+        # Reproducimos ese efecto aquí sin filtrar ni recalcular huellas.
+        from myl.engine import CardInst
+        from myl.engine.efectos import _avisar
+        from myl.engine.zones import CRITERIO_CP091
+
+        st = game.state
+        todas = []
+        for i, n in cantidades.items():
+            previo = game._causante_efecto_activo
+            game._causante_efecto_activo = jugador
+            try:
+                st.botar_castillo(i, n, destino=destino, es_dano=True,
+                                  causante=jugador, no_reducible=no_reducible)
+            finally:
+                game._causante_efecto_activo = previo
+            movidas = list(st.ultimas_botadas)
+            todas.extend(movidas)
+            if i != jugador and movidas:
+                st.registrar_historial(
+                    jugador, "dano_hecho",
+                    inst=fuente if isinstance(fuente, CardInst) else None,
+                    cantidad=len(movidas))
+                if st.historial_leido("dano_hecho"):
+                    _avisar(game, CRITERIO_CP091, jugador)
+                game.disparar_dano_de_aliado(fuente)
+            game.despachar_botadas(movidas, causante=jugador, fuente=fuente)
+            if st.terminada:
+                break
+        return todas
+
+    with ExitStack() as cambios:
+        from myl.engine import resultado_duelo
+
+        cambios.enter_context(patch.object(
+            resultado_duelo, "botar_simultaneo", botar_previo))
+        cambios.enter_context(patch.object(Game, "_setup", setup_previo))
+        cambios.enter_context(patch.object(Game, "_acciones_mulligan", opciones_previas))
+        cambios.enter_context(patch.object(Game, "_mul_cambiar", cambiar_previo))
+        yield
 
 
 def huella(game, *, filtrar=None, orden_libre=False) -> str:

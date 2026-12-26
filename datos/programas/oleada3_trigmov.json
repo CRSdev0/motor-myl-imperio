@@ -584,6 +584,8 @@
       "de": [
        "Castillo"
       ],
+      "a": ["Cementerio"],
+      "causa": "botada",
       "por_dano": true
      },
      "op": "secuencia",
@@ -895,6 +897,7 @@
    "activadas": [
     {
      "clave": "activada:diadema_baraja_y_juega_aliado_o_totem",
+     "requiere_jugada_pagable": true,
      "texto": "Puedes Barajarlo de tu mano y pagar un Oro para jugar un Aliado o Totem reduciendo su coste en un Oro hasta un minimo de 1 y no puede ser Anulado.",
      "zona": "mano",
      "coste": {

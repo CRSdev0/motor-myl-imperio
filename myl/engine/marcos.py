@@ -111,14 +111,21 @@ class MarcoJugada(Marco):
     identidad_copia: int | None = None
     #: Zona de origen (``Zone``) desde la que se declaró.
     origen: Any = None
+    #: Momento de la declaración raíz; no depende de que siga viva la UI.
+    turno_inicio_vigilia: int | None = None
     #: Coste de Oro pagado en el Paso B (``None`` hasta que se paga).
     coste_pagado: int | None = None
     #: Coste B1 de la jugada (DAR 6.16-18): el coste de la carta tras las
     #: reducciones y sin el coste adicional B2, fijado en el Paso A. Es el que
     #: usa el filtro «de coste X» de `anular` (ECL-005/ECL-009 Q15).
     coste_b1: int | None = None
+    #: Disparadas de Oros físicos capturadas en B y pendientes del Paso C.
+    contextos_pago_oro: list[dict] = field(default_factory=list, repr=False)
     #: Capturas de objetivos del Paso A (Talismanes con ranuras).
     objetivos: tuple = field(default_factory=tuple)
+    #: Flechero: nombres públicos al cumplir Mostrar en el Paso A.
+    #: None = no es esta condición; () = condición satisfecha con Mano vacía.
+    flechero_nombres_a: tuple[str,...] | None = field(default=None, repr=False)
     #: F4 D.ARMA (#007/#048 Zadquiel): alcance del portador autorizado por el
     #: texto («este Aliado o uno oponente»). Viaja en el marco para que la
     #: revalidacion del Paso E no lo pierda y mande el Arma al Cementerio.
@@ -138,6 +145,10 @@ class MarcoJugada(Marco):
     #: F4 edicion 168 (#2229 Haka Pei): destino final fijado por la jugada
     #: disparada (p. ej. ``destierro``) sin alterar la jugada normal desde Mano.
     destino_final_override: str | None = None
+    #: Talismán que se mueve físicamente al Destierro al comprometer su jugada.
+    destierro_al_declarar: bool = False
+    #: Cruzar el Bosque: barajado al comprometer jugada desde Destierro.
+    barajar_al_declarar: bool = False
     #: La jugada no pagó su coste impreso (filtro «jugada sin pagar su coste»).
     sin_pagar_coste: bool = False
     #: F5 lote 131 (#1186 Psicofonía): la jugada pagó un Oro ADICIONAL para
@@ -151,6 +162,9 @@ class MarcoJugada(Marco):
     #: F4 edicion 168 (#2166 Campana Hundida): la carta entra en juego sin
     #: disparar sus propias habilidades al entrar en juego (ETB propio).
     suprimir_etb: bool = False
+    #: Caleuche Titanes: fuente pública de la entrada modificada de esta
+    #: única jugada. No cambia el controlador ni cuenta como anulación.
+    entrada_sin_habilidad_fuente: int | None = None
     #: F5 lote 131 (#1196): UID del portador elegido al declarar un Arma. Lo
     #: usa la entrada en juego de una jugada anulada/convertida.
     portador: int | None = None
@@ -199,12 +213,16 @@ class MarcoHabilidad(Marco):
     #: aparte de ``programa`` (que puede ser el declarado) para que un efecto
     #: que repita la habilidad disponga de una instantanea autocontenida.
     programa_efecto: tuple = ()
+    #: Nombre publico elegido en el Paso E de ESTA activacion Carmilla #1200.
+    carmilla_nombre_e: tuple | None = field(default=None, repr=False, compare=False)
     #: Inmunidades impresas o dadas por la instrucción que utiliza la
     #: habilidad, fijadas en el Paso A/B (ECL-006 Q11/ECL-005 Q13). Hoy:
     #: ``{"cancelar"}``.
     inmunidades_fijadas: frozenset = frozenset()
     #: Id del marco al que esta habilidad responde (Paso D), si lo es.
     responde_a: int | None = None
+    #: Casa de Opio: respuesta comprometida; despacho unico por marco.
+    casa_opio_respuesta_despachada: bool = field(default=False, repr=False, compare=False)
     #: Tipo (``CardType``) de la fuente fijado en el Paso A (ECL-026 P7):
     #: la prevención de cancelar de #228 lee este tipo, no el que tenga la
     #: fuente después ni su zona.

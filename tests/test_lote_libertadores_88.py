@@ -29,23 +29,52 @@ class LoteLibertadores88(unittest.TestCase):
 
     def test_c2007_ataque_solo_roba_y_recarga_afectar(self):
         g = partida_libertadores(1)
-        manuel = colocar_libertadores(g, P0, 2007, Zone.LINEA_ATAQUE)
+        manuel = colocar_libertadores(g, P0, 2007, Zone.LINEA_DEFENSA)
+        manuel.turno_entrada_juego = g.state.turno - 1
         for _ in range(3):
             colocar_libertadores(g, P0, 2018, Zone.CASTILLO)
-        g.state.tp = TP.VIGILIA_LIBRE
-        g.disparar_evento_lote("ataque_declarado", (manuel,),
-                               hecho={"jugador_abs": P0, "n_atacantes": 1})
+            colocar_libertadores(g, P1, 2018, Zone.CASTILLO)
+        g.state.tp = TP.DECLARAR_ATAQUE
+        ataque = Action.atacar((manuel.uid,))
+        self.assertIn(ataque, g.acciones_legales())
+        g.aplicar(ataque)
         responder_libertadores(g)
         self.assertEqual(len(g.state.jugadores[P0].zona(Zone.MANO)), 1)
         self.assertEqual(g.recargo_afectar_max(P1), 1)
 
     def test_c2007_ataque_con_dos_no_dispara(self):
         g = partida_libertadores(1)
-        manuel = colocar_libertadores(g, P0, 2007, Zone.LINEA_ATAQUE)
-        g.disparar_evento_lote("ataque_declarado", (manuel,),
-                               hecho={"jugador_abs": P0, "n_atacantes": 2})
+        manuel = colocar_libertadores(g, P0, 2007, Zone.LINEA_DEFENSA)
+        otro = colocar_libertadores(g, P0, 2018, Zone.LINEA_DEFENSA)
+        manuel.turno_entrada_juego = otro.turno_entrada_juego = g.state.turno - 1
+        for _ in range(3):
+            colocar_libertadores(g, P0, 2018, Zone.CASTILLO)
+            colocar_libertadores(g, P1, 2018, Zone.CASTILLO)
+        g.state.tp = TP.DECLARAR_ATAQUE
+        ataque = Action.atacar((manuel.uid, otro.uid))
+        self.assertIn(ataque, g.acciones_legales())
+        g.aplicar(ataque)
         responder_libertadores(g)
         self.assertFalse(g.state.jugadores[P0].zona(Zone.MANO))
+        self.assertEqual(g.recargo_afectar_max(P1), 0)
+
+    def test_otro_aliado_solo_no_es_manuel_solo(self):
+        for n in (2007, 2173):
+            with self.subTest(impresion=n):
+                g = partida_libertadores(1)
+                manuel = colocar_libertadores(g, P0, n, Zone.LINEA_DEFENSA)
+                otro = colocar_libertadores(g, P0, 2018, Zone.LINEA_DEFENSA)
+                manuel.turno_entrada_juego = otro.turno_entrada_juego = g.state.turno - 1
+                for _ in range(3):
+                    colocar_libertadores(g, P0, 2018, Zone.CASTILLO)
+                    colocar_libertadores(g, P1, 2018, Zone.CASTILLO)
+                g.state.tp = TP.DECLARAR_ATAQUE
+                ataque = Action.atacar((otro.uid,))
+                self.assertIn(ataque, g.acciones_legales())
+                g.aplicar(ataque)
+                responder_libertadores(g)
+                self.assertFalse(g.state.jugadores[P0].zona(Zone.MANO))
+                self.assertEqual(g.recargo_afectar_max(P1), 0)
 
     def test_c2007_comienzo_turno_genera_oro(self):
         g = partida_libertadores(1)
@@ -78,12 +107,15 @@ class LoteLibertadores88(unittest.TestCase):
         e = entrada_de_libertadores(2173)
         self.assertEqual(e["programa"], entrada_de_libertadores(2007)["programa"])
         g = partida_libertadores(1)
-        manuel = colocar_libertadores(g, P0, 2173, Zone.LINEA_ATAQUE)
+        manuel = colocar_libertadores(g, P0, 2173, Zone.LINEA_DEFENSA)
+        manuel.turno_entrada_juego = g.state.turno - 1
         for _ in range(3):
             colocar_libertadores(g, P0, 2018, Zone.CASTILLO)
-        g.state.tp = TP.VIGILIA_LIBRE
-        g.disparar_evento_lote("ataque_declarado", (manuel,),
-                               hecho={"jugador_abs": P0, "n_atacantes": 1})
+            colocar_libertadores(g, P1, 2018, Zone.CASTILLO)
+        g.state.tp = TP.DECLARAR_ATAQUE
+        ataque = Action.atacar((manuel.uid,))
+        self.assertIn(ataque, g.acciones_legales())
+        g.aplicar(ataque)
         responder_libertadores(g)
         self.assertEqual(len(g.state.jugadores[P0].zona(Zone.MANO)), 1)
 

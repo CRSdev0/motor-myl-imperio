@@ -23,7 +23,7 @@ from myl.engine import Action, Zone  # noqa: E402
 from myl.engine import continuas as C  # noqa: E402
 from myl.engine import efectos as E  # noqa: E402
 from myl.engine.cards import CardType  # noqa: E402
-from myl.engine.keywords import KW_INDESTRUCTIBLE  # noqa: E402
+from myl.engine.keywords import KW_INDESTRUCTIBLE, KW_INDESTERRABLE  # noqa: E402
 from myl.engine.timing import TP  # noqa: E402
 from plantilla_onyria import (  # noqa: E402
     activaciones_onyria, activar_onyria, colocar_onyria, def_de_onyria,
@@ -361,9 +361,19 @@ class LoteOnyria17(unittest.TestCase):
         _activo(g)
         jugar_onyria(g, londres)
         responder_onyria(g, elegir=[buscado.uid])
-        self.assertTrue(C.keywords_con_auras(g, londres) & KW_INDESTRUCTIBLE)
+        # Official ONY 033-160 M front: Indesterrable, not Indestructible
+        # SHA 8766C95414B413536AED774E825B4F8D596C87B522AE934F5A042BF097F8A03A.
+        self.assertTrue(C.keywords_con_auras(g, londres) & KW_INDESTERRABLE)
+        self.assertFalse(C.keywords_con_auras(g, londres) & KW_INDESTRUCTIBLE)
         self.assertIs(buscado.zona, Zone.LINEA_DEFENSA)
         self.assertEqual(g.state.jugadores[P0].n_oro_total(""), 0)
+        causa = colocar_onyria(g,P1,3251,Zone.MANO)
+        self.assertFalse(g.puede_desterrar(londres,fuente=causa))
+        self.assertTrue(g.puede_destruir(londres,fuente=causa))
+        self.assertEqual(E.desterrar(g,P1,carta=londres.uid,fuente=causa,a="rival"), [])
+        self.assertTrue(londres.zona.en_juego)
+        self.assertIn(londres.uid,E.destruir(g,P1,carta=londres.uid,fuente=causa))
+        self.assertIs(londres.zona,Zone.CEMENTERIO)
 
     def test_c3033_activada_debilita_y_silencia(self):
         g = partida_onyria(1)

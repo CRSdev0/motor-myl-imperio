@@ -191,16 +191,37 @@ class LoteOnyria21(unittest.TestCase):
         self.assertIs(victima.zona, Zone.CASTILLO)
 
     def test_c3274_salida_si_seis_desterrados_purifica(self):
-        g = partida_onyria(1)
-        dis = colocar_onyria(g, P0, 3274, Zone.LINEA_DEFENSA)
-        for num in (3052, 3012, 3155, 3129, 3005, 3128):
-            colocar_onyria(g, P0, num, Zone.DESTIERRO)
-        cem = [colocar_onyria(g, P0, ALIADO, Zone.CEMENTERIO)
-               for _ in range(3)]
-        _activo(g)
-        g.desterrar_varias([dis])
-        responder_onyria(g, elegir=[c.uid for c in cem])
-        self.assertEqual(len(g.state.jugadores[P0].zona(Zone.CEMENTERIO)), 0)
+        # Texto impreso: CUANDO SEA DESTRUIDO, no desterrado ni barajado.
+        # La fuente destruida queda en Cementerio si no se selecciona.
+        for j in (P0, P1):
+            with self.subTest(j=j):
+                g = partida_onyria(1 + j)
+                dis = colocar_onyria(g, j, 3274, Zone.LINEA_DEFENSA)
+                for num in (3052, 3012, 3155, 3129, 3005, 3128):
+                    colocar_onyria(g, j, num, Zone.DESTIERRO)
+                cem = [colocar_onyria(g, j, ALIADO, Zone.CEMENTERIO)
+                       for _ in range(3)]
+                _activo(g, j)
+                g.destruir(dis)
+                responder_onyria(g, elegir=[c.uid for c in cem], aceptar=True)
+                self.assertTrue(all(c.zona is not Zone.CEMENTERIO for c in cem))
+                self.assertIs(dis.zona, Zone.CEMENTERIO)
+                self.assertEqual(list(g.state.jugadores[j].zona(Zone.CEMENTERIO)), [dis])
+
+    def test_c3274_desterrado_si_seis_no_dispara(self):
+        for j in (P0, P1):
+            with self.subTest(j=j):
+                g = partida_onyria(1 + j)
+                dis = colocar_onyria(g, j, 3274, Zone.LINEA_DEFENSA)
+                for num in (3052, 3012, 3155, 3129, 3005, 3128):
+                    colocar_onyria(g, j, num, Zone.DESTIERRO)
+                cem = [colocar_onyria(g, j, ALIADO, Zone.CEMENTERIO)
+                       for _ in range(3)]
+                _activo(g, j)
+                g.desterrar_varias([dis])
+                self.assertFalse(g.elecciones)
+                self.assertIs(dis.zona, Zone.DESTIERRO)
+                self.assertEqual(list(g.state.jugadores[j].zona(Zone.CEMENTERIO)), cem)
 
     # ------------------------------------------------------------ 3277
     def test_c3277_etb_destierra_del_castillo_rival_por_sombras(self):
@@ -314,7 +335,8 @@ class LoteOnyria21(unittest.TestCase):
         e = entrada_de_onyria(num)
         self.assertTrue(e["completo_carta"])
         self.assertEqual(e["inmunidades"], ["anular"])
-        self.assertEqual(e["momentos_jugar"], ["cualquier_fase"])
+        self.assertEqual(e["momentos_jugar"],
+                         ["cualquier_fase", "cualquier_fase_oponente"])
         g = partida_onyria(1)
         pegana = colocar_onyria(g, P0, num, Zone.MANO)
         base = def_de_onyria(num).coste_oro
