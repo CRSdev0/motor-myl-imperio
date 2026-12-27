@@ -1225,14 +1225,26 @@
           "clave": "etb:cthulhu_convierte_suma_3",
           "v": "convertir",
           "params": {
-            "n": 2,
-            "hasta": true,
-            "suma_coste_max": 3,
-            "de": "cualquiera",
             "a": "aliado",
             "sin_habilidad": true,
-            "ganar_control": true
-          }
+            "ganar_control": true,
+            "carta": {
+              "ref": "cthulhu_convertidas"
+            }
+          },
+          "objetivos_declaracion": [
+            {
+              "clave": "cthulhu_convertidas",
+              "clase": "carta",
+              "de": "cualquiera",
+              "n": 2,
+              "minimo": 0,
+              "suma_coste_max": 3,
+              "zonas": [
+                "en_juego"
+              ]
+            }
+          ]
         }
       ],
       "activadas": [
@@ -3514,7 +3526,6 @@
         {
           "clave": "activada:londres_debilita_y_silencia",
           "texto": "Una vez por turno, los Aliados oponentes pierden 1 de Fuerza permanentemente y una carta pierde su habilidad por el turno.",
-          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "objetivos_declaracion": [
             {
@@ -4444,7 +4455,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "limite": "en_tu_turno"
         }
       ],
       "continuas": [
@@ -5392,7 +5404,8 @@
                 "a": "rival"
               }
             }
-          ]
+          ],
+          "limite": "en_tu_turno"
         }
       ],
       "programa": [
@@ -9159,15 +9172,9 @@
             {
               "v": "desterrar",
               "params": {
-                "n": {
-                  "tipo": "conteo",
-                  "zona": "en_juego",
-                  "de": "propio",
-                  "filtro": "aliado"
-                },
-                "hasta": true,
-                "a": "rival",
-                "filtro": "coste_2_o_menos"
+                "carta": {
+                  "ref": "lenore_desterradas"
+                }
               }
             },
             {
@@ -9189,6 +9196,25 @@
                 "objetivo": "cementerio",
                 "de": "propio"
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "lenore_desterradas",
+              "clase": "carta",
+              "de": "rival",
+              "filtro": "coste_2_o_menos",
+              "n": "todos",
+              "minimo": 0,
+              "cupo": {
+                "tipo": "conteo",
+                "zona": "en_juego",
+                "a": "propio",
+                "filtro": "aliado"
+              },
+              "zonas": [
+                "en_juego"
+              ]
             }
           ]
         }
@@ -9225,7 +9251,9 @@
         ],
         "destino_final": "destierro",
         "destierro_al_declarar": true
-      }
+      },
+      "solo_desde_mano": true,
+      "no_jugable_sin_pagar": true
     },
     "3109": {
       "nombre": "Semilla de Destrucción",
@@ -9333,7 +9361,8 @@
         ],
         "destino_final": "destierro",
         "destierro_al_declarar": true
-      }
+      },
+      "solo_desde_mano": true
     },
     "3111": {
       "nombre": "Danza del Cuchillo",
@@ -10736,11 +10765,23 @@
             {
               "v": "destruir",
               "params": {
-                "n": 2,
-                "hasta": true,
-                "a": "todos",
-                "filtro": "no_oro"
+                "carta": {
+                  "ref": "gente_reptil_destruidas"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "gente_reptil_destruidas",
+              "clase": "carta",
+              "de": "cualquiera",
+              "filtro": "no_oro",
+              "n": 2,
+              "minimo": 0,
+              "zonas": [
+                "en_juego"
+              ]
             }
           ]
         }
@@ -11271,12 +11312,23 @@
             {
               "v": "barajar",
               "params": {
-                "n": 2,
-                "hasta": true,
-                "objetivo": "en_juego",
-                "controlador": "oponente",
-                "filtro": "aliado"
+                "carta": {
+                  "ref": "vathek_aliados"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "vathek_aliados",
+              "clase": "carta",
+              "de": "rival",
+              "filtro": "aliado",
+              "n": 2,
+              "minimo": 0,
+              "zonas": [
+                "en_juego"
+              ]
             }
           ]
         }
@@ -11998,7 +12050,8 @@
               "mano"
             ],
             "sin_coste": true
-          }
+          },
+          "limite_por_nombre": true
         },
         {
           "evento": "etb",
@@ -12312,7 +12365,9 @@
             }
           }
         ]
-      }
+      },
+      "solo_desde_mano": true,
+      "no_jugable_sin_pagar": true
     },
     "3151": {
       "nombre": "Los Descarnados",
@@ -14152,38 +14207,74 @@
           "una_vez_por_turno": true,
           "programa": [
             {
-              "op": "repartir",
-              "n": 3,
-              "zonas": [
-                "cementerio"
-              ],
-              "verbos": [
-                {
-                  "v": "barajar",
-                  "params": {
-                    "n": 1,
-                    "objetivo": "cementerio"
-                  }
-                },
-                {
-                  "v": "desterrar",
-                  "params": {
-                    "n": 1,
-                    "zonas": [
-                      "cementerio"
-                    ]
-                  }
+              "v": "barajar",
+              "params": {
+                "carta": {
+                  "ref": "drfrank_barajar"
                 }
-              ]
+              }
             },
             {
               "v": "desterrar",
               "params": {
-                "n": 1,
-                "hasta": true,
-                "a": "ambos",
-                "filtro": "aliado"
+                "carta": {
+                  "ref": "drfrank_desterrar"
+                }
               }
+            },
+            {
+              "v": "desterrar",
+              "params": {
+                "carta": {
+                  "ref": "drfrank_aliado"
+                }
+              }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "drfrank_barajar",
+              "clase": "carta",
+              "zonas": [
+                "cementerio"
+              ],
+              "de": "cualquiera",
+              "n": 3,
+              "minimo": 0,
+              "presupuesto": {
+                "grupo": "drfrank_reparte_3_publico",
+                "max": 3
+              },
+              "movimiento_cementerio": "barajar"
+            },
+            {
+              "clave": "drfrank_desterrar",
+              "clase": "carta",
+              "zonas": [
+                "cementerio"
+              ],
+              "de": "cualquiera",
+              "n": 3,
+              "minimo": 0,
+              "presupuesto": {
+                "grupo": "drfrank_reparte_3_publico",
+                "max": 3
+              },
+              "movimiento_cementerio": "desterrar",
+              "distinta_de": [
+                "drfrank_barajar"
+              ]
+            },
+            {
+              "clave": "drfrank_aliado",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "cualquiera",
+              "n": 1,
+              "minimo": 0,
+              "filtro": "aliado"
             }
           ]
         },
@@ -14219,14 +14310,26 @@
           "clave": "etb:cthulhu_convierte_suma_3",
           "v": "convertir",
           "params": {
-            "n": 2,
-            "hasta": true,
-            "suma_coste_max": 3,
-            "de": "cualquiera",
             "a": "aliado",
             "sin_habilidad": true,
-            "ganar_control": true
-          }
+            "ganar_control": true,
+            "carta": {
+              "ref": "cthulhu_convertidas"
+            }
+          },
+          "objetivos_declaracion": [
+            {
+              "clave": "cthulhu_convertidas",
+              "clase": "carta",
+              "de": "cualquiera",
+              "n": 2,
+              "minimo": 0,
+              "suma_coste_max": 3,
+              "zonas": [
+                "en_juego"
+              ]
+            }
+          ]
         }
       ],
       "activadas": [
@@ -16980,15 +17083,9 @@
             {
               "v": "desterrar",
               "params": {
-                "n": {
-                  "tipo": "conteo",
-                  "zona": "en_juego",
-                  "de": "propio",
-                  "filtro": "aliado"
-                },
-                "hasta": true,
-                "a": "rival",
-                "filtro": "coste_2_o_menos"
+                "carta": {
+                  "ref": "lenore_desterradas"
+                }
               }
             },
             {
@@ -17010,6 +17107,25 @@
                 "objetivo": "cementerio",
                 "de": "propio"
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "lenore_desterradas",
+              "clase": "carta",
+              "de": "rival",
+              "filtro": "coste_2_o_menos",
+              "n": "todos",
+              "minimo": 0,
+              "cupo": {
+                "tipo": "conteo",
+                "zona": "en_juego",
+                "a": "propio",
+                "filtro": "aliado"
+              },
+              "zonas": [
+                "en_juego"
+              ]
             }
           ]
         }
@@ -17046,7 +17162,9 @@
         ],
         "destino_final": "destierro",
         "destierro_al_declarar": true
-      }
+      },
+      "solo_desde_mano": true,
+      "no_jugable_sin_pagar": true
     },
     "3208": {
       "nombre": "Semilla de Destrucción",
@@ -17154,7 +17272,8 @@
         ],
         "destino_final": "destierro",
         "destierro_al_declarar": true
-      }
+      },
+      "solo_desde_mano": true
     },
     "3210": {
       "nombre": "Danza del Cuchillo",
@@ -18557,11 +18676,23 @@
             {
               "v": "destruir",
               "params": {
-                "n": 2,
-                "hasta": true,
-                "a": "todos",
-                "filtro": "no_oro"
+                "carta": {
+                  "ref": "gente_reptil_destruidas"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "gente_reptil_destruidas",
+              "clase": "carta",
+              "de": "cualquiera",
+              "filtro": "no_oro",
+              "n": 2,
+              "minimo": 0,
+              "zonas": [
+                "en_juego"
+              ]
             }
           ]
         }
@@ -19092,12 +19223,23 @@
             {
               "v": "barajar",
               "params": {
-                "n": 2,
-                "hasta": true,
-                "objetivo": "en_juego",
-                "controlador": "oponente",
-                "filtro": "aliado"
+                "carta": {
+                  "ref": "vathek_aliados"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "vathek_aliados",
+              "clase": "carta",
+              "de": "rival",
+              "filtro": "aliado",
+              "n": 2,
+              "minimo": 0,
+              "zonas": [
+                "en_juego"
+              ]
             }
           ]
         }
@@ -19819,7 +19961,8 @@
               "mano"
             ],
             "sin_coste": true
-          }
+          },
+          "limite_por_nombre": true
         },
         {
           "evento": "etb",
@@ -20133,7 +20276,9 @@
             }
           }
         ]
-      }
+      },
+      "solo_desde_mano": true,
+      "no_jugable_sin_pagar": true
     },
     "3250": {
       "nombre": "Los Descarnados",
@@ -21381,7 +21526,8 @@
                 "objetivo": "en_juego",
                 "controlador": "oponente",
                 "filtro": "totem",
-                "todas": true
+                "todas": true,
+                "prever_salida": true
               }
             },
             {
@@ -21391,7 +21537,8 @@
                 "controlador": "cualquiera",
                 "filtro": "aliado",
                 "todas": true,
-                "excluir_fuente": true
+                "excluir_fuente": true,
+                "prever_salida": true
               }
             }
           ]
@@ -24226,11 +24373,9 @@
             {
               "v": "barajar",
               "params": {
-                "n": 1,
-                "hasta": true,
-                "objetivo": "en_juego",
-                "controlador": "cualquiera",
-                "filtro": "coste_2_o_menos"
+                "carta": {
+                  "ref": "caperucita_mesa"
+                }
               }
             },
             {
@@ -24241,6 +24386,20 @@
                 "objetivo": "cementerio",
                 "de": "cualquiera"
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "caperucita_mesa",
+              "clase": "carta",
+              "de": "cualquiera",
+              "filtro": "coste_2_o_menos",
+              "n": 1,
+              "minimo": 1,
+              "en_medida_de_lo_posible": true,
+              "zonas": [
+                "en_juego"
+              ]
             }
           ]
         }
@@ -24287,18 +24446,56 @@
               "aliado"
             ]
           },
-          "op": "secuencia",
-          "pasos": [
+          "modos_declaracion": [
             {
-              "v": "desterrar",
-              "params": {
-                "n": 2,
-                "hasta": true,
-                "zonas": [
-                  "cementerio"
-                ],
-                "a": "ambos"
-              }
+              "id": "cementerio_propio",
+              "objetivos_declaracion": [
+                {
+                  "clave": "lobo_cem_propio",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "propio",
+                  "n": 2,
+                  "minimo": 0
+                }
+              ],
+              "pasos": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "carta": {
+                      "ref": "lobo_cem_propio"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "cementerio_rival",
+              "objetivos_declaracion": [
+                {
+                  "clave": "lobo_cem_rival",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "rival",
+                  "n": 2,
+                  "minimo": 0
+                }
+              ],
+              "pasos": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "carta": {
+                      "ref": "lobo_cem_rival"
+                    }
+                  }
+                }
+              ]
             }
           ]
         }
@@ -24651,12 +24848,23 @@
             {
               "v": "barajar",
               "params": {
-                "n": 1,
-                "hasta": true,
-                "objetivo": "en_juego",
-                "controlador": "cualquiera",
-                "filtro": "aliado"
+                "carta": {
+                  "ref": "blanca_nieves_aliado"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "blanca_nieves_aliado",
+              "clase": "carta",
+              "de": "cualquiera",
+              "filtro": "aliado",
+              "n": 1,
+              "minimo": 0,
+              "zonas": [
+                "en_juego"
+              ]
             }
           ]
         },
@@ -24741,10 +24949,9 @@
             {
               "v": "desterrar",
               "params": {
-                "n": 1,
-                "hasta": true,
-                "a": "ambos",
-                "filtro": "coste_3_o_menos"
+                "carta": {
+                  "ref": "reina_bruja_desterrada"
+                }
               }
             },
             {
@@ -24752,6 +24959,19 @@
               "params": {
                 "n": 2
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "reina_bruja_desterrada",
+              "clase": "carta",
+              "de": "cualquiera",
+              "filtro": "coste_3_o_menos",
+              "n": 1,
+              "minimo": 0,
+              "zonas": [
+                "en_juego"
+              ]
             }
           ]
         }
@@ -26227,7 +26447,7 @@
             "params": {
               "n": 1,
               "a": "ambos",
-              "duracion": "proximo_turno"
+              "duracion": "fin_proximo_turno_propio"
             }
           },
           {
@@ -26235,7 +26455,7 @@
             "params": {
               "n": 3,
               "a": "ambos",
-              "duracion": "proximo_turno"
+              "duracion": "fin_proximo_turno_propio"
             }
           }
         ],
@@ -27279,9 +27499,6 @@
         {
           "clave": "activada:nefertiti_baraja_o_destruye_y_baraja_tres",
           "texto": "Una vez en tu turno, puedes Barajar o Destruir hasta una carta de coste 3 o menos y Barajar hasta tres cartas de los Cementerios.",
-          "momentos": [
-            "vigilia_propia"
-          ],
           "una_vez_por_turno": true,
           "opciones": [
             {
@@ -27374,7 +27591,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "limite": "en_tu_turno"
         }
       ],
       "programa": [
@@ -28818,9 +29036,9 @@
             {
               "v": "destruir",
               "params": {
-                "n": 1,
-                "a": "todos",
-                "filtro": "coste_2_o_menos"
+                "carta": {
+                  "ref": "caballero_destruida"
+                }
               }
             },
             {
@@ -28834,6 +29052,20 @@
                 "sin_coste": true
               }
             }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "caballero_destruida",
+              "clase": "carta",
+              "de": "cualquiera",
+              "filtro": "coste_2_o_menos",
+              "n": 1,
+              "minimo": 1,
+              "en_medida_de_lo_posible": true,
+              "zonas": [
+                "en_juego"
+              ]
+            }
           ]
         },
         {
@@ -28845,9 +29077,9 @@
             {
               "v": "destruir",
               "params": {
-                "n": 1,
-                "a": "todos",
-                "filtro": "coste_2_o_menos"
+                "carta": {
+                  "ref": "caballero_destruida"
+                }
               }
             },
             {
@@ -28860,6 +29092,20 @@
                 "filtro": "aliado_coste_1_o_menos",
                 "sin_coste": true
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "caballero_destruida",
+              "clase": "carta",
+              "de": "cualquiera",
+              "filtro": "coste_2_o_menos",
+              "n": 1,
+              "minimo": 1,
+              "en_medida_de_lo_posible": true,
+              "zonas": [
+                "en_juego"
+              ]
             }
           ]
         }

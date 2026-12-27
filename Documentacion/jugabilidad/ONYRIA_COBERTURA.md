@@ -4,7 +4,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 
 - Cartas en la base: **384** (numeros 3001..3385; el 3310 no existe porque la ficha 310 es portada y no esta transcrita).
 - Completas: **384** | parciales: **0** | pendientes: **0** | sin habilidad: **0**.
-- Clausulas declaradas: **758** | tests `test_cNNNN_*` localizados: **952**.
+- Clausulas declaradas: **758** | tests `test_cNNNN_*` localizados: **967**.
 - Completas sin un test por clausula: **0**.
 - Textos divergentes en completas: **0**.
 
@@ -19,8 +19,8 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3005 | Peter Pan | Aliado | Ultra Real | 3 | 3 | completa |
 | 3006 | Dhampir | Aliado | Ultra Real | 4 | 4 | completa |
 | 3007 | Alicia | Aliado | Ultra Real | 4 | 4 | completa |
-| 3008 | Dr. Frankenstein | Aliado | Ultra Real | 4 | 4 | completa |
-| 3009 | Cthulhu | Aliado | Ultra Real | 2 | 2 | completa |
+| 3008 | Dr. Frankenstein | Aliado | Ultra Real | 4 | 5 | completa |
+| 3009 | Cthulhu | Aliado | Ultra Real | 2 | 3 | completa |
 | 3010 | Reflejo Maldito | Talismán | Ultra Real | 1 | 3 | completa |
 | 3011 | Perder la Razon | Talismán | Ultra Real | 1 | 3 | completa |
 | 3012 | Estaca | Arma | Ultra Real | 3 | 3 | completa |
@@ -44,7 +44,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3030 | Pocion del Mal | Talismán | Mega Real | 2 | 5 | completa |
 | 3031 | Garfio Pirata | Arma | Mega Real | 4 | 4 | completa |
 | 3032 | Arpon Ballenero | Arma | Mega Real | 3 | 3 | completa |
-| 3033 | Londres | Tótem | Mega Real | 2 | 2 | completa |
+| 3033 | Londres | Tótem | Mega Real | 2 | 3 | completa |
 | 3034 | Nunca Jamas | Tótem | Mega Real | 3 | 3 | completa |
 | 3035 | Alicia en el Pais de las Maravillas | Oro | Mega Real | 2 | 2 | completa |
 | 3036 | Frankenstein o el Moderno Prometeo | Oro | Mega Real | 2 | 2 | completa |
@@ -118,8 +118,8 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3104 | Melmoth el Errabundo | Aliado | Cortesano | 1 | 2 | completa |
 | 3105 | Lucy | Aliado | Cortesano | 3 | 3 | completa |
 | 3106 | Primer Shoggoth | Aliado | Cortesano | 1 | 1 | completa |
-| 3107 | Lenore | Aliado | Cortesano | 1 | 1 | completa |
-| 3108 | Viaje Temporal | Talismán | Cortesano | 1 | 2 | completa |
+| 3107 | Lenore | Aliado | Cortesano | 1 | 2 | completa |
+| 3108 | Viaje Temporal | Talismán | Cortesano | 1 | 3 | completa |
 | 3109 | Semilla de Destruccion | Talismán | Cortesano | 1 | 2 | completa |
 | 3110 | ¡Elemental! | Talismán | Cortesano | 1 | 1 | completa |
 | 3111 | Danza del Cuchillo | Talismán | Cortesano | 2 | 2 | completa |
@@ -140,7 +140,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3126 | Roderick Usher | Aliado | Vasallo | 2 | 3 | completa |
 | 3127 | Come Tiempo | Aliado | Vasallo | 1 | 2 | completa |
 | 3128 | Tormenta Feroz | Aliado | Vasallo | 2 | 2 | completa |
-| 3129 | Gente Reptil | Aliado | Vasallo | 1 | 1 | completa |
+| 3129 | Gente Reptil | Aliado | Vasallo | 1 | 2 | completa |
 | 3130 | Kib | Aliado | Vasallo | 1 | 2 | completa |
 | 3131 | Nyctelios | Aliado | Vasallo | 2 | 2 | completa |
 | 3132 | Angel Eistibus | Aliado | Vasallo | 1 | 2 | completa |
@@ -148,7 +148,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3134 | Tweedledum y Tweedledee | Aliado | Vasallo | 2 | 2 | completa |
 | 3135 | Oruga Feerica | Aliado | Vasallo | 2 | 2 | completa |
 | 3136 | Ismael | Aliado | Vasallo | 1 | 2 | completa |
-| 3137 | Vathek | Aliado | Vasallo | 2 | 3 | completa |
+| 3137 | Vathek | Aliado | Vasallo | 2 | 4 | completa |
 | 3138 | Jane Eyre | Aliado | Vasallo | 2 | 2 | completa |
 | 3139 | Arthur Gordon Pym | Aliado | Vasallo | 2 | 2 | completa |
 | 3140 | Abd-El-Kerim | Aliado | Vasallo | 2 | 2 | completa |
@@ -158,7 +158,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3144 | Dr. Armitage | Aliado | Vasallo | 1 | 2 | completa |
 | 3145 | Mung | Aliado | Vasallo | 2 | 2 | completa |
 | 3146 | Mi-Go | Aliado | Vasallo | 2 | 3 | completa |
-| 3147 | El Horla | Aliado | Vasallo | 2 | 3 | completa |
+| 3147 | El Horla | Aliado | Vasallo | 2 | 4 | completa |
 | 3148 | Cae la Casa Usher | Talismán | Vasallo | 1 | 2 | completa |
 | 3149 | A Traves del Espejo | Talismán | Vasallo | 1 | 2 | completa |
 | 3150 | Invocar Angeles | Talismán | Vasallo | 1 | 2 | completa |
@@ -278,7 +278,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3264 | Cristalino Amarillo | Aliado | Inmortal | 1 | 2 | completa |
 | 3265 | Ventisca | Aliado | Inmortal | 1 | 2 | completa |
 | 3266 | Veela | Aliado | Inmortal | 2 | 2 | completa |
-| 3267 | Inti | Aliado | Inmortal | 2 | 2 | completa |
+| 3267 | Inti | Aliado | Inmortal | 2 | 3 | completa |
 | 3268 | Abramelin | Aliado | Inmortal | 3 | 3 | completa |
 | 3269 | Dodomeki | Aliado | Inmortal | 1 | 3 | completa |
 | 3270 | Vlad Tepes | Aliado | Inmortal | 1 | 2 | completa |
@@ -321,13 +321,13 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3307 | Abu Simbel | Oro | Inmortal | 4 | 4 | completa |
 | 3308 | Onsen | Oro | Inmortal | 2 | 2 | completa |
 | 3309 | Hidromiel | Oro | Inmortal | 1 | 2 | completa |
-| 3311 | Caperucita Roja | Aliado | Promocional | 2 | 2 | completa |
-| 3312 | Lobo Malvado | Aliado | Promocional | 2 | 4 | completa |
+| 3311 | Caperucita Roja | Aliado | Promocional | 2 | 3 | completa |
+| 3312 | Lobo Malvado | Aliado | Promocional | 2 | 5 | completa |
 | 3313 | Cruzar el Bosque | Talismán | Promocional | 1 | 2 | completa |
 | 3314 | Descubrir Disfraz | Talismán | Promocional | 2 | 2 | completa |
 | 3315 | Dulce Canasta | Oro | Promocional | 3 | 3 | completa |
-| 3316 | Blanca Nieves | Aliado | Promocional | 3 | 4 | completa |
-| 3317 | Reina Bruja | Aliado | Promocional | 2 | 3 | completa |
+| 3316 | Blanca Nieves | Aliado | Promocional | 3 | 5 | completa |
+| 3317 | Reina Bruja | Aliado | Promocional | 2 | 4 | completa |
 | 3318 | Envidia Mortal | Talismán | Promocional | 1 | 3 | completa |
 | 3319 | Manzana Envenenada | Talismán | Promocional | 2 | 3 | completa |
 | 3320 | Espejo Magico | Oro | Promocional | 2 | 2 | completa |
@@ -375,7 +375,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3362 | Sancho Panza | Aliado | Promocional | 3 | 7 | completa |
 | 3363 | Dulcinea | Aliado | Promocional | 1 | 2 | completa |
 | 3364 | Dorotea | Aliado | Promocional | 3 | 3 | completa |
-| 3365 | Caballero Espejado | Aliado | Promocional | 3 | 3 | completa |
+| 3365 | Caballero Espejado | Aliado | Promocional | 3 | 5 | completa |
 | 3366 | La Mancha | Tótem | Promocional | 2 | 2 | completa |
 | 3367 | Vision Heroica | Talismán | Promocional | 2 | 2 | completa |
 | 3368 | Miguel de Cervantes | Oro | Promocional | 2 | 2 | completa |

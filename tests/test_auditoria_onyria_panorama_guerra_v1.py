@@ -26,7 +26,7 @@ def elegir(g,a):
     g.aplicar(a);auto(g)
 
 VIGILIA_ONLY={3048:{0,1,2},3264:{0},3377:{0,1}}
-TURNO_ONLY={3021:{0,1},3033:{0},3046:{0,1},3204:{0},3205:{0}}
+TURNO_ONLY={3021:{0,1},3045:{0,1},3046:{0,1},3204:{0},3205:{0}}
 
 def set_war(g,j,defender):
     t=1-j if defender else j

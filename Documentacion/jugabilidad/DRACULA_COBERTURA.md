@@ -4,7 +4,7 @@ Generado por `tools/manifiesto_cobertura_dracula.py`. No editar a mano.
 
 - Cartas en la base: **240** (numeros 1001..1240).
 - Completas: **240** | parciales: **0** | pendientes: **0** | sin habilidad: **0**.
-- Clausulas declaradas: **515** | tests `test_cNNNN_*` localizados: **1750**.
+- Clausulas declaradas: **516** | tests `test_cNNNN_*` localizados: **1759**.
 - Completas sin un test por clausula: **0**.
 - Textos divergentes en completas: **0**.
 
@@ -19,9 +19,9 @@ Generado por `tools/manifiesto_cobertura_dracula.py`. No editar a mano.
 | 1005 | MUMA PADURII | Aliado | Legendaria | 3 | 15 | completa |
 | 1006 | VLAD EL EMPALADOR | Aliado | Legendaria | 3 | 9 | completa |
 | 1007 | LADY MINA HARKER | Aliado | Legendaria | 4 | 15 | completa |
-| 1008 | DR. VAN HELSING | Aliado | Legendaria | 5 | 10 | completa |
+| 1008 | DR. VAN HELSING | Aliado | Legendaria | 5 | 11 | completa |
 | 1009 | EL CONDE DRACULA | Aliado | Legendaria | 2 | 16 | completa |
-| 1010 | ALUCARD | Aliado | Extra | 2 | 4 | completa |
+| 1010 | ALUCARD | Aliado | Extra | 2 | 5 | completa |
 | 1011 | JONATHAN HARKER | Aliado | Extra | 2 | 10 | completa |
 | 1012 | LOCURA DE RENFIELD | Talismán | Extra | 2 | 9 | completa |
 | 1013 | CARRUAJE INFERNAL | Arma | Extra | 4 | 7 | completa |
@@ -106,7 +106,7 @@ Generado por `tools/manifiesto_cobertura_dracula.py`. No editar a mano.
 | 1092 | VALVA APEI | Aliado | Cortesano | 2 | 9 | completa |
 | 1093 | ZANA | Aliado | Cortesano | 2 | 6 | completa |
 | 1094 | BANDIDOS SZGANY | Aliado | Cortesano | 4 | 8 | completa |
-| 1095 | VALERIOUS | Aliado | Cortesano | 2 | 8 | completa |
+| 1095 | VALERIOUS | Aliado | Cortesano | 2 | 9 | completa |
 | 1096 | POETA DEL UPIR | Aliado | Cortesano | 2 | 4 | completa |
 | 1097 | MOROI | Aliado | Cortesano | 2 | 3 | completa |
 | 1098 | TOQUE HELADO | Talismán | Cortesano | 1 | 8 | completa |
@@ -116,7 +116,7 @@ Generado por `tools/manifiesto_cobertura_dracula.py`. No editar a mano.
 | 1102 | HIJA DEL CAOS | Talismán | Cortesano | 1 | 7 | completa |
 | 1103 | MARTILLO SACRO | Arma | Cortesano | 3 | 6 | completa |
 | 1104 | PEDRENYAL | Arma | Cortesano | 2 | 9 | completa |
-| 1105 | TEMPLO GOTICO | Tótem | Cortesano | 2 | 4 | completa |
+| 1105 | TEMPLO GOTICO | Tótem | Cortesano | 2 | 5 | completa |
 | 1106 | ISLA DE POVEGLIA | Tótem | Cortesano | 3 | 3 | completa |
 | 1107 | AGUA SAGRADA | Oro | Cortesano | 3 | 4 | completa |
 | 1108 | RELICARIO DE SAN PANCRACIO | Oro | Cortesano | 2 | 10 | completa |
@@ -130,14 +130,14 @@ Generado por `tools/manifiesto_cobertura_dracula.py`. No editar a mano.
 | 1116 | MONJAS DE BUDAPEST | Aliado | Vasallo | 2 | 9 | completa |
 | 1117 | FALSO INFANTE | Aliado | Vasallo | 1 | 5 | completa |
 | 1118 | MURCIELAGOS DEL CAOS | Talismán | Vasallo | 1 | 3 | completa |
-| 1119 | NO MAS MAGIA | Talismán | Vasallo | 1 | 8 | completa |
+| 1119 | NO MAS MAGIA | Talismán | Vasallo | 1 | 9 | completa |
 | 1120 | EFIGIE | Talismán | Vasallo | 1 | 2 | completa |
 | 1121 | GUSANO VAMPIRO | Talismán | Vasallo | 2 | 9 | completa |
 | 1122 | LEGUA MUERTA | Talismán | Vasallo | 1 | 7 | completa |
 | 1123 | ZWEIHANDER BRUTAL | Arma | Vasallo | 2 | 7 | completa |
 | 1124 | VIEJA SNAPHANCE | Arma | Vasallo | 4 | 4 | completa |
 | 1125 | AMA DEL TYN | Tótem | Vasallo | 2 | 6 | completa |
-| 1126 | PERUGIA | Tótem | Vasallo | 2 | 12 | completa |
+| 1126 | PERUGIA | Tótem | Vasallo | 3 | 13 | completa |
 | 1127 | CRANEO DE CRISTAL | Oro | Vasallo | 3 | 8 | completa |
 | 1128 | NOCTURLABIO DE LLULL | Oro | Vasallo | 1 | 7 | completa |
 | 1129 | HUITZILIN | Oro | Oro | 1 | 2 | completa |
@@ -191,7 +191,7 @@ Generado por `tools/manifiesto_cobertura_dracula.py`. No editar a mano.
 | 1177 | KARAKORUM | Tótem | Inmortal | 2 | 2 | completa |
 | 1178 | XANADU | Tótem | Inmortal | 2 | 2 | completa |
 | 1179 | FRUMOS EL PALADIN | Aliado | Promo | 2 | 6 | completa |
-| 1180 | RUGIAEVIT | Aliado | Promo | 2 | 5 | completa |
+| 1180 | RUGIAEVIT | Aliado | Promo | 2 | 6 | completa |
 | 1181 | DHAMPIR FEROCE | Aliado | Promo | 3 | 4 | completa |
 | 1182 | CAZADOR ZINGARO | Aliado | Promo | 4 | 5 | completa |
 | 1183 | ZHONG KUI | Aliado | Promo | 2 | 6 | completa |
@@ -207,9 +207,9 @@ Generado por `tools/manifiesto_cobertura_dracula.py`. No editar a mano.
 | 1193 | ZAGOVORNIK | Aliado | Promo | 2 | 20 | completa |
 | 1194 | BATHORY | Aliado | Promo | 1 | 20 | completa |
 | 1195 | DUELO ESPACIAL | Talismán | Promo | 2 | 3 | completa |
-| 1196 | EL CALEUCHE | Talismán | Promo | 1 | 7 | completa |
+| 1196 | EL CALEUCHE | Talismán | Promo | 1 | 8 | completa |
 | 1197 | DIADEMA CELESTIAL | Oro | Promo | 3 | 4 | completa |
-| 1198 | LA CATRINA | Aliado | Promo | 2 | 4 | completa |
+| 1198 | LA CATRINA | Aliado | Promo | 2 | 5 | completa |
 | 1199 | BARON VORDENBURG | Aliado | Promo | 3 | 5 | completa |
 | 1200 | CARMILLA | Aliado | Promo | 2 | 3 | completa |
 | 1201 | BAOBHAN-SITH | Aliado | Promo | 2 | 16 | completa |

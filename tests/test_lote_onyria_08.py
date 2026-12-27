@@ -295,9 +295,16 @@ class LoteOnyria08(unittest.TestCase):
             colocar_onyria(g, P0, ALIADO, Zone.CASTILLO)
         self.assertEqual(len(E.robar(g, P0, n=5)), 3)
         self.assertEqual(E.robar(g, P0, n=2), [])
-        regla = g.state.limites_robos_efectos[0]
-        g.state.turno = regla["hasta_turno"]
+        # «Hasta el final de tu próximo turno»: rige en el turno oponente y
+        # en el siguiente propio; termina al acabar este.
+        for _turno in (P1, P0):
+            g._avanzar_turno()
+            self.assertEqual(g.state.turno_de, _turno)
+            self.assertEqual(g.limite_robos_efectos(P0), 3)
+            self.assertEqual(g.limite_atacantes(P1), 1)
+        g._avanzar_turno()
         self.assertIsNone(g.limite_robos_efectos(P0))
+        self.assertIsNone(g.limite_atacantes(P1))
 
     # ----------------------------------------------------------- 3017/3036
     def _probar_frankenstein(self, numero):

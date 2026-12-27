@@ -52,20 +52,23 @@ class LoteLibertadores64(unittest.TestCase):
         debil2 = colocar_libertadores(g, P1, 2018, Zone.LINEA_DEFENSA)
         caro = colocar_libertadores(g, P1, 2101, Zone.LINEA_DEFENSA)
         jugar_libertadores(g, carta)
-        oros = list(g.state.jugadores[P0].zona(Zone.RESERVA_ORO))[:2]
-        responder_libertadores(g, elegir=[c.uid for c in oros]
-                               + [debil.uid, debil2.uid])
+        responder_libertadores(g, opcion="pagar_2",
+                               elegir=[debil.uid, debil2.uid])
         self.assertIs(debil.zona, Zone.CEMENTERIO)
         self.assertIs(debil2.zona, Zone.CEMENTERIO)
         self.assertIs(caro.zona, Zone.LINEA_DEFENSA)
 
     def test_c2093_c2133_configuracion(self):
-        for numero, minimo in ((2093, 2), (2133, 1)):
-            e = entrada_de_libertadores(numero)
-            self.assertEqual(e["coste_propio"][0]["minimo"], minimo)
-            self.assertEqual(e["programa"][0]["pasos"][1]["v"], "pagar_hasta")
-            self.assertEqual(e["programa"][0]["pasos"][3]["params"]["n"]["tipo"],
-                             "resultado_paso")
+        e = entrada_de_libertadores(2093)
+        self.assertEqual(e["coste_propio"][0]["minimo"], 2)
+        self.assertEqual(e["programa"][0]["pasos"][1]["v"], "pagar_hasta")
+        self.assertEqual(e["programa"][0]["pasos"][3]["params"]["n"]["tipo"],
+                         "resultado_paso")
+        # #2133 paga y elige objetivos al declarar, antes de las respuestas.
+        e = entrada_de_libertadores(2133)
+        self.assertEqual(e["coste_propio"][0]["minimo"], 1)
+        self.assertEqual([m["id"] for m in e["programa"][0]["modos_declaracion"]],
+                         ["pagar_1", "pagar_2", "pagar_3"])
 
 
 if __name__ == "__main__":

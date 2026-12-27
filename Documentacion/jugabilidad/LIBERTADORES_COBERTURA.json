@@ -43,7 +43,7 @@
    "codigo_coleccion": "LTD-003-157 U",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 5,
    "nombre": "Trentren Vilu",
    "numero": 2003,
    "pendiente": "Completa: no puede ser jugado sin pagar su coste; al entrar puede Barajar las demas cartas en juego que no sean Oro; una vez en tu turno puede pagar un Oro y Botar cuatro cartas para jugar un Aliado de coste 4 o menos de su Mano o Cementerio sin pagar su coste.",
@@ -52,7 +52,8 @@
     "test_lote_libertadores_86.py::test_c2003_configuracion",
     "test_lote_libertadores_86.py::test_c2003_etb_baraja_las_demas_no_oro",
     "test_lote_libertadores_86.py::test_c2003_no_jugable_sin_pagar",
-    "test_lote_libertadores_86.py::test_c2003_paga_bota_y_juega_aliado_4"
+    "test_lote_libertadores_86.py::test_c2003_paga_bota_y_juega_aliado_4",
+    "test_sondeo_libertadores.py::test_c2003_baraja_masiva_se_puede_prevenir"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -62,7 +63,7 @@
    "codigo_coleccion": "LTD-004-157 U",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 5,
    "nombre": "Ngenechén",
    "numero": 2004,
    "pendiente": "Completa: Indestructible impresa; al entrar destierra cartas oponentes cuyos costes sumen hasta 6; al comienzo del turno oponente genera un Oro por el turno y roba dos; una vez por turno puede Barajar una carta de su mano para prevenir un efecto.",
@@ -70,7 +71,9 @@
    "tests": [
     "test_lote_libertadores_78.py::test_c2004_baraja_para_prevenir_configuracion",
     "test_lote_libertadores_78.py::test_c2004_comienzo_turno_oponente_oro_y_roba",
-    "test_lote_libertadores_78.py::test_c2004_etb_destierra_suma_6"
+    "test_lote_libertadores_78.py::test_c2004_etb_destierra_suma_6",
+    "test_sondeo_libertadores.py::test_c2004_previene_carta_o_jugador",
+    "test_sondeo_libertadores.py::test_c2004_previene_que_te_hagan_botar"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -141,7 +144,7 @@
    "codigo_coleccion": "LTD-008-157 U",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 5,
+   "n_tests": 8,
    "nombre": "Chilpilla",
    "numero": 2008,
    "pendiente": "Completa: Imbloqueable impresa; tus Aliados no pueden perder su habilidad, ser Anulados ni Barajados por efectos oponentes; cuando un Aliado sea puesto en un Destierro, hasta tres veces por turno Baraja hasta dos cartas de los Cementerios y Roba una; no puedes recibir dano de combate.",
@@ -151,7 +154,10 @@
     "test_lote_libertadores_28.py::test_c2008_aliados_no_barajados_por_oponente",
     "test_lote_libertadores_28.py::test_c2008_aliados_sin_perder_habilidad_ni_anulados",
     "test_lote_libertadores_28.py::test_c2008_imbloqueable",
-    "test_lote_libertadores_28.py::test_c2008_sin_dano_de_combate"
+    "test_lote_libertadores_28.py::test_c2008_sin_dano_de_combate",
+    "test_sondeo_libertadores.py::test_c2008_c2174_cuentan_aliado_de_cualquiera",
+    "test_sondeo_libertadores.py::test_c2008_destierro_por_una_habilidad_real",
+    "test_sondeo_libertadores.py::test_c2008_no_dispara_por_otro_tipo"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -179,13 +185,14 @@
    "codigo_coleccion": "LTD-010-157 U",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 1,
+   "n_tests": 2,
    "nombre": "El Caleuche",
    "numero": 2010,
    "pendiente": "Completa (F5 lote 131): «No puede ser Anulado» impreso (`inmunidades`). Dos respuestas y un modo libre: una jugada «sin pagar su coste o que no pueda ser Anulada» de un permanente entra en juego SIN habilidad por el turno, bajo el control de quien la jugó, sin disparar su ETB ni «Si es Anulado» (`anular` con `ignora_inmunidad` y `destino {a: juego, controlador: dueno, conversion}`; AMB-322); si es Talismán, se resuelve SIN EFECTO (`anular` con `sin_efecto`, AMB-323); o Baraja una carta en juego de coste 2 o menos y Roba dos. Reimpresion: programa reutilizado de la entrada ya implementada (dracula.json #1196); texto impreso verificado.",
    "rareza": "Ultra Real",
    "tests": [
-    "test_lote_libertadores_03.py::test_c2010_caleuche_tres_modos_y_baraja_roba"
+    "test_lote_libertadores_03.py::test_c2010_caleuche_tres_modos_y_baraja_roba",
+    "test_sondeo_libertadores.py::test_c2010_dos_respuestas_y_modo_libre"
    ],
    "texto_divergente": false,
    "tipo": "Talismán"
@@ -642,14 +649,15 @@
    "codigo_coleccion": "LTD 032 - 157 M",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Tesoro de los Césares",
    "numero": 2035,
    "pendiente": "Completa (F4 D.NOMBRAR N3 y D.CONTCEM/Mirar): al entrar mira tantas cartas del tope de tu Castillo como Oros controles, pone dos de ellas en tu Mano (`mirar` con `destinos`) y ordena el resto en el tope. Una vez por turno, Barajar una carta de tu mano para nombrar una carta que cuesta un Oro adicional el proximo turno (`coste_extra` de ambito `jugar`). Reimpresion: programa reutilizado de la entrada ya implementada (oleada3_nombrar.json #0261); texto impreso verificado.",
    "rareza": "Mega Real",
    "tests": [
     "test_lote_libertadores_03.py::test_c2035_activada_baraja_para_nombrar",
-    "test_lote_libertadores_03.py::test_c2035_etb_mira_y_pone_dos_en_mano"
+    "test_lote_libertadores_03.py::test_c2035_etb_mira_y_pone_dos_en_mano",
+    "test_sondeo_libertadores.py::test_c2035_recargo_solo_el_proximo_turno"
    ],
    "texto_divergente": false,
    "tipo": "Oro"
@@ -713,7 +721,7 @@
    "codigo_coleccion": "LTD 182 HA",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Hijo de la Tierra",
    "numero": 2039,
    "pendiente": "Completa: «Imbloqueable» impresa; al entrar baraja todas las cartas oponentes de coste 3 o menos en juego; 1/turno destierra una carta de la Mano para robar una; tus Aliados Sacerdote ganan 2 de Fuerza.",
@@ -721,7 +729,8 @@
    "tests": [
     "test_lote_libertadores_04.py::test_c2039_activa_desterrar_mano_y_robar",
     "test_lote_libertadores_04.py::test_c2039_continuo_sacerdotes_mas2",
-    "test_lote_libertadores_04.py::test_c2039_etb_baraja_todas_las_oponentes_de_coste_3"
+    "test_lote_libertadores_04.py::test_c2039_etb_baraja_todas_las_oponentes_de_coste_3",
+    "test_sondeo_libertadores.py::test_c2039_baraja_masiva_se_puede_prevenir"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -880,14 +889,15 @@
    "codigo_coleccion": "LTD 042 - 157 R",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Ramón Freire",
    "numero": 2048,
    "pendiente": "Completa: al entrar roba dos cartas; si controlas Aliados de coste 2 o más, puedes desterrarlo de la Mano o en juego para generar un Oro para jugar Armas (1/turno).",
    "rareza": "Real",
    "tests": [
     "test_lote_libertadores_05.py::test_c2048_etb_roba_dos",
-    "test_lote_libertadores_05.py::test_c2048_se_destierra_desde_la_mano_para_oro_de_armas"
+    "test_lote_libertadores_05.py::test_c2048_se_destierra_desde_la_mano_para_oro_de_armas",
+    "test_sondeo_libertadores.py::test_c2048_c2244_limite_compartido_entre_copias"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -1857,7 +1867,7 @@
    "codigo_coleccion": "LTD-092-157 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Laftrache",
    "numero": 2101,
    "pendiente": "Completa: cuando es Barajado desde tu Mano por la habilidad de un Aliado que controlas puedes jugarlo reduciendo su coste en un Oro; al entrar Baraja los Aliados oponentes de Fuerza menor a este Aliado; los Aliados oponentes pierden 1 de Fuerza.",
@@ -1865,7 +1875,8 @@
    "tests": [
     "test_lote_libertadores_45.py::test_c2101_barajado_desde_mano_lo_juega_reduciendo_uno",
     "test_lote_libertadores_45.py::test_c2101_configuracion",
-    "test_lote_libertadores_45.py::test_c2101_etb_baraja_menores_y_oponentes_menos1"
+    "test_lote_libertadores_45.py::test_c2101_etb_baraja_menores_y_oponentes_menos1",
+    "test_sondeo_libertadores.py::test_c2101_baraja_masiva_se_puede_prevenir"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -1969,7 +1980,7 @@
    "codigo_coleccion": "LTD-098-157 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Javiera Carrera",
    "numero": 2107,
    "pendiente": "Completa: 1/turno un Aliado duplica su Fuerza por el turno; si es un Carrera la triplica y no puede salir del juego hasta tu próximo turno. En tu Vigilia, 1/turno, destierra hasta tres cartas de un Cementerio y roba una.",
@@ -1977,17 +1988,18 @@
    "tests": [
     "test_lote_libertadores_13.py::test_c2107_duplica_fuerza_de_un_aliado",
     "test_lote_libertadores_13.py::test_c2107_triplica_y_no_sale_si_es_carrera",
-    "test_lote_libertadores_13.py::test_c2107_vigilia_destierra_tres_y_roba"
+    "test_lote_libertadores_13.py::test_c2107_vigilia_destierra_tres_y_roba",
+    "test_sondeo_libertadores.py::test_c2107_duplicar_fuerza_se_puede_prevenir"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
   },
   {
-   "clausulas": 2,
+   "clausulas": 3,
    "codigo_coleccion": "LTD-099-157 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 5,
+   "n_tests": 6,
    "nombre": "Agueda Monasterio",
    "numero": 2108,
    "pendiente": "Completa: una vez en tu turno puedes Desterrar una carta de tu mano o que controles para Desterrar una carta de coste 3 o menos; cuando sea puesto en tu Destierro por la habilidad de un Aliado, puedes Barajar y/o Desterrar hasta tres cartas de los Cementerios.",
@@ -1997,7 +2009,8 @@
     "test_lote_libertadores_82.py::test_c2108_desterrada_por_aliado_baraja_y_destierra",
     "test_lote_libertadores_82.py::test_c2108_desterrar_de_la_mano_como_coste",
     "test_lote_libertadores_82.py::test_c2108_desterrar_de_la_mesa_como_coste",
-    "test_lote_libertadores_82.py::test_c2108_no_dispara_si_la_causa_no_es_aliado"
+    "test_lote_libertadores_82.py::test_c2108_no_dispara_si_la_causa_no_es_aliado",
+    "test_sondeo_libertadores.py::test_c2108_dispara_desde_mano_por_habilidad_de_aliado"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2007,7 +2020,7 @@
    "codigo_coleccion": "LTD-100-157 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Isabel Riquelme",
    "numero": 2109,
    "pendiente": "Completa (Lote 121): ETB convierte todas las cartas oponentes en juego en cartas del mismo tipo sin habilidad (CP-048); respuesta Paso D desde Mano o Cementerio pagando 1 Oro y desterrandose para prevenir que un Aliado sea afectado por un efecto oponente.",
@@ -2015,7 +2028,8 @@
    "tests": [
     "test_lote_libertadores_121.py::test_c2109_etb_convierte_todas_oponentes_incluidos_oros_sin_habilidad",
     "test_lote_libertadores_121.py::test_c2109_respuesta_desde_cementerio_previene_afectar_aliado",
-    "test_lote_libertadores_121.py::test_c2109_respuesta_desde_mano_previene_afectar_aliado"
+    "test_lote_libertadores_121.py::test_c2109_respuesta_desde_mano_previene_afectar_aliado",
+    "test_sondeo_libertadores.py::test_c2109_conversion_masiva_se_puede_prevenir"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2354,14 +2368,15 @@
    "codigo_coleccion": "LTD 119 - 157 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Cahuelche",
    "numero": 2128,
    "pendiente": "Completa: en tu Vigilia, una vez por turno, busca un Aliado en tu Castillo y ponlo en tu Cementerio; un Aliado en juego gana Fuerza igual al coste del Aliado buscado; cuando sea Destruido, tu oponente Bota cartas igual a la Fuerza de un Aliado en juego.",
    "rareza": "Vasallo",
    "tests": [
     "test_lote_libertadores_19.py::test_c2128_busca_aliado_y_da_fuerza_igual_a_su_coste",
-    "test_lote_libertadores_19.py::test_c2128_destruido_oponente_bota_fuerza_de_un_aliado"
+    "test_lote_libertadores_19.py::test_c2128_destruido_oponente_bota_fuerza_de_un_aliado",
+    "test_sondeo_libertadores.py::test_c2128_fuerza_solo_este_turno"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2442,14 +2457,16 @@
    "codigo_coleccion": "LTD 124 - 157 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 4,
    "nombre": "Cuchivilu",
    "numero": 2133,
    "pendiente": "Completa: reduce su coste en 1 por cada Oro que controles, minimo 1; al entrar puedes pagar hasta tres Oros para Destruir una carta oponente de coste 2 o menos por cada Oro pagado.",
    "rareza": "Vasallo",
    "tests": [
     "test_lote_libertadores_64.py::test_c2133_paga_dos_y_destruye_dos_cartas_baratas",
-    "test_lote_libertadores_64.py::test_c2133_reduce_coste_por_oros"
+    "test_lote_libertadores_64.py::test_c2133_reduce_coste_por_oros",
+    "test_sondeo_libertadores.py::test_c2133_paga_y_elige_antes_de_responder",
+    "test_sondeo_libertadores.py::test_c2133_solo_ofrece_lo_que_se_puede_pagar"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2658,7 +2675,7 @@
    "codigo_coleccion": "LTD 136 - 157 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Hipólito Villegas",
    "numero": 2145,
    "pendiente": "Completa: Indestructible impresa; puedes jugarlo al comienzo del Bloqueo reduciendo su coste en un Oro; al entrar o cuando ataques con un solo Aliado, puedes Destruir hasta dos cartas de coste 2.",
@@ -2666,7 +2683,8 @@
    "tests": [
     "test_lote_libertadores_21.py::test_c2145_etb_destruye_hasta_dos_coste_2",
     "test_lote_libertadores_21.py::test_c2145_indestructible_y_disparo_al_atacar_solo",
-    "test_lote_libertadores_21.py::test_c2145_reduce_coste_en_bloqueo"
+    "test_lote_libertadores_21.py::test_c2145_reduce_coste_en_bloqueo",
+    "test_sondeo_libertadores.py::test_c2145_objetivos_antes_de_responder"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2730,7 +2748,7 @@
    "codigo_coleccion": "LTD 140 - 157 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Luisa Recabarren",
    "numero": 2149,
    "pendiente": "Completa: al entrar una carta en juego pierde su habilidad hasta tu próximo turno; en tu Vigilia, 1/turno, destierra una carta de coste 1 o menos o roba una carta.",
@@ -2738,7 +2756,8 @@
    "tests": [
     "test_lote_libertadores_04.py::test_c2149_activa_desterrar_coste_1",
     "test_lote_libertadores_04.py::test_c2149_activa_robar",
-    "test_lote_libertadores_04.py::test_c2149_etb_pierde_habilidad_hasta_proximo_turno"
+    "test_lote_libertadores_04.py::test_c2149_etb_pierde_habilidad_hasta_proximo_turno",
+    "test_sondeo_libertadores.py::test_c2149_objetivo_antes_de_responder"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2945,7 +2964,7 @@
    "codigo_coleccion": "LTD 152 - 157 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Mina Maldita",
    "numero": 2161,
    "pendiente": "Completa (Lote 121): ETB Destierra todas las cartas oponentes no Oro de coste <= 2; activada modal 1/turno Roba 2 o elige carta al azar de Mano rival, la convierte en Oro sin habilidad y la pone en tu Oro Pagado.",
@@ -2953,7 +2972,8 @@
    "tests": [
     "test_lote_libertadores_121.py::test_c2161_activada_modal_roba_carta_mano_rival_como_oro_pagado",
     "test_lote_libertadores_121.py::test_c2161_activada_modal_roba_dos",
-    "test_lote_libertadores_121.py::test_c2161_etb_destierra_oponentes_coste_2_o_menos_no_oros"
+    "test_lote_libertadores_121.py::test_c2161_etb_destierra_oponentes_coste_2_o_menos_no_oros",
+    "test_sondeo_libertadores.py::test_c2161_destierro_masivo_se_puede_prevenir"
    ],
    "texto_divergente": false,
    "tipo": "Tótem"
@@ -3423,7 +3443,7 @@
    "codigo_coleccion": "LTD 188",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 5,
+   "n_tests": 6,
    "nombre": "El Huáscar",
    "numero": 2188,
    "pendiente": "Completa (FAQ): Exhumar; el portador duplica su Fuerza en orden de entrada/anexion y tus demas Aliados ganan Fuerza igual a su coste en juego; ETB elige un Oro que no puede agruparse el proximo turno; activada 1/turno destierra hasta un Arma o Totem en juego y Roba dos cartas.",
@@ -3433,7 +3453,8 @@
     "test_lote_libertadores_122.py::test_c2188_activada_hasta_cero_y_exhumar",
     "test_lote_libertadores_122.py::test_c2188_demas_aliados_ganan_fuerza_igual_a_su_coste",
     "test_lote_libertadores_122.py::test_c2188_etb_oro_no_agrupable_proximo_turno",
-    "test_lote_libertadores_122.py::test_c2188_faq_duplica_fuerza_antes_si_despues_no"
+    "test_lote_libertadores_122.py::test_c2188_faq_duplica_fuerza_antes_si_despues_no",
+    "test_sondeo_libertadores.py::test_c2188_impedir_agrupar_se_puede_prevenir"
    ],
    "texto_divergente": false,
    "tipo": "Arma"
@@ -3802,7 +3823,7 @@
    "codigo_coleccion": "MTP 01",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Cueva de Xalpen",
    "numero": 2208,
    "pendiente": "Completa: en tu Vigilia, 1/turno, busca un Arma o Tótem de coste 2 o más o genera un Oro para jugar Armas o Tótem de coste 2 o más; 1/turno un Aliado tiene Fuerza 0 o duplica su Fuerza por el turno.",
@@ -3810,7 +3831,8 @@
    "tests": [
     "test_lote_libertadores_17.py::test_c2208_busca_arma_o_totem_coste_2",
     "test_lote_libertadores_17.py::test_c2208_duplica_fuerza",
-    "test_lote_libertadores_17.py::test_c2208_fija_fuerza_0"
+    "test_lote_libertadores_17.py::test_c2208_fija_fuerza_0",
+    "test_sondeo_libertadores.py::test_c2208_duplicar_fuerza_se_puede_prevenir"
    ],
    "texto_divergente": false,
    "tipo": "Tótem"
@@ -3874,7 +3896,7 @@
    "codigo_coleccion": "MTF 05",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 5,
    "nombre": "Kwányip",
    "numero": 2212,
    "pendiente": "Completa: no se puede Anular ni cancelar su habilidad; 1/Vigilia propia convierte hasta un Aliado sin limite de coste y hasta un Totem de coste 3 o menos en Armas sin habilidad y las porta en portadores propios libres (AMB-352); 1/turno respuesta Paso D bota 2 para prevenir que una carta salga del juego.",
@@ -3883,7 +3905,8 @@
     "test_lote_libertadores_122.py::test_c2212_activada_limita_totem_y_requiere_portador_libre",
     "test_lote_libertadores_122.py::test_c2212_activada_vigilia_convierte_aliado_y_totem_en_armas_y_porta",
     "test_lote_libertadores_122.py::test_c2212_inmune_a_anular_y_cancelar",
-    "test_lote_libertadores_122.py::test_c2212_respuesta_bota_dos_previene_salida_del_juego"
+    "test_lote_libertadores_122.py::test_c2212_respuesta_bota_dos_previene_salida_del_juego",
+    "test_sondeo_libertadores.py::test_c2212_convertir_en_arma_se_puede_prevenir"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -3893,14 +3916,15 @@
    "codigo_coleccion": "MTF 06",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Chashkel",
    "numero": 2213,
    "pendiente": "Completa: Exhumar impresa; al entrar puedes Botar tres cartas para Barajar una carta oponente de coste 2 o menos; 1/turno busca una carta en un Castillo y la pone en el Cementerio de su dueño.",
    "rareza": "Promocional",
    "tests": [
     "test_lote_libertadores_16.py::test_c2213_activa_busca_en_un_castillo",
-    "test_lote_libertadores_16.py::test_c2213_etb_bota_tres_y_baraja_oponente_barato"
+    "test_lote_libertadores_16.py::test_c2213_etb_bota_tres_y_baraja_oponente_barato",
+    "test_sondeo_libertadores.py::test_c2213_objetivo_antes_de_responder"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -3966,7 +3990,7 @@
    "codigo_coleccion": "MTF 10",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Espíritu Kotaix",
    "numero": 2217,
    "pendiente": "Completa: «Indesterrable» impresa; 1/turno roba dos cartas y baraja hasta una carta oponente que no sea Oro (no cancelable); tus Aliados ganan 2 de Fuerza, Furia y no pueden ser afectados por Talismanes.",
@@ -3974,7 +3998,8 @@
    "tests": [
     "test_lote_libertadores_16.py::test_c2217_activa_roba_dos_y_baraja_uno",
     "test_lote_libertadores_16.py::test_c2217_aliados_mas2_y_furia",
-    "test_lote_libertadores_16.py::test_c2217_no_afectado_por_talismanes"
+    "test_lote_libertadores_16.py::test_c2217_no_afectado_por_talismanes",
+    "test_sondeo_libertadores.py::test_c2217_objetivo_antes_de_responder"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -4023,7 +4048,7 @@
    "codigo_coleccion": "MTF 13",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 5,
+   "n_tests": 6,
    "nombre": "Flechas Xoon",
    "numero": 2220,
    "pendiente": "Completa: Exhumar impresa; el portador gana 2 de Fuerza e Indesterrable; una vez por turno puedes subir una carta que controlas a la Mano de su dueno para Anular un Talisman o Totem de coste 2 o menos; cuando entra o sale del juego puedes Desterrar una carta de coste 2 o menos.",
@@ -4033,7 +4058,8 @@
     "test_lote_libertadores_61.py::test_c2220_etb_destierra_carta_de_coste_2",
     "test_lote_libertadores_61.py::test_c2220_portador_mas2_e_indesterrable",
     "test_lote_libertadores_61.py::test_c2220_respuesta_sube_carta_y_anula_talisman",
-    "test_lote_libertadores_61.py::test_c2220_salida_destierra_carta_de_coste_2"
+    "test_lote_libertadores_61.py::test_c2220_salida_destierra_carta_de_coste_2",
+    "test_sondeo_libertadores.py::test_c2220_objetivo_antes_de_responder"
    ],
    "texto_divergente": false,
    "tipo": "Arma"
@@ -4139,14 +4165,17 @@
    "codigo_coleccion": "MRN 05",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 5,
    "nombre": "Tangata Manu",
    "numero": 2226,
    "pendiente": "Completa: Furia e Indestructible impresas; jugable al comienzo del Bloqueo; al entrar muestra las seis primeras cartas del Castillo y juega una de coste 2 o menos sin pagar su coste; la habilidad no puede ser cancelada.",
    "rareza": "Promocional",
    "tests": [
     "test_lote_libertadores_36.py::test_c2226_etb_juega_coste_2_de_las_seis_primeras",
-    "test_lote_libertadores_36.py::test_c2226_momentos_e_inmunidad"
+    "test_lote_libertadores_36.py::test_c2226_momentos_e_inmunidad",
+    "test_sondeo_libertadores.py::test_c2226_muestra_y_juega_obligatoriamente",
+    "test_sondeo_libertadores.py::test_c2226_sin_carta_valida_no_se_traba",
+    "test_sondeo_libertadores.py::test_c2226_una_vez_por_turno_entre_copias"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -4174,7 +4203,7 @@
    "codigo_coleccion": "MRN 07",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Makemake",
    "numero": 2228,
    "pendiente": "Completa: al entrar Baraja las cartas oponentes que no sean Oro y Roba dos cartas; al comienzo del turno puedes Barajar o Desterrar una carta de tu Mano para generar un Oro por el turno y Barajar hasta tres cartas de los Cementerios.",
@@ -4182,7 +4211,8 @@
    "tests": [
     "test_lote_libertadores_47.py::test_c2228_comienzo_turno_baraja_mano_genera_oro_y_baraja_cementerios",
     "test_lote_libertadores_47.py::test_c2228_configuracion",
-    "test_lote_libertadores_47.py::test_c2228_etb_baraja_oponentes_no_oro_y_roba_dos"
+    "test_lote_libertadores_47.py::test_c2228_etb_baraja_oponentes_no_oro_y_roba_dos",
+    "test_sondeo_libertadores.py::test_c2228_baraja_masiva_se_puede_prevenir"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -4250,7 +4280,7 @@
    "codigo_coleccion": "MRN 11",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 5,
    "nombre": "Tapati",
    "numero": 2232,
    "pendiente": "Completa: si es Anulado, agrupa un Oro y busca una carta en el Castillo para la Mano; Destierra todas las cartas en juego que no sean Oro; por cada carta Desterrada puedes Barajar y/o Desterrar hasta dos cartas de los Cementerios (presupuesto total 2xN en un unico reparto).",
@@ -4259,7 +4289,8 @@
     "test_lote_libertadores_95.py::test_c2232_anulado_agrupa_y_busca",
     "test_lote_libertadores_95.py::test_c2232_configuracion",
     "test_lote_libertadores_95.py::test_c2232_destierra_las_cartas_en_juego_que_no_sean_oro",
-    "test_lote_libertadores_95.py::test_c2232_reparte_barajar_y_desterrar"
+    "test_lote_libertadores_95.py::test_c2232_reparte_barajar_y_desterrar",
+    "test_sondeo_libertadores.py::test_c2232_destierro_masivo_se_puede_prevenir"
    ],
    "texto_divergente": false,
    "tipo": "Talismán"
@@ -4287,7 +4318,7 @@
    "codigo_coleccion": "MRN 13",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 5,
    "nombre": "Hiva",
    "numero": 2234,
    "pendiente": "Completa: Indesterrable; una vez por turno puedes Destruir un Aliado; si controlas Aliados de coste 1 o mas, los demas Totem pierden la habilidad; si un jugador no controla Aliados, sus Oros no disparan sus habilidades.",
@@ -4296,7 +4327,8 @@
     "test_lote_libertadores_65.py::test_c2234_configuracion",
     "test_lote_libertadores_65.py::test_c2234_destruye_aliado",
     "test_lote_libertadores_65.py::test_c2234_oros_no_disparan_si_no_controla_aliados",
-    "test_lote_libertadores_65.py::test_c2234_silencia_otros_totems_si_controla_aliados"
+    "test_lote_libertadores_65.py::test_c2234_silencia_otros_totems_si_controla_aliados",
+    "test_sondeo_libertadores.py::test_c2234_objetivo_antes_de_responder"
    ],
    "texto_divergente": false,
    "tipo": "Tótem"
@@ -4360,7 +4392,7 @@
    "codigo_coleccion": "JO - 040",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 6,
+   "n_tests": 7,
    "nombre": "Ryujin el Atormentador",
    "numero": 2238,
    "pendiente": "Completa: Exhumar y Furia impresas; cuando lo juegues puedes Botar cuatro cartas para reducirlo un Oro; cuando ataca puedes Desterrar hasta dos cartas cuyos costes sumen 3 o menos; una vez por turno Baraja hasta tres cartas de tu Cementerio y Roba dos.",
@@ -4371,7 +4403,8 @@
     "test_lote_libertadores_113.py::test_c2238_bota_cuatro_para_reducir_un_oro",
     "test_lote_libertadores_113.py::test_c2238_configuracion",
     "test_lote_libertadores_113.py::test_c2238_furia_impresa",
-    "test_lote_libertadores_113.py::test_c2238_no_bota_ocho_para_pagar_un_oro"
+    "test_lote_libertadores_113.py::test_c2238_no_bota_ocho_para_pagar_un_oro",
+    "test_sondeo_libertadores.py::test_c2238_ataque_declara_objetivos_con_suma_tres"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -4472,16 +4505,17 @@
    "codigo_coleccion": "JO-046",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 5,
    "nombre": "Tyet",
    "numero": 2244,
-   "pendiente": "Completa: al entrar busca un Arma o un Oro en tu Castillo y lo pone en tu Mano; puedes pagar este Oro para que un Oro propio de tu Reserva pierda su habilidad este turno y se mueva al Oro Pagado; puedes poner esta carta y otra de tu Mano en el fondo de tu Castillo y Robar dos cartas, una vez por turno.",
+   "pendiente": "Completa: al entrar busca un Arma o un Oro en tu Castillo y lo pone en tu Mano; puedes pagar este Oro para que un Oro de cualquier jugador pierda su habilidad este turno y se mueva al Oro Pagado; puedes poner esta carta y otra de tu Mano en el fondo de tu Castillo y Robar dos cartas, una vez por turno.",
    "rareza": "Promocional",
    "tests": [
     "test_lote_libertadores_81.py::test_c2244_configuracion",
     "test_lote_libertadores_81.py::test_c2244_esta_y_otra_al_fondo_y_roba_dos",
     "test_lote_libertadores_81.py::test_c2244_etb_busca_arma_u_oro",
-    "test_lote_libertadores_81.py::test_c2244_paga_para_silenciar_y_mover_oro"
+    "test_lote_libertadores_81.py::test_c2244_paga_para_silenciar_y_mover_oro",
+    "test_sondeo_libertadores.py::test_c2244_mueve_un_oro_de_cualquier_jugador"
    ],
    "texto_divergente": false,
    "tipo": "Oro"
@@ -4661,14 +4695,15 @@
    "codigo_coleccion": "FP 06",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Pebre",
    "numero": 2254,
    "pendiente": "Completa: al entrar busca en tu Castillo una Empanada y un Anticucho y ponlos en tu Mano; una vez por turno puedes Destruir un Oro que controles para jugar un Anticucho o Terremoto desde tu Mano reduciendo su coste en un Oro, hasta un minimo de 0.",
    "rareza": "Promocional",
    "tests": [
     "test_lote_libertadores_27.py::test_c2254_destruye_oro_y_juega_anticucho_con_descuento",
-    "test_lote_libertadores_27.py::test_c2254_etb_busca_empanada_y_anticucho"
+    "test_lote_libertadores_27.py::test_c2254_etb_busca_empanada_y_anticucho",
+    "test_sondeo_libertadores.py::test_c2254_sin_limite_de_turno"
    ],
    "texto_divergente": false,
    "tipo": "Oro"
@@ -4678,7 +4713,7 @@
    "codigo_coleccion": "TRI-004",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 5,
    "nombre": "Legión Paladín",
    "numero": 2255,
    "pendiente": "Completa: al entrar roba una, genera un Oro para Aliados o Armas de coste 2 o mas y sube hasta una carta de tu Cementerio a tu Mano; puedes Desterrarlo para prevenir que un Aliado que controles salga del juego.",
@@ -4687,7 +4722,8 @@
     "test_lote_libertadores_31.py::test_c2255_entrada_del_catalogo",
     "test_lote_libertadores_31.py::test_c2255_etb_roba_oro_y_sube_carta",
     "test_lote_libertadores_31.py::test_c2255_oro_restringido_a_aliados_o_armas_caros",
-    "test_lote_libertadores_31.py::test_c2255_prevencion_configurada"
+    "test_lote_libertadores_31.py::test_c2255_prevencion_configurada",
+    "test_sondeo_libertadores.py::test_c2255_previene_sin_importar_el_origen"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -4735,13 +4771,13 @@
  "resumen": {
   "catalogo_faltante": 0,
   "catalogo_sobrante": 0,
-  "clausulas": 544,
+  "clausulas": 545,
   "completas": 256,
   "completas_sin_tests": 0,
   "parciales": 0,
   "pendientes": 0,
   "sin_habilidad": 0,
-  "tests": 887,
+  "tests": 923,
   "textos_divergentes": 0,
   "total": 256
  },

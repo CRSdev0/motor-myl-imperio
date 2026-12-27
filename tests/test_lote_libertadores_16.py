@@ -153,7 +153,6 @@ class LoteLibertadores16(unittest.TestCase):
         for _ in range(4):
             colocar_libertadores(g, P0, 2001, Zone.CASTILLO)
         g.aplicar(activaciones_libertadores(g, kotaix)[0])
-        g.aplicar(Action.elegir_opcion("1"))
         responder_libertadores(g, elegir=[oponente.uid])
         self.assertIs(oponente.zona, Zone.CASTILLO)
         self.assertEqual(len(g.state.jugadores[P0].zona(Zone.MANO)), 2)

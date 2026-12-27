@@ -205,7 +205,8 @@ class LoteOnyria22(unittest.TestCase):
         cementerio = self._cementerios(g)
         E.modificar_fuerza(g, P0, carta=aliado.uid, n=2, signo="gana",
                            duracion="turno", fuente=lobo)
-        responder_onyria(g, elegir=[c.uid for c in cementerio])
+        responder_onyria(g, opcion="cementerio_rival",
+                         elegir=[c.uid for c in cementerio])
         for carta in cementerio:
             self.assertIs(carta.zona, Zone.DESTIERRO)
 
@@ -228,8 +229,9 @@ class LoteOnyria22(unittest.TestCase):
         for i in range(2):
             E.modificar_fuerza(g, P0, carta=aliado.uid, n=2, signo="gana",
                                duracion="turno", fuente=lobo)
-            responder_onyria(g, elegir=[cementerio[i * 2].uid,
-                                        cementerio[i * 2 + 1].uid])
+            responder_onyria(g, opcion="cementerio_rival",
+                             elegir=[cementerio[i * 2].uid,
+                                     cementerio[i * 2 + 1].uid])
         self.assertEqual(
             sum(1 for e in g.state.log.events if e.tipo == "gana_fuerza_dispara"),
             2)

@@ -35,13 +35,17 @@ class LoteLibertadores38(unittest.TestCase):
         colocar_libertadores(g, P0, 2033, Zone.LINEA_APOYO)
         aliado = colocar_libertadores(g, P0, 2132, Zone.MANO)
         uno = colocar_libertadores(g, P0, 2001, Zone.CEMENTERIO)
-        otro = colocar_libertadores(g, P1, 2057, Zone.CEMENTERIO)
+        otro = colocar_libertadores(g, P0, 2057, Zone.CEMENTERIO)
+        ajeno = colocar_libertadores(g, P1, 2057, Zone.CEMENTERIO)
         for _ in range(3):
             colocar_libertadores(g, P0, 2001, Zone.CASTILLO)
         jugar_libertadores(g, aliado)
-        responder_libertadores(g, elegir=[uno.uid, otro.uid])
-        self.assertIs(uno.zona, Zone.CASTILLO)
-        self.assertIs(otro.zona, Zone.CASTILLO)
+        # «de un Cementerio»: se elige uno y las dos cartas salen de él.
+        responder_libertadores(g, opcion="cementerio_propio",
+                               elegir=[uno.uid, otro.uid, ajeno.uid])
+        self.assertIsNot(uno.zona, Zone.CEMENTERIO)
+        self.assertIsNot(otro.zona, Zone.CEMENTERIO)
+        self.assertIs(ajeno.zona, Zone.CEMENTERIO)
         self.assertTrue([e for e in eventos_libertadores(g, "robar")
                          if e.datos.get("n") == 1])
 

@@ -749,3 +749,9 @@ python tools/analizar_onyria.py --check-actualizado
   - **L0/L1:** `py_compile` OK; pureza `git diff e18cc23 -- myl/engine` = `0` menciones (`Pureza_hits=0`); `test_sublote_onyria_f4c.py` (**30/30 OK**), `test_gran_diluvio.py` (**11/11 OK**), `test_stonehenge.py` (**6/6 OK**), `test_baphomet.py` (**7/7 OK**), `test_costes.py` (**270 aserciones OK**), `test_regresiones_onyria_4h.py` (**11/11 OK**), `test_filtros.py` (**353 aserciones OK**), `test_paso_d.py` (**73/73 OK**), `test_programas.py` (**2,701 aserciones OK**), `manifiesto_cobertura_onyria.py --check-actualizado` (**384/384 completas**, 757 cláusulas, 938 tests, 0 sin test, 0 divergentes) y `--perfil onyria --jobs 6` (**36/36 suites OK**, 9.8 s pared).
   - **L3 (`--perfil lote --jobs 6`):** **629/629 suites OK** (`300/300` partidas limpias, 318.7 s pared).
   - **L4 (`--perfil completo --jobs 10`):** **630/630 suites OK** (`2,500/2,500` partidas limpias, `determinismo_hashseed` OK, 1,376.6 s pared).
+
+## Correcciones del sondeo (2026-12-27)
+
+Las cartas que no seguían su texto impreso en el sondeo se corrigieron. Los
+criterios están en `jugabilidad/AMBIGUEDADES_Y_DEFAULTS.md`, sección «Sondeo de
+Drácula, Onyria y Libertadores», y las pruebas en `tests/test_sondeo_onyria.py`.
