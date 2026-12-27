@@ -31775,7 +31775,11 @@ class Game:
             raise GameError(
                 "las cartas de Oro se ponen en Reserva; no se juegan"
             )
+        # El permiso de ventana se comprueba al declarar. Si un coste de la
+        # propia jugada retira la carta que lo daba (Alfa Hembra destruye a
+        # Molotok), la reentrada conserva `ventana_declarada`, como en Talismanes.
         if (st.tp is TP.FASE_FINAL_LIBRE and not autorizado_por_efecto
+                and ventana_declarada is not True
                 and not _como_respuesta and d.tipo is not CardType.TALISMAN):
             # ECL-020 Q4: en el paso b solo se juegan cartas cuyo texto da la
             # ventana (`momentos_jugar`); Exhumar por sí solo no la da.
@@ -31786,7 +31790,9 @@ class Game:
                     "en el paso b de la Fase Final solo se juegan cartas cuyo "
                     "texto lo permite (`momentos_jugar`), con la prioridad"
                 )
+            ventana_declarada = True
         if (st.tp is TP.GUERRA_TALISMANES and not autorizado_por_efecto
+                and ventana_declarada is not True
                 and d.tipo is not CardType.TALISMAN):
             # ECL-004 Q4: en la Guerra solo se juegan Talismanes salvo que el
             # texto de la carta lo autorice. Ese permiso se declara con
@@ -31797,6 +31803,7 @@ class Game:
                     "en la Guerra de Talismanes solo se juegan Talismanes salvo "
                     "autorizacion textual de la carta"
                 )
+            ventana_declarada = True
         if autorizado_por_efecto and d.tipo not in (
                 CardType.ALIADO, CardType.TOTEM, CardType.ARMA,
                 CardType.TALISMAN):
@@ -31858,6 +31865,7 @@ class Game:
                     "objetivo":objetivo,"origen_autorizado":origen_autorizado,
                     "autorizado_por_efecto":autorizado_por_efecto,
                     "seleccion_oro_virtual":seleccion_oro_virtual,
+                    "ventana_declarada":ventana_declarada,
                     "controlador_programa":controlador_programa,
                     "controlador_entrada":controlador_entrada,
                     "reduccion_coste":reduccion_coste,"inmunidades_fijadas":inmunidades_fijadas,

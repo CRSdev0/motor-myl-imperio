@@ -91,7 +91,7 @@ def jugar_fixture(g, totem, victima, t):
 
 class ChestnutHill1233(PlantillaDracula):
     def test_c1233_entrada_del_catalogo(self):
-        e = self.assert_entrada(CHESTNUT, completo_carta=False)
+        e = self.assert_entrada(CHESTNUT, completo_carta=True)
         (act,) = e["activadas"]
         self.assertEqual(act["veces_por_turno"], 2)
         self.assertEqual(act["respuesta"],

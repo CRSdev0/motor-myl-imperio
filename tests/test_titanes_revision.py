@@ -408,6 +408,19 @@ class RevisionTitanes(unittest.TestCase):
         self.assertEqual((a.zona, b.zona, embrion.zona),
                          (Zone.RESERVA_ORO, MANO, Zone.RESERVA_ORO))
 
+    def test_c4100_conserva_el_permiso_de_guerra_si_destruye_a_quien_lo_da(self):
+        """El permiso de Molotok se comprueba al declarar, no tras el coste."""
+        g = mesa(41)
+        molotok = colocar_titanes(g, 0, 4063, DEF)
+        alfa = colocar_titanes(g, 0, 4100, MANO)
+        _oro_inerte(g, 0, Zone.RESERVA_ORO)
+        g.state.tp = TP.GUERRA_TALISMANES
+        g.aplicar(Action.jugar(alfa.uid))
+        elegir(g, molotok)
+        self.assertIs(molotok.zona, CEM)
+        responder_titanes(g)
+        self.assertIs(alfa.zona, DEF)
+
     def test_catalogo_titanes_sin_parciales(self):
         for numero in (4096, 4269, 4308):
             d = def_de_titanes(numero)
