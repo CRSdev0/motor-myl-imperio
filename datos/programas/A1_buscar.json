@@ -70,14 +70,6 @@
        "minimo": 1
       }
      ],
-     "condiciones": [
-      {
-       "tipo": "carta_en_zona",
-       "de": "oro",
-       "zona": "mano",
-       "n": 1
-      }
-     ],
      "programa": [
       {
        "v": "convertir",

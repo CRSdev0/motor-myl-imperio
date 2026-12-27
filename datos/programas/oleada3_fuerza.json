@@ -632,20 +632,30 @@
       "n": 1,
       "zona": "cementerio"
      },
+     "objetivos_declaracion": [
+      {
+       "clave": "udjat_cementerio_rival",
+       "clase": "carta",
+       "zonas": [
+        "cementerio"
+       ],
+       "de": "rival",
+       "movimiento_cementerio": "desterrar",
+       "n": 2,
+       "minimo": 0
+      }
+     ],
      "op": "secuencia",
      "pasos": [
       {
        "op": "pagar_coste_disparador"
       },
       {
-       "op": "hasta",
-       "n": 2,
        "v": "desterrar",
        "params": {
-        "a": "rival",
-        "zonas": [
-         "cementerio"
-        ]
+        "carta": {
+         "ref": "udjat_cementerio_rival"
+        }
        }
       }
      ]

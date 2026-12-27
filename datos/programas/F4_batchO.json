@@ -295,7 +295,8 @@
     }
    ],
    "momentos_jugar": [
-    "vigilia_inicio"
+    "vigilia_inicio",
+    "vigilia_oponente"
    ],
    "restricciones": [
     {

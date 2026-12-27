@@ -29,19 +29,35 @@
       "v": "jugar",
       "params": {
        "origen": "cementerio",
-       "filtro": "aliado",
+       "filtro": "aliado_o_sello",
        "reduccion_coste": {
-        "cantidad": 1,
-        "minimo": 0
+        "cantidad": 0,
+        "minimo": 0,
+        "si_filtro": "aliado",
+        "cantidad_si": 1,
+        "minimo_si": 0
        },
-       "opcional": true
+       "opcional": true,
+       "permitir_objetivos": true
       }
      }
     ]
    },
    "completo": true,
-   "completo_carta": false,
-   "pendiente": "Parcial (dictamen 2026-11-07): «hasta un Aliado» admite CERO: la rama de jugar se ofrece como opcional (puedes no jugar nada aunque tengas Aliado o Sello). Sigue pendiente del dictamen anterior la rama «o un Sello pagando su coste» y el limite global de cinco Aliados por turno mientras Quinto Sello esta en el Cementerio."
+   "completo_carta": true,
+   "pendiente": "Completa: busca un Sello; baraja hasta cinco cartas de los Cementerios; juega hasta UNA carta de tu Cementerio, sea un Aliado con su coste reducido en un Oro (minimo 0) o un Sello pagando su coste; y desde el Cementerio limita a cinco los Aliados que cada jugador puede poner en juego por turno (jugar tambien pone en juego).",
+   "restricciones": [
+    {
+     "clave": "restr:quinto_sello_cinco_aliados",
+     "texto": "Si está en tu Cementerio, no se pueden poner en juego más de cinco Aliados por turno.",
+     "objetivo": "jugador",
+     "prohibe": "poner_en_juego_aliado",
+     "zona": "cementerio",
+     "alcance": "ambos",
+     "max_por_turno": 5,
+     "condiciones": []
+    }
+   ]
   }
  }
 }

@@ -5,9 +5,10 @@ Un test por cláusula:
 * #062: busca un Sello del Castillo a la mano, baraja hasta cinco cartas de los
   Cementerios y juega hasta un Aliado de tu Cementerio reduciendo su coste en un
   Oro hasta un mínimo de 0.
-* #255: al comienzo de tu Vigilia, puedes barajar hasta dos cartas de los
-  Cementerios; si controlas Aliados y NO hay Oros en tu Reserva, además Robas
-  una; y a tu oponente le cuesta un Oro adicional jugar Aliados este turno.
+* #255: al comienzo de tu Vigilia, puedes barajar y/o desterrar hasta dos cartas
+  de los Cementerios; si controlas Aliados y NO hay Oros en tu Reserva, además Robas
+  una; y a tu oponente le cuesta un Oro adicional afectar tus demás Oros o
+  Aliados atacantes con efectos de Aliados u Oros.
 
 Interpretación de IA (EDE), no ruling oficial. AMB-107.
 """
@@ -85,16 +86,15 @@ def resolver(g, limite=10, elegir=1):
 
 class QuintoSello062(PlantillaCartas):
     def test_c062_entrada_del_catalogo(self):
-        e = self.assert_entrada(QUINTO, completo_carta=False)
-        # Incompleta: falta la rama «o un Sello pagando su coste» y el limite
-        # global de cinco Aliados por turno mientras esta en el Cementerio.
-        self.assertTrue(e.get("pendiente"))
+        e = self.assert_entrada(QUINTO, completo_carta=True)
         verbos = [p["v"] for p in e["resolucion_talisman"]["programa"]]
         self.assertEqual(verbos, ["buscar", "barajar", "jugar"])
         jugar = e["resolucion_talisman"]["programa"][2]["params"]
         self.assertEqual(jugar["reduccion_coste"],
-                         {"cantidad": 1, "minimo": 0})
+                         {"cantidad": 0, "minimo": 0, "si_filtro": "aliado",
+                          "cantidad_si": 1, "minimo_si": 0})
         self.assertTrue(jugar["opcional"])
+        self.assertEqual(e["restricciones"][0]["max_por_turno"], 5)
 
     def test_c062_busca_un_sello_del_castillo(self):
         g = montar(2401)
@@ -154,15 +154,14 @@ class QuintoSello062(PlantillaCartas):
 
 class ColmilloDeVampiro255(PlantillaCartas):
     def test_c255_entrada_del_catalogo(self):
-        # Pendiente de decisión del usuario (AMB-107 sin canonizar): el recargo
-        # se modela como coste de jugar Aliados; no se marca completa.
-        e = self.assert_entrada(COLMILLO, completo_carta=False)
-        self.assertTrue(e.get("pendiente"))
+        # Mismo programa que su version de Titanes (#4291), resuelta por el
+        # usuario (AMB-107).
+        e = self.assert_entrada(COLMILLO, completo_carta=True)
         disp = e["programa"][0]
         self.assertEqual(disp["evento"], "comienzo_vigilia")
         self.assertTrue(disp["opcional"])
         tipos = [p.get("v") or p.get("op") for p in disp["pasos"]]
-        self.assertEqual(tipos, ["barajar", "si", "modificar_coste"])
+        self.assertEqual(tipos, ["barajar", "desterrar", "si"])
 
     def test_c255_baraja_hasta_dos_de_los_cementerios(self):
         g = montar(2411)
@@ -211,15 +210,24 @@ class ColmilloDeVampiro255(PlantillaCartas):
         resolver(g)
         self.assertEqual(len(g.state.jugadores[P0].mano), mano)
 
-    def test_c255_al_oponente_le_cuesta_un_oro_mas_jugar_aliados(self):
+    def test_c255_al_oponente_le_cuesta_un_oro_mas_afectar_a_tus_atacantes(self):
         g = montar(2415)
-        c = colocar(g, P0, COLMILLO, Zone.RESERVA_ORO)
-        g.registrar_habilidades_de(c)
-        g.state.tp = TP.INICIO_DE_VIGILIA
-        g.auto_avanzar()
-        resolver(g)
-        aliado = colocar(g, P1, ALIADO, Zone.MANO)
-        self.assertEqual(g.coste_adicional_total(aliado, P1), 1)
+        colocar(g, P0, COLMILLO, Zone.RESERVA_ORO)
+        atacante = colocar(g, P0, ALIADO, Zone.LINEA_ATAQUE)
+        defensor = colocar(g, P0, ALIADO, Zone.LINEA_DEFENSA)
+        fuente = colocar(g, P1, ALIADO, Zone.LINEA_DEFENSA)
+        # Sin Oro para el recargo no puede afectar al atacante, si al resto.
+        self.assertFalse(
+            g.puede_ser_afectado(atacante, fuente, registrar=False)[0])
+        self.assertTrue(
+            g.puede_ser_afectado(defensor, fuente, registrar=False)[0])
+        # Jugar Aliados le cuesta lo de siempre.
+        en_mano = colocar(g, P1, ALIADO, Zone.MANO)
+        self.assertEqual(g.coste_adicional_total(en_mano, P1), 0)
+        pago = g.state.oro_de_prueba(P1)
+        g.destruir(atacante, fuente=fuente)
+        self.assertIs(pago.zona, Zone.ORO_PAGADO)
+        self.assertIs(atacante.zona, Zone.CEMENTERIO)
 
 
 if __name__ == "__main__":

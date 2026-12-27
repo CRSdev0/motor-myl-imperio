@@ -58,7 +58,7 @@ class Guerrillero282(PlantillaCartas):
     def test_c282_entrada_completa(self):
         e = self.assert_entrada(GUERRILLERO, completo_carta=True)
         self.assertEqual(e["texto"], def_de(GUERRILLERO).habilidad)
-        self.assertEqual(e["momentos_jugar"], ["vigilia_inicio"])
+        self.assertEqual(e["momentos_jugar"], ["vigilia_inicio", "vigilia_oponente"])
         self.assertEqual([r["prohibe"] for r in e["restricciones"]],
                          ["jugar_desde_zona", "ser_afectado"])
         self.assertTrue(def_de(GUERRILLERO).texto_flags & KW_INDESTRUCTIBLE)

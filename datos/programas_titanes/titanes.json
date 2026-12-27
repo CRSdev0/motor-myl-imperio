@@ -384,7 +384,8 @@
               "de": "cualquiera",
               "filtro": "oro_o_coste_2_o_menos",
               "n": 1,
-              "minimo": 1
+              "minimo": 1,
+              "excluir_fuente": true
             }
           ],
           "programa": [
@@ -3162,7 +3163,8 @@
               "de": "cualquiera",
               "filtro": "oro_o_coste_2_o_menos",
               "n": 1,
-              "minimo": 1
+              "minimo": 1,
+              "excluir_fuente": true
             }
           ],
           "programa": [
@@ -5980,11 +5982,21 @@
             "tipo": "oro",
             "n": 1
           },
-          "v": "jugar",
-          "params": {
-            "carta": "evento",
-            "sin_coste": true
-          }
+          "op": "secuencia",
+          "pasos": [
+            {
+              "op": "pagar_coste_disparador"
+            },
+            {
+              "v": "jugar",
+              "params": {
+                "carta": "evento",
+                "sin_coste": true,
+                "origen": "cementerio",
+                "permitir_objetivos": true
+              }
+            }
+          ]
         },
         {
           "evento": "salida",
@@ -18250,24 +18262,21 @@
           }
         ]
       },
-      "al_ser_anulado": {
-        "objetivos_declaracion": [],
-        "programa": [
-          {
-            "v": "agrupar",
-            "params": {
-              "n": 1,
-              "tipo": "oro"
-            }
-          },
-          {
-            "v": "robar",
-            "params": {
-              "n": 1
-            }
+      "al_ser_anulado": [
+        {
+          "v": "agrupar",
+          "params": {
+            "n": 1,
+            "tipo": "oro"
           }
-        ]
-      }
+        },
+        {
+          "v": "robar",
+          "params": {
+            "n": 1
+          }
+        }
+      ]
     },
     "4242": {
       "nombre": "Jupitris",
@@ -21359,11 +21368,23 @@
           "opcional": true,
           "condiciones": [
             {
+              "tipo": "fuente_en_zona",
+              "zonas": [
+                "mano"
+              ]
+            },
+            {
               "tipo": "oros_no_mas_que"
             }
           ],
-          "op": "secuencia",
-          "pasos": [
+          "op": "si",
+          "condicion": {
+            "tipo": "fuente_en_zona",
+            "zonas": [
+              "mano"
+            ]
+          },
+          "entonces": [
             {
               "v": "poner_en_juego",
               "params": {

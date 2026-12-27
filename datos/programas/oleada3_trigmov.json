@@ -477,7 +477,8 @@
         "n": 1,
         "objetivo": "en_juego",
         "controlador": "oponente",
-        "filtro": "no_oro"
+        "filtro": "no_oro",
+        "quien_elige": "rival"
        }
       }
      ]

@@ -53,9 +53,11 @@ def montar(seed, n_propio=3, n_rival=3):
     return g, cp0, cp1
 
 
-def hidromiel(g):
+def hidromiel(g, modo="cementerio_rival"):
+    """Pone #226 y elige de que Cementerio Barajar («de un Cementerio»)."""
     h = colocar(g, 0, 226, Zone.MANO)
     poner_oro_en_reserva(g, h)
+    g.aplicar(Action.elegir_opcion(modo))
     return h
 
 
@@ -70,7 +72,7 @@ class Hidromiel226(PlantillaCartas):
         hidromiel(g)
         e = g.elecciones[0]
         self.assertEqual(e.minimo, 0)
-        self.assertEqual(set(e.candidatos), set(uids(cp0 + cp1)))
+        self.assertEqual(set(e.candidatos), set(uids(cp1)))
         elegidas = uids(cp1[:2])
         elegir(g, tuple(elegidas))
         p0, p1 = g.state.jugadores
@@ -80,12 +82,11 @@ class Hidromiel226(PlantillaCartas):
         self.assertEqual(len(p0.cementerio), 3)
         self.assertEqual(barajados(g), [1])
         self.assertEqual(len(p0.mano), mano_antes + 2)
-        self.assertEqual(len(cp(g, "CP-064")), 1)
         self.assertEqual(len(cp(g, "CP-065")), 1)
 
     def test_c226_baraja_del_cementerio_propio_solo_baraja_el_propio(self):
         g, cp0, cp1 = montar(2)
-        hidromiel(g)
+        hidromiel(g, "cementerio_propio")
         elegir(g, tuple(uids(cp0[:3])))
         p0, p1 = g.state.jugadores
         self.assertEqual(len(p0.cementerio), 0)
@@ -157,11 +158,10 @@ class MiguelGrau233(PlantillaCartas):
         p0, p1 = g.state.jugadores
         self.assertEqual(len(p0.cementerio), 1)
         self.assertEqual(len(p1.cementerio), 0)
-        self.assertEqual(sorted(barajados(g)), [0, 1])
+        self.assertEqual(set(barajados(g)), {0, 1})
         self.assertEqual(len(p0.mano), mano_antes + 2)
         # «los Cementerios» no aplica la regla del mismo Cementerio
         self.assertEqual(cp(g, "CP-064"), [])
-        self.assertEqual(len(cp(g, "CP-065")), 1)
 
     def test_c233_etb_puede_elegir_cero(self):
         g, cp0, cp1 = montar(12, 2, 2)

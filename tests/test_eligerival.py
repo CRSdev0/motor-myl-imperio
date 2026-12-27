@@ -231,13 +231,15 @@ class CaidaDelAlba020(PlantillaCartas):
         g.aplicar(Action.elegir_opcion("no"))
         self.assertTrue(g.elecciones)
         self.assertEqual(g.elecciones[0].parametro, "seleccion")
+        # «Cuando juegues este Talisman, Destierralo»: ya salio de la Mano.
+        self.assertIs(t.zona, Zone.DESTIERRO)
         antes = len(g.state.jugadores[P0].mano)
         g.aplicar(Action.elegir_cartas(
             tuple(g.elecciones[0].candidatos[:2])))
         while g.elecciones:
             g.aplicar(Action.elegir_cartas(
                 tuple(g.elecciones[0].candidatos[:1])))
-        self.assertEqual(len(g.state.jugadores[P0].mano), antes - 1 + 2)
+        self.assertEqual(len(g.state.jugadores[P0].mano), antes + 2)
 
     def test_c020_activada_desde_el_cementerio_destierra_coste_2(self):
         g = montar(1003)

@@ -21,7 +21,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from plantilla_cartas import (  # noqa: E402
-    Action, PlantillaCartas, Zone, colocar, partida, relleno,
+    Action, CardType, PlantillaCartas, Zone, colocar, partida, relleno,
 )
 from test_cartas_oleada3_fuerza import responder  # noqa: E402
 from test_combate_eventos import preparar as preparar_combate  # noqa: E402
@@ -57,7 +57,7 @@ class Nimrod084(PlantillaCartas):
         self.assertEqual(efecto["v"], "poner_en_juego")
         params = efecto["params"]
         self.assertEqual((params["n"], params["alcance"]), (1, "ambos"))
-        self.assertEqual(params["filtro"], "aliado")
+        self.assertNotIn("filtro", params)    # «una carta», de cualquier tipo
         self.assertEqual(params["conversion"]["fuerza"], 3)
         cont = params["conversion"]["habilidad"]["modificadores_coste"][0]
         self.assertEqual(cont["aplica"], "jugar")
@@ -116,10 +116,10 @@ class Nimrod084(PlantillaCartas):
         responder(g)
         self.assertTrue(nimrod.zona.en_juego)
 
-    def test_c084_no_ofrece_talismanes_del_cementerio(self):
+    def test_c084_ofrece_cualquier_carta_y_entra_como_aliado(self):
         g, nimrod = montar(9806)
-        colocar(g, P1, TALISMAN, Zone.CEMENTERIO)
-        colocar(g, P1, ALIADO, Zone.CEMENTERIO)
+        talisman = colocar(g, P1, TALISMAN, Zone.CEMENTERIO)
+        aliado = colocar(g, P1, ALIADO, Zone.CEMENTERIO)
         preparar_combate(g, nimrod)
         g._asignar_dano()
         # Primero la disparada opcional; despues la seleccion del objetivo.
@@ -128,15 +128,12 @@ class Nimrod084(PlantillaCartas):
                 tuple(g.elecciones[0].candidatos)))
         e = g.elecciones[0]
         self.assertEqual(e.clave.split(":")[0], "poner_en_juego")
-        por_uid = {c.uid: c for j in g.state.jugadores for z in Zone
-                   for c in j.zona(z)}
-        numeros = {g.db.get(por_uid[u].def_id).numero for u in e.candidatos}
-        self.assertNotIn("106", numeros)
-        self.assertIn("088", numeros)
-        solo = next(u for u in e.candidatos
-                    if g.db.get(por_uid[u].def_id).numero == "088")
-        g.aplicar(Action.elegir_cartas((solo,)))
+        self.assertLessEqual({talisman.uid, aliado.uid}, set(e.candidatos))
+        g.aplicar(Action.elegir_cartas((talisman.uid,)))
         responder(g)
+        self.assertIs(talisman.zona, Zone.LINEA_DEFENSA)
+        self.assertIs(g.state.tipo_efectivo(talisman), CardType.ALIADO)
+        self.assertEqual(g.fuerza_efectiva(talisman), 3)
 
 
 if __name__ == "__main__":

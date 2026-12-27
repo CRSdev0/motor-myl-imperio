@@ -61,7 +61,7 @@ class ArturoDeBretana178(PlantillaCartas):
         etb = e["programa"][0]["pasos"][0]
         self.assertEqual(etb["op"], "elegir_entre")
         self.assertEqual([o["clave"] for o in etb["opciones"]],
-                         ["jugar", "mano"])
+                         ["jugar", "mano", "jugar_una_y_mano_otra"])
         modo_jugar = etb["opciones"][0]["pasos"][0]["params"]
         self.assertEqual(modo_jugar["destino"], "jugar")
         self.assertEqual(modo_jugar["reduccion_coste"],

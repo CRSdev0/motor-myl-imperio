@@ -85,22 +85,78 @@
     {
      "evento": "etb",
      "clave": "etb:hidromiel_baraja_tres_roba_dos",
-     "op": "secuencia",
-     "pasos": [
+     "modos_declaracion": [
       {
-       "v": "barajar",
-       "params": {
-        "n": 3,
-        "objetivo": "cementerio",
-        "de": "elegir",
-        "hasta": true
-       }
+       "id": "cementerio_propio",
+       "objetivos_declaracion": [
+        {
+         "clave": "hidromiel_1148_propio",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "propio",
+         "n": 3,
+         "minimo": 0,
+         "movimiento_cementerio": "barajar",
+         "presupuesto": {
+          "grupo": "hidromiel_1148_propio",
+          "max": 3
+         }
+        }
+       ],
+       "pasos": [
+        {
+         "v": "barajar",
+         "params": {
+          "carta": {
+           "ref": "hidromiel_1148_propio"
+          }
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
       },
       {
-       "v": "robar",
-       "params": {
-        "n": 2
-       }
+       "id": "cementerio_rival",
+       "objetivos_declaracion": [
+        {
+         "clave": "hidromiel_1148_rival",
+         "clase": "carta",
+         "zonas": [
+          "cementerio"
+         ],
+         "de": "rival",
+         "n": 3,
+         "minimo": 0,
+         "movimiento_cementerio": "barajar",
+         "presupuesto": {
+          "grupo": "hidromiel_1148_rival",
+          "max": 3
+         }
+        }
+       ],
+       "pasos": [
+        {
+         "v": "barajar",
+         "params": {
+          "carta": {
+           "ref": "hidromiel_1148_rival"
+          }
+         }
+        },
+        {
+         "v": "robar",
+         "params": {
+          "n": 2
+         }
+        }
+       ]
       }
      ]
     }

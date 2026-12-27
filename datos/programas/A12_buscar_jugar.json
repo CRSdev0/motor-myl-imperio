@@ -18,11 +18,6 @@
      ],
      "programa": [
       {
-       "op": "registro_pasos",
-       "accion": "abrir",
-       "clave": "jugado"
-      },
-      {
        "v": "buscar",
        "params": {
         "n": 1,
@@ -33,30 +28,11 @@
        }
       },
       {
-       "op": "registro_pasos",
-       "accion": "cerrar",
-       "clave": "jugado"
-      },
-      {
-       "op": "si",
-       "condicion": {
-        "tipo": "carta_cumple",
-        "carta": {
-         "paso": "jugado",
-         "de_zona": "castillo",
-         "filtro": "aliado"
-        },
-        "filtro": "aliado"
-       },
-       "entonces": [
-        {
-         "v": "descartar",
-         "params": {
-          "n": 1,
-          "a": "rival"
-         }
-        }
-       ]
+       "v": "descartar",
+       "params": {
+        "n": 1,
+        "a": "rival"
+       }
       }
      ]
     }

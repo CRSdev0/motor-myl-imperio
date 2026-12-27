@@ -110,7 +110,7 @@
    ],
    "completo": true,
    "completo_carta": true,
-   "pendiente": "Completa (F4 D.NOMBRAR N3 y D.CONTCEM/Mirar): al entrar mira tantas cartas del tope de tu Castillo como Oros controles, pone dos de ellas en tu Mano (`mirar` con `a_mano`) y ordena el resto entre tope y fondo (`reparto_tope_fondo`). Una vez por turno, Barajar una carta de tu mano para nombrar una carta que cuesta un Oro adicional el proximo turno (`coste_extra` de ambito `jugar`).",
+   "pendiente": "Completa (F4 D.NOMBRAR N3 y D.CONTCEM/Mirar): al entrar mira tantas cartas del tope de tu Castillo como Oros controles, pone dos de ellas en tu Mano (`mirar` con `destinos`) y ordena el resto en el tope. Una vez por turno, Barajar una carta de tu mano para nombrar una carta que cuesta un Oro adicional el proximo turno (`coste_extra` de ambito `jugar`).",
    "programa": [
     {
      "evento": "etb",
@@ -127,8 +127,10 @@
         },
         "zona": "castillo",
         "de": "propio",
-        "reparto_tope_fondo": true,
-        "a_mano": 2
+        "destinos": [
+         "mano",
+         "mano"
+        ]
        }
       }
      ]

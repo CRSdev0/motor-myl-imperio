@@ -8,17 +8,24 @@
     {
      "evento": "comienzo_vigilia",
      "turno": "propio",
-     "clave": "comienzo_vigilia:colmillo_reparte_roba_y_recarga",
+     "clave": "comienzo_vigilia:colmillo_reparte_y_roba",
      "opcional": true,
      "op": "secuencia",
      "pasos": [
       {
        "v": "barajar",
        "params": {
-        "n": 2,
-        "hasta": true,
-        "objetivo": "cementerio",
-        "de": "cualquiera"
+        "carta": {
+         "ref": "colmillo_barajar"
+        }
+       }
+      },
+      {
+       "v": "desterrar",
+       "params": {
+        "carta": {
+         "ref": "colmillo_desterrar"
+        }
        }
       },
       {
@@ -47,22 +54,72 @@
          ]
         }
        ]
+      }
+     ],
+     "objetivos_declaracion": [
+      {
+       "clave": "colmillo_barajar",
+       "clase": "carta",
+       "zonas": [
+        "cementerio"
+       ],
+       "de": "cualquiera",
+       "n": 2,
+       "minimo": 0,
+       "presupuesto": {
+        "grupo": "colmillo_presupuesto",
+        "max": 2
+       },
+       "movimiento_cementerio": "barajar"
       },
       {
-       "v": "modificar_coste",
-       "params": {
-        "tipo": "aliado",
-        "n": 1,
-        "ambito": "rival",
-        "duracion": "turno"
-       }
+       "clave": "colmillo_desterrar",
+       "clase": "carta",
+       "zonas": [
+        "cementerio"
+       ],
+       "de": "cualquiera",
+       "n": 2,
+       "minimo": 0,
+       "presupuesto": {
+        "grupo": "colmillo_presupuesto",
+        "max": 2
+       },
+       "movimiento_cementerio": "desterrar",
+       "distinta_de": [
+        "colmillo_barajar"
+       ]
       }
      ]
     }
    ],
    "completo": true,
-   "completo_carta": false,
-   "pendiente": "Pendiente de decision del usuario: el recargo ?le cuesta un Oro adicional afectar tus demas Oros o Aliados atacantes, por efectos de Aliados u Oros? se modela como coste de jugar Aliados (AMB-107), no como recargo por afectar con filtro de fuente. AMB-107 no esta canonizado como CP. Pregunta en PREGUNTAS_USUARIO.md."
+   "completo_carta": true,
+   "pendiente": "Completa: mismo programa que su reimpresion Titanes #4291 (resolucion del usuario). Comienzo de Vigilia opcional: Barajar y/o Desterrar hasta dos de los Cementerios y Robar una si controlas Aliados sin Oros en Reserva; tasa continua de un Oro para que el oponente afecte tus demas Oros o Aliados atacantes con efectos de Aliados u Oros. AMB-107 revisada.",
+   "restricciones": [
+    {
+     "clave": "rest:colmillo_tasa_oros",
+     "texto": "A tu oponente le cuesta un Oro adicional afectar tus demás Oros por efectos de Aliados u Oros.",
+     "objetivo": "oro",
+     "prohibe": "tasa_afectar_oro",
+     "alcance": "controlador",
+     "excluye_fuente": true,
+     "fuentes_bloqueadas": "aliado_u_oro_oponente",
+     "n": 1
+    },
+    {
+     "clave": "rest:colmillo_tasa_atacantes",
+     "texto": "A tu oponente le cuesta un Oro adicional afectar tus Aliados atacantes por efectos de Aliados u Oros.",
+     "objetivo": "aliado",
+     "prohibe": "tasa_afectar_oro",
+     "alcance": "controlador",
+     "filtro": {
+      "estado": "atacando"
+     },
+     "fuentes_bloqueadas": "aliado_u_oro_oponente",
+     "n": 1
+    }
+   ]
   }
  }
 }

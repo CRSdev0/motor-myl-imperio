@@ -12,14 +12,16 @@
     "elige": 1,
     "modos_declaracion": [
      {
-      "id": "anular_y_desterrar",
+      "id": "anular_castillo_rival",
+      "respuesta": {
+       "categoria": "anular",
+       "evento": "jugar_carta",
+       "filtro": "no_aliado"
+      },
       "objetivos_declaracion": [
        {
-        "clave": "carta",
-        "clase": "carta",
-        "zonas": [
-         "en_juego"
-        ],
+        "clave": "jugada",
+        "clase": "jugada_en_curso",
         "de": "cualquiera",
         "filtro": "no_aliado",
         "n": 1,
@@ -28,11 +30,12 @@
       ],
       "programa": [
        {
-        "v": "desterrar",
+        "v": "anular",
         "params": {
          "carta": {
-          "ref": "carta"
-         }
+          "ref": "jugada"
+         },
+         "destino": "destierro"
         }
        },
        {
@@ -43,6 +46,45 @@
           "tope_castillo"
          ],
          "a": "rival"
+        }
+       }
+      ]
+     },
+     {
+      "id": "anular_castillo_propio",
+      "respuesta": {
+       "categoria": "anular",
+       "evento": "jugar_carta",
+       "filtro": "no_aliado"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "jugada_castillo_propio",
+        "clase": "jugada_en_curso",
+        "de": "cualquiera",
+        "filtro": "no_aliado",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "anular",
+        "params": {
+         "carta": {
+          "ref": "jugada_castillo_propio"
+         },
+         "destino": "destierro"
+        }
+       },
+       {
+        "v": "desterrar",
+        "params": {
+         "n": 3,
+         "zonas": [
+          "tope_castillo"
+         ],
+         "a": "controlador"
         }
        }
       ]
@@ -73,8 +115,8 @@
     ]
    },
    "completo": true,
-   "completo_carta": false,
-   "pendiente": "Pendiente de decision del usuario: el modo ?Anula una carta que no sea Aliado? se implementa con AMB-118 como Destierro de una carta EN JUEGO (lectura conservadora), no como Anular una jugada en curso. Mezclar un modo de respuesta con los otros dos modos exige cambiar el contrato de Talismanes. AMB-118 no esta canonizado como CP. Pregunta en PREGUNTAS_USUARIO.md."
+   "completo_carta": true,
+   "pendiente": "Completa: el descarte de hasta dos cartas reduce su coste (B1). «Anula una carta que no sea Aliado» es un modo de RESPUESTA a la jugada en curso (mismo patron que #199); la carta Anulada va al Destierro y se Destierran tres del tope de UN Castillo, propio o rival, elegido en el Paso A con el modo. Los otros dos efectos son modos ordinarios. AMB-118 revisada."
   },
   "0040": {
    "nombre": "Gran Diluvio",
@@ -87,14 +129,16 @@
     "elige": 1,
     "modos_declaracion": [
      {
-      "id": "anular_y_desterrar",
+      "id": "anular_castillo_rival",
+      "respuesta": {
+       "categoria": "anular",
+       "evento": "jugar_carta",
+       "filtro": "no_aliado"
+      },
       "objetivos_declaracion": [
        {
-        "clave": "carta",
-        "clase": "carta",
-        "zonas": [
-         "en_juego"
-        ],
+        "clave": "jugada",
+        "clase": "jugada_en_curso",
         "de": "cualquiera",
         "filtro": "no_aliado",
         "n": 1,
@@ -103,11 +147,12 @@
       ],
       "programa": [
        {
-        "v": "desterrar",
+        "v": "anular",
         "params": {
          "carta": {
-          "ref": "carta"
-         }
+          "ref": "jugada"
+         },
+         "destino": "destierro"
         }
        },
        {
@@ -118,6 +163,45 @@
           "tope_castillo"
          ],
          "a": "rival"
+        }
+       }
+      ]
+     },
+     {
+      "id": "anular_castillo_propio",
+      "respuesta": {
+       "categoria": "anular",
+       "evento": "jugar_carta",
+       "filtro": "no_aliado"
+      },
+      "objetivos_declaracion": [
+       {
+        "clave": "jugada_castillo_propio",
+        "clase": "jugada_en_curso",
+        "de": "cualquiera",
+        "filtro": "no_aliado",
+        "n": 1,
+        "minimo": 1
+       }
+      ],
+      "programa": [
+       {
+        "v": "anular",
+        "params": {
+         "carta": {
+          "ref": "jugada_castillo_propio"
+         },
+         "destino": "destierro"
+        }
+       },
+       {
+        "v": "desterrar",
+        "params": {
+         "n": 3,
+         "zonas": [
+          "tope_castillo"
+         ],
+         "a": "controlador"
         }
        }
       ]
@@ -148,8 +232,8 @@
     ]
    },
    "completo": true,
-   "completo_carta": false,
-   "pendiente": "Pendiente de decision del usuario: el modo ?Anula una carta que no sea Aliado? se implementa con AMB-118 como Destierro de una carta EN JUEGO (lectura conservadora), no como Anular una jugada en curso. Mezclar un modo de respuesta con los otros dos modos exige cambiar el contrato de Talismanes. AMB-118 no esta canonizado como CP. Pregunta en PREGUNTAS_USUARIO.md."
+   "completo_carta": true,
+   "pendiente": "Completa: el descarte de hasta dos cartas reduce su coste (B1). «Anula una carta que no sea Aliado» es un modo de RESPUESTA a la jugada en curso (mismo patron que #199); la carta Anulada va al Destierro y se Destierran tres del tope de UN Castillo, propio o rival, elegido en el Paso A con el modo. Los otros dos efectos son modos ordinarios. AMB-118 revisada."
   }
  }
 }

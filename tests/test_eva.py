@@ -109,8 +109,11 @@ class Eva271(PlantillaCartas):
         self.assertEqual(act["momentos"], ["vigilia_propia"])
         self.assertTrue(act["una_vez_por_turno"])
         self.assertEqual(act["coste"], {"tipo": "oro", "n": 1})
-        self.assertEqual([c["de"] for c in act["condiciones"]],
-                         ["aliado", "talisman"])
+        # Basta con que haya una de las dos en el Castillo.
+        self.assertEqual(act["condiciones"][0]["tipo"], "alguna")
+        self.assertEqual(
+            [c["de"] for c in act["condiciones"][0]["condiciones"]],
+            ["aliado", "talisman"])
         self.assertEqual([p["params"]["filtro"] for p in act["programa"]],
                          ["aliado", "talisman"])
 
@@ -187,21 +190,22 @@ class Eva271(PlantillaCartas):
         self.assertIs(talisman.zona, Zone.MANO)
         self.assertEqual(g.state.jugadores[P0].n_oro_total(""), 0)
 
-    def test_c271_activada_sin_aliado_no_se_ofrece(self):
+    def test_c271_activada_sin_aliado_ni_talisman_no_se_ofrece(self):
         g = montar_vacio(27106)
         eva = colocar(g, P0, EVA, Zone.LINEA_DEFENSA)
         g.registrar_habilidades_de(eva)
-        colocar(g, P0, TALISMAN, Zone.CASTILLO)
         g.state.oro_de_prueba(P0)
         self.assertEqual(activaciones(g, eva), [])
 
-    def test_c271_activada_sin_talisman_no_se_ofrece(self):
-        g = montar_vacio(27107)
-        eva = colocar(g, P0, EVA, Zone.LINEA_DEFENSA)
-        g.registrar_habilidades_de(eva)
-        colocar(g, P0, ALIADO, Zone.CASTILLO)
-        g.state.oro_de_prueba(P0)
-        self.assertEqual(activaciones(g, eva), [])
+    def test_c271_activada_se_ofrece_con_uno_de_los_dos(self):
+        for semilla, numero in ((27107, ALIADO), (27110, TALISMAN)):
+            with self.subTest(numero=numero):
+                g = montar_vacio(semilla)
+                eva = colocar(g, P0, EVA, Zone.LINEA_DEFENSA)
+                g.registrar_habilidades_de(eva)
+                colocar(g, P0, numero, Zone.CASTILLO)
+                g.state.oro_de_prueba(P0)
+                self.assertTrue(activaciones(g, eva))
 
     def test_c271_activada_sin_oro_no_se_ofrece(self):
         g = montar_vacio(27108)

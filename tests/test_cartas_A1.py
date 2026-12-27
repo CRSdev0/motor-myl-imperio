@@ -262,11 +262,12 @@ class DonDeBelial239(PlantillaCartas):
         colocar(g, 0, 190, Zone.MANO)                    # solo Oro de la Mano
         self.assertEqual(self._activaciones(g, carta), [])
 
-    def test_c239_activada_no_se_ofrece_sin_un_oro_en_la_mano(self):
+    def test_c239_activada_se_ofrece_sin_un_oro_en_la_mano(self):
+        # El Oro subido puede ser el que luego se pone en el Oro Pagado.
         g = montar(2393)
         carta = colocar(g, 0, 239, Zone.RESERVA_ORO)
         colocar(g, 0, 190, Zone.RESERVA_ORO)
-        self.assertEqual(self._activaciones(g, carta), [])
+        self.assertTrue(self._activaciones(g, carta))
 
     def test_c239_activada_deja_de_ofrecerse_tras_pagarla(self):
         g = montar(2394)

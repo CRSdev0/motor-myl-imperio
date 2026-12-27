@@ -15,7 +15,7 @@
        "params": {
         "n": {
          "tipo": "conteo",
-         "filtro": "nombre_titan",
+         "filtro": "aliado_titan",
          "a": "propio"
         },
         "zonas": [

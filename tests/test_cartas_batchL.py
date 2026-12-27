@@ -160,7 +160,7 @@ class FisionNuclear254(PlantillaCartas):
                          ["proteger_cartas_fision", "retardar"])
         ret = r["programa"][1]["params"]
         self.assertEqual((ret["evento"], ret["cuando"]),
-                         ("fase_final", "proximo_oponente"))
+                         ("fase_final", "primera_fase_final_oponente"))
         (diferido,) = ret["programa"]
         self.assertEqual(diferido["evento"], "fase_final")
         barajar, robar = diferido["modos_declaracion"]

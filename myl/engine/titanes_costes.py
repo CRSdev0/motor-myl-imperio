@@ -35,7 +35,11 @@ def _proyeccion(g):
             vista.__dict__.pop(nombre)
     vista.en_curso = deepcopy(g.en_curso,memo)
     vista._validando_jugables = set(getattr(g,"_validando_jugables",()))
+    # La proyeccion no comparte la cola de elecciones ni dispara «cuando sea
+    # pagado»: una consulta nunca puede abrir una ventana en la partida real.
+    vista.elecciones = list(g.elecciones)
     vista.disparar_observadores_oro_pagado = lambda *args: {"disparadores": []}
+    vista.disparar_oro_pagado = lambda *args, **kw: {"disparadores": []}
     return vista
 
 def _datos_oro(g, c, j, *, reduccion=None):

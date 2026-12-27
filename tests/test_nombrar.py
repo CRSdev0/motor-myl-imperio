@@ -252,6 +252,18 @@ class Gehena243(PlantillaCartas):
         self.assertEqual(len(g.state.jugadores[P0].mano), mano_antes + 1)
 
 
+def tomar_dos(g):
+    """Pone en la mano las dos primeras cartas miradas y ordena el resto."""
+    while g.elecciones:
+        e = g.elecciones[0]
+        if e.tipo.value == "orden":
+            g.aplicar(Action.elegir_orden(next(
+                u for u in e.candidatos if u not in e.eleccion_uids)))
+        else:
+            g.aplicar(Action.elegir_cartas(
+                tuple(e.candidatos[:max(1, e.minimo)])))
+
+
 class Tesoro261Mirar(PlantillaCartas):
     """#261: el ETB mira tantas cartas como Oros controles, pone dos en la Mano."""
 
@@ -274,8 +286,8 @@ class Tesoro261Mirar(PlantillaCartas):
         etb = next(p for p in e["programa"] if p.get("evento") == "etb")
         paso = etb["pasos"][0]
         self.assertEqual(paso["v"], "mirar")
-        self.assertEqual(paso["params"]["a_mano"], 2)
-        self.assertTrue(paso["params"]["reparto_tope_fondo"])
+        # Dos a la mano y el resto, ordenado, se queda en el tope.
+        self.assertEqual(paso["params"]["destinos"], ["mano", "mano"])
         self.assertEqual(paso["params"]["n"]["tipo"], "conteo")
 
     def test_c261_mira_tantas_como_oros_y_pone_dos_en_la_mano(self):
@@ -283,14 +295,8 @@ class Tesoro261Mirar(PlantillaCartas):
         mano = len(g.state.jugadores[P0].mano)
         castillo = len(g.state.jugadores[P0].castillo)
         g._registrar_y_disparar_etb(tesoro)
-        self.assertEqual(g.elecciones[0].parametro, "mirar_a_mano")
-        self.assertEqual(g.elecciones[0].minimo, 2)
-        self.assertEqual(g.elecciones[0].maximo, 2)
         self.assertEqual(len(g.elecciones[0].candidatos), 3)
-        g.aplicar(Action.elegir_cartas(
-            tuple(g.elecciones[0].candidatos[:2])))
-        while g.elecciones:
-            g.aplicar(Action.elegir_cartas(()))
+        tomar_dos(g)
         self.assertEqual(len(g.state.jugadores[P0].mano), mano + 2)
         self.assertEqual(len(g.state.jugadores[P0].castillo), castillo - 2)
 
@@ -314,13 +320,13 @@ class Tesoro261Mirar(PlantillaCartas):
         g, tesoro = self._montar(963, 3)
         castillo = len(g.state.jugadores[P0].castillo)
         g._registrar_y_disparar_etb(tesoro)
-        g.aplicar(Action.elegir_cartas(
-            tuple(g.elecciones[0].candidatos[:2])))
-        # Quedan dos: se elige una al fondo y se ordenan tope y fondo.
-        while g.elecciones:
-            g.aplicar(Action.elegir_cartas(
-                tuple(g.elecciones[0].candidatos[:1])))
+        vistas = list(g.elecciones[0].candidatos)
+        tomar_dos(g)
         self.assertEqual(len(g.state.jugadores[P0].castillo), castillo - 2)
+        # Las otras dos siguen en el tope, en cualquier orden.
+        self.assertEqual(
+            {c.uid for c in list(g.state.jugadores[P0].castillo)[:2]},
+            set(vistas[2:]))
 
 
 class Zadquiel007(PlantillaCartas):

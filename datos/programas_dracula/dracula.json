@@ -16746,7 +16746,10 @@
     "inmunidades": [
      "prevenir"
     ]
-   }
+   },
+   "no_desterrable_en": [
+    "cementerio"
+   ]
   },
   "1196": {
    "nombre": "EL CALEUCHE",

@@ -13,11 +13,9 @@
       {
        "v": "barajar",
        "params": {
-        "n": 1,
-        "objetivo": "en_juego",
-        "hasta": true,
-        "filtro": "coste_3_o_menos",
-        "controlador": "oponente"
+        "carta": {
+         "ref": "cesares_barajar"
+        }
        }
       },
       {
@@ -25,6 +23,19 @@
        "params": {
         "n": 2
        }
+      }
+     ],
+     "objetivos_declaracion": [
+      {
+       "clave": "cesares_barajar",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "rival",
+       "n": 1,
+       "minimo": 0,
+       "filtro": "coste_3_o_menos"
       }
      ]
     },
@@ -36,11 +47,9 @@
       {
        "v": "barajar",
        "params": {
-        "n": 1,
-        "objetivo": "en_juego",
-        "hasta": true,
-        "filtro": "coste_3_o_menos",
-        "controlador": "oponente"
+        "carta": {
+         "ref": "cesares_barajar"
+        }
        }
       },
       {
@@ -48,6 +57,19 @@
        "params": {
         "n": 2
        }
+      }
+     ],
+     "objetivos_declaracion": [
+      {
+       "clave": "cesares_barajar",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "rival",
+       "n": 1,
+       "minimo": 0,
+       "filtro": "coste_3_o_menos"
       }
      ]
     }

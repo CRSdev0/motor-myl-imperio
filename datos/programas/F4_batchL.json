@@ -115,7 +115,8 @@
        }
       ]
      }
-    ]
+    ],
+    "destierro_al_declarar": true
    },
    "completo": true,
    "completo_carta": true,
@@ -133,7 +134,7 @@
       "v": "retardar",
       "params": {
        "evento": "fase_final",
-       "cuando": "proximo_oponente",
+       "cuando": "primera_fase_final_oponente",
        "clave": "fision_nuclear_fase_final",
        "programa": [
         {
@@ -182,7 +183,8 @@
        ]
       }
      }
-    ]
+    ],
+    "destierro_al_declarar": true
    },
    "completo": true,
    "completo_carta": false,
@@ -267,7 +269,8 @@
        "duracion": "fin_de_turno"
       }
      }
-    ]
+    ],
+    "destierro_al_declarar": true
    },
    "completo": true,
    "completo_carta": true,
@@ -430,7 +433,8 @@
        }
       ]
      }
-    ]
+    ],
+    "destierro_al_declarar": true
    },
    "completo": true,
    "completo_carta": true,

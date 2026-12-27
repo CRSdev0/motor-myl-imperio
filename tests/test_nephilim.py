@@ -50,7 +50,7 @@ class NephilimTitanico163(PlantillaCartas):
         desterrar = act["programa"][0]
         self.assertEqual(desterrar["v"], "desterrar")
         self.assertEqual(desterrar["params"]["n"],
-                         {"tipo": "conteo", "filtro": "nombre_titan",
+                         {"tipo": "conteo", "filtro": "aliado_titan",
                           "a": "propio"})
         self.assertEqual(desterrar["params"]["zonas"], ["fondo_castillo"])
         self.assertEqual(desterrar["params"]["a"], "rival")

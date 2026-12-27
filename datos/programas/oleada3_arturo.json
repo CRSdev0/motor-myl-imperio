@@ -56,6 +56,42 @@
            }
           }
          ]
+        },
+        {
+         "clave": "jugar_una_y_mano_otra",
+         "pasos": [
+          {
+           "v": "buscar",
+           "params": {
+            "n": 1,
+            "origenes": [
+             "castillo_propio",
+             "cementerio_propio"
+            ],
+            "destino": "jugar",
+            "filtro": "arma",
+            "autorizar_jugar_desde_origen": true,
+            "reduccion_coste": {
+             "cantidad": 1,
+             "minimo": 1
+            },
+            "hasta": true
+           }
+          },
+          {
+           "v": "buscar",
+           "params": {
+            "n": 1,
+            "origenes": [
+             "castillo_propio",
+             "cementerio_propio"
+            ],
+            "destino": "mano",
+            "filtro": "arma",
+            "hasta": true
+           }
+          }
+         ]
         }
        ]
       }

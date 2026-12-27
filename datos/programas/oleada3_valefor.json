@@ -8,46 +8,67 @@
     {
      "evento": "dano_combate",
      "clave": "dano:valefor_se_convierte_en_azi_y_va_a_oro_pagado",
-     "op": "secuencia",
-     "pasos": [
+     "modos_declaracion": [
       {
-       "v": "convertir",
-       "params": {
-        "carta": "fuente",
-        "a": "oro",
-        "duracion": "proximo_turno",
-        "nombre": "Azi",
-        "zona": "oro_pagado",
-        "habilidad": {
-         "texto": "En tu Fase Final, Baraja una carta de un Cementerio.",
-         "programa": [
-          {
-           "evento": "fase_final",
-           "turno": "propio",
-           "clave": "fase_final:azi_baraja_cementerio",
-           "opcional": true,
-           "op": "secuencia",
-           "pasos": [
+       "id": "convertir_en_azi",
+       "pasos": [
+        {
+         "v": "convertir",
+         "params": {
+          "carta": "fuente",
+          "a": "oro",
+          "duracion": "proximo_turno",
+          "nombre": "Azi",
+          "zona": "oro_pagado",
+          "habilidad": {
+           "texto": "En tu Fase Final, Baraja una carta de un Cementerio.",
+           "programa": [
             {
-             "v": "barajar",
-             "params": {
-              "n": 1,
-              "objetivo": "cementerio",
-              "de": "cualquiera"
-             }
+             "evento": "fase_final",
+             "turno": "propio",
+             "clave": "fase_final:azi_baraja_cementerio",
+             "opcional": true,
+             "op": "secuencia",
+             "pasos": [
+              {
+               "v": "barajar",
+               "params": {
+                "n": 1,
+                "objetivo": "cementerio",
+                "de": "cualquiera"
+               }
+              }
+             ]
             }
            ]
           }
-         ]
+         }
         }
-       }
+       ]
+      },
+      {
+       "id": "mirar_tres",
+       "pasos": [
+        {
+         "v": "mirar",
+         "params": {
+          "n": 3,
+          "zona": "castillo",
+          "de": "propio",
+          "destinos": [
+           "mano",
+           "cementerio"
+          ]
+         }
+        }
+       ]
       }
      ]
     }
    ],
    "completo": true,
-   "completo_carta": false,
-   "pendiente": "Incompleta: falta la rama ?o mira tres cartas del tope de tu Castillo, pon una carta en tu mano y otra en tu Cementerio?. Solo esta conectada la rama de conversion en un Oro de nombre Azi con la habilidad concedida de la Fase Final. La rama de mirar tres dentro de un `elegir_entre` anidado pierde el contexto de la fuente y no se ejecuta; necesita propagar contexto a las opciones anidadas."
+   "completo_carta": true,
+   "pendiente": "Completa: Furia; al hacer daño elige en el Paso A entre convertirse hasta tu proximo turno en un Oro de nombre Azi (con la habilidad de Fase Final) movido a tu Oro Pagado, o mirar tres cartas del tope de tu Castillo, poner una en tu mano y otra en tu Cementerio; la restante vuelve al tope."
   }
  }
 }

@@ -61,7 +61,8 @@ def jugar(g, uid):
 class VentanaVigilia(PlantillaCartas):
     def test_c282_entrada_declara_la_ventana_y_el_etb(self):
         e = self.assert_entrada(GUERRILLERO, completo_carta=True)
-        self.assertEqual(e["momentos_jugar"], ["vigilia_inicio"])
+        self.assertEqual(e["momentos_jugar"],
+                         ["vigilia_inicio", "vigilia_oponente"])
         self.assertEqual(e["programa"][0]["clave"], "etb:roba1")
 
     def test_la_ventana_se_abre_al_comienzo_de_la_vigilia(self):

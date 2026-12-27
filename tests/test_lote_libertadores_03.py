@@ -122,8 +122,9 @@ class LoteLibertadores03(unittest.TestCase):
         e = entrada_de_libertadores(2035)
         paso = e["programa"][0]["pasos"][0]
         self.assertEqual(paso["v"], "mirar")
-        self.assertEqual(paso["params"]["a_mano"], 2)
-        self.assertTrue(paso["params"]["reparto_tope_fondo"])
+        # «Pon dos en tu mano y ordena el resto»: el resto se queda en el tope.
+        self.assertEqual(paso["params"]["destinos"], ["mano", "mano"])
+        self.assertNotIn("reparto_tope_fondo", paso["params"])
 
     def test_c2035_activada_baraja_para_nombrar(self):
         e = entrada_de_libertadores(2035)
