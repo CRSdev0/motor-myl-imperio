@@ -382,6 +382,50 @@ class Angelus286(PlantillaCartas):
             [a for a in g.acciones_legales(P1) if a.uid == fuente.uid], [])
         self.assertIs(objetivo.zona, Zone.LINEA_APOYO)
 
+    def escena_al_resolver(self, seed, oros):
+        """#020 elige al resolver qué carta de coste 2 o menos Destierra."""
+        g = montar(seed)
+        escena_recargo(g, dos=True)
+        arma = next(c for c in cartas(g, P0, Zone.LINEA_APOYO)
+                    if g.db.get(c.def_id).coste_oro <= 2)
+        libre = colocar(g, P0, -1, Zone.LINEA_DEFENSA)
+        fuente = colocar(g, P1, 20, Zone.CEMENTERIO)
+        for _ in range(oros):
+            colocar(g, P1, definicion_libre(
+                g, CardType.ORO).numero, Zone.RESERVA_ORO)
+        g.state.turno_de = g.state.activo = P1
+        g.state.inactivo = P0
+        return g, arma, libre, fuente
+
+    def test_c286_elegida_al_resolver_paga_o_se_queda(self):
+        for oros, pagar in ((3, True), (3, False), (1, None)):
+            with self.subTest(oros=oros, pagar=pagar):
+                g, arma, _libre, fuente = self.escena_al_resolver(286614, oros)
+                acts = [a for a in g.acciones_legales(P1)
+                        if a.uid == fuente.uid
+                        and a.tipo.value == "activar_habilidad"]
+                self.assertTrue(acts)
+                g.aplicar(acts[0])
+                g.aplicar(Action.elegir_cartas((arma.uid,)))
+                if pagar is not None:
+                    self.assertIs(arma.zona, Zone.LINEA_APOYO)
+                    g.aplicar(Action.elegir_opcion(
+                        "Pagar" if pagar else "No pagar"))
+                self.assertFalse(g.elecciones)
+                self.assertIs(arma.zona, Zone.DESTIERRO if pagar
+                              else Zone.LINEA_APOYO)
+                self.assertEqual(
+                    len(cartas(g, P1, Zone.ORO_PAGADO)), 1 + int(bool(pagar)))
+
+    def test_c286_otra_carta_se_destierra_sin_recargo(self):
+        g, _arma, libre, fuente = self.escena_al_resolver(286615, 1)
+        g.aplicar(next(a for a in g.acciones_legales(P1)
+                       if a.uid == fuente.uid
+                       and a.tipo.value == "activar_habilidad"))
+        g.aplicar(Action.elegir_cartas((libre.uid,)))
+        self.assertFalse(g.elecciones)
+        self.assertIs(libre.zona, Zone.DESTIERRO)
+
 
 if __name__ == "__main__":
     unittest.main()

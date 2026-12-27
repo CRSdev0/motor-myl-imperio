@@ -100,3 +100,58 @@ class BarridoChestnut(unittest.TestCase):
         responder_dracula(g)
         self.assertIs(salva.zona, Zone.CEMENTERIO)
         self.assertIs(otro.zona, Zone.CEMENTERIO)
+
+    def tardia(self, dados, copias=1):
+        """#020 desde el Cementerio elige al resolver qué carta Destierra."""
+        g, *_ = self.escena(chestnut=False)
+        for p in g.state.jugadores:
+            for z in Zone:
+                if z is not Zone.CASTILLO:
+                    p.zona(z).clear()
+        g.elecciones.clear()
+        g.en_curso.clear()
+        g.state.tp = TP.VIGILIA_LIBRE
+        fuentes = [colocar_dracula(g, 1, 1233, Zone.LINEA_APOYO)
+                   for _ in range(copias)]
+        victima = colocar_libertadores(g, 1, 2018, Zone.LINEA_DEFENSA)
+        caida = colocar(g, 0, 20, Zone.CEMENTERIO)
+        colocar_dracula(g, 0, 1212, Zone.RESERVA_ORO)
+        g.rng._r = _Dados(g.rng._r, dados)
+        g.aplicar(next(a for a in g.acciones_legales(0)
+                       if a.uid == caida.uid))
+        for _ in range(4):
+            if any(victima.uid in e.candidatos for e in g.elecciones):
+                break
+            g.aplicar(next(a for a in g.acciones_legales()
+                           if a.tipo.value in ("pasar_prioridad",
+                                               "no_responder")))
+        g.aplicar(Action.elegir_cartas((victima.uid,)))
+        return g, fuentes, victima
+
+    def test_salida_elegida_al_resolver_tambien_ofrece_el_dado(self):
+        for dado, sale in ((4, False), (3, True), (None, True)):
+            with self.subTest(dado=dado):
+                g, _f, victima = self.tardia([dado] if dado else [])
+                self.assertTrue(victima.zona.en_juego)
+                antes = len(g.state.jugadores[0].castillo)
+                self.assertEqual(g.elecciones[0].jugador, 1)
+                self.assertTrue(
+                    g.elecciones[0].clave.startswith("salida_tardia:"))
+                g.aplicar(Action.elegir_cartas(
+                    (victima.uid,) if dado else ()))
+                self.assertFalse(g.elecciones)
+                self.assertIs(victima.zona is Zone.DESTIERRO, sale)
+                self.assertEqual(
+                    antes - len(g.state.jugadores[0].castillo),
+                    2 if dado == 3 else 0)
+
+    def test_salida_tardia_dos_copias_dan_dos_intentos(self):
+        g, _f, victima = self.tardia([3, 4], copias=2)
+        for _ in range(2):
+            g.aplicar(Action.elegir_cartas((victima.uid,)))
+        self.assertFalse(g.elecciones)
+        self.assertTrue(victima.zona.en_juego)
+
+
+if __name__ == "__main__":
+    unittest.main()

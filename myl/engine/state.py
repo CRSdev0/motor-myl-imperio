@@ -187,6 +187,8 @@ class GameState:
     protecciones_fision: list = field(default_factory=list, repr=False)
     #: Un pago o rechazo por controlador/efecto; se elimina al cambiar turno.
     decisiones_fision: dict = field(default_factory=dict, repr=False)
+    #: #286 Angelus: (marco, verbo) cuyo recargo por acción ya se pagó o rehusó.
+    decisiones_recargo_accion: dict = field(default_factory=dict, repr=False)
     #: F4 D.KWTEMP (#070 Danel): "los Talismanes puestos en el Cementerio
     #: este turno no tienen habilidad". ``{"turno", "filtro"}``; vale solo
     #: en el turno en que se concedio.

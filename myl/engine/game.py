@@ -26,7 +26,7 @@ from contextlib import contextmanager
 from collections.abc import Callable, Mapping, Sequence
 
 from .actions import Action, ActionType, deduplicar
-from . import catalogo, peaje_fision
+from . import catalogo, peaje_accion, peaje_fision
 from .cards import (
     CardDb, CardInst, CardType, Deck, Zone, conversion_de, fuerza_de_efectos,
     estado_temporal, keywords_efectivas, reduccion_coste_jugar, tiene_exhumar,
@@ -1509,6 +1509,8 @@ class Game:
         #: (fuente, accion, controlador protegido, turno). La clave incluye el
         #: turno para que no haya que reiniciar el diccionario a mitad de turno.
         self._salidas_plaga: dict[tuple, int] = {}
+        #: #1233: (efecto, Tótem) que ya respondió a una salida tardía.
+        self._salidas_tardias: set[tuple] = set()
         st._callback_movimiento = self._anotar_movimiento_en_registros
         # F5 lote 124 (#1099/#1212): tope de Botar/Desterrar por Castillo.
         st._callback_restante_botar_desterrar = (
@@ -3733,6 +3735,11 @@ class Game:
                     total += self.tasa_anular_de_marco(m_obj)
         return total
 
+    def recargo_accion_sobre(self, jugador: int, verbo: str, objetos) -> int:
+        """Parte de ``recargo_por_accion`` debida solo a ``objetos``. PURA."""
+        return self.recargo_por_accion(
+            jugador, [{"verbo": verbo, "objetos": tuple(objetos)}])
+
     def _coste_cp044(self, inst: CardInst) -> int | None:
         """Coste de referencia CP-044: en juego efectivo, fuera de juego impreso."""
         if inst.def_id < 0:
@@ -3802,16 +3809,19 @@ class Game:
                 total += n
         return total
 
-    def recargo_accion_max(self, jugador: int, verbos=()) -> int:
+    def recargo_accion_max(self, jugador: int, verbos=None) -> int:
         """Tope de los recargos por accion contra ``jugador``. PURA.
 
         Se usa al OFRECER una jugada/activacion, cuando los objetos concretos
         aun no estan declarados: basta que el programa contenga alguno de los
-        ``verbos`` y que el beneficiario cumpla la condicion de tipos.
+        ``verbos`` y que el beneficiario cumpla la condicion de tipos. Con
+        ``verbos=None`` cuentan todos; un conjunto vacío no recarga nada.
         """
         st = self.state
         beneficiario = st.rival(jugador)
         filtro = set(verbos or ())
+        if verbos is not None and not filtro:
+            return 0
         total = 0
         for rec in self._recargos_accion_vigentes(beneficiario):
             if filtro and not (set(rec["verbos"]) & filtro):
@@ -3894,13 +3904,21 @@ class Game:
 
     @staticmethod
     def _verbos_de_programa(programa) -> set[str]:
-        """Verbos (clave ``v``) presentes en un programa, en cualquier nivel."""
+        """Verbos (clave ``v``) presentes en un programa, en cualquier nivel.
+
+        Se usa para prever el recargo por acción al ofrecer. Un ``desterrar``
+        que elige al resolver no cuenta: ese recargo se cobra entonces
+        (``peaje_accion``) y exigirlo antes impediría Desterrar otra carta.
+        """
         salida: set[str] = set()
 
         def recorrer(nodo) -> None:
             if isinstance(nodo, dict):
                 v = nodo.get("v")
-                if isinstance(v, str):
+                carta = (nodo.get("params") or {}).get("carta") if (
+                    v == "desterrar") else None
+                if isinstance(v, str) and (
+                        v != "desterrar" or isinstance(carta, dict)):
                     salida.add(v)
                 for valor in nodo.values():
                     recorrer(valor)
@@ -5002,6 +5020,7 @@ class Game:
             p for p in st.protecciones_fision
             if (p[0] != siguiente if p[1] is None else st.turno < p[1])]
         st.decisiones_fision.clear()
+        st.decisiones_recargo_accion.clear()
         if extra is not None:
             st.log.add("turno_extra_comienza", siguiente, turno=st.turno)
             via = extra.get("suprimir_dano_rival")
@@ -5105,6 +5124,7 @@ class Game:
         ]
         # F5 lote 125 (#1089): los contadores de salidas por efecto oponente
         # incluyen el turno en la clave; se podan los de turnos anteriores.
+        self._salidas_tardias.clear()
         self._salidas_plaga = {
             clave: usadas for clave, usadas in self._salidas_plaga.items()
             if clave[-1] >= st.turno
@@ -7046,6 +7066,15 @@ class Game:
         if not _prevalidado:
             validas = [c for c in validas if not peaje_fision.bloqueada(
                 self, c, fuente, actor=controlador)]
+            validas, recargo = peaje_accion.filtrar(
+                self, "desterrar", validas, razon,
+                lambda g: g.desterrar_varias(
+                    unicas, razon=razon, fuente=fuente,
+                    exigir_todas=exigir_todas, controlador=controlador,
+                    fuente_movimiento=fuente_movimiento,
+                    _ocultar_recortes_grimorio=_ocultar_recortes_grimorio))
+            if recargo is not None:
+                return []
         if validas and not _prevalidado and not str(razon or "").startswith("coste_"):
             prohib_castillo = self.castillos_protegidos_efectos()
             if prohib_castillo is not None:
@@ -13667,6 +13696,10 @@ class Game:
             recargo_accion = self.recargo_por_accion(
                 jugador, self.acciones_previstas(marco))
         if recargo_accion:
+            if self.recargo_por_accion(jugador, [
+                    a for a in self.acciones_previstas(marco)
+                    if isinstance(a, dict) and a.get("verbo") == "desterrar"]):
+                st.decisiones_recargo_accion[(marco.id, "desterrar")] = True
             if coste_activacion is None:
                 from .costes import Coste
 
@@ -19645,11 +19678,103 @@ class Game:
             return marco.controlador
         return fuente.jugador_de_juego if fuente is not None else None
 
+    #: Respuestas «cuando una carta fuera a salir del juego» que también se
+    #: ofrecen si la salida solo se conoce al resolver (#1233 Chestnut Hill).
+    _CLAVE_SALIDA_TARDIA = "activada:chestnut_hill_dado_prevenir"
+
+    def _pausar_salida_tardia(self, objetivos, fuente, razon, reanudar):
+        """Ofrece #1233 para salidas elegidas en el Paso E (AMB-212).
+
+        Las salidas previstas ya abrieron su ventana en el Paso C y no se
+        vuelven a ofrecer. Cada copia se usa como máximo una vez por efecto,
+        igual que en esa ventana. Devuelve la elección abierta o ``None``.
+        """
+        if str(razon or "").startswith("coste_") or razon in (
+                "destruido_combate", "dano"):
+            return None
+        actor = self._controlador_del_efecto(fuente, razon)
+        if actor not in (0, 1):
+            return None
+        protegido = self.state.rival(actor)
+        clave = self._CLAVE_SALIDA_TARDIA
+        marco = self.en_curso[-1] if self.en_curso else None
+        efecto = (("marco", marco.id) if marco is not None
+                  else ("accion", self._criterio_accion_actual))
+        from . import continuas as C
+
+        fuentes = []
+        for c in self.state.jugadores[protegido].zona(Zone.LINEA_APOYO):
+            if c.def_id < 0 or (efecto, c.uid) in self._salidas_tardias:
+                continue
+            decl = next((d for d in self._activadas_de(c)
+                         if d.get("clave") == clave), None)
+            if decl is None:
+                continue
+            uso = c.habilidades_usadas.get(clave)
+            usos = (self._conteo_usos_activadas.get((c.uid, clave), 1)
+                    if uso is not None and uso[0] == self.state.turno else 0)
+            if (usos < decl.get("veces_por_turno", 1)
+                    and C.puede_activar_habilidades(
+                        self, c, quien_activa=protegido)[0]):
+                fuentes.append(c)
+        if not fuentes:
+            return None
+        previstas = {
+            o.uid for a in self.acciones_previstas(marco)
+            if a.get("evento") == "salir_del_juego"
+            for o in a.get("objetos") or () if o is not None}
+        candidatas = tuple(dict.fromkeys(
+            c.uid for c in objetivos
+            if c.zona.en_juego and c.controller == protegido
+            and c.uid not in previstas))
+        if not candidatas:
+            return None
+        from .elecciones import EleccionPendiente, TipoEleccion
+
+        totem = fuentes[0]
+        pend = EleccionPendiente(
+            clave=f"salida_tardia:{totem.uid}", jugador=protegido,
+            tipo=TipoEleccion.CARTAS, candidatos=candidatas,
+            prompt=(f"{self.state.nombre_de(totem)}: elige la carta por la "
+                    "que lanzas el dado para evitar que salga del juego, "
+                    "o ninguna"),
+            minimo=0, maximo=1, n=1, parametro="seleccion",
+            jugador_programa=actor, afecta_cartas=False,
+        )
+
+        def resolver(g):
+            from . import efectos as E
+
+            g._salidas_tardias.add((efecto, totem.uid))
+            if not pend.eleccion_uids:
+                return reanudar(g, set())
+            g.marcar_habilidad_usada(totem, clave)
+            g.registrar_activacion(protegido, fuera_del_juego=False)
+            dado = E.tirar_dados(
+                g, protegido, motivo="chestnut_hill")["dados"][0]
+            if dado % 2 == 0:
+                g.state.log.add("salida_prevenida", protegido,
+                                carta=pend.eleccion_uids[0],
+                                fuente=totem.uid, dado=dado)
+                return reanudar(g, set(pend.eleccion_uids))
+            E.desterrar(g, protegido, n=2, zonas=["tope_castillo"],
+                        a="rival", fuente=totem)
+            if g.state.terminada:
+                return []
+            return reanudar(g, set())
+
+        pend.al_resolver = resolver
+        self.elecciones.append(pend)
+        return pend
+
     def _pausar_salidas_plaga(self, objetivos, fuente, razon, reanudar):
         """El controlador del efecto elige del lote antes de mover cartas."""
         from . import continuas as C
         from .elecciones import EleccionPendiente
 
+        tardia = self._pausar_salida_tardia(objetivos, fuente, razon, reanudar)
+        if tardia is not None:
+            return tardia
         limites = C.limites_salidas_aliados_por_efecto(self)
         if not limites or razon.startswith("coste_") or razon in (
                 "destruido_combate", "dano"):
@@ -32856,6 +32981,10 @@ class Game:
             recargo_accion = self.recargo_por_accion(
                 jugador, self.acciones_previstas(marco))
         if recargo_accion:
+            if self.recargo_por_accion(jugador, [
+                    a for a in self.acciones_previstas(marco)
+                    if isinstance(a, dict) and a.get("verbo") == "desterrar"]):
+                st.decisiones_recargo_accion[(marco.id, "desterrar")] = True
             coste += recargo_accion
             pagable, motivo_pago = self.estado_pago_oro(
                 jugador, coste, filtro_oro, coste_impreso=coste_impreso,
