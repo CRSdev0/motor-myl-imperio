@@ -20,6 +20,7 @@ DB, _PARTES, INDICE = _cargar_bases()
 DEF, CEM, MANO = Zone.LINEA_DEFENSA, Zone.CEMENTERIO, Zone.MANO
 AYD, DRA, LIB, ONY, TIT = (
     "ayd_vigilantes", "dracula", "libertadores", "onyria", "titanes")
+SANTUARIO = (TIT, 4157)
 #: Aliado común de coste bajo: receptor y relleno.
 RECEPTOR = (LIB, 2018)
 
@@ -123,6 +124,24 @@ class VinculoDeSangre(unittest.TestCase):
         a = poner(g, 0, RECEPTOR, DEF)
         self.assertEqual(E.recargo_afectar_pareja(g, 0, cartas=[a.uid]), [])
         self.assertFalse(g.state.recargos_afectar)
+
+
+class ValveAlbe(unittest.TestCase):
+    def test_no_se_ofrece_si_el_totem_a_destruir_era_el_que_abarata(self):
+        for oros in range(1, 8):
+            with self.subTest(oros=oros):
+                g = mesa()
+                g.state.jugadores[0].reserva_oro.clear()
+                for _ in range(oros):
+                    g.state.oro_de_prueba(0)
+                poner(g, 0, SANTUARIO, Zone.LINEA_APOYO)
+                valve = poner(g, 0, (DRA, 1059), MANO)
+                ofertas = [a for a in g.acciones_legales(0)
+                           if a.uid == valve.uid]
+                # Coste 7: 6 con el Santuario, 4 si se destruye.
+                self.assertEqual(bool(ofertas), oros >= 4)
+                if ofertas:
+                    g.aplicar(ofertas[0])
 
 
 class EspejoMixto(unittest.TestCase):

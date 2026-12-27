@@ -15968,6 +15968,21 @@ class Game:
         return {"estado": "pendiente_de_reduccion_propia", "movida": False,
                 "completado": False, "pendientes": [pend]}
 
+    def _valva_tiene_paquete(self, c: CardInst, jugador: int) -> bool:
+        """#1059: si algún sacrificio (o ninguno) deja pagable la jugada. PURA.
+
+        El Tótem destruido puede ser el que abarata cartas o genera el Oro:
+        el descuento teórico no basta para ofrecerla.
+        """
+        from .dracula_costes import valva_existe_paquete
+
+        maximo, minimo, por_carta = self._reduccion_destruir_maxima(c, jugador)
+        candidatas = self._reduccion_destruir_elegibles(c, jugador)
+        return any(
+            valva_existe_paquete(self, jugador, c, candidatas, n, minimo,
+                                 por_carta)
+            for n in range(maximo + 1))
+
     def _ofrecer_destruir_para_reducir(
         self, jugador: int, c: CardInst, d,
         *, sin_coste: bool, sin_pagar_coste_impreso: bool,
@@ -37681,6 +37696,9 @@ class Game:
                         filtro_oro, coste_impreso=coste_impreso,
                         razas_carta=razas_carta, carta_jugada=c,
                     )
+                    from .dracula_costes import valva
+                    if pagable and valva(self, c):
+                        pagable = self._valva_tiene_paquete(c, p.indice)
                 if pagable and via:
                     # ECL-030 C2: Exhumar con coste adicional (Botar N).
                     pagable = self._puede_pagar_exhumar_con_coste(
