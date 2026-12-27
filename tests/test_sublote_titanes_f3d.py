@@ -148,7 +148,7 @@ class SubloteTitanesF3D(PlantillaTitanes):
         self.assertGreaterEqual(g.capacidad_armas(ng), 999)
 
         # Activada 1: porta hasta 3 cartas de un Cementerio como Armas sin habilidad
-        activar_titanes(g, ng, 0, elegir=[c1.uid, c2.uid])
+        activar_titanes(g, ng, 0, opcion="rival", elegir=[c1.uid, c2.uid])
         self.assertEqual(len(ng.armas), 2)
         self.assertIs(g.state.tipo_efectivo(c1), CardType.ARMA)
 

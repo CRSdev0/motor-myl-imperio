@@ -26,6 +26,7 @@ if _RAIZ not in sys.path:
     sys.path.insert(0, _RAIZ)
 
 from myl.engine import continuas as C
+from myl.engine import modcoste as MC
 from myl.engine.actions import Action
 from myl.engine.cards import CardInst, CardType
 from myl.engine.keywords import KW_FURIA, KW_IMBLOQUEABLE, KW_INDESTRUCTIBLE
@@ -188,13 +189,15 @@ class SubloteTitanesF3G(PlantillaTitanes):
         coste = max(0, (def_de_titanes(cid).coste_oro or 0) - 1)
         for _ in range(coste):
             _oro_inerte(g, 0, Zone.RESERVA_ORO)
-        activar_titanes(g, am, 0, elegir=[desc.uid])
+        g.aplicar(Action.jugar(am.uid))
+        responder_titanes(g, elegir=[desc.uid])
         self.assertTrue(am.zona.en_juego)
+        self.assertEqual(desc.zona, Zone.CEMENTERIO)
         # Cementerio
         g.state.mover(am, Zone.CEMENTERIO, razon="destruida")
         o_cem = _oro_inerte(g, 0, Zone.CEMENTERIO)
         _oro_inerte(g, 0, Zone.RESERVA_ORO)
-        activar_titanes(g, am, 1, elegir=[o_cem.uid])
+        activar_titanes(g, am, 0, elegir=[o_cem.uid])
         self.assertEqual(am.zona, Zone.DESTIERRO)
         self.assertEqual(o_cem.zona, Zone.MANO)
 
@@ -248,9 +251,9 @@ class SubloteTitanesF3G(PlantillaTitanes):
         coste = max(0, (def_de_titanes(cid).coste_oro or 0) - 2)
         for _ in range(coste):
             _oro_inerte(g, 0, Zone.RESERVA_ORO)
-        activar_titanes(g, sh, 0)
+        g.aplicar(Action.jugar(sh.uid))
         self.assertTrue(sh.zona.en_juego)
-        activar_titanes(g, sh, 1)
+        activar_titanes(g, sh, 0)
         self.assertGreaterEqual(len(g.state.jugadores[1].cementerio), 1)
         g.state.mover(sh, Zone.CEMENTERIO, razon="destruida")
         sac = _oro_inerte(g, 0, Zone.RESERVA_ORO)
@@ -425,9 +428,10 @@ class SubloteTitanesF3G(PlantillaTitanes):
         relleno_titanes(g, 1, Zone.CASTILLO, 6)
         dyy = colocar_titanes(g, 0, cid, Zone.LINEA_DEFENSA)
         ignis_m = colocar_titanes(g, 0, 4076, Zone.MANO)
-        activar_titanes(g, dyy, 0, elegir=[ignis_m.uid])
+        activar_titanes(g, dyy, 0, elegir=[dyy.uid, ignis_m.uid])
         self.assertEqual(ignis_m.zona, Zone.CEMENTERIO)
-        self.assertEqual(dyy.coste_mod, 2)
+        self.assertEqual(MC.coste_en_juego(g, dyy),
+                         def_de_titanes(cid).coste_oro + 2)
         self.assertEqual(len(g.state.jugadores[1].cementerio), 3)
 
     def test_c4144_robar_descartar_aumentar_y_botar(self):
@@ -444,8 +448,9 @@ class SubloteTitanesF3G(PlantillaTitanes):
         self.assert_entrada(4225, completo_carta=True)
         g = partida_titanes(seed=4225)
         sh = colocar_titanes(g, 0, 4225, Zone.MANO)
-        act0 = g.habilidades[sh.def_id]["activadas"][0]
-        self.assertEqual(act0["zona"], "mano")
+        self.assertFalse(any(a.uid == sh.uid for a in g.acciones_legales(0)))
+        g.state.ataco_en_turno_propio_anterior = lambda j: j == 0
+        self.assertTrue(any(a.uid == sh.uid for a in g.acciones_legales(0)))
 
     def test_c4225_etb_cementerios_o_furia_y_ataques_no_cancelables(self):
         self.assert_entrada(4225, completo_carta=True)

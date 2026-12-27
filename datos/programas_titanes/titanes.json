@@ -545,18 +545,49 @@
           "una_vez_por_turno": true,
           "programa": [
             {
-              "v": "poner_en_juego",
-              "params": {
-                "desde": "cementerio",
-                "alcance": "ambos",
-                "n": 3,
-                "hasta": true,
-                "conversion": {
-                  "a": "arma",
-                  "sin_habilidad": true
+              "op": "elegir_entre",
+              "clave": "nu_galahad_cementerio",
+              "texto": "Elige un Cementerio",
+              "opciones": [
+                {
+                  "clave": "propio",
+                  "pasos": [
+                    {
+                      "v": "poner_en_juego",
+                      "params": {
+                        "desde": "cementerio",
+                        "alcance": "propio",
+                        "n": 3,
+                        "hasta": true,
+                        "conversion": {
+                          "a": "arma",
+                          "sin_habilidad": true
+                        },
+                        "portador": "fuente"
+                      }
+                    }
+                  ]
                 },
-                "portador": "fuente"
-              }
+                {
+                  "clave": "rival",
+                  "pasos": [
+                    {
+                      "v": "poner_en_juego",
+                      "params": {
+                        "desde": "cementerio",
+                        "alcance": "rival",
+                        "n": 3,
+                        "hasta": true,
+                        "conversion": {
+                          "a": "arma",
+                          "sin_habilidad": true
+                        },
+                        "portador": "fuente"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -1369,6 +1400,19 @@
           "objetivo_zona": "cementerio",
           "fuentes_bloqueadas": "oponente",
           "condiciones": []
+        },
+        {
+          "clave": "restr:akuma_destructor_cementerio_ser_subido",
+          "texto": "Los Aliados en tu Cementerio no pueden ser afectados por efectos oponentes.",
+          "objetivo": "aliado",
+          "prohibe": "ser_subido",
+          "alcance": "controlador",
+          "zonas_alcance": [
+            "Cementerio"
+          ],
+          "objetivo_zona": "cementerio",
+          "fuentes_bloqueadas": "oponente",
+          "condiciones": []
         }
       ]
     },
@@ -1447,18 +1491,49 @@
           "una_vez_por_turno": true,
           "programa": [
             {
-              "v": "poner_en_juego",
-              "params": {
-                "desde": "cementerio",
-                "alcance": "ambos",
-                "n": 3,
-                "hasta": true,
-                "conversion": {
-                  "a": "arma",
-                  "sin_habilidad": true
+              "op": "elegir_entre",
+              "clave": "nu_galahad_cementerio",
+              "texto": "Elige un Cementerio",
+              "opciones": [
+                {
+                  "clave": "propio",
+                  "pasos": [
+                    {
+                      "v": "poner_en_juego",
+                      "params": {
+                        "desde": "cementerio",
+                        "alcance": "propio",
+                        "n": 3,
+                        "hasta": true,
+                        "conversion": {
+                          "a": "arma",
+                          "sin_habilidad": true
+                        },
+                        "portador": "fuente"
+                      }
+                    }
+                  ]
                 },
-                "portador": "fuente"
-              }
+                {
+                  "clave": "rival",
+                  "pasos": [
+                    {
+                      "v": "poner_en_juego",
+                      "params": {
+                        "desde": "cementerio",
+                        "alcance": "rival",
+                        "n": 3,
+                        "hasta": true,
+                        "conversion": {
+                          "a": "arma",
+                          "sin_habilidad": true
+                        },
+                        "portador": "fuente"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -2264,6 +2339,19 @@
           "texto": "Los Aliados en tu Cementerio no pueden ser afectados por efectos oponentes.",
           "objetivo": "aliado",
           "prohibe": "ser_destruido",
+          "alcance": "controlador",
+          "zonas_alcance": [
+            "Cementerio"
+          ],
+          "objetivo_zona": "cementerio",
+          "fuentes_bloqueadas": "oponente",
+          "condiciones": []
+        },
+        {
+          "clave": "restr:akuma_destructor_cementerio_ser_subido",
+          "texto": "Los Aliados en tu Cementerio no pueden ser afectados por efectos oponentes.",
+          "objetivo": "aliado",
+          "prohibe": "ser_subido",
           "alcance": "controlador",
           "zonas_alcance": [
             "Cementerio"
@@ -3451,31 +3539,25 @@
       ],
       "coste_propio": [
         {
-          "clave": "coste:nu_galahad_controla_arma",
-          "texto": "Si controlas Armas, reduce su coste en un Oro.",
+          "clave": "coste:nu_galahad_armas",
+          "texto": "Si controlas o jugaste Armas en tu anterior turno, reduce su coste en un Oro.",
           "efecto": "reducir",
           "n": 1,
           "minimo": 0,
-          "condiciones": [
-            {
-              "tipo": "controlas_al_menos",
-              "de": "arma",
-              "n": 1
-            }
-          ]
-        },
-        {
-          "clave": "coste:nu_galahad_jugo_arma",
-          "texto": "Si jugaste Armas en tu anterior turno, reduce su coste en un Oro.",
-          "efecto": "reducir",
-          "n": 1,
-          "minimo": 0,
-          "condiciones": [
-            {
-              "tipo": "jugaste_tipo_turno_anterior",
-              "tipo_carta": "Arma"
-            }
-          ]
+          "condicion": {
+            "tipo": "alguna",
+            "condiciones": [
+              {
+                "tipo": "controlas_al_menos",
+                "de": "arma",
+                "n": 1
+              },
+              {
+                "tipo": "jugaste_tipo_turno_anterior",
+                "tipo_carta": "Arma"
+              }
+            ]
+          }
         }
       ]
     },
@@ -3846,7 +3928,8 @@
       "completo_carta": true,
       "pendiente": "Completa (F3-E): Indestructible; comienzo Bloqueo; ETB destruye C<=2 o busca no-Talismán a mano; no pierde habilidad y máximo 1 atacante.",
       "momentos_jugar": [
-        "bloqueo"
+        "bloqueo",
+        "bloqueo_defensor"
       ],
       "programa": [
         {
@@ -4035,7 +4118,8 @@
           "clave": "dest:azrael_drakmar_nombrar_y_tasa",
           "cuando": {
             "propia": true,
-            "solo_efecto": true
+            "solo_efecto": true,
+            "fuente_tipo": "aliado"
           },
           "v": "nombrar",
           "params": {
@@ -6082,21 +6166,17 @@
           "params": {}
         },
         {
-          "evento": "movida",
-          "clave": "movida:berserker_z_mano_rival_bota",
+          "evento": "mano_por_efecto",
+          "clave": "mano_por_efecto:berserker_z_bota_igual",
           "veces_por_turno": 3,
           "cuando": {
-            "de": [
-              "Castillo",
-              "Cementerio",
-              "Destierro"
-            ],
-            "a": "Mano",
             "jugador": "rival"
           },
           "v": "botar",
           "params": {
-            "n": 1,
+            "n": {
+              "tipo": "cantidad_evento"
+            },
             "a": "rival"
           }
         }
@@ -6508,37 +6588,120 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa (F3-F): ETB busca 2 distinto nombre en un Castillo a Destierro/Cementerio; barájalo para prevenir anular/afectar Ignis/Titán.",
+      "pendiente": "Completa (F3-F): ETB busca 2 distinto nombre en un Castillo a Destierro/Cementerio; barájalo para prevenir anular/afectar Ignis/Titán. Revisión de Titanes: eliges Castillo, cartas y destino; la prevención solo cubre Aliados Ignis o Titán.",
       "programa": [
         {
           "evento": "etb",
           "clave": "etb:necro_titan_buscar_castillo",
-          "v": "buscar_castillo_cualquiera_a_cementerio_o_destierro",
-          "params": {
-            "n": 2,
-            "distinto_nombre": true
-          }
+          "op": "elegir_entre",
+          "clave_eleccion": "necro_titan_destino",
+          "texto": "Destino de las dos cartas buscadas",
+          "opciones": [
+            {
+              "clave": "destierro",
+              "pasos": [
+                {
+                  "v": "buscar",
+                  "params": {
+                    "n": 2,
+                    "origenes": [
+                      "castillo_propio",
+                      "castillo_rival"
+                    ],
+                    "destino": "destierro",
+                    "filtro": "distinto_nombre_entre_ellas"
+                  }
+                }
+              ]
+            },
+            {
+              "clave": "cementerio",
+              "pasos": [
+                {
+                  "v": "buscar",
+                  "params": {
+                    "n": 2,
+                    "origenes": [
+                      "castillo_propio",
+                      "castillo_rival"
+                    ],
+                    "destino": "cementerio",
+                    "filtro": "distinto_nombre_entre_ellas"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "activadas": [
         {
           "clave": "act:necro_titan_barajar_prevenir",
           "texto": "Puedes Barajarlo para prevenir que un Aliado Ignis o Titán sea Anulado o prevenir que uno o más Aliados Titán sean afectados por un efecto.",
-          "coste": {
-            "tipo": "accion",
-            "accion": "barajar",
-            "fuente": true
-          },
-          "respuesta": {
-            "categoria": "prevenir"
-          },
-          "programa": [
+          "opciones": [
             {
-              "v": "prevenir",
-              "params": {
-                "alcance": "propio",
-                "filtro": "aliado"
-              }
+              "id": "anular",
+              "coste": {
+                "tipo": "accion",
+                "accion": "barajar",
+                "fuente": true
+              },
+              "respuesta": {
+                "categoria": "prevenir",
+                "evento": "anular"
+              },
+              "objetivos_declaracion": [
+                {
+                  "clave": "objeto",
+                  "clase": "accion_prevenible",
+                  "de": "cualquiera",
+                  "origen": "cualquiera",
+                  "filtro": "aliado_titan_o_ignis",
+                  "n": 1,
+                  "evento": "anular"
+                }
+              ],
+              "programa": [
+                {
+                  "v": "prevenir",
+                  "params": {
+                    "carta": {
+                      "ref": "objeto"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "afectar",
+              "coste": {
+                "tipo": "accion",
+                "accion": "barajar",
+                "fuente": true
+              },
+              "respuesta": {
+                "categoria": "prevenir"
+              },
+              "objetivos_declaracion": [
+                {
+                  "clave": "objeto",
+                  "clase": "accion_prevenible",
+                  "de": "cualquiera",
+                  "origen": "cualquiera",
+                  "filtro": "aliado_titan",
+                  "n": 99
+                }
+              ],
+              "programa": [
+                {
+                  "v": "prevenir",
+                  "params": {
+                    "carta": {
+                      "ref": "objeto"
+                    }
+                  }
+                }
+              ]
             }
           ]
         }
@@ -7750,7 +7913,10 @@
               "params": {}
             }
           ],
-          "una_vez_por_turno": true
+          "una_vez_por_turno": true,
+          "momentos": [
+            "vigilia_propia"
+          ]
         }
       ],
       "restricciones": [
@@ -8030,16 +8196,20 @@
           "evento": "fase_final",
           "turno": "propio",
           "clave": "fase_final:craneo_duvel_agrupar_atacantes",
-          "condicion": {
-            "tipo": "fuente_en_zona",
-            "zona": "reserva_oro"
-          },
           "v": "agrupar",
           "params": {
             "tipo": "aliado",
             "todas": true,
             "filtro": "ataco_este_turno"
-          }
+          },
+          "condiciones": [
+            {
+              "tipo": "fuente_en_zona",
+              "zonas": [
+                "reserva_oro"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -8297,15 +8467,43 @@
               "n": 1
             }
           ],
-          "v": "desterrar",
-          "params": {
-            "n": 3,
-            "hasta": true,
-            "zonas": [
-              "cementerio"
-            ],
-            "a": "ambos"
-          }
+          "op": "elegir_entre",
+          "clave_eleccion": "hanta_cementerio",
+          "texto": "Elige un Cementerio",
+          "opciones": [
+            {
+              "clave": "propio",
+              "pasos": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "n": 3,
+                    "hasta": true,
+                    "zonas": [
+                      "cementerio"
+                    ],
+                    "a": "controlador"
+                  }
+                }
+              ]
+            },
+            {
+              "clave": "rival",
+              "pasos": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "n": 3,
+                    "hasta": true,
+                    "zonas": [
+                      "cementerio"
+                    ],
+                    "a": "rival"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -8446,13 +8644,26 @@
         {
           "evento": "etb",
           "clave": "etb:rogue_mecha_descartar_rival_c1",
-          "v": "descartar",
-          "params": {
-            "n": 1,
-            "a": "rival",
-            "filtro": "coste_1",
-            "quien_elige": "controlador"
-          }
+          "op": "secuencia",
+          "pasos": [
+            {
+              "v": "mirar",
+              "params": {
+                "zona": "mano",
+                "de": "rival",
+                "todas": true
+              }
+            },
+            {
+              "v": "descartar",
+              "params": {
+                "n": 1,
+                "a": "rival",
+                "filtro": "coste_1",
+                "quien_elige": "controlador"
+              }
+            }
+          ]
         }
       ],
       "continuas": [
@@ -8704,7 +8915,6 @@
         {
           "clave": "activada:kai_piloto_buff_doble_dano",
           "texto": "En tu Vigilia, una vez por turno, puedes hacer que un Aliado gane 1 de Fuerza, Furia y haga doble daño de combate este turno.",
-          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "objetivos_declaracion": [
             {
@@ -8751,6 +8961,9 @@
                 "duracion": "turno"
               }
             }
+          ],
+          "momentos": [
+            "vigilia_propia"
           ]
         }
       ]
@@ -8780,8 +8993,13 @@
                   "clave": "barajar",
                   "pasos": [
                     {
-                      "v": "barajar_otros_aliados",
-                      "params": {}
+                      "v": "barajar",
+                      "params": {
+                        "objetivo": "en_juego",
+                        "filtro": "aliado",
+                        "todas": true,
+                        "excluir_fuente": true
+                      }
                     }
                   ]
                 },
@@ -8834,8 +9052,16 @@
           "una_vez_por_turno": true,
           "programa": [
             {
-              "v": "mirar_2_mano_destierro",
-              "params": {}
+              "v": "mirar",
+              "params": {
+                "n": 2,
+                "zona": "castillo",
+                "de": "propio",
+                "destinos": [
+                  "mano",
+                  "destierro"
+                ]
+              }
             }
           ]
         },
@@ -9099,13 +9325,57 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa (F3-G): Exhumar; ETB gana control Aliado rival, renombra Titán y rival bota igual a coste; Ignis/Titán +Fuerza=coste y Furia.",
+      "pendiente": "Completa (F3-G): Exhumar; ETB gana control Aliado rival, renombra Titán y rival bota igual a coste; Ignis/Titán +Fuerza=coste y Furia. Revisión de Titanes: el Aliado se elige al declarar y puede ser de cualquier jugador.",
       "programa": [
         {
           "evento": "etb",
           "clave": "etb:shedo_titan_ganar_control_renombrar_botar",
-          "v": "shedo_titan_etb",
-          "params": {}
+          "objetivos_declaracion": [
+            {
+              "clave": "aliado",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "cualquiera",
+              "filtro": "aliado",
+              "n": 1,
+              "minimo": 1
+            }
+          ],
+          "op": "secuencia",
+          "pasos": [
+            {
+              "v": "botar",
+              "params": {
+                "a": "rival",
+                "n": {
+                  "tipo": "coste_carta",
+                  "carta": {
+                    "ref": "aliado"
+                  }
+                }
+              }
+            },
+            {
+              "v": "convertir",
+              "params": {
+                "carta": {
+                  "ref": "aliado"
+                },
+                "a": "mismo_tipo",
+                "nombre": "Titán"
+              }
+            },
+            {
+              "v": "ganar_control",
+              "params": {
+                "carta": {
+                  "ref": "aliado"
+                }
+              }
+            }
+          ]
         }
       ],
       "continuas": [
@@ -9703,25 +9973,19 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa (F3-B): Exhumar; cada jugador elige 1 Aliado y baraja sus demas Aliados; si barajaste >= 3 genera 1 Oro para Aliados, si no roba 2.",
+      "pendiente": "Completa (F3-B): Exhumar; cada jugador elige 1 Aliado y baraja sus demas Aliados; si barajaste >= 3 genera 1 Oro para Aliados, si no roba 2. Revisión de Titanes: cada jugador elige el Aliado que conserva.",
       "resolucion_talisman": {
         "objetivos_declaracion": [],
         "programa": [
           {
-            "v": "barajar_salvo_uno_por_jugador",
-            "params": {
-              "filtro": "aliado"
-            },
-            "registro": "barajados"
+            "op": "elegir_cada_jugador"
           },
           {
             "op": "si",
             "condicion": {
-              "tipo": "resultado_paso",
-              "clave": "barajados",
-              "medida": "cartas",
-              "n": 3,
-              "cmp": ">="
+              "tipo": "barajadas_cada_jugador",
+              "de": "propio",
+              "min": 3
             },
             "entonces": [
               {
@@ -10361,30 +10625,6 @@
       "pendiente": "Completa (F3-G): Furia; descarta para reducir coste al jugarlo; destierra de Cementerio + 1 Oro para subir hasta 2 no-Talismán.",
       "activadas": [
         {
-          "clave": "act:alfa_macho_descartar_descuento",
-          "texto": "Reduce su coste en un Oro por cada carta que Descarte al jugarlo, hasta un mínimo de 0.",
-          "zona": "mano",
-          "programa": [
-            {
-              "v": "descartar",
-              "params": {
-                "n": 1,
-                "a": "propio"
-              }
-            },
-            {
-              "v": "jugar",
-              "params": {
-                "carta": "fuente",
-                "reduccion_coste": {
-                  "cantidad": 1,
-                  "minimo": 0
-                }
-              }
-            }
-          ]
-        },
-        {
           "clave": "act:alfa_macho_cementerio_subir",
           "texto": "Puedes Desterrarlo de tu Cementerio y pagar un Oro para subir hasta dos cartas que no sean Talismán de tu Cementerio a tu mano.",
           "zona": "cementerio",
@@ -10415,7 +10655,12 @@
             }
           ]
         }
-      ]
+      ],
+      "reduccion_por_descarte": {
+        "n": 99,
+        "hasta": true,
+        "minimo": 0
+      }
     },
     "4132": {
       "nombre": "Andinia-X 2",
@@ -10593,30 +10838,6 @@
       "pendiente": "Completa (F3-G): Reduce 2 Oros si >=3 Aliados en Cementerio; 1/t rival bota por Oros; destruye 1 para subirlo del Cementerio.",
       "activadas": [
         {
-          "clave": "act:shaatan_jugar_reducido",
-          "texto": "Reduce su coste en dos Oros si tienes tres o más Aliados en tu Cementerio.",
-          "zona": "mano",
-          "condiciones": [
-            {
-              "tipo": "cementerio_minimo",
-              "n": 3,
-              "filtro": "aliado"
-            }
-          ],
-          "programa": [
-            {
-              "v": "jugar",
-              "params": {
-                "carta": "fuente",
-                "reduccion_coste": {
-                  "cantidad": 2,
-                  "minimo": 0
-                }
-              }
-            }
-          ]
-        },
-        {
           "clave": "act:shaatan_botar_por_oros",
           "texto": "Una vez por turno, tu oponente Bota una carta por cada Oro que controles.",
           "una_vez_por_turno": true,
@@ -10644,6 +10865,20 @@
               }
             }
           ]
+        }
+      ],
+      "coste_propio": [
+        {
+          "clave": "coste:shaatan_tres_aliados_cementerio",
+          "texto": "Reduce su coste en dos Oros si tienes tres o más Aliados en tu Cementerio.",
+          "efecto": "reducir",
+          "n": 2,
+          "minimo": 0,
+          "condicion": {
+            "tipo": "cementerio_minimo",
+            "n": 3,
+            "filtro": "aliado"
+          }
         }
       ]
     },
@@ -10803,11 +11038,14 @@
           "evento": "etb",
           "clave": "etb:escuadron_angel_buscar_jugar",
           "opcional": true,
-          "v": "jugar",
+          "v": "buscar",
           "params": {
-            "origen": "castillo",
+            "n": 1,
+            "origen": "castillo_propio",
+            "destino": "jugar",
             "filtro": "angel_eterno_o_totem_coste_3_o_menos",
-            "sin_coste": true
+            "autorizar_jugar_desde_origen": true,
+            "sin_pagar_coste_impreso": true
           }
         }
       ],
@@ -11246,7 +11484,7 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa (F3-G): Exhumar; 1/t roba 1 y descarta 1, +2 coste a hasta 2 Titán en juego; si descarta Ignis/Titán cada jugador bota 3.",
+      "pendiente": "Completa (F3-G): Exhumar; 1/t roba 1 y descarta 1, +2 coste a hasta 2 Titán en juego; si descarta Ignis/Titán cada jugador bota 3. Revisión de Titanes: eliges qué Aliados Titán aumentan su coste.",
       "activadas": [
         {
           "clave": "act:dyyavol_titan_robar_descartar_aumentar",
@@ -11254,8 +11492,77 @@
           "una_vez_por_turno": true,
           "programa": [
             {
-              "v": "dyyavol_robar_descartar_aumentar",
-              "params": {}
+              "v": "robar",
+              "params": {
+                "n": 1
+              }
+            },
+            {
+              "op": "registro_pasos",
+              "accion": "abrir",
+              "clave": "descarte"
+            },
+            {
+              "v": "descartar",
+              "params": {
+                "n": 1,
+                "a": "propio"
+              }
+            },
+            {
+              "op": "registro_pasos",
+              "accion": "cerrar",
+              "clave": "descarte"
+            },
+            {
+              "v": "modificar_coste_en_juego",
+              "params": {
+                "carta": {
+                  "ref": "titanes"
+                },
+                "n": 2,
+                "signo": "aumentar",
+                "duracion": "permanente"
+              }
+            },
+            {
+              "op": "si",
+              "condicion": {
+                "tipo": "carta_cumple",
+                "carta": {
+                  "paso": "descarte"
+                },
+                "filtro": "carta_ignis_o_titan"
+              },
+              "entonces": [
+                {
+                  "v": "botar",
+                  "params": {
+                    "n": 3,
+                    "a": "propio"
+                  }
+                },
+                {
+                  "v": "botar",
+                  "params": {
+                    "n": 3,
+                    "a": "rival"
+                  }
+                }
+              ]
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "titanes",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "cualquiera",
+              "filtro": "aliado_titan",
+              "n": 2,
+              "minimo": 0
             }
           ]
         }
@@ -12214,7 +12521,8 @@
                 "n": 1
               }
             }
-          ]
+          ],
+          "limite": "en_tu_turno"
         }
       ]
     },
@@ -12378,6 +12686,9 @@
                 "duracion": "fin_de_turno"
               }
             }
+          ],
+          "momentos": [
+            "vigilia_propia"
           ]
         }
       ]
@@ -12598,15 +12909,43 @@
               "n": 1
             }
           ],
-          "v": "desterrar",
-          "params": {
-            "n": 3,
-            "hasta": true,
-            "zonas": [
-              "cementerio"
-            ],
-            "a": "ambos"
-          }
+          "op": "elegir_entre",
+          "clave_eleccion": "hanta_cementerio",
+          "texto": "Elige un Cementerio",
+          "opciones": [
+            {
+              "clave": "propio",
+              "pasos": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "n": 3,
+                    "hasta": true,
+                    "zonas": [
+                      "cementerio"
+                    ],
+                    "a": "controlador"
+                  }
+                }
+              ]
+            },
+            {
+              "clave": "rival",
+              "pasos": [
+                {
+                  "v": "desterrar",
+                  "params": {
+                    "n": 3,
+                    "hasta": true,
+                    "zonas": [
+                      "cementerio"
+                    ],
+                    "a": "rival"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -12747,13 +13086,26 @@
         {
           "evento": "etb",
           "clave": "etb:rogue_mecha_descartar_rival_c1",
-          "v": "descartar",
-          "params": {
-            "n": 1,
-            "a": "rival",
-            "filtro": "coste_1",
-            "quien_elige": "controlador"
-          }
+          "op": "secuencia",
+          "pasos": [
+            {
+              "v": "mirar",
+              "params": {
+                "zona": "mano",
+                "de": "rival",
+                "todas": true
+              }
+            },
+            {
+              "v": "descartar",
+              "params": {
+                "n": 1,
+                "a": "rival",
+                "filtro": "coste_1",
+                "quien_elige": "controlador"
+              }
+            }
+          ]
         }
       ],
       "continuas": [
@@ -13005,7 +13357,6 @@
         {
           "clave": "activada:kai_piloto_buff_doble_dano",
           "texto": "En tu Vigilia, una vez por turno, puedes hacer que un Aliado gane 1 de Fuerza, Furia y haga doble daño de combate este turno.",
-          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "objetivos_declaracion": [
             {
@@ -13052,6 +13403,9 @@
                 "duracion": "turno"
               }
             }
+          ],
+          "momentos": [
+            "vigilia_propia"
           ]
         }
       ]
@@ -13081,8 +13435,13 @@
                   "clave": "barajar",
                   "pasos": [
                     {
-                      "v": "barajar_otros_aliados",
-                      "params": {}
+                      "v": "barajar",
+                      "params": {
+                        "objetivo": "en_juego",
+                        "filtro": "aliado",
+                        "todas": true,
+                        "excluir_fuente": true
+                      }
                     }
                   ]
                 },
@@ -13135,8 +13494,16 @@
           "una_vez_por_turno": true,
           "programa": [
             {
-              "v": "mirar_2_mano_destierro",
-              "params": {}
+              "v": "mirar",
+              "params": {
+                "n": 2,
+                "zona": "castillo",
+                "de": "propio",
+                "destinos": [
+                  "mano",
+                  "destierro"
+                ]
+              }
             }
           ]
         },
@@ -13400,13 +13767,57 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa (F3-G): Exhumar; ETB gana control Aliado rival, renombra Titán y rival bota igual a coste; Ignis/Titán +Fuerza=coste y Furia.",
+      "pendiente": "Completa (F3-G): Exhumar; ETB gana control Aliado rival, renombra Titán y rival bota igual a coste; Ignis/Titán +Fuerza=coste y Furia. Revisión de Titanes: el Aliado se elige al declarar y puede ser de cualquier jugador.",
       "programa": [
         {
           "evento": "etb",
           "clave": "etb:shedo_titan_ganar_control_renombrar_botar",
-          "v": "shedo_titan_etb",
-          "params": {}
+          "objetivos_declaracion": [
+            {
+              "clave": "aliado",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "cualquiera",
+              "filtro": "aliado",
+              "n": 1,
+              "minimo": 1
+            }
+          ],
+          "op": "secuencia",
+          "pasos": [
+            {
+              "v": "botar",
+              "params": {
+                "a": "rival",
+                "n": {
+                  "tipo": "coste_carta",
+                  "carta": {
+                    "ref": "aliado"
+                  }
+                }
+              }
+            },
+            {
+              "v": "convertir",
+              "params": {
+                "carta": {
+                  "ref": "aliado"
+                },
+                "a": "mismo_tipo",
+                "nombre": "Titán"
+              }
+            },
+            {
+              "v": "ganar_control",
+              "params": {
+                "carta": {
+                  "ref": "aliado"
+                }
+              }
+            }
+          ]
         }
       ],
       "continuas": [
@@ -14004,25 +14415,19 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa (F3-B): Exhumar; cada jugador elige 1 Aliado y baraja sus demas Aliados; si barajaste >= 3 genera 1 Oro para Aliados, si no roba 2.",
+      "pendiente": "Completa (F3-B): Exhumar; cada jugador elige 1 Aliado y baraja sus demas Aliados; si barajaste >= 3 genera 1 Oro para Aliados, si no roba 2. Revisión de Titanes: cada jugador elige el Aliado que conserva.",
       "resolucion_talisman": {
         "objetivos_declaracion": [],
         "programa": [
           {
-            "v": "barajar_salvo_uno_por_jugador",
-            "params": {
-              "filtro": "aliado"
-            },
-            "registro": "barajados"
+            "op": "elegir_cada_jugador"
           },
           {
             "op": "si",
             "condicion": {
-              "tipo": "resultado_paso",
-              "clave": "barajados",
-              "medida": "cartas",
-              "n": 3,
-              "cmp": ">="
+              "tipo": "barajadas_cada_jugador",
+              "de": "propio",
+              "min": 3
             },
             "entonces": [
               {
@@ -14662,30 +15067,6 @@
       "pendiente": "Completa (F3-G): Furia; descarta para reducir coste al jugarlo; destierra de Cementerio + 1 Oro para subir hasta 2 no-Talismán.",
       "activadas": [
         {
-          "clave": "act:alfa_macho_descartar_descuento",
-          "texto": "Reduce su coste en un Oro por cada carta que Descarte al jugarlo, hasta un mínimo de 0.",
-          "zona": "mano",
-          "programa": [
-            {
-              "v": "descartar",
-              "params": {
-                "n": 1,
-                "a": "propio"
-              }
-            },
-            {
-              "v": "jugar",
-              "params": {
-                "carta": "fuente",
-                "reduccion_coste": {
-                  "cantidad": 1,
-                  "minimo": 0
-                }
-              }
-            }
-          ]
-        },
-        {
           "clave": "act:alfa_macho_cementerio_subir",
           "texto": "Puedes Desterrarlo de tu Cementerio y pagar un Oro para subir hasta dos cartas que no sean Talismán de tu Cementerio a tu mano.",
           "zona": "cementerio",
@@ -14716,7 +15097,12 @@
             }
           ]
         }
-      ]
+      ],
+      "reduccion_por_descarte": {
+        "n": 99,
+        "hasta": true,
+        "minimo": 0
+      }
     },
     "4192": {
       "nombre": "Andinia-X 2",
@@ -14894,30 +15280,6 @@
       "pendiente": "Completa (F3-G): Reduce 2 Oros si >=3 Aliados en Cementerio; 1/t rival bota por Oros; destruye 1 para subirlo del Cementerio.",
       "activadas": [
         {
-          "clave": "act:shaatan_jugar_reducido",
-          "texto": "Reduce su coste en dos Oros si tienes tres o más Aliados en tu Cementerio.",
-          "zona": "mano",
-          "condiciones": [
-            {
-              "tipo": "cementerio_minimo",
-              "n": 3,
-              "filtro": "aliado"
-            }
-          ],
-          "programa": [
-            {
-              "v": "jugar",
-              "params": {
-                "carta": "fuente",
-                "reduccion_coste": {
-                  "cantidad": 2,
-                  "minimo": 0
-                }
-              }
-            }
-          ]
-        },
-        {
           "clave": "act:shaatan_botar_por_oros",
           "texto": "Una vez por turno, tu oponente Bota una carta por cada Oro que controles.",
           "una_vez_por_turno": true,
@@ -14945,6 +15307,20 @@
               }
             }
           ]
+        }
+      ],
+      "coste_propio": [
+        {
+          "clave": "coste:shaatan_tres_aliados_cementerio",
+          "texto": "Reduce su coste en dos Oros si tienes tres o más Aliados en tu Cementerio.",
+          "efecto": "reducir",
+          "n": 2,
+          "minimo": 0,
+          "condicion": {
+            "tipo": "cementerio_minimo",
+            "n": 3,
+            "filtro": "aliado"
+          }
         }
       ]
     },
@@ -15104,11 +15480,14 @@
           "evento": "etb",
           "clave": "etb:escuadron_angel_buscar_jugar",
           "opcional": true,
-          "v": "jugar",
+          "v": "buscar",
           "params": {
-            "origen": "castillo",
+            "n": 1,
+            "origen": "castillo_propio",
+            "destino": "jugar",
             "filtro": "angel_eterno_o_totem_coste_3_o_menos",
-            "sin_coste": true
+            "autorizar_jugar_desde_origen": true,
+            "sin_pagar_coste_impreso": true
           }
         }
       ],
@@ -15547,7 +15926,7 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa (F3-G): Exhumar; 1/t roba 1 y descarta 1, +2 coste a hasta 2 Titán en juego; si descarta Ignis/Titán cada jugador bota 3.",
+      "pendiente": "Completa (F3-G): Exhumar; 1/t roba 1 y descarta 1, +2 coste a hasta 2 Titán en juego; si descarta Ignis/Titán cada jugador bota 3. Revisión de Titanes: eliges qué Aliados Titán aumentan su coste.",
       "activadas": [
         {
           "clave": "act:dyyavol_titan_robar_descartar_aumentar",
@@ -15555,8 +15934,77 @@
           "una_vez_por_turno": true,
           "programa": [
             {
-              "v": "dyyavol_robar_descartar_aumentar",
-              "params": {}
+              "v": "robar",
+              "params": {
+                "n": 1
+              }
+            },
+            {
+              "op": "registro_pasos",
+              "accion": "abrir",
+              "clave": "descarte"
+            },
+            {
+              "v": "descartar",
+              "params": {
+                "n": 1,
+                "a": "propio"
+              }
+            },
+            {
+              "op": "registro_pasos",
+              "accion": "cerrar",
+              "clave": "descarte"
+            },
+            {
+              "v": "modificar_coste_en_juego",
+              "params": {
+                "carta": {
+                  "ref": "titanes"
+                },
+                "n": 2,
+                "signo": "aumentar",
+                "duracion": "permanente"
+              }
+            },
+            {
+              "op": "si",
+              "condicion": {
+                "tipo": "carta_cumple",
+                "carta": {
+                  "paso": "descarte"
+                },
+                "filtro": "carta_ignis_o_titan"
+              },
+              "entonces": [
+                {
+                  "v": "botar",
+                  "params": {
+                    "n": 3,
+                    "a": "propio"
+                  }
+                },
+                {
+                  "v": "botar",
+                  "params": {
+                    "n": 3,
+                    "a": "rival"
+                  }
+                }
+              ]
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "titanes",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "cualquiera",
+              "filtro": "aliado_titan",
+              "n": 2,
+              "minimo": 0
             }
           ]
         }
@@ -16515,7 +16963,8 @@
                 "n": 1
               }
             }
-          ]
+          ],
+          "limite": "en_tu_turno"
         }
       ]
     },
@@ -16679,6 +17128,9 @@
                 "duracion": "fin_de_turno"
               }
             }
+          ],
+          "momentos": [
+            "vigilia_propia"
           ]
         }
       ]
@@ -17014,31 +17466,7 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa (F3-G): Si atacaste turno anterior juega sin coste y no cancelable; ETB baraja/destierra hasta 3 Cementerios o gana Furia; ataques no cancelables este turno.",
-      "activadas": [
-        {
-          "clave": "act:shade_jugar_sin_coste",
-          "texto": "Si atacaste en tu turno anterior, puedes jugarlo sin pagar su coste y no puede ser cancelado.",
-          "zona": "mano",
-          "condiciones": [
-            {
-              "tipo": "historial",
-              "turno": "anterior_propio",
-              "evento": "ataque"
-            }
-          ],
-          "programa": [
-            {
-              "v": "jugar",
-              "params": {
-                "carta": "fuente",
-                "sin_coste": true,
-                "no_cancelable": true
-              }
-            }
-          ]
-        }
-      ],
+      "pendiente": "Completa (F3-G): Si atacaste turno anterior juega sin coste y no cancelable; ETB baraja/destierra hasta 3 Cementerios o gana Furia; ataques no cancelables este turno. Revisión de Titanes: se juega gratis como jugada normal (`jugable_sin_coste_si`) y reparte entre Barajar y Desterrar.",
       "programa": [
         {
           "evento": "etb",
@@ -17054,8 +17482,29 @@
                   "clave": "cementerios",
                   "pasos": [
                     {
-                      "v": "shade_barajar_o_desterrar_cementerios",
-                      "params": {}
+                      "op": "repartir",
+                      "n": 3,
+                      "zonas": [
+                        "cementerio"
+                      ],
+                      "verbos": [
+                        {
+                          "v": "barajar",
+                          "params": {
+                            "n": 1,
+                            "objetivo": "cementerio"
+                          }
+                        },
+                        {
+                          "v": "desterrar",
+                          "params": {
+                            "n": 1,
+                            "zonas": [
+                              "cementerio"
+                            ]
+                          }
+                        }
+                      ]
                     }
                   ]
                 },
@@ -17084,6 +17533,22 @@
             }
           ]
         }
+      ],
+      "jugable_sin_coste_si": {
+        "tipo": "ataco_turno_anterior"
+      },
+      "restricciones": [
+        {
+          "clave": "restr:shade_no_cancelable",
+          "texto": "Si atacaste en tu turno anterior, no puede ser cancelado.",
+          "objetivo": "habilidades_de_si_misma",
+          "prohibe": "ser_cancelado",
+          "condiciones": [
+            {
+              "tipo": "ataco_turno_anterior"
+            }
+          ]
+        }
       ]
     },
     "4226": {
@@ -17108,7 +17573,7 @@
             "params": {
               "n": 11,
               "k": 3,
-              "castillo": "rival"
+              "castillo": "cualquiera"
             }
           },
           {
@@ -17418,8 +17883,20 @@
         {
           "evento": "etb",
           "clave": "etb:metalmorfo_mostrar_aliado_arma",
-          "v": "metalmorfo_etb",
-          "params": {}
+          "v": "mostrar",
+          "params": {
+            "requisitos": [
+              {
+                "filtro": "aliado",
+                "destino": "mano"
+              },
+              {
+                "filtro": "arma",
+                "destino": "mano"
+              }
+            ],
+            "motivo": "metalmorfo"
+          }
         }
       ],
       "activadas": [
@@ -18098,7 +18575,7 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa (F3-C): cada jugador elige 1 Aliado y baraja el resto; hasta tu proximo turno max 2 cartas de cada tipo por turno; si botas esta carta por dano dejas de botar y destierrala.",
+      "pendiente": "Completa (F3-C): cada jugador elige 1 Aliado y baraja el resto; hasta tu proximo turno max 2 cartas de cada tipo por turno; si botas esta carta por dano dejas de botar y destierrala. Revisión de Titanes: cada jugador elige el Aliado que conserva.",
       "interrumpe_movimiento": [
         {
           "de": "Castillo",
@@ -18111,10 +18588,7 @@
         "objetivos_declaracion": [],
         "programa": [
           {
-            "v": "barajar_salvo_uno_por_jugador",
-            "params": {
-              "filtro": "aliado"
-            }
+            "op": "elegir_cada_jugador"
           },
           {
             "v": "conceder_limite_jugadas_por_tipo",
@@ -18287,7 +18761,7 @@
       "errata": "",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa (F3-H): Furia/Indestructible/Indesterrable; ETB no recibes daño hasta próximo turno y puedes Robar 3; 1/t baraja Aliado oponente y 3 de Cementerio (+10 tope si Argos/Bella/Bullnax/Lycón/Pallax).",
+      "pendiente": "Completa (F3-H): Furia/Indestructible/Indesterrable; ETB no recibes daño hasta próximo turno y puedes Robar 3; 1/t baraja Aliado oponente y 3 de Cementerio (+10 tope si Argos/Bella/Bullnax/Lycón/Pallax). Revisión de Titanes: eliges el Aliado, el Cementerio, sus tres cartas y el Castillo; «Bella» es la carta Belta (#4229).",
       "programa": [
         {
           "evento": "etb",
@@ -18303,10 +18777,26 @@
               }
             },
             {
-              "v": "robar",
-              "params": {
-                "n": 3
-              }
+              "op": "elegir_entre",
+              "clave": "jupitris_robar",
+              "texto": "Puedes Robar tres cartas",
+              "opciones": [
+                {
+                  "clave": "robar",
+                  "pasos": [
+                    {
+                      "v": "robar",
+                      "params": {
+                        "n": 3
+                      }
+                    }
+                  ]
+                },
+                {
+                  "clave": "no_robar",
+                  "pasos": []
+                }
+              ]
             }
           ]
         }
@@ -18318,8 +18808,77 @@
           "una_vez_por_turno": true,
           "programa": [
             {
-              "v": "jupitris_activar",
-              "params": {}
+              "v": "barajar",
+              "params": {
+                "n": 1,
+                "objetivo": "en_juego",
+                "controlador": "oponente",
+                "filtro": "aliado"
+              }
+            },
+            {
+              "v": "barajar",
+              "params": {
+                "n": 3,
+                "objetivo": "cementerio",
+                "de": "elegir"
+              }
+            },
+            {
+              "op": "si",
+              "condicion": {
+                "tipo": "todas",
+                "condiciones": [
+                  {
+                    "tipo": "controlas_al_menos",
+                    "de": "",
+                    "n": 1,
+                    "filtro": {
+                      "nombre": "argos"
+                    }
+                  },
+                  {
+                    "tipo": "controlas_al_menos",
+                    "de": "",
+                    "n": 1,
+                    "filtro": {
+                      "nombre": "belta"
+                    }
+                  },
+                  {
+                    "tipo": "controlas_al_menos",
+                    "de": "",
+                    "n": 1,
+                    "filtro": {
+                      "nombre": "bullnax"
+                    }
+                  },
+                  {
+                    "tipo": "controlas_al_menos",
+                    "de": "",
+                    "n": 1,
+                    "filtro": {
+                      "nombre": "lycón"
+                    }
+                  },
+                  {
+                    "tipo": "controlas_al_menos",
+                    "de": "",
+                    "n": 1,
+                    "filtro": {
+                      "nombre": "pallax"
+                    }
+                  }
+                ]
+              },
+              "entonces": [
+                {
+                  "v": "desterrar_tope_castillo_elegido",
+                  "params": {
+                    "n": 10
+                  }
+                }
+              ]
             }
           ]
         }
@@ -18442,8 +19001,29 @@
           "turno": "propio",
           "clave": "ff:legendario_tenshi_cementerios",
           "opcional": true,
-          "v": "tenshi_fase_final",
-          "params": {}
+          "op": "repartir",
+          "n": 3,
+          "zonas": [
+            "cementerio"
+          ],
+          "verbos": [
+            {
+              "v": "barajar",
+              "params": {
+                "n": 1,
+                "objetivo": "cementerio"
+              }
+            },
+            {
+              "v": "desterrar",
+              "params": {
+                "n": 1,
+                "zonas": [
+                  "cementerio"
+                ]
+              }
+            }
+          ]
         }
       ],
       "activadas": [
@@ -18537,7 +19117,12 @@
           "opcional": true,
           "no_cancelable": true,
           "v": "akari_ganar_habilidades",
-          "params": {}
+          "params": {},
+          "condiciones": [
+            {
+              "tipo": "ataca_solo"
+            }
+          ]
         },
         {
           "evento": "salida",
@@ -19183,6 +19768,9 @@
                 "filtro": "distinto_nombre_entre_ellas"
               }
             }
+          ],
+          "momentos": [
+            "vigilia_propia"
           ]
         }
       ],
@@ -19348,8 +19936,7 @@
       "activadas": [
         {
           "clave": "activada:corazon_muerte_jugar_cementerio",
-          "texto": "En tu Vigilia, una vez por turno, puedes pagarlo para jugar una carta que no sea Talismán de tu Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0.",
-          "una_vez_por_turno": true,
+          "texto": "En tu Vigilia, puedes pagarlo para jugar una carta que no sea Talismán de tu Cementerio reduciendo su coste en un Oro, hasta un mínimo de 0.",
           "coste": {
             "tipo": "accion",
             "accion": "pagar",
@@ -19367,6 +19954,9 @@
                 }
               }
             }
+          ],
+          "momentos": [
+            "vigilia_propia"
           ]
         }
       ]
@@ -19385,7 +19975,6 @@
         {
           "clave": "coste:voragh_menos_1",
           "efecto": "reducir",
-          "cantidad": 1,
           "minimo": 0,
           "condicion": {
             "tipo": "historial",
@@ -19394,7 +19983,8 @@
             "tipo_carta": "aliado",
             "max": 1,
             "jugador": "propio"
-          }
+          },
+          "n": 1
         }
       ],
       "activadas": [
@@ -19404,8 +19994,27 @@
           "una_vez_por_turno": true,
           "programa": [
             {
-              "v": "otorgar_exhumar_cementerio",
-              "params": {}
+              "v": "conceder_keyword",
+              "params": {
+                "carta": {
+                  "ref": "aliados"
+                },
+                "keyword": "exhumar",
+                "duracion": "turno"
+              }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "aliados",
+              "clase": "carta",
+              "zonas": [
+                "cementerio"
+              ],
+              "de": "propio",
+              "filtro": "aliado",
+              "n": 2,
+              "minimo": 0
             }
           ]
         }
@@ -19496,23 +20105,60 @@
       "completo": true,
       "completo_carta": true,
       "pendiente": "Completa (F3-H): Jugable al comienzo de cualquier Fase; ETB y salida busca Talismán en Castillo, juégalo pagando coste y roba 1; Vigilia 1/t rival bota 1 por Aliado controlado.",
-      "momentos": [
-        "cualquier_fase"
-      ],
       "programa": [
         {
           "evento": "etb",
           "clave": "etb:nyssara_talisman_robar",
           "opcional": true,
-          "v": "nyssara_buscar_jugar_talisman_robar",
-          "params": {}
+          "op": "secuencia",
+          "pasos": [
+            {
+              "v": "buscar",
+              "params": {
+                "n": 1,
+                "origenes": [
+                  "castillo_propio",
+                  "castillo_rival"
+                ],
+                "destino": "jugar",
+                "filtro": "talisman",
+                "autorizar_jugar_desde_origen": true
+              }
+            },
+            {
+              "v": "robar",
+              "params": {
+                "n": 1
+              }
+            }
+          ]
         },
         {
           "evento": "salida",
           "clave": "salida:nyssara_talisman_robar",
           "opcional": true,
-          "v": "nyssara_buscar_jugar_talisman_robar",
-          "params": {}
+          "op": "secuencia",
+          "pasos": [
+            {
+              "v": "buscar",
+              "params": {
+                "n": 1,
+                "origenes": [
+                  "castillo_propio",
+                  "castillo_rival"
+                ],
+                "destino": "jugar",
+                "filtro": "talisman",
+                "autorizar_jugar_desde_origen": true
+              }
+            },
+            {
+              "v": "robar",
+              "params": {
+                "n": 1
+              }
+            }
+          ]
         }
       ],
       "activadas": [
@@ -19530,6 +20176,9 @@
             }
           ]
         }
+      ],
+      "momentos_jugar": [
+        "cualquier_fase"
       ]
     },
     "4260": {
@@ -19701,7 +20350,7 @@
             "Cementerio"
           ],
           "objetivo_zona": "cementerio",
-          "fuentes_bloqueadas": "oponente",
+          "fuentes_bloqueadas": "oponente_de_la_restriccion",
           "condiciones": [
             {
               "tipo": "en_zona",
@@ -19722,7 +20371,7 @@
             "Cementerio"
           ],
           "objetivo_zona": "cementerio",
-          "fuentes_bloqueadas": "oponente",
+          "fuentes_bloqueadas": "oponente_de_la_restriccion",
           "condiciones": [
             {
               "tipo": "en_zona",
@@ -19743,7 +20392,7 @@
             "Cementerio"
           ],
           "objetivo_zona": "cementerio",
-          "fuentes_bloqueadas": "oponente",
+          "fuentes_bloqueadas": "oponente_de_la_restriccion",
           "condiciones": [
             {
               "tipo": "en_zona",
@@ -19976,7 +20625,8 @@
                 "filtro": "arma_o_totem"
               }
             }
-          ]
+          ],
+          "limite": "en_tu_turno"
         }
       ],
       "continuas": [
@@ -21024,7 +21674,7 @@
             {
               "clave": "carta",
               "clase": "jugada_en_curso",
-              "de": "rival",
+              "de": "cualquiera",
               "n": 1,
               "minimo": 1
             }
@@ -21055,7 +21705,7 @@
             {
               "clave": "habilidad",
               "clase": "habilidad_en_curso",
-              "de": "rival",
+              "de": "cualquiera",
               "n": 1,
               "minimo": 1,
               "zonas_fuente": "cualquiera"
@@ -21096,7 +21746,7 @@
               {
                 "clave": "j_perm",
                 "clase": "jugada_en_curso",
-                "de": "rival",
+                "de": "cualquiera",
                 "filtro": "permanente",
                 "n": 1,
                 "minimo": 1
@@ -21126,7 +21776,7 @@
               {
                 "clave": "j_talisman",
                 "clase": "jugada_en_curso",
-                "de": "rival",
+                "de": "cualquiera",
                 "filtro": "talisman",
                 "n": 1,
                 "minimo": 1
@@ -21240,7 +21890,7 @@
                 "clave": "cartas",
                 "clase": "carta",
                 "zonas": [
-                  "cementerio"
+                  "en_juego"
                 ],
                 "de": "cualquiera",
                 "n": "todos",
@@ -21631,8 +22281,11 @@
             "v": "buscar",
             "params": {
               "n": 2,
-              "origen": "castillo_rival",
-              "destino": "destierro"
+              "destino": "destierro",
+              "origenes": [
+                "castillo_propio",
+                "castillo_rival"
+              ]
             }
           }
         ]
@@ -21808,8 +22461,53 @@
           ],
           "programa": [
             {
-              "v": "demonio_tenebris_activar",
-              "params": {}
+              "v": "desterrar_tope_castillo_elegido",
+              "params": {
+                "n": {
+                  "tipo": "coste_carta",
+                  "carta": {
+                    "ref": "coste"
+                  }
+                }
+              }
+            },
+            {
+              "v": "desterrar",
+              "params": {
+                "carta": {
+                  "ref": "fuera"
+                }
+              }
+            },
+            {
+              "v": "robar",
+              "params": {
+                "n": 3,
+                "hasta": true
+              }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "fuera",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "cualquiera",
+              "filtro": "no_oro",
+              "n": 1,
+              "minimo": 0
+            },
+            {
+              "clave": "coste",
+              "clase": "carta",
+              "zonas": [
+                "en_juego"
+              ],
+              "de": "propio",
+              "n": 1,
+              "minimo": 0
             }
           ]
         }
@@ -22184,7 +22882,7 @@
               {
                 "clave": "j_perm",
                 "clase": "jugada_en_curso",
-                "de": "rival",
+                "de": "cualquiera",
                 "filtro": "permanente",
                 "n": 1,
                 "minimo": 1
@@ -22214,7 +22912,7 @@
               {
                 "clave": "j_talisman",
                 "clase": "jugada_en_curso",
-                "de": "rival",
+                "de": "cualquiera",
                 "filtro": "talisman",
                 "n": 1,
                 "minimo": 1

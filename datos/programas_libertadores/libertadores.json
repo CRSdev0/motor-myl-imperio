@@ -1160,7 +1160,7 @@
                 "clave": "cartas",
                 "clase": "carta",
                 "zonas": [
-                  "cementerio"
+                  "en_juego"
                 ],
                 "de": "cualquiera",
                 "n": "todos",

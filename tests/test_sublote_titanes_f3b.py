@@ -183,6 +183,7 @@ class SubloteTitanesF3B(PlantillaTitanes):
         _aliado_inerte(g, 0, Zone.LINEA_DEFENSA, coste=1, idx=0)
         _aliado_inerte(g, 0, Zone.LINEA_DEFENSA, coste=1, idx=1)
         _aliado_inerte(g, 0, Zone.LINEA_DEFENSA, coste=1, idx=2)
+        _aliado_inerte(g, 0, Zone.LINEA_DEFENSA, coste=1, idx=3)
         _aliado_inerte(g, 1, Zone.LINEA_DEFENSA, coste=1, idx=0)
         _aliado_inerte(g, 1, Zone.LINEA_DEFENSA, coste=1, idx=1)
         t = colocar_titanes(g, 0, numero, Zone.MANO)

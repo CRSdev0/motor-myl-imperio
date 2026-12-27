@@ -88,8 +88,8 @@ class LoteLibertadores74(unittest.TestCase):
     def test_c2011_modo_barajar_suma_4_y_robar_dos(self):
         g = partida_libertadores(1)
         talisman = colocar_libertadores(g, P0, 2011, Zone.MANO)
-        barato = colocar_libertadores(g, P0, 2018, Zone.CEMENTERIO)
-        caro = colocar_libertadores(g, P0, 2003, Zone.CEMENTERIO)
+        barato = colocar_libertadores(g, P0, 2018, Zone.LINEA_DEFENSA)
+        caro = colocar_libertadores(g, P0, 2003, Zone.LINEA_DEFENSA)
         for _ in range(4):
             colocar_libertadores(g, P0, 2018, Zone.CASTILLO)
         g.state.turno_de = g.state.activo = P0

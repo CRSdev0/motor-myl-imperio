@@ -34,6 +34,7 @@ from myl.engine.zones import Zone
 
 from tests.plantilla_titanes import (
     PlantillaTitanes,
+    activaciones_titanes,
     activar_titanes,
     colocar_titanes,
     def_de_titanes,
@@ -171,10 +172,19 @@ class SubloteTitanesF3H(PlantillaTitanes):
         g = partida_titanes(seed=4245)
         lt = colocar_titanes(g, 0, 4245, Zone.LINEA_DEFENSA)
         c1 = _oro_inerte(g, 1, Zone.CEMENTERIO)
-        from myl.engine import efectos as E
-        E.tenshi_fase_final(g, 0, fuente=lt)
-        responder_titanes(g, elegir=[c1.uid])
+        c2 = _oro_inerte(g, 1, Zone.CEMENTERIO)
+        g._disparar_ventana("fase_final")
+        while g.elecciones:
+            e = g.elecciones[0]
+            if e.parametro == "repartir_uids":
+                g.aplicar(Action.elegir_cartas(
+                    (c1.uid,) if c1.uid in e.candidatos else (c2.uid,)))
+            elif e.parametro == "declaracion_disparadores":
+                g.aplicar(Action.elegir_cartas(tuple(e.candidatos)))
+            else:
+                g.aplicar(Action.no_responder())
         self.assertEqual(c1.zona, Zone.CASTILLO)
+        self.assertEqual(c2.zona, Zone.DESTIERRO)
 
     # #4246 Akari la Piloto Fénix
     def test_c4246_etb_y_salida(self):
@@ -186,7 +196,7 @@ class SubloteTitanesF3H(PlantillaTitanes):
         for _ in range(3):
             _oro_inerte(g, 0, Zone.RESERVA_ORO)
         g.aplicar(Action.jugar(ak.uid))
-        g.aplicar(Action.elegir_cartas((-1,)))
+        responder_titanes(g, elegir=[al_c.uid])
         self.assertEqual(al_c.zona, Zone.DESTIERRO)
         al_d2 = _aliado_inerte(g, 0, Zone.DESTIERRO, coste=1)
         riv_al = colocar_titanes(g, 1, 4139, Zone.LINEA_DEFENSA)
@@ -247,8 +257,14 @@ class SubloteTitanesF3H(PlantillaTitanes):
         g.aplicar(Action.jugar(dk.uid))
         self.assertEqual(len(g.state.jugadores[0].mano), mano_antes + 2)
         self.assertTrue(C.silenciada(g, oro_riv))
+        # Solo en el siguiente turno del oponente, no en este.
+        self.assertIsNone(g.limite_atacantes(1))
+        self.assertIsNone(
+            C.limite_jugadas_por_tipo(g, jugador=1, tipo="aliado"))
+        g.state.turno += 1
         self.assertEqual(g.limite_atacantes(1), 0)
         self.assertEqual(C.limite_jugadas_por_tipo(g, jugador=1, tipo="aliado"), 1)
+        g.state.turno -= 1
         g.state.mover(dk, Zone.CEMENTERIO, razon="destruida")
         _oro_inerte(g, 0, Zone.RESERVA_ORO)
         activar_titanes(g, dk, 0)
@@ -265,7 +281,7 @@ class SubloteTitanesF3H(PlantillaTitanes):
         ny = colocar_titanes(g, 0, 4259, Zone.MANO)
         _oro_inerte(g, 0, Zone.RESERVA_ORO)
         g.aplicar(Action.jugar(ny.uid))
-        g.aplicar(Action.elegir_cartas((-1,)))
+        responder_titanes(g, opcion="castillo_propio", vaciar=False)
         self.assertTrue(ny.zona.en_juego)
         activar_titanes(g, ny, 0)
         self.assertEqual(len(g.state.jugadores[1].cementerio), 1)
@@ -329,7 +345,11 @@ class SubloteTitanesF3H(PlantillaTitanes):
         self.assertTrue(bool(C.keywords_con_auras(g, al2) & KW_FURIA))
         riv_no_oro = _aliado_inerte(g, 1, Zone.LINEA_DEFENSA, coste=1)
         mano_antes = len(g.state.jugadores[0].mano)
-        activar_titanes(g, dt, 0, elegir=[riv_no_oro.uid])
+        g.aplicar(activaciones_titanes(g, dt)[0])
+        g.aplicar(Action.elegir_cartas((riv_no_oro.uid,)))
+        g.aplicar(Action.elegir_cartas((dt.uid,)))
+        g.aplicar(Action.elegir_opcion("Castillo oponente"))
+        g.aplicar(Action.elegir_opcion("3"))
         self.assertEqual(riv_no_oro.zona, Zone.DESTIERRO)
         self.assertEqual(len(g.state.jugadores[1].destierro), 4)
         self.assertEqual(len(g.state.jugadores[0].mano), mano_antes + 3)

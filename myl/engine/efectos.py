@@ -21132,6 +21132,11 @@ def _capturar_candidatas_portador_arma(
             game, uid_portador,
         )
         candidatas = (referencia,)
+    elif como_arma:
+        # #4140 Orikalon: todavía no es un Arma, así que la validación común
+        # la rechazaría; el filtro de abajo decide sobre el propio Portador.
+        controlador = game.state.jugadores[destinatario]
+        candidatas = (*controlador.linea_defensa, *controlador.linea_ataque)
     else:
         candidatas = game._portadores_legales_arma(
             destinatario, arma,
@@ -27389,6 +27394,9 @@ def _puede_convertirse(
         d = st.definicion_efectiva(inst)
         if (d.raza or "").strip().casefold() != p["raza"].strip().casefold():
             return True
+    if (p.get("nombre") is not None
+            and st.nombre_de(inst).casefold() != p["nombre"].casefold()):
+        return True
     if p.get("habilidad") is not None:
         from .cards import conversiones_con_habilidad
 
@@ -32829,34 +32837,51 @@ def _buscar_ambos_en_rival_desde(
             "pendientes": [], "errores": {}, "abortar": False}
 
 
-def barajar_salvo_uno_por_jugador(
-    game: "Game",
-    jugador: int,
-    filtro: str = "aliado",
-    fuente: "CardInst | None" = None,
-    **contexto: Any,
-) -> list[int]:
-    """Cada jugador elige una carta que controle cumpliendo ``filtro`` y Baraja
-    sus demás cartas que cumplan ``filtro`` en juego. Devuelve los UIDs barajados
-    por el controlador ``jugador``."""
-    from . import continuas as C
-    st = game.state
-    barajadas_ctrl: list[int] = []
-    for j in (jugador, st.rival(jugador)):
-        cands = [
-            c for c in C.cartas_en_juego_de(game, j)
-            if (filtro == "aliado" and st.tipo_efectivo(c) is CardType.ALIADO)
-            or (filtro != "aliado" and C.cumple_filtro(game, c, {"filtro_nombre": filtro}))
-        ]
-        if len(cands) <= 1:
-            continue
-        # Conserva la primera y baraja el resto (si es 1 vs múltiples, el jugador conserva 1)
-        for c in cands[1:]:
-            st.mover(c, Zone.CASTILLO, index="fondo", razon="barajada")
-            barajadas_ctrl.append(c.uid)
-        st.barajar_castillo(j, game.rng)
-    st.log.add("barajar_salvo_uno_por_jugador", jugador, barajadas_propio=barajadas_ctrl)
-    return barajadas_ctrl
+def _pedir_cartas_efecto(
+    game: "Game", jugador: int, clave: str, prompt: str, candidatas,
+    minimo: int, maximo: int, seguir, *, elector: int | None = None,
+    afecta_cartas: bool = False, privada: bool = False, validador=None,
+) -> dict[str, Any]:
+    """Abre una elección de cartas y continúa con ``seguir(game, cartas)``.
+
+    ``seguir`` devuelve otro resultado de paso (con más ``pendientes`` si hay
+    otra elección) o una lista de UID movidos.
+    """
+    from .elecciones import EleccionPendiente, TipoEleccion
+
+    elector = jugador if elector is None else elector
+    pend = EleccionPendiente(
+        clave=clave, jugador=elector, tipo=TipoEleccion.CARTAS,
+        afecta_cartas=afecta_cartas, prompt=prompt,
+        candidatos=tuple(c.uid for c in candidatas),
+        minimo=minimo, maximo=maximo, n=maximo, parametro="seleccion",
+        privada=privada,
+        jugador_programa=jugador if elector != jugador else None,
+    )
+    pend.actor = jugador
+    if validador is not None:
+        pend.validador_eleccion = validador
+
+    def al_resolver(g, p=pend):
+        cartas = [c for u in p.eleccion_uids
+                  if (c := g._buscar_instancia(u)) is not None]
+        return seguir(g, cartas)
+
+    pend.al_resolver = al_resolver
+    game.elecciones.append(pend)
+    return {"estado": "pendiente_seleccion", "movidas": [],
+            "pendientes": [pend], "errores": {}, "abortar": False}
+
+
+def _mostrar_tope_de(
+    game: "Game", dueno: int, n: int, motivo: str,
+) -> list["CardInst"]:
+    """Muestra a ambos jugadores las primeras ``n`` cartas de un Castillo."""
+    cartas = [c for c in game.state.jugadores[dueno].castillo
+              if puede_interactuar(c)][:n]
+    for c in cartas:
+        game.state.revelar_publicamente(c, motivo=motivo, jugador=dueno)
+    return cartas
 
 
 def mostrar_y_desterrar_por_aliados(
@@ -32865,25 +32890,36 @@ def mostrar_y_desterrar_por_aliados(
     n: int = 7,
     fuente: "CardInst | None" = None,
     **contexto: Any,
-) -> list[int]:
+) -> Any:
     """Cada jugador muestra ``n`` cartas del tope de su Castillo; por cada
-    Aliado mostrado por ``jugador``, destierra una carta mostrada por su rival."""
+    Aliado mostrado por ``jugador``, elige y Destierra una mostrada por su
+    rival. Mostrar interviene el Castillo: ambos se barajan (Glosario
+    «Mostrar»)."""
+    if game.prohibe_buscar_mirar_mostrar("castillo"):
+        game.state.log.add("mostrar_prohibido", jugador, zona="castillo")
+        return []
     st = game.state
-    rival_j = st.rival(jugador)
-    top_prop = list(st.jugadores[jugador].castillo)[:n]
-    top_riv = list(st.jugadores[rival_j].castillo)[:n]
-    for c in top_prop:
-        st.revelar_publicamente(c, motivo="mostrar_y_desterrar", jugador=jugador)
-    for c in top_riv:
-        st.revelar_publicamente(c, motivo="mostrar_y_desterrar", jugador=rival_j)
-    n_aliados = sum(1 for c in top_prop if st.tipo_efectivo(c) is CardType.ALIADO)
-    desterradas: list[int] = []
-    if n_aliados > 0 and top_riv:
-        for c in top_riv[:n_aliados]:
-            st.mover(c, Zone.DESTIERRO, razon="desterrada")
-            desterradas.append(c.uid)
-    st.log.add("mostrar_y_desterrar_por_aliados", jugador, aliados=n_aliados, desterradas=desterradas)
-    return desterradas
+    rival = st.rival(jugador)
+    propias = _mostrar_tope_de(game, jugador, n, "mostrar_y_desterrar")
+    ajenas = _mostrar_tope_de(game, rival, n, "mostrar_y_desterrar")
+    aliados = sum(st.tipo_efectivo(c) is CardType.ALIADO for c in propias)
+
+    def terminar(g, elegidas):
+        fuera = g.desterrar_varias(
+            elegidas, razon="desterrada", fuente=fuente, controlador=jugador)
+        for j in (jugador, rival):
+            g.state.barajar_castillo(j, g.rng)
+        g.state.log.add("mostrar_y_desterrar_por_aliados", jugador,
+                        aliados=aliados, desterradas=fuera)
+        return fuera
+
+    cuantas = min(aliados, len(ajenas))
+    if cuantas in (0, len(ajenas)):
+        return terminar(game, ajenas[:cuantas])
+    return _pedir_cartas_efecto(
+        game, jugador, f"desterrar_mostradas:{jugador}",
+        f"elige {cuantas} carta(s) mostradas por tu oponente para Desterrar",
+        ajenas, cuantas, cuantas, terminar)
 
 
 def mostrar_tope_elegir_destino(
@@ -32894,23 +32930,68 @@ def mostrar_tope_elegir_destino(
     castillo: str = "cualquiera",
     fuente: "CardInst | None" = None,
     **contexto: Any,
-) -> list[int]:
-    """Muestra ``n`` cartas del tope de un Castillo, pone hasta ``k`` de ahí en
-    Destierro o Cementerio de su dueño."""
-    st = game.state
-    objetivo_j = jugador if castillo == "propio" else st.rival(jugador)
-    top = list(st.jugadores[objetivo_j].castillo)[:n]
-    if not top:
+) -> Any:
+    """Muestra ``n`` cartas del tope de un Castillo (``castillo``: ``propio``,
+    ``rival`` o ``cualquiera``, a elección), elige ``k`` y reparte cada una
+    entre el Destierro y el Cementerio de su dueño."""
+    from .elecciones import EleccionPendiente, TipoEleccion
+
+    if game.prohibe_buscar_mirar_mostrar("castillo"):
+        game.state.log.add("mostrar_prohibido", jugador, zona="castillo")
         return []
-    for c in top:
-        st.revelar_publicamente(c, motivo="mostrar_tope", jugador=objetivo_j)
-    movidas: list[int] = []
-    for c in top[:k]:
-        st.mover(c, Zone.DESTIERRO, razon="desterrada")
-        movidas.append(c.uid)
-    st.barajar_castillo(objetivo_j, game.rng)
-    st.log.add("mostrar_tope_elegir_destino", jugador, castillo=objetivo_j, movidas=movidas)
-    return movidas
+    st = game.state
+
+    def sobre(g, dueno):
+        top = _mostrar_tope_de(g, dueno, n, "mostrar_tope")
+        if not top:
+            return []
+
+        def repartir(g2, elegidas):
+            def mover(g3, al_cementerio):
+                abajo = {c.uid for c in al_cementerio}
+                movidas = []
+                for c in elegidas:
+                    if c.uid in abajo:
+                        g3.state.mover(c, Zone.CEMENTERIO, razon="efecto")
+                        movidas.append(c.uid)
+                movidas += g3.desterrar_varias(
+                    [c for c in elegidas if c.uid not in abajo],
+                    razon="desterrada", fuente=fuente, controlador=jugador)
+                g3.state.barajar_castillo(dueno, g3.rng)
+                g3.state.log.add("mostrar_tope_elegir_destino", jugador,
+                                 castillo=dueno, movidas=movidas,
+                                 al_cementerio=sorted(abajo))
+                return movidas
+
+            return _pedir_cartas_efecto(
+                g2, jugador, f"mostradas_al_cementerio:{jugador}",
+                "elige cuáles van al Cementerio de su dueño; "
+                "el resto se Destierra", elegidas, 0, len(elegidas), mover)
+
+        total = min(k, len(top))
+        if total == len(top):
+            return repartir(g, top)
+        return _pedir_cartas_efecto(
+            g, jugador, f"elegir_mostradas:{jugador}",
+            f"elige {total} de las cartas mostradas", top, total, total,
+            repartir)
+
+    if castillo in ("propio", "rival"):
+        return sobre(game, jugador if castillo == "propio" else st.rival(jugador))
+    con_cartas = [j for j in (jugador, st.rival(jugador))
+                  if st.jugadores[j].castillo]
+    if len(con_cartas) < 2:
+        return sobre(game, con_cartas[0]) if con_cartas else []
+    pend = EleccionPendiente(
+        clave=f"mostrar_tope_castillo:{jugador}", jugador=jugador,
+        tipo=TipoEleccion.OPCION, prompt="elige de qué Castillo Mostrar",
+        opciones=("propio", "rival"), parametro="castillo")
+    pend.actor = jugador
+    pend.al_resolver = lambda g, p=pend: sobre(
+        g, jugador if p.eleccion_uids[0] == "propio" else st.rival(jugador))
+    game.elecciones.append(pend)
+    return {"estado": "pendiente_seleccion", "movidas": [],
+            "pendientes": [pend], "errores": {}, "abortar": False}
 
 
 def descartar_coste_max_cada_jugador(
@@ -33165,68 +33246,6 @@ def poner_oro_si_boto_oro_o_aliado(
     return {"hecho": {"pendiente": True}, "pendientes": [pe]}
 
 
-def buscar_castillo_cualquiera_a_cementerio_o_destierro(
-    game: "Game", jugador: int, n: int = 2, distinto_nombre: bool = True,
-    fuente: "CardInst | None" = None, **_: Any
-) -> dict[str, Any]:
-    """Busca hasta ``n`` cartas de distinto nombre en un Castillo y las pone en Destierro o Cementerio (#4077)."""
-    from .elecciones import EleccionPendiente, TipoEleccion
-    st = game.state
-    cands_0 = list(st.jugadores[0].castillo)
-    cands_1 = list(st.jugadores[1].castillo)
-    if not cands_0 and not cands_1:
-        return {"hecho": {}, "movidas": []}
-
-    def _buscar_en(dueno_cast: int) -> dict[str, Any]:
-        pool = list(st.jugadores[dueno_cast].castillo)
-        if not pool:
-            st.barajar_castillo(dueno_cast, game.rng)
-            return {"hecho": {}, "movidas": []}
-        elegidas = []
-        vistos = set()
-        for c in pool:
-            nom = st.nombre_de(c).strip().casefold()
-            if distinto_nombre and nom in vistos:
-                continue
-            vistos.add(nom)
-            elegidas.append(c)
-            if len(elegidas) >= n:
-                break
-        def _resolver_dest(g, el, _elegidas=elegidas, _dc=dueno_cast):
-            op_d = (g.state.log.events[-1].datos.get("eleccion") or ["destierro"])[0]
-            dest_z = Zone.DESTIERRO if op_d == "destierro" else Zone.CEMENTERIO
-            for c in _elegidas:
-                g.state.mover(c, dest_z, razon="buscada")
-            g.state.barajar_castillo(_dc, g.rng)
-        pe_d = EleccionPendiente(
-            clave=f"necro_destino:{jugador}",
-            jugador=jugador,
-            tipo=TipoEleccion.OPCION,
-            prompt="Elige destino (destierro o cementerio)",
-            opciones=("destierro", "cementerio"),
-            minimo=1, maximo=1, n=1, parametro="destino",
-        )
-        pe_d.actor = jugador
-        pe_d.al_resolver = lambda g, _pe=pe_d: _resolver_dest(g, _pe)
-        game.elecciones.append(pe_d)
-        return {"hecho": {"pendiente": True}, "pendientes": [pe_d]}
-
-    if cands_0 and cands_1:
-        pe_c = EleccionPendiente(
-            clave=f"necro_castillo:{jugador}",
-            jugador=jugador,
-            tipo=TipoEleccion.OPCION,
-            prompt="Elige en qué Castillo buscar",
-            opciones=("propio", "rival"),
-            minimo=1, maximo=1, n=1, parametro="castillo",
-        )
-        pe_c.actor = jugador
-        pe_c.al_resolver = lambda g, _pe=pe_c: _buscar_en(jugador if (g.state.log.events[-1].datos.get("eleccion") or ["propio"])[0] == "propio" else st.rival(jugador))
-        game.elecciones.append(pe_c)
-        return {"hecho": {"pendiente": True}, "pendientes": [pe_c]}
-    return _buscar_en(0 if cands_0 else 1)
-
-
 def mostrar_y_repartir_jugar_barajar(
     game: "Game", jugador: int, n: int = 2,
     filtro: Any = "aliado_o_arma_coste_2_o_menos",
@@ -33264,8 +33283,7 @@ def mostrar_y_repartir_jugar_barajar(
                 orig = "mano" if ci_j.zona is Zone.MANO else "cementerio"
                 jugar(g2, _j2, objetivo=ci_j.uid, origen=orig, sin_coste=True)
             if ci_b is not None:
-                g2.state.mover(ci_b, Zone.CASTILLO, index="fondo", razon="barajada")
-                g2.state.barajar_castillo(ci_b.owner, g2.rng)
+                barajar(g2, _j2, carta=ci_b.uid, fuente=fuente)
         pe2 = EleccionPendiente(
             clave=f"breaker_jugar:{_j}",
             jugador=_j,
@@ -33310,62 +33328,6 @@ def botar_3_por_tipo_destierros(
     return botar(game, jugador, n=3 * len(tipos), a="rival", fuente=fuente)
 
 
-def barajar_otros_aliados(
-    game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
-) -> list[int]:
-    """Baraja todos los demás Aliados en juego en los Castillos de sus dueños (#4111)."""
-    st = game.state
-    movidas: list[int] = []
-    duenos_barajar: set[int] = set()
-    f_uid = fuente.uid if fuente is not None else None
-    for j in (0, 1):
-        for c in list([c for c in st.jugadores[j].todas() if c.zona.en_juego]):
-            if c.uid == f_uid:
-                continue
-            if st.tipo_efectivo(c) is CardType.ALIADO:
-                dueno = c.owner
-                ctrl_prev = st.mover(c, Zone.CASTILLO, index="fondo", razon="barajada")
-                game.disparar_salida_del_juego(c, "barajada", controlador_previo=ctrl_prev)
-                movidas.append(c.uid)
-                duenos_barajar.add(dueno)
-    for d in duenos_barajar:
-        st.barajar_castillo(d, game.rng, razon="barajada")
-    return movidas
-
-
-def mirar_2_mano_destierro(
-    game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
-) -> dict[str, Any]:
-    """Mira las 2 primeras cartas de tu Castillo, pon 1 en Mano y la otra en Destierro (#4112)."""
-    from .elecciones import EleccionPendiente, TipoEleccion
-    st = game.state
-    p = st.jugadores[jugador]
-    tope = list(p.castillo)[:2]
-    if not tope:
-        return {"hecho": {}, "movidas": []}
-    if len(tope) == 1:
-        st.mover(tope[0], Zone.MANO, razon="efecto")
-        return {"hecho": {"mano": [tope[0].uid]}, "movidas": [tope[0].uid]}
-    def _res_m2(g, el, _tope=tope):
-        elegida = list(el.eleccion_uids)[0] if el.eleccion_uids else _tope[0].uid
-        for c in _tope:
-            dest = Zone.MANO if c.uid == elegida else Zone.DESTIERRO
-            g.state.mover(c, dest, razon="efecto")
-    pe = EleccionPendiente(
-        clave=f"black_ursa_mirar2:{jugador}",
-        jugador=jugador,
-        tipo=TipoEleccion.CARTAS,
-        afecta_cartas=False,
-        prompt="Elige 1 carta para poner en tu Mano (la otra irá a tu Destierro)",
-        candidatos=tuple(c.uid for c in tope),
-        minimo=1, maximo=1, n=1, parametro="seleccion",
-    )
-    pe.actor = jugador
-    pe.al_resolver = lambda g, _pe=pe: _res_m2(g, _pe)
-    game.elecciones.append(pe)
-    return {"hecho": {"pendiente": True}, "pendientes": [pe]}
-
-
 def bono_fuerza_distintos_destierro(
     game: "Game", jugador: int, carta: Any = None, fuente: "CardInst | None" = None, **_: Any
 ) -> list[int]:
@@ -33383,41 +33345,6 @@ def bono_fuerza_distintos_destierro(
     if not distintos:
         return []
     return modificar_fuerza(game, jugador, carta=inst.uid, n=len(distintos), signo="gana", duracion="turno", fuente=fuente)
-
-
-def shedo_titan_etb(
-    game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
-) -> dict[str, Any]:
-    """Gana el control de un Aliado, cambia su nombre a Titán y rival Bota igual a su coste (#4114)."""
-    from .elecciones import EleccionPendiente, TipoEleccion
-    st = game.state
-    riv = st.rival(jugador)
-    cands = [c for c in [c for c in st.jugadores[riv].todas() if c.zona.en_juego] if st.tipo_efectivo(c) is CardType.ALIADO]
-    if not cands:
-        return {"hecho": {}, "movidas": []}
-    def _res_st(g, el, _j=jugador, _f=fuente):
-        uid = list(el.eleccion_uids)[0] if el.eleccion_uids else None
-        ci = g._buscar_instancia(uid) if uid is not None else None
-        if ci is None:
-            return
-        ganar_control(g, _j, carta=ci.uid, fuente=_f)
-        g.state.convertir(ci, CardType.ALIADO, fuente=getattr(_f, "uid", None), nombre="Titán")
-        coste = g.db.get(ci.def_id).coste_oro or 0
-        if coste > 0:
-            botar(g, _j, n=coste, a="rival", fuente=_f)
-    pe = EleccionPendiente(
-        clave=f"shedo_titan:{jugador}",
-        jugador=jugador,
-        tipo=TipoEleccion.CARTAS,
-        afecta_cartas=True,
-        prompt="Elige un Aliado oponente para ganar su control",
-        candidatos=tuple(c.uid for c in cands),
-        minimo=1, maximo=1, n=1, parametro="seleccion",
-    )
-    pe.actor = jugador
-    pe.al_resolver = lambda g, _pe=pe: _res_st(g, _pe)
-    game.elecciones.append(pe)
-    return {"hecho": {"pendiente": True}, "pendientes": [pe]}
 
 
 def botar_por_oros_propios(
@@ -33449,208 +33376,44 @@ def botar_por_leyaden(
 
 def doctora_kim_barajar(
     game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
-) -> dict[str, Any]:
-    """Baraja cartas en juego cuyos costes sumen hasta la cantidad de Aliados en tu Destierro (#4143)."""
-    from .elecciones import EleccionPendiente, TipoEleccion
+) -> Any:
+    """Baraja cartas en juego cuyos costes sumen hasta la cantidad de Aliados
+    en tu Destierro (#4143). Vale el coste en juego, como en AMB-021."""
     st = game.state
-    max_coste = sum(1 for c in st.jugadores[jugador].destierro if st.tipo_efectivo(c) is CardType.ALIADO)
-    cands = [
-        c for j in (0, 1) for c in [c for c in st.jugadores[j].todas() if c.zona.en_juego]
-        if (game.db.get(c.def_id).coste_oro or 0) <= max_coste
-    ]
-    if not cands:
-        return {"hecho": {}, "movidas": []}
-    def _res_dk(g, el, _mc=max_coste):
-        suma = 0
-        duenos: set[int] = set()
-        for uid in el.eleccion_uids:
-            ci = g._buscar_instancia(uid)
-            if ci is None or not ci.zona.en_juego:
-                continue
-            coste = g.db.get(ci.def_id).coste_oro or 0
-            if suma + coste <= _mc:
-                suma += coste
-                duenos.add(ci.owner)
-                ctrl_prev = g.state.mover(ci, Zone.CASTILLO, index="fondo", razon="barajada")
-                g.disparar_salida_del_juego(ci, "barajada", controlador_previo=ctrl_prev)
-        for d in duenos:
-            g.state.barajar_castillo(d, g.rng, razon="barajada")
-    pe = EleccionPendiente(
-        clave=f"doctora_kim:{jugador}",
-        jugador=jugador,
-        tipo=TipoEleccion.CARTAS,
-        afecta_cartas=True,
-        prompt=f"Baraja cartas en juego cuyos costes sumen hasta {max_coste}",
-        candidatos=tuple(c.uid for c in cands),
-        minimo=0, maximo=len(cands), n=len(cands), parametro="seleccion",
-    )
-    pe.actor = jugador
-    pe.al_resolver = lambda g, _pe=pe: _res_dk(g, _pe)
-    game.elecciones.append(pe)
-    return {"hecho": {"pendiente": True}, "pendientes": [pe]}
-
-
-def dyyavol_robar_descartar_aumentar(
-    game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
-) -> dict[str, Any]:
-    """Roba 1, descarta 1; aumenta coste de hasta 2 Titán en juego en +2 Oros; si descartada es Ignis/Titán cada jugador bota 3 (#4144)."""
-    from .elecciones import EleccionPendiente, TipoEleccion
-    st = game.state
-    robar(game, jugador, n=1, fuente=fuente)
-    p = st.jugadores[jugador]
-    if not p.mano:
-        return {"hecho": {}, "movidas": []}
-    def _res_desc(g, el, _j=jugador, _f=fuente):
-        uid = list(el.eleccion_uids)[0] if el.eleccion_uids else None
-        ci = g._buscar_instancia(uid) if uid is not None else None
-        es_ig_ti = False
-        if ci is not None and ci.zona is Zone.MANO:
-            nom = g.state.nombre_de(ci).casefold()
-            es_ig_ti = ("ignis" in nom or "titán" in nom or "titan" in nom)
-            g.state.mover(ci, Zone.CEMENTERIO, razon="descarte")
-        # Aumentar coste de hasta 2 Titanes en juego
-        titanes = [
-            c for j in (0, 1) for c in [c for c in g.state.jugadores[j].todas() if c.zona.en_juego]
-            if "titán" in g.state.nombre_de(c).casefold() or "titan" in g.state.nombre_de(c).casefold()
-        ]
-        for t in titanes[:2]:
-            t.coste_mod += 2
-        if es_ig_ti:
-            botar(g, _j, n=3, a="cada_jugador", fuente=_f)
-    pe = EleccionPendiente(
-        clave=f"dyyavol_descartar:{jugador}",
-        jugador=jugador,
-        tipo=TipoEleccion.CARTAS,
-        afecta_cartas=False,
-        prompt="Elige 1 carta de tu Mano para Descartar",
-        candidatos=tuple(c.uid for c in p.mano),
-        minimo=1, maximo=1, n=1, parametro="seleccion",
-    )
-    pe.actor = jugador
-    pe.al_resolver = lambda g, _pe=pe: _res_desc(g, _pe)
-    game.elecciones.append(pe)
-    return {"hecho": {"pendiente": True}, "pendientes": [pe]}
-
-
-def shade_barajar_o_desterrar_cementerios(
-    game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
-) -> dict[str, Any]:
-    """Baraja y/o Destierra hasta 3 cartas de los Cementerios (#4225)."""
-    from .elecciones import EleccionPendiente, TipoEleccion
-    st = game.state
-    cands = [c for j in (0, 1) for c in st.jugadores[j].cementerio]
-    if not cands:
-        return {"hecho": {}, "movidas": []}
-    def _res_sh(g, el):
-        duenos: set[int] = set()
-        for uid in list(el.eleccion_uids)[:3]:
-            ci = g._buscar_instancia(uid)
-            if ci is not None and ci.zona is Zone.CEMENTERIO:
-                g.state.mover(ci, Zone.DESTIERRO, razon="desterrada")
-                duenos.add(ci.owner)
-    pe = EleccionPendiente(
-        clave=f"shade_cementerios:{jugador}",
-        jugador=jugador,
-        tipo=TipoEleccion.CARTAS,
-        afecta_cartas=False,
-        prompt="Elige hasta 3 cartas de los Cementerios para Barajar y/o Desterrar",
-        candidatos=tuple(c.uid for c in cands),
-        minimo=0, maximo=min(3, len(cands)), n=min(3, len(cands)), parametro="seleccion",
-    )
-    pe.actor = jugador
-    pe.al_resolver = lambda g, _pe=pe: _res_sh(g, _pe)
-    game.elecciones.append(pe)
-    return {"hecho": {"pendiente": True}, "pendientes": [pe]}
-
-
+    tope = sum(st.tipo_efectivo(c) is CardType.ALIADO
+               for c in st.jugadores[jugador].destierro)
+    return barajar(game, jugador, objetivo="en_juego", hasta=True,
+                   cualquier_cantidad=True, suma_coste_max=tope,
+                   fuente=fuente)
 
 
 def orikalon_salida_arma(
     game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
 ) -> dict[str, Any]:
-    """Al salir del juego, convierte a Orikalon en Arma (+2 Fuerza e Imbloqueable) y la porta (#4140)."""
-    from .elecciones import EleccionPendiente, TipoEleccion
-    st = game.state
-    if fuente is None:
+    """«Cuando salga del juego, conviértela en un Arma […] y pórtala» (#4140).
+
+    La fuente ya está fuera: vuelve a la mesa convertida en Arma. El
+    controlador elige el Portador si hay varios."""
+    if fuente is None or fuente.zona.en_juego:
         return {"hecho": {}, "movidas": []}
-    cands = [c for c in st.jugadores[jugador].todas() if c.zona.en_juego and st.tipo_efectivo(c) is CardType.ALIADO]
-    if not cands:
-        return {"hecho": {}, "movidas": []}
-    def _res_ori(g, el, _f=fuente, _j=jugador):
-        uid = list(el.eleccion_uids)[0] if el.eleccion_uids else None
-        if uid is not None:
-            convertir_en_arma_y_portar(
-                g, _j, carta=uid, duracion="proximo_turno",
-                habilidad={"fuerza": 2, "keywords": ["imbloqueable"]}, fuente=_f,
-            )
-    pe = EleccionPendiente(
-        clave=f"orikalon_portador:{jugador}",
-        jugador=jugador,
-        tipo=TipoEleccion.CARTAS,
-        afecta_cartas=False,
-        prompt="Elige un Aliado propio para portar a Orikalon como Arma",
-        candidatos=tuple(c.uid for c in cands),
-        minimo=1, maximo=1, n=1, parametro="seleccion",
-    )
-    pe.actor = jugador
-    pe.al_resolver = lambda g, _pe=pe: _res_ori(g, _pe)
-    game.elecciones.append(pe)
-    return {"hecho": {"pendiente": True}, "pendientes": [pe]}
-
-
-def metalmorfo_etb(
-    game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
-) -> list[int]:
-    """Muestra del tope del Castillo hasta mostrar 1 Aliado y 1 Arma, los pone en mano y baraja el resto (#4230)."""
-    st = game.state
-    p = st.jugadores[jugador]
-    aliado_c = None
-    arma_c = None
-    reveladas = []
-    for c in list(p.castillo):
-        reveladas.append(c)
-        t = st.tipo_efectivo(c)
-        if t is CardType.ALIADO and aliado_c is None:
-            aliado_c = c
-        elif t is CardType.ARMA and arma_c is None:
-            arma_c = c
-        if aliado_c is not None and arma_c is not None:
-            break
-    movidas: list[int] = []
-    for c in (aliado_c, arma_c):
-        if c is not None:
-            st.mover(c, Zone.MANO, razon="buscada")
-            movidas.append(c.uid)
-    resto = [c for c in reveladas if c.uid not in set(movidas) and c.zona is Zone.CASTILLO]
-    if resto:
-        game.rng.shuffle(p.castillo)
-    return movidas
-
-
-def jupitris_activar(
-    game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
-) -> dict[str, Any]:
-    """Baraja 1 Aliado oponente y 3 cartas de un Cementerio; si controlas Argos/Bella/Bullnax/Lycón/Pallax, destierra 10 del tope de un Castillo (#4242)."""
-    st = game.state
-    r1 = barajar(game, jugador, n=1, objetivo="en_juego", de="rival", filtro="aliado", fuente=fuente)
-    riv = st.rival(jugador)
-    de_cem = "rival" if len(st.jugadores[riv].cementerio) >= 3 else "ambos"
-    r2 = barajar(game, jugador, n=3, hasta=True, objetivo="cementerio", de=de_cem, fuente=fuente)
-    nombres_ctrl = {
-        st.nombre_de(c).strip().casefold()
-        for c in st.jugadores[jugador].todas()
-        if c.zona.en_juego
-    }
-    requeridos = (
-        {"argos", "bella", "bullnax", "pallax"} <= nombres_ctrl
-        and ("lycón" in nombres_ctrl or "lycon" in nombres_ctrl)
-    )
-    dest_top: list[int] = []
-    if requeridos:
-        for c in list(st.jugadores[riv].castillo)[:10]:
-            st.mover(c, Zone.DESTIERRO, razon="desterrada")
-            dest_top.append(c.uid)
-    return {"barajado_aliado": r1, "barajado_cem": r2, "desterradas_tope": dest_top}
+    return poner_en_juego(
+        game, jugador, carta=fuente, desde="zona_actual",
+        destinatario=jugador, fuente=fuente,
+        conversion={
+            "a": "arma",
+            "habilidad": {
+                "texto": "El portador gana 2 de Fuerza e Imbloqueable.",
+                "continuas": [{
+                    "clave": "cont:orikalon_arma",
+                    "texto": "El portador gana 2 de Fuerza e Imbloqueable.",
+                    "ambito": "portador", "requiere_tipo": "arma",
+                    "condiciones": [],
+                    "efectos": [{"tipo": "fuerza", "valor": 2},
+                                {"tipo": "keyword",
+                                 "keyword": "imbloqueable"}],
+                }],
+            },
+        })
 
 
 def candidatas_nugalahad_armas(game: Game,jugador: int,fuente: CardInst) -> list[CardInst]:
@@ -33694,85 +33457,90 @@ def nugalahad_prime_convertir_armas(
     return hechas
 
 
-def tenshi_fase_final(
-    game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
-) -> dict[str, Any]:
-    """En tu Fase Final puedes Barajar y/o Desterrar hasta tres cartas de los Cementerios (#4245)."""
-    st = game.state
-    cands = [c for j in (0, 1) for c in st.jugadores[j].cementerio]
-    if not cands:
-        return {"movidas": []}
-    r = barajar(game, jugador, n=min(3, len(cands)), hasta=True, objetivo="cementerio", de="cualquiera", fuente=fuente)
-    return {"barajadas": r}
-
-
 def akari_ganar_habilidades(
     game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
-) -> list[int]:
-    """Desterrar un Aliado de coste 2 o menos de mano o Cementerio para que Akari gane sus habilidades (#4246)."""
-    st = game.state
-    p = st.jugadores[jugador]
-    cands = [
-        c for c in (*p.mano, *p.cementerio)
-        if st.tipo_efectivo(c) is CardType.ALIADO
-        and (game.db.get(c.def_id).coste_oro if game.db.get(c.def_id).coste_oro is not None else 0) <= 2
-    ]
-    if not cands or fuente is None:
+) -> Any:
+    """Desterrar un Aliado de coste 2 o menos de tu Mano o Cementerio, a
+    elección, para que la fuente gane sus habilidades (#4246)."""
+    from . import filtros as _F
+
+    if fuente is None:
         return []
-    elegido = cands[0]
-    st.mover(elegido, Zone.DESTIERRO, razon="desterrada")
-    if fuente.zona.en_juego:
-        copiar_habilidad(game, jugador, carta=fuente.uid, de=elegido.uid, duracion="permanente", fuente=fuente)
-    return [elegido.uid]
+    p = game.state.jugadores[jugador]
+    pred = _F.filtro_por_nombre("aliado_coste_2_o_menos")
+    cands = [c for c in (*p.mano, *p.cementerio)
+             if puede_interactuar(c) and game.pasa_filtro_coste(
+                 pred, c, _F.Contexto(game=game, instancia=c))]
+    if not cands:
+        return []
+
+    def ganar(g, elegidas):
+        fuera = []
+        for c in elegidas:
+            zona = "mano" if c.zona is Zone.MANO else "cementerio"
+            fuera += desterrar(g, jugador, carta=c.uid, zonas=(zona,),
+                               fuente=fuente)
+            if c.uid in fuera and fuente.zona.en_juego:
+                _copiar_habilidad_a(g, jugador, fuente, c, "permanente",
+                                    fuente, permitir_fuera_de_juego=True)
+        return fuera
+
+    return _pedir_cartas_efecto(
+        game, jugador, f"akari_desterrar:{jugador}",
+        "elige un Aliado para Desterrar y ganar sus habilidades",
+        cands, 1, 1, ganar)
 
 
 def azrael_green_mist_mostrar_2(
     game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
-) -> list[int]:
-    """Muestra del tope del Castillo hasta mostrar 2 Aliados; uno a mano y otro a Destierro (#4247)."""
+) -> Any:
+    """Muestra del tope de tu Castillo hasta mostrar dos Aliados; eliges cuál
+    va a tu Mano y el otro se Destierra (#4247)."""
+    if game.prohibe_buscar_mirar_mostrar("castillo"):
+        game.state.log.add("mostrar_prohibido", jugador, zona="castillo")
+        return []
     st = game.state
-    p = st.jugadores[jugador]
-    aliados = []
-    reveladas = []
-    for c in list(p.castillo):
-        reveladas.append(c)
+    aliados: list[CardInst] = []
+    for c in list(st.jugadores[jugador].castillo):
+        if not puede_interactuar(c):
+            continue
+        st.revelar_publicamente(c, motivo="azrael_green_mist", jugador=jugador)
         if st.tipo_efectivo(c) is CardType.ALIADO:
             aliados.append(c)
             if len(aliados) == 2:
                 break
-    movidas: list[int] = []
-    if len(aliados) >= 1:
-        st.mover(aliados[0], Zone.MANO, razon="buscada")
-        movidas.append(aliados[0].uid)
-    if len(aliados) >= 2:
-        st.mover(aliados[1], Zone.DESTIERRO, razon="desterrada")
-        movidas.append(aliados[1].uid)
-    if len(reveladas) > len(movidas):
-        game.rng.shuffle(p.castillo)
-    return movidas
 
+    def repartir(g, a_mano):
+        movidas = []
+        for c in aliados:
+            if c in a_mano:
+                g.state.mover(c, Zone.MANO, razon="buscada")
+                movidas.append(c.uid)
+            else:
+                movidas += desterrar(g, jugador, carta=c.uid,
+                                     zonas=("castillo",), fuente=fuente)
+        g.state.barajar_castillo(jugador, g.rng)
+        return movidas
 
-def otorgar_exhumar_cementerio(
-    game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
-) -> list[int]:
-    """Hasta dos Aliados en tu Cementerio ganan Exhumar por el turno (#4257)."""
-    st = game.state
-    cands = [c for c in st.jugadores[jugador].cementerio if st.tipo_efectivo(c) is CardType.ALIADO]
-    hechas: list[int] = []
-    for c in cands[:2]:
-        conceder_keyword(game, jugador, carta=c.uid, keyword="exhumar", duracion="turno", fuente=fuente)
-        hechas.append(c.uid)
-    return hechas
+    if len(aliados) < 2:
+        return repartir(game, aliados)
+    return _pedir_cartas_efecto(
+        game, jugador, f"azrael_a_mano:{jugador}",
+        "elige qué Aliado pones en tu Mano; el otro se Destierra",
+        aliados, 1, 1, repartir)
 
 
 def bloqueo_turno_siguiente(
     game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
 ) -> list[int]:
-    """Tu oponente en su siguiente turno no puede atacar ni jugar más de una carta de cada tipo (#4258)."""
+    """Tu oponente en su siguiente turno no puede atacar ni jugar más de una
+    carta de cada tipo (#4258). No limita el turno en que se resuelve."""
     st = game.state
     riv = st.rival(jugador)
-    st.limites_atacantes.append({"jugador": riv, "hasta_turno": st.turno + 2, "n": 0})
-    st.limites_jugadas_por_tipo.append({"jugador": riv, "hasta_turno": st.turno + 2, "n": 1})
+    turno = st.turno + (1 if st.turno_de == jugador else 2)
+    tope = {"jugador": riv, "desde_turno": turno, "hasta_turno": turno + 1}
+    st.limites_atacantes.append({**tope, "n": 0})
+    st.limites_jugadas_por_tipo.append({**tope, "n": 1})
     return [riv]
 
 
@@ -33788,15 +33556,6 @@ def cementerio_a_oro_pagado_sin_habilidad(
     return [fuente.uid]
 
 
-def nyssara_buscar_jugar_talisman_robar(
-    game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
-) -> dict[str, Any]:
-    """Busca un Talismán en un Castillo, juégalo pagando su coste y Roba 1 carta (#4259)."""
-    r_j = jugar(game, jugador, origen="castillo", filtro="talisman", sin_coste=False, opcional=True, fuente=fuente)
-    r_r = robar(game, jugador, n=1, fuente=fuente)
-    return {"jugada": r_j, "robo": r_r}
-
-
 def botar_por_aliados_propios(
     game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
 ) -> list[int]:
@@ -33808,76 +33567,25 @@ def botar_por_aliados_propios(
     return botar(game, jugador, n=cnt, a="rival", fuente=fuente)
 
 
-def buscar_desterrar_2_castillo(
-    game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
-) -> list[int]:
-    """Busca 2 cartas en un Castillo y Destiérralas (#4260)."""
-    st = game.state
-    riv = st.rival(jugador)
-    origen_j = riv if len(st.jugadores[riv].castillo) >= 2 else jugador
-    p = st.jugadores[origen_j]
-    movs: list[int] = []
-    for c in list(p.castillo)[:2]:
-        st.mover(c, Zone.DESTIERRO, razon="desterrada")
-        movs.append(c.uid)
-    if len(p.castillo) > 1:
-        game.rng.shuffle(p.castillo)
-    return movs
-
-
-def demonio_tenebris_activar(
-    game: "Game", jugador: int, fuente: "CardInst | None" = None, **_: Any
-) -> dict[str, Any]:
-    """Destierra hasta 1 carta no-Oro; destierra N del tope de un Castillo según coste controlado; roba hasta 3 (#4288)."""
-    st = game.state
-    riv = st.rival(jugador)
-    r_dest = desterrar(game, jugador, n=1, hasta=True, a="ambos", filtro="no_oro", fuente=fuente)
-    costes = [
-        (game.db.get(c.def_id).coste_oro or 0)
-        for c in st.jugadores[jugador].todas()
-        if c.zona.en_juego and game.db.get(c.def_id).coste_oro is not None
-    ]
-    n_top = max(costes) if costes else 0
-    dest_top: list[int] = []
-    for c in list(st.jugadores[riv].castillo)[:n_top]:
-        st.mover(c, Zone.DESTIERRO, razon="desterrada")
-        dest_top.append(c.uid)
-    r_rob = robar(game, jugador, n=3, fuente=fuente)
-    return {"desterrada": r_dest, "desterradas_tope": dest_top, "robo": r_rob}
-
-
 EFECTOS: dict[str, Any] = {
     "inmune_dano_directo": inmune_dano_directo,
     "bono_fuerza_permanente": bono_fuerza_permanente,
     "prohibir_bloquear": prohibir_bloquear,
     "mostrar_ultima_castillo_a_mano": mostrar_ultima_castillo_a_mano,
     "poner_oro_si_boto_oro_o_aliado": poner_oro_si_boto_oro_o_aliado,
-    "buscar_castillo_cualquiera_a_cementerio_o_destierro": buscar_castillo_cualquiera_a_cementerio_o_destierro,
     "mostrar_y_repartir_jugar_barajar": mostrar_y_repartir_jugar_barajar,
     "botar_3_por_tipo_destierros": botar_3_por_tipo_destierros,
-    "barajar_otros_aliados": barajar_otros_aliados,
-    "mirar_2_mano_destierro": mirar_2_mano_destierro,
     "bono_fuerza_distintos_destierro": bono_fuerza_distintos_destierro,
-    "shedo_titan_etb": shedo_titan_etb,
     "botar_por_oros_propios": botar_por_oros_propios,
     "botar_por_leyaden": botar_por_leyaden,
     "doctora_kim_barajar": doctora_kim_barajar,
-    "dyyavol_robar_descartar_aumentar": dyyavol_robar_descartar_aumentar,
-    "shade_barajar_o_desterrar_cementerios": shade_barajar_o_desterrar_cementerios,
     "orikalon_salida_arma": orikalon_salida_arma,
-    "metalmorfo_etb": metalmorfo_etb,
-    "jupitris_activar": jupitris_activar,
     "nugalahad_prime_convertir_armas": nugalahad_prime_convertir_armas,
-    "tenshi_fase_final": tenshi_fase_final,
     "akari_ganar_habilidades": akari_ganar_habilidades,
     "azrael_green_mist_mostrar_2": azrael_green_mist_mostrar_2,
-    "otorgar_exhumar_cementerio": otorgar_exhumar_cementerio,
     "bloqueo_turno_siguiente": bloqueo_turno_siguiente,
     "cementerio_a_oro_pagado_sin_habilidad": cementerio_a_oro_pagado_sin_habilidad,
-    "nyssara_buscar_jugar_talisman_robar": nyssara_buscar_jugar_talisman_robar,
     "botar_por_aliados_propios": botar_por_aliados_propios,
-    "buscar_desterrar_2_castillo": buscar_desterrar_2_castillo,
-    "demonio_tenebris_activar": demonio_tenebris_activar,
     "tasa_nombre_mientras_fuente": tasa_nombre_mientras_fuente,
     "tasa_disparadas": tasa_disparadas,
     "tasa_habilidades_tipo": tasa_habilidades_tipo,
@@ -33927,7 +33635,6 @@ EFECTOS: dict[str, Any] = {
     "reducir_coste_jugar": reducir_coste_jugar,
     "recargo_afectar": recargo_afectar,
     "buscar_copia_en_juego": buscar_copia_en_juego,
-    "barajar_salvo_uno_por_jugador": barajar_salvo_uno_por_jugador,
     "mostrar_y_desterrar_por_aliados": mostrar_y_desterrar_por_aliados,
     "mostrar_tope_elegir_destino": mostrar_tope_elegir_destino,
     "descartar_coste_max_cada_jugador": descartar_coste_max_cada_jugador,
