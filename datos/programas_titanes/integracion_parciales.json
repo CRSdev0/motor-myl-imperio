@@ -151,9 +151,9 @@
       }
     },
     "4308": {
-      "completo": false,
-      "completo_carta": false,
-      "pendiente": "Replay de Aliado en test nativo; Talismán con objetivos nuevos y compensaciones al anular pendientes de validación."
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Carta completa: Anula una carta de coste 3 o menos y la juega bajo tu control sin pagar su coste, eligiendo portador si es Arma y objetivos nuevos si es Talismán. Si no puede jugarse legalmente queda Anulada (AMB de rejugada). Activada desde el Cementerio."
     }
   }
 }

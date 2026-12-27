@@ -109,7 +109,9 @@ class SubloteTitanesF3C(PlantillaTitanes):
         relleno_titanes(g, 1, Zone.CASTILLO, 12)
         t = colocar_titanes(g, 0, 4226, Zone.MANO)
         jugar_titanes(g, t)
-        responder_titanes(g)
+        g.aplicar(Action.elegir_opcion("rival"))
+        g.aplicar(Action.elegir_cartas(g.elecciones[0].candidatos[:3]))
+        g.aplicar(Action.elegir_cartas(()))
         self.assertEqual(len(g.state.jugadores[1].destierro), 3)
         self.assertEqual(len(g.state.jugadores[0].mano), 1)
 
@@ -310,7 +312,8 @@ class SubloteTitanesF3C(PlantillaTitanes):
         cs = relleno_titanes(g, 1, Zone.CASTILLO, 5)
         t = colocar_titanes(g, 0, 4285, Zone.MANO)
         jugar_titanes(g, t)
-        responder_titanes(g, elegir=(cs[0].uid, cs[1].uid))
+        responder_titanes(g, opcion="castillo_rival",
+                          elegir=(cs[0].uid, cs[1].uid))
         self.assertEqual(len(g.state.jugadores[1].destierro), 2)
 
     def test_c4285_cementerio_tasa_jugar_coste_0_o_sin_pagar(self):

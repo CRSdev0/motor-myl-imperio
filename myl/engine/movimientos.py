@@ -51,7 +51,8 @@ EVENTOS_CON_CUANDO = (
     "talisman_resuelto", "buscar", "ataque_declarado", "dano_aliado",
     "control_ganado", "gana_fuerza", "afectado", "pago_oro",
     "jugada_anulada", "habilidad_usada",
-    "carta_a_cementerio", "carta_a_destierro", "robo", "mano_por_oro", "carta_mostrada",
+    "carta_a_cementerio", "carta_a_destierro", "robo", "mano_por_oro",
+    "mano_por_efecto", "carta_mostrada",
     "antes_mover_cementerio",
 )
 
@@ -106,9 +107,11 @@ CLAVES_CUANDO: dict[str, frozenset] = {
     }),
     "carta_a_destierro": frozenset({
         "dueno", "tipos", "causa", "propia", "causante", "solo_efecto",
+        "fuente_tipo",
     }),
     "robo": frozenset({"jugador", "fuente_tipo"}),
     "mano_por_oro": frozenset({"jugador", "fuente_tipo"}),
+    "mano_por_efecto": frozenset({"jugador"}),
     # F5 lote 117 (#1007 Lady Mina Harker): «cuando ataques con un solo
     # Aliado». Observador de la DECLARACION de ataque.
     "ataque_declarado": frozenset({"jugador", "n_atacantes"}),

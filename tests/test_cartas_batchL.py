@@ -151,8 +151,8 @@ class IntervencionDivina138(PlantillaCartas):
 class FisionNuclear254(PlantillaCartas):
     def test_c254_entrada_del_catalogo(self):
         # FAQ 25-02-2026: el verbo agrupa protección personal y peaje
-        # por efecto. Quedan puntos de cobro sin cubrir, no es completa.
-        e = self.assert_entrada(254, completo_carta=False)
+        # por efecto.
+        e = self.assert_entrada(254, completo_carta=True)
         self.assertTrue(e.get("pendiente"))
         r = e["resolucion_talisman"]
         self.assertEqual(r["destino_final"], "destierro")
@@ -261,8 +261,8 @@ class FisionNuclear254(PlantillaCartas):
         self.assertIn(barata, g.state.jugadores[1].castillo)
 
     def test_c292_reimpresion_identica(self):
-        e = self.assert_entrada(292, completo_carta=False)
-        diseno = self.assert_entrada(254, completo_carta=False)
+        e = self.assert_entrada(292, completo_carta=True)
+        diseno = self.assert_entrada(254, completo_carta=True)
         self.assertEqual(e["resolucion_talisman"],
                          diseno["resolucion_talisman"])
         self.assertEqual(e["destino_final"], "destierro")

@@ -105,6 +105,48 @@ class FisionNuclear(unittest.TestCase):
         self.assertEqual(tuple(g.state.jugadores[0].castillo), antes)
         self.assertFalse(g.elecciones)
 
+    def test_c254_masivos_sin_objetivo_tambien_ofrecen_el_peaje(self):
+        """#101 (Fuerza) y #231 (Subir) no pasan por los lotes de salida."""
+        for paga in (True, False):
+            with self.subTest(paga=paga):
+                g, victimas, propia, _sello, pago, _antes = self.preparar()
+                juicio = colocar(g, 1, 101, Zone.CEMENTERIO)
+                f0 = [g.fuerza_efectiva(c) for c in [*victimas, propia]]
+                g.state.turno_de = g.state.activo = 1
+                g.state.inactivo = 0
+                g.aplicar(next(a for a in g.acciones_legales(1)
+                               if a.tipo is ActionType.ACTIVAR_HABILIDAD
+                               and a.uid == juicio.uid))
+                self.peaje(g)
+                g.aplicar(Action.elegir_cartas([pago.uid] if paga else []))
+                delta = [a - g.fuerza_efectiva(c)
+                         for a, c in zip(f0, [*victimas, propia])]
+                self.assertEqual(delta, [int(paga), int(paga), 1])
+                self.assertFalse(g.elecciones)
+                self.assertIs(pago.zona, Zone.DESTIERRO if paga else Zone.MANO)
+
+    def test_c254_subir_al_resolver_cobra_antes_de_elegir(self):
+        g, victimas, propia, _sello, pago, _antes = self.preparar()
+        g.state.turno_de = g.state.activo = 1
+        g.state.inactivo = 0
+        # Los Oros de prueba no tienen definición que filtrar.
+        g.state.jugadores[0].oro_pagado.clear()
+        espada = colocar(g, 1, 231, Zone.MANO)
+        g.state.oro_de_prueba(1)
+        g.aplicar(Action.jugar(espada.uid, propia.uid))
+        for _ in range(6):
+            if g.elecciones and g.elecciones[0].clave.startswith("fision"):
+                break
+            opciones = g.acciones_legales()
+            g.aplicar(next((a for a in opciones
+                            if a.tipo in (ActionType.ELEGIR_OPCION,
+                                          ActionType.PASAR_PRIORIDAD)),
+                           opciones[0]))
+        self.peaje(g)
+        g.aplicar(Action.elegir_cartas([pago.uid]))
+        g.aplicar(Action.elegir_cartas([victimas[0].uid]))
+        self.assertIs(victimas[0].zona, Zone.MANO)
+
     def test_c254_fin_del_turno_oponente_caduca_ambas_clausulas(self):
         g, victimas, _propia, sello, pago, _antes = self.preparar()
         # Consumir los dos fines de turno reales y elegir Robar en el diferido.

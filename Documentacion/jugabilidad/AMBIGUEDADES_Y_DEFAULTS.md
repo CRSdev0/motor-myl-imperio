@@ -645,8 +645,52 @@ Criterios nuevos para interacciones entre ediciones:
 - En Vigilantes, #254/#292 Fisión Nuclear y #286 Angelus siguen parciales.
 - En #13, #20, #67, #76, #77, #139, #143, #164, #257 y #287 algún objetivo se
   elige al resolver y no al declarar. Solo importa si el rival responde.
-- Varias cartas de Titanes marcadas completas eligen por el jugador o
-  simplifican el texto: #4123/#4183, #4151/#4211, #4226, #4239, #4242, #4246,
-  #4247, #4257, #4260 y #4288. Falta revisarlas línea por línea.
+- Las cartas de Titanes que elegían por el jugador se revisaron después: ver
+  «Revisión de Titanes».
 - Las partidas al azar prueban que el motor no se rompe, no que cada regla sea
   la correcta.
+
+## Revisión de Titanes (27-12-2026)
+
+Lectura de las 308 cartas contra el texto de la base y cierre de las seis cartas
+que seguían parciales. Son criterios de IA, no dictámenes oficiales. Pruebas:
+`tests/test_titanes_revision.py`, `tests/test_envidia_espejo_mixto.py`,
+`tests/test_fision_nuclear.py`, `tests/test_angelus.py` y
+`tests/test_chestnut_barrido.py`.
+
+Criterios que sustituyen a uno anterior:
+
+- **#254/#292/#4269 Fisión Nuclear (AMB-175):** el peaje «Desterrar una carta de
+  su mano» se ofrece por cada carta propia en juego afectada, también cuando la
+  carta se elige al resolver, en copias, intercambios y efectos de cada jugador.
+- **#286 Angelus (AMB-117):** si la carta se elige al resolver, el Oro adicional
+  se paga en ese momento; quien no paga no la afecta. Las disparadas siguen
+  fuera, igual que en AMB-078.
+- **#1233 Chestnut Hill (AMB-212):** una salida que solo se conoce al resolver
+  ofrece el dado antes de mover la carta. Cada copia responde una vez por efecto.
+
+Criterios nuevos:
+
+- **#3149/#3248 A Través del Espejo:** «gana la habilidad» copia la caja de texto
+  entera, incluidas respuestas y continuas que silencian o protegen. La entrada
+  en juego no se dispara al ganarla, pero otra carta puede usarla. «No se puede
+  cancelar su habilidad» acompaña solo a la habilidad ganada.
+- **#4308 Envidia:** quien Anula elige portador (Armas) y objetivos nuevos
+  (Talismanes). Si la carta no puede jugarse (sin objetivo legal, exige pagar su
+  coste, o es una respuesta sin nada a lo que responder), queda Anulada.
+- **#4096 Terminal P-12:** los límites de buscar y de habilidades fuera del juego
+  son una frase aparte y valen en cualquier zona en juego.
+- **#1031 Vínculo de Sangre:** si una de las dos cartas ya no está al resolver, no
+  hay recargo; el resto del Talismán se resuelve.
+- **#2011/#4279:** sin zona impresa, solo cartas en juego.
+- **#4071:** Robar cuenta como poner cartas en tu mano por un efecto.
+- **#4123/#4183:** cuentan también los Aliados propios que se Barajan.
+- **#4242:** «Bella» es Belta (#4229).
+- **#4258:** el efecto vale solo para el siguiente turno.
+- **#4261:** el oponente no puede tocar ninguno de los dos Cementerios.
+
+Pendiente de confirmar por el usuario:
+
+- **#262 y #4096 Terminal P-12** imprimen igual la frase «En cada turno…», pero
+  #262 aplica los dos límites solo en la Reserva y #4096 también en el Oro
+  Pagado. No hay dictamen; se conserva la diferencia heredada.

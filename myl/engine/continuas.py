@@ -2935,6 +2935,14 @@ def fuente_bloqueada(
         if ctrl is None and fuente is not None:
             ctrl = _controlador_de_la_fuente(game, fuente)
         return ctrl is not None and ctrl != controlador_objetivo
+    if modo == "oponente_de_la_restriccion":
+        # #4261: «Tu oponente no puede […] cartas de los Cementerios»: manda
+        # quién declaró la restricción, no de quién es la carta alcanzada.
+        ctrl = controlador
+        if ctrl is None and fuente is not None:
+            ctrl = _controlador_de_la_fuente(game, fuente)
+        return ctrl is not None and ctrl != getattr(
+            r, "fuente_controlador", None)
     if fuente is None:
         return False
 
@@ -3307,7 +3315,8 @@ def limite_jugadas_por_tipo(
             if (st.turno != int(entrada.get("turno", -1))
                     or FASE_DE_TP.get(st.tp, "").casefold() != "vigilia"):
                 continue
-        elif st.turno >= int(entrada.get("hasta_turno", 0)):
+        elif not (int(entrada.get("desde_turno", 0)) <= st.turno
+                  < int(entrada.get("hasta_turno", 0))):
             continue
         jug_e = entrada.get("jugador")
         if jug_e is not None:
@@ -3991,7 +4000,8 @@ def prohibido_por_verbo(game: "Game", inst: "CardInst",
     fuentes (p. ej. «tu oponente no puede Desterrar Aliados con Exhumar de tu
     Cementerio», #1014). Sin esos datos, una restricción con
     ``fuentes_bloqueadas`` no protege: no se asume la fuente.
-    ``prohibe`` es ``ser_desterrado``, ``ser_destruido`` o ``ser_barajado``.
+    ``prohibe`` es ``ser_desterrado``, ``ser_destruido``, ``ser_barajado``
+    o ``ser_subido``.
     """
     if not esta_en_juego(inst):
         for r in restricciones_sobre(game, inst, prohibe):
@@ -4246,7 +4256,8 @@ def _protegidas(game: "Game", en_juego: list, estado=None,
                 continue
             if estado.nombres and game.state.nombre_de(inst) in estado.nombres:
                 continue
-        for decl in declaraciones.get(inst.def_id, ()):
+        for decl in (*declaraciones.get(inst.def_id, ()),
+                     *declaraciones_concedidas(inst, "continuas")):
             if (getattr(decl, "protege_habilidad", False)
                     and getattr(decl, "ambito", "") != "portador"
                     and _cumple(
@@ -4570,10 +4581,13 @@ def _estado_silencio_calc(game: "Game") -> _EstadoSilencio:
                 if nombre:
                     base_nombres.add(nombre)
         decls = declaraciones.get(c.def_id)
-        if decls:
+        # Las continuas ganadas por copia («gana la habilidad de…») silencian
+        # igual que las impresas.
+        extra = declaraciones_concedidas(c, "continuas")
+        if decls or extra:
             relevantes_l.append(c.uid)
-            if c.def_id in defs_sil:
-                for d in decls:
+            if c.def_id in defs_sil or extra:
+                for d in (*(decls or ()), *extra):
                     if not getattr(d, "silencia", False):
                         continue
                     zona_decl = str(getattr(d, "zona", "") or "").casefold()

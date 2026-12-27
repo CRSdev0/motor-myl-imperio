@@ -230,24 +230,25 @@
    "codigo_coleccion": "IMPERIO KVM-149 L",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Exarca Azrael",
    "numero": 4014,
    "pendiente": "Completa (F3-D): 1/t busca Aliado a mano y rival bota = tipos en Destierro; 2/tu turno cuando Aliado va a tu Destierro, reparte hasta 2 en Cementerios y 1 C<=2 en juego.",
    "rareza": "Legendaria",
    "tests": [
     "test_sublote_titanes_f3d.py::test_c4014_carta_a_destierro_reparte",
-    "test_sublote_titanes_f3d.py::test_c4014_exarca_azrael"
+    "test_sublote_titanes_f3d.py::test_c4014_exarca_azrael",
+    "test_titanes_revision.py::test_c4014_solo_reacciona_en_tu_turno"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
   },
   {
-   "clausulas": 5,
+   "clausulas": 6,
    "codigo_coleccion": "IMPERIO KVM-150 L",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 5,
+   "n_tests": 6,
    "nombre": "Akuma el Destructor",
    "numero": 4015,
    "pendiente": "Completa (F3-D): Exhumar, Indesterrable; 1/tu turno destierra hasta 2 rivales suma<=4; 1/t busca hasta 2 en Castillo al Destierro y roba 2; Aliados en Cementerio protegidos de rival.",
@@ -257,7 +258,8 @@
     "test_sublote_titanes_f3d.py::test_c4015_buscar_destierro_roba",
     "test_sublote_titanes_f3d.py::test_c4015_inmune_barajar_cem",
     "test_sublote_titanes_f3d.py::test_c4015_inmune_desterrar_cem",
-    "test_sublote_titanes_f3d.py::test_c4015_inmune_destruir_cem"
+    "test_sublote_titanes_f3d.py::test_c4015_inmune_destruir_cem",
+    "test_titanes_revision.py::test_c4015_rival_no_sube_aliados_de_ese_cementerio"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -420,11 +422,11 @@
    "tipo": "Aliado"
   },
   {
-   "clausulas": 5,
+   "clausulas": 6,
    "codigo_coleccion": "IMPERIO KVM-010-140 U",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 5,
+   "n_tests": 6,
    "nombre": "Akuma el Destructor",
    "numero": 4025,
    "pendiente": "Completa (F3-D): Exhumar, Indesterrable; 1/tu turno destierra hasta 2 rivales suma<=4; 1/t busca hasta 2 en Castillo al Destierro y roba 2; Aliados en Cementerio protegidos de rival.",
@@ -434,7 +436,8 @@
     "test_sublote_titanes_f3d.py::test_c4025_buscar_destierro_roba",
     "test_sublote_titanes_f3d.py::test_c4025_inmune_barajar_cem",
     "test_sublote_titanes_f3d.py::test_c4025_inmune_desterrar_cem",
-    "test_sublote_titanes_f3d.py::test_c4025_inmune_destruir_cem"
+    "test_sublote_titanes_f3d.py::test_c4025_inmune_destruir_cem",
+    "test_titanes_revision.py::test_c4025_rival_no_sube_aliados_de_ese_cementerio"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -630,7 +633,7 @@
    "codigo_coleccion": "IMPERIO KVM-022-140 M",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 5,
+   "n_tests": 6,
    "nombre": "Nu-Galahad",
    "numero": 4037,
    "pendiente": "Completa (F3-D): Imbloqueable; si controlas o jugaste Arma turno anterior, Exhumar y -1 Oro; ETB/Salida baraja hasta 2 Armas de Destierro y roba 2; Armas no cancelables.",
@@ -640,7 +643,8 @@
     "test_sublote_titanes_f3d.py::test_c4037_etb_baraja_armas",
     "test_sublote_titanes_f3d.py::test_c4037_exhumar_jugo_arma",
     "test_sublote_titanes_f3d.py::test_c4037_nu_galahad_exhumar_y_armas",
-    "test_sublote_titanes_f3d.py::test_c4037_salida_baraja_armas"
+    "test_sublote_titanes_f3d.py::test_c4037_salida_baraja_armas",
+    "test_titanes_revision.py::test_c4037_reduce_un_solo_oro"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -1223,14 +1227,15 @@
    "codigo_coleccion": "IMPERIO KVM-052-140 R",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Berserker Z",
    "numero": 4071,
    "pendiente": "Completa (F3-F): Furia; ETB muestra última carta de Castillo a mano; hasta 3/t cuando rival pone cartas en mano por efectos bota misma cantidad.",
    "rareza": "Real",
    "tests": [
     "test_sublote_titanes_f3f.py::test_c4071_etb_ultima_castillo_a_mano",
-    "test_sublote_titanes_f3f.py::test_c4071_movida_mano_rival_bota"
+    "test_sublote_titanes_f3f.py::test_c4071_movida_mano_rival_bota",
+    "test_titanes_revision.py::test_c4071_un_disparo_por_cada_vez_que_pone_cartas"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -1331,7 +1336,7 @@
    "n_tests": 2,
    "nombre": "Necro-Titán",
    "numero": 4077,
-   "pendiente": "Completa (F3-F): ETB busca 2 distinto nombre en un Castillo a Destierro/Cementerio; barájalo para prevenir anular/afectar Ignis/Titán.",
+   "pendiente": "Completa (F3-F): ETB busca 2 distinto nombre en un Castillo a Destierro/Cementerio; barájalo para prevenir anular/afectar Ignis/Titán. Revisión de Titanes: eliges Castillo, cartas y destino; la prevención solo cubre Aliados Ignis o Titán.",
    "rareza": "Real",
    "tests": [
     "test_sublote_titanes_f3f.py::test_c4077_barajar_prevenir",
@@ -1648,12 +1653,12 @@
   {
    "clausulas": 4,
    "codigo_coleccion": "IMPERIO KVM-077-140 R",
-   "estado": "parcial",
+   "estado": "completa",
    "falta_test": false,
    "n_tests": 4,
    "nombre": "Terminal P-12",
    "numero": 4096,
-   "pendiente": "Variante Titanes, no homologada por nombre: se conserva su alcance impreso y los cupos del donante, pero se usa la clave de continuidad del FAQ p.5. Marcar parcial hasta verificar entrada, agrupación, fuente propia/rival y alcance de cupos en Reserva/Pagado por separado.",
+   "pendiente": "Carta completa: en tu Reserva, las cartas que controlas no pierden su habilidad por ningún efecto (a diferencia de #262, que solo protege de efectos oponentes) y el oponente no mira tu Mano ni tu Castillo; los cupos de dos búsquedas y dos habilidades fuera del juego valen en cualquier zona en juego (AMB-190).",
    "rareza": "Real",
    "tests": [
     "test_sublote_titanes_f2d.py::test_c4096_cartas_no_pierden_habilidad_en_reserva",
@@ -1686,7 +1691,7 @@
    "codigo_coleccion": "IMPERIO KVM-079-140 R",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Cráneo de Duvel",
    "numero": 4098,
    "pendiente": "Completa (F1-A + decision usuario): activada 1/turno mano a tope y fondo a mano (medida de lo posible); en Reserva tus Aliados ganan +1F y en Fase Final propia se agrupan los que atacaron este turno.",
@@ -1694,7 +1699,8 @@
    "tests": [
     "test_sublote_titanes_f1a.py::test_c4098_activada_tope_y_fondo_con_mano_y_con_mano_vacia",
     "test_sublote_titanes_f1a.py::test_c4098_en_reserva_da_fuerza_no_en_oro_pagado",
-    "test_sublote_titanes_f1a.py::test_c4098_en_reserva_fase_final_agrupa_solo_atacantes_del_turno"
+    "test_sublote_titanes_f1a.py::test_c4098_en_reserva_fase_final_agrupa_solo_atacantes_del_turno",
+    "test_titanes_revision.py::test_c4098_agrupa_solo_si_esta_en_la_reserva"
    ],
    "texto_divergente": false,
    "tipo": "Oro"
@@ -1722,7 +1728,7 @@
    "codigo_coleccion": "IMPERIO KVM-081-140 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Alfa Hembra",
    "numero": 4100,
    "pendiente": "Furia; condición de jugar opcional: descartar o destruir 1 para reducir 2; ETB busca Alfa; ataque Bota 3.",
@@ -1730,7 +1736,8 @@
    "tests": [
     "test_sublote_titanes_f3f.py::test_c4100_ataque_botar_3",
     "test_sublote_titanes_f3f.py::test_c4100_etb_buscar_alfa",
-    "test_sublote_titanes_f3f.py::test_c4100_sacrificio_descuento"
+    "test_sublote_titanes_f3f.py::test_c4100_sacrificio_descuento",
+    "test_titanes_revision.py::test_c4100_conserva_el_permiso_de_guerra_si_destruye_a_quien_lo_da"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -1896,13 +1903,14 @@
    "codigo_coleccion": "IMPERIO KVM-091-140 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 1,
+   "n_tests": 2,
    "nombre": "Kai Piloto Prodigio",
    "numero": 4110,
    "pendiente": "Completa (F1-A): Indestructible impresa; activada en tu Vigilia 1/turno da +1F, Furia y doble dano de combate este turno a un Aliado.",
    "rareza": "Cortesano",
    "tests": [
-    "test_sublote_titanes_f1a.py::test_c4110_activada_fuerza_furia_doble_dano"
+    "test_sublote_titanes_f1a.py::test_c4110_activada_fuerza_furia_doble_dano",
+    "test_titanes_revision.py::test_c4110_y_otras_solo_en_tu_vigilia"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -1912,14 +1920,15 @@
    "codigo_coleccion": "IMPERIO KVM-092-140 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Blanch el Cometa",
    "numero": 4111,
    "pendiente": "Completa (F3-G): ETB baraja todos los demás Aliados o rival bota 3 por cada tipo en Destierros; Aliados Imbloqueables e Indestructibles.",
    "rareza": "Cortesano",
    "tests": [
     "test_sublote_titanes_f3g.py::test_c4111_aliados_imbloqueables_indestructibles",
-    "test_sublote_titanes_f3g.py::test_c4111_etb_barajar_o_botar"
+    "test_sublote_titanes_f3g.py::test_c4111_etb_barajar_o_botar",
+    "test_titanes_revision.py::test_c4111_no_baraja_al_que_no_puede_salir"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -1963,14 +1972,15 @@
    "codigo_coleccion": "IMPERIO KVM-095-140 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Shedo Titán",
    "numero": 4114,
-   "pendiente": "Completa (F3-G): Exhumar; ETB gana control Aliado rival, renombra Titán y rival bota igual a coste; Ignis/Titán +Fuerza=coste y Furia.",
+   "pendiente": "Completa (F3-G): Exhumar; ETB gana control Aliado rival, renombra Titán y rival bota igual a coste; Ignis/Titán +Fuerza=coste y Furia. Revisión de Titanes: el Aliado se elige al declarar y puede ser de cualquier jugador.",
    "rareza": "Cortesano",
    "tests": [
     "test_sublote_titanes_f3g.py::test_c4114_aura_ignis_titan",
-    "test_sublote_titanes_f3g.py::test_c4114_etb_ganar_control_renombrar_botar"
+    "test_sublote_titanes_f3g.py::test_c4114_etb_ganar_control_renombrar_botar",
+    "test_titanes_revision.py::test_c4114_puede_elegir_un_aliado_propio"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2111,13 +2121,14 @@
    "codigo_coleccion": "IMPERIO KVM-104-140 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 1,
+   "n_tests": 2,
    "nombre": "Herido Peleo Mejor",
    "numero": 4123,
-   "pendiente": "Completa (F3-B): Exhumar; cada jugador elige 1 Aliado y baraja sus demas Aliados; si barajaste >= 3 genera 1 Oro para Aliados, si no roba 2.",
+   "pendiente": "Completa (F3-B): Exhumar; cada jugador elige 1 Aliado y baraja sus demas Aliados; si barajaste >= 3 genera 1 Oro para Aliados, si no roba 2. Revisión de Titanes: cada jugador elige el Aliado que conserva.",
    "rareza": "Cortesano",
    "tests": [
-    "test_sublote_titanes_f3b.py::test_c4123_herido_peleo_mejor_exhumar_y_barajar"
+    "test_sublote_titanes_f3b.py::test_c4123_herido_peleo_mejor_exhumar_y_barajar",
+    "test_titanes_revision.py::test_c4123_cada_jugador_elige_el_aliado_que_conserva"
    ],
    "texto_divergente": false,
    "tipo": "Talismán"
@@ -2246,7 +2257,7 @@
    "tipo": "Aliado"
   },
   {
-   "clausulas": 2,
+   "clausulas": 1,
    "codigo_coleccion": "IMPERIO KVM-112-140 V",
    "estado": "completa",
    "falta_test": false,
@@ -2284,13 +2295,14 @@
    "codigo_coleccion": "IMPERIO KVM-114-140 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 1,
+   "n_tests": 2,
    "nombre": "Striker",
    "numero": 4133,
    "pendiente": "Completa (F3-G): Imbloqueable; ETB destruye Aliado coste<=2 o (si controlas Arma) destruye carta no-Oro o roba 2.",
    "rareza": "Vasallo",
    "tests": [
-    "test_sublote_titanes_f3g.py::test_c4133_etb_destruir_o_robar"
+    "test_sublote_titanes_f3g.py::test_c4133_etb_destruir_o_robar",
+    "test_titanes_revision.py::test_c4133_sin_armas_destruye_un_aliado"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2312,7 +2324,7 @@
    "tipo": "Aliado"
   },
   {
-   "clausulas": 3,
+   "clausulas": 2,
    "codigo_coleccion": "IMPERIO KVM-116-140 V",
    "estado": "completa",
    "falta_test": false,
@@ -2352,7 +2364,7 @@
    "codigo_coleccion": "IMPERIO KVM-118-140 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Escuadrón Ángel",
    "numero": 4137,
    "pendiente": "Completa (F3-G): No más copias controladas; ETB busca Ángel/Eterno/Tótem coste<=3 y juégalo sin coste; demás Aliados y Tótem Indestructibles.",
@@ -2360,7 +2372,8 @@
    "tests": [
     "test_sublote_titanes_f3g.py::test_c4137_demas_aliados_totems_indestructibles",
     "test_sublote_titanes_f3g.py::test_c4137_etb_buscar_y_jugar",
-    "test_sublote_titanes_f3g.py::test_c4137_no_controlar_duplicado"
+    "test_sublote_titanes_f3g.py::test_c4137_no_controlar_duplicado",
+    "test_titanes_revision.py::test_c4137_no_busca_si_buscar_esta_prohibido"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2403,14 +2416,15 @@
    "codigo_coleccion": "IMPERIO KVM-121-140 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Orikalon",
    "numero": 4140,
    "pendiente": "Completa (F3-G): Furia; ETB sube Aliado y Oro de Cementerio; al salir convierte en Arma +2 Fuerza e Imbloqueable.",
    "rareza": "Vasallo",
    "tests": [
     "test_sublote_titanes_f3g.py::test_c4140_etb_subir_aliado_oro",
-    "test_sublote_titanes_f3g.py::test_c4140_salida_arma"
+    "test_sublote_titanes_f3g.py::test_c4140_salida_arma",
+    "test_titanes_revision.py::test_c4140_vuelve_como_arma_del_aliado_elegido"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2455,14 +2469,15 @@
    "codigo_coleccion": "IMPERIO KVM-124-140 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Doctora Kim",
    "numero": 4143,
    "pendiente": "Completa (F3-G): ETB baraja cartas en juego suma costes<=Aliados en Destierro; Aliados +1 Fuerza por tipo en tu Destierro.",
    "rareza": "Vasallo",
    "tests": [
     "test_sublote_titanes_f3g.py::test_c4143_aliados_mas1_por_tipo_destierro",
-    "test_sublote_titanes_f3g.py::test_c4143_etb_barajar_por_aliados_destierro"
+    "test_sublote_titanes_f3g.py::test_c4143_etb_barajar_por_aliados_destierro",
+    "test_titanes_revision.py::test_c4143_suma_de_costes_limitada_por_los_aliados_desterrados"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2472,13 +2487,14 @@
    "codigo_coleccion": "IMPERIO KVM-125-140 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 1,
+   "n_tests": 2,
    "nombre": "Dyyavol Titán",
    "numero": 4144,
-   "pendiente": "Completa (F3-G): Exhumar; 1/t roba 1 y descarta 1, +2 coste a hasta 2 Titán en juego; si descarta Ignis/Titán cada jugador bota 3.",
+   "pendiente": "Completa (F3-G): Exhumar; 1/t roba 1 y descarta 1, +2 coste a hasta 2 Titán en juego; si descarta Ignis/Titán cada jugador bota 3. Revisión de Titanes: eliges qué Aliados Titán aumentan su coste.",
    "rareza": "Vasallo",
    "tests": [
-    "test_sublote_titanes_f3g.py::test_c4144_robar_descartar_aumentar_y_botar"
+    "test_sublote_titanes_f3g.py::test_c4144_robar_descartar_aumentar_y_botar",
+    "test_titanes_revision.py::test_c4144_aumenta_solo_los_titanes_elegidos"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2586,14 +2602,15 @@
    "codigo_coleccion": "IMPERIO KVM-132-140 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Niebla Cuántica",
    "numero": 4151,
    "pendiente": "Completa (F3-B): cada jugador muestra 7 del tope de su Castillo y destierras 1 mostrada rival por cada Aliado propio mostrado; en Cementerio muestra 3 de mismo tipo o coste para ganar Exhumar.",
    "rareza": "Vasallo",
    "tests": [
     "test_sublote_titanes_f3b.py::test_c4151_cementerio_mostrar_3_ganar_exhumar",
-    "test_sublote_titanes_f3b.py::test_c4151_mostrar_7_y_desterrar_por_aliados"
+    "test_sublote_titanes_f3b.py::test_c4151_mostrar_7_y_desterrar_por_aliados",
+    "test_titanes_revision.py::test_c4151_elige_cual_de_las_mostradas_destierra"
    ],
    "texto_divergente": false,
    "tipo": "Talismán"
@@ -2982,7 +2999,7 @@
    "n_tests": 2,
    "nombre": "Shedo Titán",
    "numero": 4174,
-   "pendiente": "Completa (F3-G): Exhumar; ETB gana control Aliado rival, renombra Titán y rival bota igual a coste; Ignis/Titán +Fuerza=coste y Furia.",
+   "pendiente": "Completa (F3-G): Exhumar; ETB gana control Aliado rival, renombra Titán y rival bota igual a coste; Ignis/Titán +Fuerza=coste y Furia. Revisión de Titanes: el Aliado se elige al declarar y puede ser de cualquier jugador.",
    "rareza": "Cortesano",
    "tests": [
     "test_sublote_titanes_f3g.py::test_c4174_aura_ignis_titan",
@@ -3130,7 +3147,7 @@
    "n_tests": 1,
    "nombre": "Herido Peleo Mejor",
    "numero": 4183,
-   "pendiente": "Completa (F3-B): Exhumar; cada jugador elige 1 Aliado y baraja sus demas Aliados; si barajaste >= 3 genera 1 Oro para Aliados, si no roba 2.",
+   "pendiente": "Completa (F3-B): Exhumar; cada jugador elige 1 Aliado y baraja sus demas Aliados; si barajaste >= 3 genera 1 Oro para Aliados, si no roba 2. Revisión de Titanes: cada jugador elige el Aliado que conserva.",
    "rareza": "Cortesano",
    "tests": [
     "test_sublote_titanes_f3b.py::test_c4183_herido_peleo_mejor_exhumar_y_barajar"
@@ -3262,7 +3279,7 @@
    "tipo": "Aliado"
   },
   {
-   "clausulas": 2,
+   "clausulas": 1,
    "codigo_coleccion": "IMPERIO KVM-112-140 V",
    "estado": "completa",
    "falta_test": false,
@@ -3328,7 +3345,7 @@
    "tipo": "Aliado"
   },
   {
-   "clausulas": 3,
+   "clausulas": 2,
    "codigo_coleccion": "IMPERIO KVM-116-140 V",
    "estado": "completa",
    "falta_test": false,
@@ -3491,7 +3508,7 @@
    "n_tests": 1,
    "nombre": "Dyyavol Titán",
    "numero": 4204,
-   "pendiente": "Completa (F3-G): Exhumar; 1/t roba 1 y descarta 1, +2 coste a hasta 2 Titán en juego; si descarta Ignis/Titán cada jugador bota 3.",
+   "pendiente": "Completa (F3-G): Exhumar; 1/t roba 1 y descarta 1, +2 coste a hasta 2 Titán en juego; si descarta Ignis/Titán cada jugador bota 3. Revisión de Titanes: eliges qué Aliados Titán aumentan su coste.",
    "rareza": "Vasallo",
    "tests": [
     "test_sublote_titanes_f3g.py::test_c4204_robar_descartar_aumentar_y_botar"
@@ -3793,7 +3810,7 @@
    "codigo_coleccion": "IMPERIO KVM-158 P",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Embrión Titán",
    "numero": 4223,
    "pendiente": "Completa (F2-D): inmune a efectos en ninguna Zona; cuenta como 2 Oros; para ponerlo sube 1 Oro de Reserva a mano; ETB busca no-Talisman en Castillo a mano o roba 2.",
@@ -3801,7 +3818,8 @@
    "tests": [
     "test_sublote_titanes_f2d.py::test_c4223_coste_subir_oro_y_etb_buscar_o_robar",
     "test_sublote_titanes_f2d.py::test_c4223_cuenta_como_dos_oros",
-    "test_sublote_titanes_f2d.py::test_c4223_inmune_en_cualquier_zona"
+    "test_sublote_titanes_f2d.py::test_c4223_inmune_en_cualquier_zona",
+    "test_titanes_revision.py::test_c4223_elige_que_oro_sube"
    ],
    "texto_divergente": false,
    "tipo": "Oro"
@@ -3831,7 +3849,7 @@
    "n_tests": 2,
    "nombre": "Shade",
    "numero": 4225,
-   "pendiente": "Completa (F3-G): Si atacaste turno anterior juega sin coste y no cancelable; ETB baraja/destierra hasta 3 Cementerios o gana Furia; ataques no cancelables este turno.",
+   "pendiente": "Completa (F3-G): Si atacaste turno anterior juega sin coste y no cancelable; ETB baraja/destierra hasta 3 Cementerios o gana Furia; ataques no cancelables este turno. Revisión de Titanes: se juega gratis como jugada normal (`jugable_sin_coste_si`) y reparte entre Barajar y Desterrar.",
    "rareza": "Promocional",
    "tests": [
     "test_sublote_titanes_f3g.py::test_c4225_etb_cementerios_o_furia_y_ataques_no_cancelables",
@@ -3845,14 +3863,15 @@
    "codigo_coleccion": "IMPERIO KVM-162 P",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Asalto Estelar",
    "numero": 4226,
    "pendiente": "Completa (F3-C): si es anulado conviertelo en Oro sin habilidad en Oro Pagado; muestra 11 del tope de un Castillo, pon 3 en Destierro o Cementerio y roba 1; en Cementerio destierralo para barajar hasta 3 de Cementerios.",
    "rareza": "Promocional",
    "tests": [
     "test_sublote_titanes_f3c.py::test_c4226_cementerio_desterrar_para_barajar_3",
-    "test_sublote_titanes_f3c.py::test_c4226_mostrar_11_y_robar_1"
+    "test_sublote_titanes_f3c.py::test_c4226_mostrar_11_y_robar_1",
+    "test_titanes_revision.py::test_c4226_elige_castillo_cartas_y_destino_de_cada_una"
    ],
    "texto_divergente": false,
    "tipo": "Talismán"
@@ -4076,7 +4095,7 @@
    "n_tests": 2,
    "nombre": "Bomba Eléctrica",
    "numero": 4239,
-   "pendiente": "Completa (F3-C): cada jugador elige 1 Aliado y baraja el resto; hasta tu proximo turno max 2 cartas de cada tipo por turno; si botas esta carta por dano dejas de botar y destierrala.",
+   "pendiente": "Completa (F3-C): cada jugador elige 1 Aliado y baraja el resto; hasta tu proximo turno max 2 cartas de cada tipo por turno; si botas esta carta por dano dejas de botar y destierrala. Revisión de Titanes: cada jugador elige el Aliado que conserva.",
    "rareza": "Promocional",
    "tests": [
     "test_sublote_titanes_f3c.py::test_c4239_barajar_salvo_uno_y_limite_2",
@@ -4124,14 +4143,15 @@
    "codigo_coleccion": "IMPERIO KVM-178 P",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Jupitris",
    "numero": 4242,
-   "pendiente": "Completa (F3-H): Furia/Indestructible/Indesterrable; ETB no recibes daño hasta próximo turno y puedes Robar 3; 1/t baraja Aliado oponente y 3 de Cementerio (+10 tope si Argos/Bella/Bullnax/Lycón/Pallax).",
+   "pendiente": "Completa (F3-H): Furia/Indestructible/Indesterrable; ETB no recibes daño hasta próximo turno y puedes Robar 3; 1/t baraja Aliado oponente y 3 de Cementerio (+10 tope si Argos/Bella/Bullnax/Lycón/Pallax). Revisión de Titanes: eliges el Aliado, el Cementerio, sus tres cartas y el Castillo; «Bella» es la carta Belta (#4229).",
    "rareza": "Promocional",
    "tests": [
     "test_sublote_titanes_f3h.py::test_c4242_activar_barajar_aliado_y_cem",
-    "test_sublote_titanes_f3h.py::test_c4242_etb_sin_dano_y_robar_3"
+    "test_sublote_titanes_f3h.py::test_c4242_etb_sin_dano_y_robar_3",
+    "test_titanes_revision.py::test_c4242_elige_aliado_cementerio_y_castillo"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -4194,7 +4214,7 @@
    "codigo_coleccion": "IMPERIO KVM-182 P",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Akari la Piloto Fénix",
    "numero": 4246,
    "pendiente": "Completa (F3-H): Furia/Indestructible; ETB o ataque sola destierra Aliado coste<=2 mano/Cementerio para ganar habilidades (no cancelable); salida baraja 2 Aliados Destierro y destruye hasta 1 Aliado o Tótem.",
@@ -4202,7 +4222,8 @@
    "tests": [
     "test_sublote_titanes_f3h.py::test_c4246_ataque_sola",
     "test_sublote_titanes_f3h.py::test_c4246_etb_y_salida",
-    "test_sublote_titanes_f3h.py::test_c4246_salida_barajar_destruir"
+    "test_sublote_titanes_f3h.py::test_c4246_salida_barajar_destruir",
+    "test_titanes_revision.py::test_c4246_ataque_solo_si_ataca_sola"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -4212,7 +4233,7 @@
    "codigo_coleccion": "IMPERIO KVM-183 P",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Azrael Green Mist",
    "numero": 4247,
    "pendiente": "Completa (F3-H): 1/t muestra hasta 2 Aliados Castillo (1 mano, 1 Destierro); rival max 2 atacantes/turno y no cancela cartas fuera del juego.",
@@ -4220,7 +4241,8 @@
    "tests": [
     "test_sublote_titanes_f3h.py::test_c4247_limite_atacantes",
     "test_sublote_titanes_f3h.py::test_c4247_mostrar_2_aliados_y_restricciones",
-    "test_sublote_titanes_f3h.py::test_c4247_no_cancelar_fuera_juego"
+    "test_sublote_titanes_f3h.py::test_c4247_no_cancelar_fuera_juego",
+    "test_titanes_revision.py::test_c4247_elige_que_aliado_va_a_la_mano"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -4387,14 +4409,15 @@
    "codigo_coleccion": "IMPERIO KVM-193 P",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Voragh Hambriento",
    "numero": 4257,
    "pendiente": "Completa (F3-H): Furia; reduce coste en 1 Oro si <=1 Aliado jugado este turno; 1/t hasta 2 Aliados en Cementerio ganan Exhumar; Aliados atacantes +1F.",
    "rareza": "Promocional",
    "tests": [
     "test_sublote_titanes_f3h.py::test_c4257_exhumar_y_atacantes",
-    "test_sublote_titanes_f3h.py::test_c4257_reduccion_exhumar_y_atacantes"
+    "test_sublote_titanes_f3h.py::test_c4257_reduccion_exhumar_y_atacantes",
+    "test_titanes_revision.py::test_c4257_elige_los_aliados_que_ganan_exhumar"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -4422,7 +4445,7 @@
    "codigo_coleccion": "IMPERIO KVM-195 P",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Nyssara Cautiva",
    "numero": 4259,
    "pendiente": "Completa (F3-H): Jugable al comienzo de cualquier Fase; ETB y salida busca Talismán en Castillo, juégalo pagando coste y roba 1; Vigilia 1/t rival bota 1 por Aliado controlado.",
@@ -4430,7 +4453,8 @@
    "tests": [
     "test_sublote_titanes_f3h.py::test_c4259_cualquier_fase_etb_y_botar",
     "test_sublote_titanes_f3h.py::test_c4259_etb_y_salida_talisman",
-    "test_sublote_titanes_f3h.py::test_c4259_vigilia_botar_por_aliados"
+    "test_sublote_titanes_f3h.py::test_c4259_vigilia_botar_por_aliados",
+    "test_titanes_revision.py::test_c4259_busca_en_cualquier_castillo_y_lo_juega_pagando"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -4600,12 +4624,12 @@
   {
    "clausulas": 1,
    "codigo_coleccion": "IMPERIO KVM-205 P",
-   "estado": "parcial",
+   "estado": "completa",
    "falta_test": false,
    "n_tests": 3,
    "nombre": "Fisión Nuclear",
    "numero": 4269,
-   "pendiente": "Programa de ayd_vigilantes #0254 alineado por misma impresión de regla. mismo texto; se preservan la protección/peaje actuales; queda parcial/excluida. Las banderas son del programa base; verificar interacciones de esta impresión en integración.",
+   "pendiente": "Carta completa: el peaje «Desterrar una carta de su mano» se ofrece por cada carta propia afectada en todos los verbos que afectan cartas (FAQ 25-02-2026), también en copias, intercambios y efectos de cada jugador. El diferido de la próxima Fase Final oponente Baraja una carta de coste 2 o menos o Roba dos.",
    "rareza": "Promocional",
    "tests": [
     "test_lote_titanes_01.py::test_c4269_fase_final_oponente_barajar_obligatorio_o_robar_dos",
@@ -4777,13 +4801,14 @@
    "codigo_coleccion": "IMPERIO KVM-215 P",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 1,
+   "n_tests": 2,
    "nombre": "Trempilcahue",
    "numero": 4279,
    "pendiente": "Completa (lote 03, F0 desde Libertadores #2011): Destierro al jugarlo; elige buscar carta a mano + robar 1 (sin jugar mas cartas este turno) o pagar 2 Oros para barajar cartas con suma costes <= 4 y robar 2.",
    "rareza": "Promocional",
    "tests": [
-    "test_lote_titanes_03.py::test_c4279_destierra_busca_roba_y_prohibe_jugar_mas_cartas"
+    "test_lote_titanes_03.py::test_c4279_destierra_busca_roba_y_prohibe_jugar_mas_cartas",
+    "test_titanes_revision.py::test_c4279_baraja_cartas_en_juego"
    ],
    "texto_divergente": false,
    "tipo": "Talismán"
@@ -5276,12 +5301,12 @@
   {
    "clausulas": 2,
    "codigo_coleccion": "IMPERIO KVM-227 P",
-   "estado": "parcial",
+   "estado": "completa",
    "falta_test": false,
    "n_tests": 2,
    "nombre": "Envidia",
    "numero": 4308,
-   "pendiente": "Replay de Aliado en test nativo; Talismán con objetivos nuevos y compensaciones al anular pendientes de validación.",
+   "pendiente": "Carta completa: Anula una carta de coste 3 o menos y la juega bajo tu control sin pagar su coste, eligiendo portador si es Arma y objetivos nuevos si es Talismán. Si no puede jugarse legalmente queda Anulada (AMB de rejugada). Activada desde el Cementerio.",
    "rareza": "Promocional",
    "tests": [
     "test_sublote_titanes_f2e.py::test_c4308_activada_cementerio_menos_mano_desterrar_y_robar",
@@ -5315,13 +5340,13 @@
  "resumen": {
   "catalogo_faltante": 0,
   "catalogo_sobrante": 0,
-  "clausulas": 659,
-  "completas": 304,
+  "clausulas": 657,
+  "completas": 307,
   "completas_sin_tests": 0,
-  "parciales": 3,
+  "parciales": 0,
   "pendientes": 0,
   "sin_habilidad": 1,
-  "tests": 687,
+  "tests": 712,
   "textos_divergentes": 0,
   "total": 308
  },

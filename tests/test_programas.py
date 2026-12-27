@@ -559,6 +559,8 @@ CARTAS_COMPLETAS = {"0232", "0194", "0242", "0100", "0099", "0073", "0150", "022
                     # Revision de Vigilantes (2026-12-27); sus clausulas se
                     # prueban en test_vigilantes_revision.py.
                     "0021", "0040", "0062", "0075", "0255",
+                    # Revision de Titanes (2026-12-27): ya no quedan parciales.
+                    "0254", "0286", "0292",
                     # F4 lote I: #053 Noe, #091 Lilith, #111 Monte Meguido y
                     # #160 Martires completas (una prueba por clausula en
                     # tests/test_noe.py, test_lilith.py, test_monte_meguido.py

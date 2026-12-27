@@ -124,7 +124,7 @@ class SubloteTitanesF3F(PlantillaTitanes):
         g = partida_titanes(seed=4071)
         bz = colocar_titanes(g, 0, 4071, Zone.LINEA_DEFENSA)
         d1 = g.habilidades[bz.def_id]["programa"][1]
-        self.assertEqual(d1["evento"], "movida")
+        self.assertEqual(d1["evento"], "mano_por_efecto")
         self.assertEqual(d1["veces_por_turno"], 3)
 
     # =========================================================================
@@ -195,8 +195,9 @@ class SubloteTitanesF3F(PlantillaTitanes):
         for _ in range(def_de_titanes(4077).coste_oro or 0):
             _oro_inerte(g, 0, Zone.RESERVA_ORO)
         g.aplicar(Action.jugar(nt.uid))
-        g.aplicar(Action.elegir_opcion("propio"))
         g.aplicar(Action.elegir_opcion("destierro"))
+        g.aplicar(Action.elegir_opcion("castillo_propio"))
+        responder_titanes(g, elegir=g.elecciones[0].candidatos[:2])
         self.assertEqual(len(g.state.jugadores[0].destierro), 2)
 
     def test_c4077_barajar_prevenir(self):
@@ -204,7 +205,10 @@ class SubloteTitanesF3F(PlantillaTitanes):
         g = partida_titanes(seed=4077)
         nt = colocar_titanes(g, 0, 4077, Zone.LINEA_DEFENSA)
         act0 = g.habilidades[nt.def_id]["activadas"][0]
-        self.assertEqual(act0["respuesta"]["categoria"], "prevenir")
+        self.assertEqual({o["id"]: o["respuesta"] for o in act0["opciones"]},
+                         {"anular": {"categoria": "prevenir",
+                                     "evento": "anular"},
+                          "afectar": {"categoria": "prevenir"}})
 
     # =========================================================================
     # #4100 / #4160 Alfa Hembra
@@ -274,7 +278,7 @@ class SubloteTitanesF3F(PlantillaTitanes):
         responder_titanes(g, elegir=[arma_des.uid])
         self.assertEqual(arma_des.zona, Zone.CASTILLO)
         g._disparar_ventana("fase_final")
-        responder_titanes(g, elegir=[cem_r.uid])
+        responder_titanes(g, opcion="rival", elegir=[cem_r.uid])
         self.assertEqual(cem_r.zona, Zone.DESTIERRO)
         self.assertIn("reduccion_por_mostrar", g.habilidades[hc.def_id])
 

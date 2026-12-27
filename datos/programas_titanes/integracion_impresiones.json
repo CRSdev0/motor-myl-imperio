@@ -601,9 +601,9 @@
           "condiciones": []
         }
       ],
-      "completo": false,
-      "completo_carta": false,
-      "pendiente": "Variante Titanes, no homologada por nombre: se conserva su alcance impreso y los cupos del donante, pero se usa la clave de continuidad del FAQ p.5. Marcar parcial hasta verificar entrada, agrupación, fuente propia/rival y alcance de cupos en Reserva/Pagado por separado."
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Carta completa: en tu Reserva, las cartas que controlas no pierden su habilidad por ningún efecto (a diferencia de #262, que solo protege de efectos oponentes) y el oponente no mira tu Mano ni tu Castillo; los cupos de dos búsquedas y dos habilidades fuera del juego valen en cualquier zona en juego (AMB-190)."
     },
     "4269": {
       "destino_final": "destierro",
@@ -672,8 +672,8 @@
         ]
       },
       "completo": true,
-      "completo_carta": false,
-      "pendiente": "Programa de ayd_vigilantes #0254 alineado por misma impresión de regla. mismo texto; se preservan la protección/peaje actuales; queda parcial/excluida. Las banderas son del programa base; verificar interacciones de esta impresión en integración."
+      "completo_carta": true,
+      "pendiente": "Carta completa: el peaje «Desterrar una carta de su mano» se ofrece por cada carta propia afectada en todos los verbos que afectan cartas (FAQ 25-02-2026), también en copias, intercambios y efectos de cada jugador. El diferido de la próxima Fase Final oponente Baraja una carta de coste 2 o menos o Roba dos."
     },
     "4302": {
       "resolucion_talisman": {

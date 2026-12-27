@@ -2610,12 +2610,12 @@
   {
    "clausulas": 1,
    "codigo_coleccion": "ONY 149-160 V",
-   "estado": "parcial",
+   "estado": "completa",
    "falta_test": false,
    "n_tests": 2,
    "nombre": "A Través del Espejo",
    "numero": 3149,
-   "pendiente": "Parcial: se Destierra al declarar; concesión aditiva con donante de Cementerio y receptor capturados en A; ramas verificadas de copia, respuesta y disparadores explícitos según sus pruebas específicas, sin certificar toda caja de texto de los Aliados de coste <= 2. Otras respuestas, ETB, continuas, combinaciones y restricciones permanecen parciales/no evaluadas. La rama Furia/Imbloqueable conserva su programa. No habilita piloto acotado ni torneo.",
+   "pendiente": "Carta completa: se Destierra al declarar; el Aliado gana la caja de texto entera del donante (activadas, respuestas, disparadas, continuas y restricciones; su entrada en juego no se dispara al ganarla). Barrido con todos los Aliados de coste 2 o menos. La rama Furia/Imbloqueable dura mientras el Aliado esté en juego.",
    "rareza": "Vasallo",
    "tests": [
     "test_sublote_onyria_f3g.py::test_c3149_copia_habilidad_cementerio_y_gana_imbloqueable_con_exhumar",
@@ -4327,12 +4327,12 @@
   {
    "clausulas": 1,
    "codigo_coleccion": "ONY 149-160 V",
-   "estado": "parcial",
+   "estado": "completa",
    "falta_test": false,
    "n_tests": 1,
    "nombre": "A Través del Espejo",
    "numero": 3248,
-   "pendiente": "Parcial: se Destierra al declarar; concesión aditiva con donante de Cementerio y receptor capturados en A; ramas verificadas de copia, respuesta y disparadores explícitos según sus pruebas específicas, sin certificar toda caja de texto de los Aliados de coste <= 2. Otras respuestas, ETB, continuas, combinaciones y restricciones permanecen parciales/no evaluadas. La rama Furia/Imbloqueable conserva su programa. No habilita piloto acotado ni torneo.",
+   "pendiente": "Carta completa: se Destierra al declarar; el Aliado gana la caja de texto entera del donante (activadas, respuestas, disparadas, continuas y restricciones; su entrada en juego no se dispara al ganarla). Barrido con todos los Aliados de coste 2 o menos. La rama Furia/Imbloqueable dura mientras el Aliado esté en juego.",
    "rareza": "Vasallo",
    "tests": [
     "test_sublote_onyria_f3g.py::test_c3248_variante_foil_copia_y_otorga_keyword_paritario"
@@ -6721,9 +6721,9 @@
   "catalogo_faltante": 0,
   "catalogo_sobrante": 0,
   "clausulas": 758,
-  "completas": 382,
+  "completas": 384,
   "completas_sin_tests": 0,
-  "parciales": 2,
+  "parciales": 0,
   "pendientes": 0,
   "sin_habilidad": 0,
   "tests": 952,

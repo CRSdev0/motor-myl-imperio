@@ -12127,9 +12127,9 @@
       "numero_archivo": 149,
       "variante": "",
       "errata": "",
-      "completo": false,
-      "completo_carta": false,
-      "pendiente": "Parcial: se Destierra al declarar; concesión aditiva con donante de Cementerio y receptor capturados en A; ramas verificadas de copia, respuesta y disparadores explícitos según sus pruebas específicas, sin certificar toda caja de texto de los Aliados de coste <= 2. Otras respuestas, ETB, continuas, combinaciones y restricciones permanecen parciales/no evaluadas. La rama Furia/Imbloqueable conserva su programa. No habilita piloto acotado ni torneo.",
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Carta completa: se Destierra al declarar; el Aliado gana la caja de texto entera del donante (activadas, respuestas, disparadas, continuas y restricciones; su entrada en juego no se dispara al ganarla). Barrido con todos los Aliados de coste 2 o menos. La rama Furia/Imbloqueable dura mientras el Aliado esté en juego.",
       "resolucion_talisman": {
         "destino_final": "destierro",
         "objetivos_declaracion": [
@@ -19948,9 +19948,9 @@
       "numero_archivo": 248,
       "variante": "Foil",
       "errata": "",
-      "completo": false,
-      "completo_carta": false,
-      "pendiente": "Parcial: se Destierra al declarar; concesión aditiva con donante de Cementerio y receptor capturados en A; ramas verificadas de copia, respuesta y disparadores explícitos según sus pruebas específicas, sin certificar toda caja de texto de los Aliados de coste <= 2. Otras respuestas, ETB, continuas, combinaciones y restricciones permanecen parciales/no evaluadas. La rama Furia/Imbloqueable conserva su programa. No habilita piloto acotado ni torneo.",
+      "completo": true,
+      "completo_carta": true,
+      "pendiente": "Carta completa: se Destierra al declarar; el Aliado gana la caja de texto entera del donante (activadas, respuestas, disparadas, continuas y restricciones; su entrada en juego no se dispara al ganarla). Barrido con todos los Aliados de coste 2 o menos. La rama Furia/Imbloqueable dura mientras el Aliado esté en juego.",
       "resolucion_talisman": {
         "destino_final": "destierro",
         "objetivos_declaracion": [

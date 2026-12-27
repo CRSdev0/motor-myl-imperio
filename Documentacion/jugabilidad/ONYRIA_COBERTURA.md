@@ -3,7 +3,7 @@
 Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 
 - Cartas en la base: **384** (numeros 3001..3385; el 3310 no existe porque la ficha 310 es portada y no esta transcrita).
-- Completas: **382** | parciales: **2** | pendientes: **0** | sin habilidad: **0**.
+- Completas: **384** | parciales: **0** | pendientes: **0** | sin habilidad: **0**.
 - Clausulas declaradas: **758** | tests `test_cNNNN_*` localizados: **952**.
 - Completas sin un test por clausula: **0**.
 - Textos divergentes en completas: **0**.
@@ -160,7 +160,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3146 | Mi-Go | Aliado | Vasallo | 2 | 3 | completa |
 | 3147 | El Horla | Aliado | Vasallo | 2 | 3 | completa |
 | 3148 | Cae la Casa Usher | Talismán | Vasallo | 1 | 2 | completa |
-| 3149 | A Traves del Espejo | Talismán | Vasallo | 1 | 2 | parcial |
+| 3149 | A Traves del Espejo | Talismán | Vasallo | 1 | 2 | completa |
 | 3150 | Invocar Angeles | Talismán | Vasallo | 1 | 2 | completa |
 | 3151 | Los Descarnados | Talismán | Vasallo | 2 | 2 | completa |
 | 3152 | Jauria | Talismán | Vasallo | 2 | 2 | completa |
@@ -259,7 +259,7 @@ Generado por `tools/manifiesto_cobertura_onyria.py`. No editar a mano.
 | 3245 | Mi-Go | Aliado | Vasallo | 2 | 3 | completa |
 | 3246 | El Horla | Aliado | Vasallo | 2 | 2 | completa |
 | 3247 | Cae la Casa Usher | Talismán | Vasallo | 1 | 2 | completa |
-| 3248 | A Traves del Espejo | Talismán | Vasallo | 1 | 1 | parcial |
+| 3248 | A Traves del Espejo | Talismán | Vasallo | 1 | 1 | completa |
 | 3249 | Invocar Angeles | Talismán | Vasallo | 1 | 2 | completa |
 | 3250 | Los Descarnados | Talismán | Vasallo | 2 | 2 | completa |
 | 3251 | Jauria | Talismán | Vasallo | 2 | 2 | completa |

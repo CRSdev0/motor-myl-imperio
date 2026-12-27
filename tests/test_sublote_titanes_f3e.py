@@ -260,11 +260,11 @@ class SubloteTitanesF3E(PlantillaTitanes):
         g = partida_titanes(seed=4044)
         _en_vigilia(g, 0)
         ad = colocar_titanes(g, 0, 4044, Zone.LINEA_DEFENSA)
-        g._causante_efecto_activo = 1
-        E.desterrar(g, 1, carta=ad.uid, zonas=(Zone.LINEA_DEFENSA,), a="rival")
-        g._causante_efecto_activo = None
-        g.despachar_destierro_pendientes()
-        responder_titanes(g, opcion="Oro 25 Años")
+        # «Desterrado por la habilidad de un Aliado»: la de Akuma (#4015).
+        akuma = colocar_titanes(g, 1, 4015, Zone.LINEA_DEFENSA)
+        g.state.turno_de = g.state.activo = 1
+        g.state.inactivo = 0
+        activar_titanes(g, akuma, 0, elegir=[ad.uid], opcion="Oro 25 Años")
         oro_r = _oro_inerte(g, 1, Zone.RESERVA_ORO)
         self.assertGreaterEqual(g.coste_extra_por_nombre(oro_r, "habilidades"), 1)
 

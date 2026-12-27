@@ -246,7 +246,8 @@ class PulsoColapsoMixto(unittest.TestCase):
         ids={index[(ed,numero)] for ed,numero in (
             ("ayd_vigilantes","254"),("ayd_vigilantes","292"),
             ("titanes","4269"),("titanes","4096"),("titanes","4308"))}
-        self.assertEqual(_parciales(partes,ids),ids)
+        # Las cinco se completaron el 27-12-2026: el catálogo ya no las marca.
+        self.assertEqual(_parciales(partes,ids),set())
 
 
 if __name__ == "__main__":

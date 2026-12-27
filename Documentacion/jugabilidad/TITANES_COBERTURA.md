@@ -3,8 +3,8 @@
 Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 
 - Cartas en la base: **308** (numeros 4001..4309; el 4220 no existe porque la ficha 220 es portada y no esta transcrita).
-- Completas: **304** | parciales: **3** | pendientes: **0** | sin habilidad: **1**.
-- Clausulas declaradas: **659** | tests `test_cNNNN_*` localizados: **687**.
+- Completas: **307** | parciales: **0** | pendientes: **0** | sin habilidad: **1**.
+- Clausulas declaradas: **657** | tests `test_cNNNN_*` localizados: **712**.
 - Completas sin un test por clausula: **0**.
 - Textos divergentes en completas: **0**.
 
@@ -25,8 +25,8 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4011 | Kuchiku el Cazador | Aliado | Legendaria | 2 | 2 | completa |
 | 4012 | Capitan Daisuke | Aliado | Legendaria | 3 | 3 | completa |
 | 4013 | Almirante Akari | Aliado | Legendaria | 2 | 2 | completa |
-| 4014 | Exarca Azrael | Aliado | Legendaria | 2 | 2 | completa |
-| 4015 | Akuma el Destructor | Aliado | Legendaria | 5 | 5 | completa |
+| 4014 | Exarca Azrael | Aliado | Legendaria | 2 | 3 | completa |
+| 4015 | Akuma el Destructor | Aliado | Legendaria | 6 | 6 | completa |
 | 4016 | Voragh el Devorador | Aliado | Ultra Real | 2 | 2 | completa |
 | 4017 | Nu-Galahad el Bastion | Aliado | Ultra Real | 3 | 3 | completa |
 | 4018 | Mecha-Daikaiju | Aliado | Ultra Real | 3 | 3 | completa |
@@ -36,7 +36,7 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4022 | Capitan Daisuke | Aliado | Ultra Real | 3 | 3 | completa |
 | 4023 | Almirante Akari | Aliado | Ultra Real | 2 | 2 | completa |
 | 4024 | Exarca Azrael | Aliado | Ultra Real | 2 | 2 | completa |
-| 4025 | Akuma el Destructor | Aliado | Ultra Real | 5 | 5 | completa |
+| 4025 | Akuma el Destructor | Aliado | Ultra Real | 6 | 6 | completa |
 | 4026 | Golpe Solar | Talismán | Ultra Real | 1 | 1 | completa |
 | 4027 | Transformacion | Talismán | Ultra Real | 1 | 1 | completa |
 | 4028 | Supremacia Kaiju | Talismán | Ultra Real | 1 | 1 | completa |
@@ -48,7 +48,7 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4034 | Estrella de Kirin | Oro | Ultra Real | 2 | 2 | completa |
 | 4035 | Diadema Celestial | Oro | Ultra Real | 3 | 3 | completa |
 | 4036 | Quimera Voragh | Aliado | Mega Real | 2 | 2 | completa |
-| 4037 | Nu-Galahad | Aliado | Mega Real | 5 | 5 | completa |
+| 4037 | Nu-Galahad | Aliado | Mega Real | 5 | 6 | completa |
 | 4038 | Daikaiju Renacido | Aliado | Mega Real | 2 | 2 | completa |
 | 4039 | Tenshi Prime Z | Aliado | Mega Real | 2 | 2 | completa |
 | 4040 | Nyssara Luthariel | Aliado | Mega Real | 2 | 2 | completa |
@@ -82,7 +82,7 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4068 | Morkus el Estratega | Aliado | Real | 2 | 2 | completa |
 | 4069 | Baron de Gossler | Aliado | Real | 3 | 3 | completa |
 | 4070 | Karl Red | Aliado | Real | 1 | 1 | completa |
-| 4071 | Berserker Z | Aliado | Real | 2 | 2 | completa |
+| 4071 | Berserker Z | Aliado | Real | 2 | 3 | completa |
 | 4072 | Kai Pendragon | Aliado | Real | 3 | 3 | completa |
 | 4073 | Almirante Gorm | Aliado | Real | 2 | 2 | completa |
 | 4074 | Red Shadow | Aliado | Real | 3 | 3 | completa |
@@ -107,11 +107,11 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4093 | El Fantasma | Tótem | Real | 2 | 2 | completa |
 | 4094 | Estacion Gaia | Tótem | Real | 2 | 2 | completa |
 | 4095 | Mente Suprema | Oro | Real | 3 | 3 | completa |
-| 4096 | Terminal P-12 | Oro | Real | 4 | 4 | parcial |
+| 4096 | Terminal P-12 | Oro | Real | 4 | 4 | completa |
 | 4097 | Muro de los Caidos | Oro | Real | 1 | 2 | completa |
-| 4098 | Craneo de Duvel | Oro | Real | 3 | 3 | completa |
+| 4098 | Craneo de Duvel | Oro | Real | 3 | 4 | completa |
 | 4099 | Amuleto Indibi | Oro | Real | 3 | 3 | completa |
-| 4100 | Alfa Hembra | Aliado | Cortesano | 2 | 3 | completa |
+| 4100 | Alfa Hembra | Aliado | Cortesano | 2 | 4 | completa |
 | 4101 | Alto Prime | Aliado | Cortesano | 3 | 3 | completa |
 | 4102 | Hanta Cinco Anillos | Aliado | Cortesano | 2 | 2 | completa |
 | 4103 | Regan Liberator | Aliado | Cortesano | 3 | 3 | completa |
@@ -121,11 +121,11 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4107 | Sargento Orok | Aliado | Cortesano | 4 | 4 | completa |
 | 4108 | Breaker | Aliado | Cortesano | 1 | 1 | completa |
 | 4109 | Vaku Custodio | Aliado | Cortesano | 2 | 2 | completa |
-| 4110 | Kai Piloto Prodigio | Aliado | Cortesano | 1 | 1 | completa |
-| 4111 | Blanch el Cometa | Aliado | Cortesano | 2 | 2 | completa |
+| 4110 | Kai Piloto Prodigio | Aliado | Cortesano | 1 | 2 | completa |
+| 4111 | Blanch el Cometa | Aliado | Cortesano | 2 | 3 | completa |
 | 4112 | Black Ursa | Aliado | Cortesano | 2 | 2 | completa |
 | 4113 | Ignis Desatado | Aliado | Cortesano | 2 | 2 | completa |
-| 4114 | Shedo Titan | Aliado | Cortesano | 2 | 2 | completa |
+| 4114 | Shedo Titan | Aliado | Cortesano | 2 | 3 | completa |
 | 4115 | Desembarco Orco | Talismán | Cortesano | 1 | 1 | completa |
 | 4116 | Huida de Marte | Talismán | Cortesano | 1 | 1 | completa |
 | 4117 | Cortar las Cadenas | Talismán | Cortesano | 2 | 2 | completa |
@@ -134,7 +134,7 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4120 | Saurial | Talismán | Cortesano | 2 | 2 | completa |
 | 4121 | Destruccion Urbana | Talismán | Cortesano | 1 | 1 | completa |
 | 4122 | Union Espacial | Talismán | Cortesano | 2 | 2 | completa |
-| 4123 | Herido Peleo Mejor | Talismán | Cortesano | 1 | 1 | completa |
+| 4123 | Herido Peleo Mejor | Talismán | Cortesano | 1 | 2 | completa |
 | 4124 | Heraldos del Titan | Talismán | Cortesano | 1 | 1 | completa |
 | 4125 | Katana Colosal | Arma | Cortesano | 3 | 3 | completa |
 | 4126 | Canon Silverado | Arma | Cortesano | 3 | 4 | completa |
@@ -142,27 +142,27 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4128 | Estela Sagrada | Tótem | Cortesano | 2 | 2 | completa |
 | 4129 | Cuantum Megumi | Oro | Cortesano | 2 | 2 | completa |
 | 4130 | Obona | Aliado | Vasallo | 2 | 2 | completa |
-| 4131 | Alfa Macho | Aliado | Vasallo | 2 | 2 | completa |
+| 4131 | Alfa Macho | Aliado | Vasallo | 1 | 2 | completa |
 | 4132 | Andinia-X 2 | Aliado | Vasallo | 2 | 2 | completa |
-| 4133 | Striker | Aliado | Vasallo | 1 | 1 | completa |
+| 4133 | Striker | Aliado | Vasallo | 1 | 2 | completa |
 | 4134 | Draig Wych | Aliado | Vasallo | 1 | 1 | completa |
-| 4135 | Shaatan | Aliado | Vasallo | 3 | 3 | completa |
+| 4135 | Shaatan | Aliado | Vasallo | 2 | 3 | completa |
 | 4136 | Nova Gossler | Aliado | Vasallo | 3 | 3 | completa |
-| 4137 | Escuadron Angel | Aliado | Vasallo | 3 | 3 | completa |
+| 4137 | Escuadron Angel | Aliado | Vasallo | 3 | 4 | completa |
 | 4138 | Lord Blagrot | Aliado | Vasallo | 1 | 1 | completa |
 | 4139 | Leyaden | Aliado | Vasallo | 2 | 2 | completa |
-| 4140 | Orikalon | Aliado | Vasallo | 2 | 2 | completa |
+| 4140 | Orikalon | Aliado | Vasallo | 2 | 3 | completa |
 | 4141 | Sirinia | Aliado | Vasallo | 2 | 2 | completa |
 | 4142 | Valquiria Kwan | Aliado | Vasallo | 3 | 3 | completa |
-| 4143 | Doctora Kim | Aliado | Vasallo | 2 | 2 | completa |
-| 4144 | Dyyavol Titan | Aliado | Vasallo | 1 | 1 | completa |
+| 4143 | Doctora Kim | Aliado | Vasallo | 2 | 3 | completa |
+| 4144 | Dyyavol Titan | Aliado | Vasallo | 1 | 2 | completa |
 | 4145 | Rayo Penetrante | Talismán | Vasallo | 1 | 1 | completa |
 | 4146 | Renace la Fe | Talismán | Vasallo | 2 | 2 | completa |
 | 4147 | Colaborador Titan | Talismán | Vasallo | 1 | 1 | completa |
 | 4148 | Ruptura del Limite | Talismán | Vasallo | 1 | 1 | completa |
 | 4149 | Escudo Prisma Zeta | Talismán | Vasallo | 2 | 2 | completa |
 | 4150 | Liberar Esclavos | Talismán | Vasallo | 1 | 1 | completa |
-| 4151 | Niebla Cuantica | Talismán | Vasallo | 2 | 2 | completa |
+| 4151 | Niebla Cuantica | Talismán | Vasallo | 2 | 3 | completa |
 | 4152 | Protocolo Totemico | Talismán | Vasallo | 2 | 2 | completa |
 | 4153 | Furia del Exilio | Talismán | Vasallo | 1 | 1 | completa |
 | 4154 | Kaiju de Luz | Talismán | Vasallo | 1 | 1 | completa |
@@ -202,11 +202,11 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4188 | Estela Sagrada | Tótem | Cortesano | 2 | 2 | completa |
 | 4189 | Cuantum Megumi | Oro | Cortesano | 2 | 2 | completa |
 | 4190 | Obona | Aliado | Vasallo | 2 | 2 | completa |
-| 4191 | Alfa Macho | Aliado | Vasallo | 2 | 2 | completa |
+| 4191 | Alfa Macho | Aliado | Vasallo | 1 | 2 | completa |
 | 4192 | Andinia-X 2 | Aliado | Vasallo | 2 | 2 | completa |
 | 4193 | Striker | Aliado | Vasallo | 1 | 1 | completa |
 | 4194 | Draig Wych | Aliado | Vasallo | 1 | 1 | completa |
-| 4195 | Shaatan | Aliado | Vasallo | 3 | 3 | completa |
+| 4195 | Shaatan | Aliado | Vasallo | 2 | 3 | completa |
 | 4196 | Nova Gossler | Aliado | Vasallo | 3 | 3 | completa |
 | 4197 | Escuadron Angel | Aliado | Vasallo | 3 | 3 | completa |
 | 4198 | Lord Blagrot | Aliado | Vasallo | 1 | 1 | completa |
@@ -233,10 +233,10 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4219 | Cerebelum | Oro | Vasallo | 2 | 2 | completa |
 | 4221 | Canon de Fusion | Arma | Promocional | 4 | 4 | completa |
 | 4222 | Monumento Heroico | Tótem | Promocional | 4 | 4 | completa |
-| 4223 | Embrion Titan | Oro | Promocional | 3 | 3 | completa |
+| 4223 | Embrion Titan | Oro | Promocional | 3 | 4 | completa |
 | 4224 | Argos | Oro | Promocional | 2 | 2 | completa |
 | 4225 | Shade | Aliado | Promocional | 2 | 2 | completa |
-| 4226 | Asalto Estelar | Talismán | Promocional | 2 | 2 | completa |
+| 4226 | Asalto Estelar | Talismán | Promocional | 2 | 3 | completa |
 | 4227 | Puno Estelar | Arma | Promocional | 3 | 3 | completa |
 | 4228 | Ciudadela Furia | Tótem | Promocional | 3 | 3 | completa |
 | 4229 | Belta | Oro | Promocional | 3 | 3 | completa |
@@ -252,12 +252,12 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4239 | Bomba Electrica | Talismán | Promocional | 2 | 2 | completa |
 | 4240 | Asimilar Materia | Talismán | Promocional | 1 | 2 | completa |
 | 4241 | Ensamble | Talismán | Promocional | 1 | 2 | completa |
-| 4242 | Jupitris | Aliado | Promocional | 2 | 2 | completa |
+| 4242 | Jupitris | Aliado | Promocional | 2 | 3 | completa |
 | 4243 | Matriz V | Oro | Promocional | 3 | 3 | completa |
 | 4244 | Nu-Galahad Prime | Aliado | Promocional | 2 | 2 | completa |
 | 4245 | Legendario Tenshi | Aliado | Promocional | 3 | 3 | completa |
-| 4246 | Akari la Piloto Fenix | Aliado | Promocional | 3 | 3 | completa |
-| 4247 | Azrael Green Mist | Aliado | Promocional | 3 | 3 | completa |
+| 4246 | Akari la Piloto Fenix | Aliado | Promocional | 3 | 4 | completa |
+| 4247 | Azrael Green Mist | Aliado | Promocional | 3 | 4 | completa |
 | 4248 | Artilleria Pesada | Talismán | Promocional | 3 | 3 | completa |
 | 4249 | Mano de Destruccion | Talismán | Promocional | 2 | 2 | completa |
 | 4250 | Espada de Luz | Arma | Promocional | 1 | 1 | completa |
@@ -267,9 +267,9 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4254 | Yelmo Vendel | Arma | Promocional | 3 | 3 | completa |
 | 4255 | Piedra del Chaman | Oro | Promocional | 4 | 4 | completa |
 | 4256 | Corazon de Muerte | Oro | Promocional | 2 | 2 | completa |
-| 4257 | Voragh Hambriento | Aliado | Promocional | 2 | 2 | completa |
+| 4257 | Voragh Hambriento | Aliado | Promocional | 2 | 3 | completa |
 | 4258 | Daikaiju Furioso | Aliado | Promocional | 3 | 3 | completa |
-| 4259 | Nyssara Cautiva | Aliado | Promocional | 3 | 3 | completa |
+| 4259 | Nyssara Cautiva | Aliado | Promocional | 3 | 4 | completa |
 | 4260 | Akuma el Terrible | Aliado | Promocional | 2 | 2 | completa |
 | 4261 | Yo Soy el Rey | Talismán | Promocional | 5 | 5 | completa |
 | 4262 | Cambiar de Tamano | Talismán | Promocional | 1 | 1 | completa |
@@ -279,7 +279,7 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4266 | Vision Heroica | Talismán | Promocional | 2 | 2 | completa |
 | 4267 | Estaca | Arma | Promocional | 3 | 3 | completa |
 | 4268 | Frankenstein o el Moderno Prometeo | Oro | Promocional | 2 | 2 | completa |
-| 4269 | Fision Nuclear | Talismán | Promocional | 1 | 3 | parcial |
+| 4269 | Fision Nuclear | Talismán | Promocional | 1 | 3 | completa |
 | 4270 | Rayo Gaia | Talismán | Promocional | 1 | 1 | completa |
 | 4271 | Conde Dracula | Aliado | Promocional | 2 | 2 | completa |
 | 4272 | Sombrerero Loco | Aliado | Promocional | 4 | 4 | completa |
@@ -289,7 +289,7 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4276 | Horda Tenebris | Aliado | Promocional | 2 | 2 | completa |
 | 4277 | Espiritu Desafiante | Aliado | Promocional | 3 | 3 | completa |
 | 4278 | Caleuche | Talismán | Promocional | 1 | 1 | completa |
-| 4279 | Trempilcahue | Talismán | Promocional | 1 | 1 | completa |
+| 4279 | Trempilcahue | Talismán | Promocional | 1 | 2 | completa |
 | 4280 | Monumento Inmortal | Tótem | Promocional | 2 | 3 | completa |
 | 4281 | Escarapela Nacional | Oro | Promocional | 2 | 2 | completa |
 | 4282 | Cuervo Nocturno | Talismán | Promocional | 3 | 3 | completa |
@@ -318,5 +318,5 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4305 | Lujuria | Talismán | Promocional | 2 | 2 | completa |
 | 4306 | Ira | Talismán | Promocional | 2 | 2 | completa |
 | 4307 | Gula | Talismán | Promocional | 3 | 3 | completa |
-| 4308 | Envidia | Talismán | Promocional | 2 | 2 | parcial |
+| 4308 | Envidia | Talismán | Promocional | 2 | 2 | completa |
 | 4309 | Pereza | Talismán | Promocional | 2 | 2 | completa |
