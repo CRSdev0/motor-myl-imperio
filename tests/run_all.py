@@ -936,7 +936,7 @@ def _ejecutar_tarea(tarea, args) -> dict:
     nombre = tarea["nombre"]
     archivo = tarea["archivo"]
     limite = tarea["limite"]
-    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONPATH=RAIZ)
     if args.perfil == "lote":
         env["ROBUSTEZ_PARTIDAS"] = "30"
     t0 = time.time()
@@ -998,7 +998,7 @@ def _ejecutar_grupo(tarea, args) -> dict:
            os.path.join(RAIZ, "tests", "_runner_agrupado.py"),
            "--resultado", resultado]
     cmd += [os.path.join(RAIZ, "tests", a) for a in tarea["archivos"]]
-    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONPATH=RAIZ)
     if args.perfil == "lote":
         env["ROBUSTEZ_PARTIDAS"] = "30"
     t0 = time.time()
