@@ -1728,7 +1728,7 @@
    "codigo_coleccion": "IMPERIO KVM-081-140 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Alfa Hembra",
    "numero": 4100,
    "pendiente": "Furia; condición de jugar opcional: descartar o destruir 1 para reducir 2; ETB busca Alfa; ataque Bota 3.",
@@ -1736,7 +1736,8 @@
    "tests": [
     "test_sublote_titanes_f3f.py::test_c4100_ataque_botar_3",
     "test_sublote_titanes_f3f.py::test_c4100_etb_buscar_alfa",
-    "test_sublote_titanes_f3f.py::test_c4100_sacrificio_descuento"
+    "test_sublote_titanes_f3f.py::test_c4100_sacrificio_descuento",
+    "test_titanes_revision.py::test_c4100_conserva_el_permiso_de_guerra_si_destruye_a_quien_lo_da"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -5345,7 +5346,7 @@
   "parciales": 0,
   "pendientes": 0,
   "sin_habilidad": 1,
-  "tests": 711,
+  "tests": 712,
   "textos_divergentes": 0,
   "total": 308
  },

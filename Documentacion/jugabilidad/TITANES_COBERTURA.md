@@ -4,7 +4,7 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 
 - Cartas en la base: **308** (numeros 4001..4309; el 4220 no existe porque la ficha 220 es portada y no esta transcrita).
 - Completas: **307** | parciales: **0** | pendientes: **0** | sin habilidad: **1**.
-- Clausulas declaradas: **657** | tests `test_cNNNN_*` localizados: **711**.
+- Clausulas declaradas: **657** | tests `test_cNNNN_*` localizados: **712**.
 - Completas sin un test por clausula: **0**.
 - Textos divergentes en completas: **0**.
 
@@ -111,7 +111,7 @@ Generado por `tools/manifiesto_cobertura_titanes.py`. No editar a mano.
 | 4097 | Muro de los Caidos | Oro | Real | 1 | 2 | completa |
 | 4098 | Craneo de Duvel | Oro | Real | 3 | 4 | completa |
 | 4099 | Amuleto Indibi | Oro | Real | 3 | 3 | completa |
-| 4100 | Alfa Hembra | Aliado | Cortesano | 2 | 3 | completa |
+| 4100 | Alfa Hembra | Aliado | Cortesano | 2 | 4 | completa |
 | 4101 | Alto Prime | Aliado | Cortesano | 3 | 3 | completa |
 | 4102 | Hanta Cinco Anillos | Aliado | Cortesano | 2 | 2 | completa |
 | 4103 | Regan Liberator | Aliado | Cortesano | 3 | 3 | completa |
