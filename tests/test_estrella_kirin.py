@@ -47,8 +47,12 @@ class EstrellaDeKirin284(PlantillaCartas):
         e = self.assert_entrada(KIRIN, completo_carta=True)
         self.assertEqual([a["clave"] for a in e["activadas"]],
                          ["activada:kirin_pagar_convertir"])
-        self.assertEqual(e["activadas"][0]["coste"]["accion"], "pagar")
-        self.assertTrue(e["activadas"][0]["coste"]["fuente"])
+        # «Puedes pagarlo y convertirlo en un Oro sin habilidad para...».
+        coste = e["activadas"][0]["coste"]
+        self.assertEqual(coste["tipo"], "compuesto")
+        self.assertEqual([a["accion"] for a in coste["acciones"]],
+                         ["pagar", "convertir_oro_sin_habilidad"])
+        self.assertTrue(all(a["fuente"] for a in coste["acciones"]))
         self.assertEqual(
             e["activadas"][0]["objetivos_declaracion"][0]["filtro"],
             "oro_o_coste_2_o_menos")

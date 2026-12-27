@@ -556,6 +556,9 @@ CARTAS_COMPLETAS = {"0232", "0194", "0242", "0100", "0099", "0073", "0150", "022
                     # #239 Don de Belial completa (2026-11-07): conversion C
                     # de la fuente pagada y condicional ?si lo haces?.
                     "0239",
+                    # Revision de Vigilantes (2026-12-27); sus clausulas se
+                    # prueban en test_vigilantes_revision.py.
+                    "0021", "0040", "0062", "0075", "0255",
                     # F4 lote I: #053 Noe, #091 Lilith, #111 Monte Meguido y
                     # #160 Martires completas (una prueba por clausula en
                     # tests/test_noe.py, test_lilith.py, test_monte_meguido.py

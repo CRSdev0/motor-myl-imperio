@@ -69,7 +69,7 @@ class EspadaDelOrden231(PlantillaCartas):
         self.assertTrue(subir["params"]["fuente_propia"])
         etb = e["programa"][0]["pasos"]
         self.assertTrue(etb[0]["params"]["al_azar"])
-        self.assertEqual(etb[0]["params"]["n"], 2)
+        self.assertEqual((etb[0]["op"], etb[0]["n"]), ("hasta", 2))
         self.assertEqual(etb[1]["params"]["a"], "rival")
         self.assertTrue(etb[1]["params"]["hasta"])
 
@@ -84,7 +84,8 @@ class EspadaDelOrden231(PlantillaCartas):
         _portador, arma = con_portador(g)
         cartas = [colocar(g, P0, n, Zone.CEMENTERIO) for n in (33, 158, 24)]
         g._registrar_y_disparar_etb(arma)
-        responder(g)
+        # «hasta dos»: primero se decide cuantas; cuales salen es al azar.
+        responder(g, opcion="2")
         en_mano = [c.uid for c in g.state.jugadores[P0].mano]
         subidas = [c for c in cartas if c.uid in en_mano]
         self.assertEqual(len(subidas), 2)

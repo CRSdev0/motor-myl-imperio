@@ -14,15 +14,30 @@
     }
    ],
    "resolucion_talisman": {
-    "objetivos_declaracion": [],
+    "objetivos_declaracion": [
+     {
+      "clave": "juicio_1207_no_oro",
+      "clase": "carta",
+      "zonas": [
+       "linea_defensa",
+       "linea_ataque",
+       "linea_apoyo",
+       "reserva_oro",
+       "oro_pagado"
+      ],
+      "de": "cualquiera",
+      "filtro": "no_oro",
+      "n": 1,
+      "minimo": 0
+     }
+    ],
     "programa": [
      {
       "v": "barajar",
       "params": {
-       "n": 1,
-       "objetivo": "en_juego",
-       "hasta": true,
-       "filtro": "no_oro"
+       "carta": {
+        "ref": "juicio_1207_no_oro"
+       }
       }
      },
      {

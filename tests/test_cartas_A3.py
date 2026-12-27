@@ -379,7 +379,8 @@ class Enoc033(PlantillaCartas):
         eno = colocar(g, 0, 33, Zone.MANO)
         ajuste = modcoste.ajuste_propio(g, eno, 0)
         self.assertEqual(ajuste.reduccion, 1)
-        self.assertEqual(ajuste.suelo, 0)
+        # El texto no indica un minimo: rige el general (1 Oro).
+        self.assertIsNone(ajuste.suelo)
         # Con dos Aliados propios ya no reduce.
         relleno(g, 0, Zone.LINEA_DEFENSA, 2)
         self.assertEqual(modcoste.ajuste_propio(g, eno, 0).reduccion, 0)

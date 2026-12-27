@@ -611,7 +611,7 @@
    "activadas": [
     {
      "clave": "activada:was_fase_final_desterrar_dos",
-     "texto": "En tu Fase Final, si controlas tres o mas Aliados, puedes Desterrar dos cartas de los Cementerios. Esta habilidad no se puede cancelar.",
+     "texto": "En tu Fase Final, si controlas tres o más Aliados, puedes Desterrar dos cartas de los Cementerios. Esta habilidad no se puede cancelar.",
      "momentos": [
       "fase_final_propia"
      ],
@@ -626,12 +626,23 @@
       {
        "v": "desterrar",
        "params": {
-        "n": 2,
-        "a": "ambos",
-        "zonas": [
-         "cementerio"
-        ]
+        "carta": {
+         "ref": "was1143_final_cem"
+        }
        }
+      }
+     ],
+     "objetivos_declaracion": [
+      {
+       "clave": "was1143_final_cem",
+       "clase": "carta",
+       "zonas": [
+        "cementerio"
+       ],
+       "de": "cualquiera",
+       "movimiento_cementerio": "desterrar",
+       "n": 2,
+       "minimo": 2
       }
      ]
     }
@@ -750,9 +761,20 @@
      "clave": "activada:kirin_pagar_convertir",
      "texto": "Puedes pagarlo y convertirlo en un Oro sin habilidad para convertir un Oro o carta de coste 2 o menos en una carta del mismo tipo sin habilidad.",
      "coste": {
-      "tipo": "accion",
-      "accion": "pagar",
-      "fuente": true
+      "tipo": "compuesto",
+      "acciones": [
+       {
+        "tipo": "accion",
+        "accion": "pagar",
+        "fuente": true
+       },
+       {
+        "tipo": "accion",
+        "accion": "convertir_oro_sin_habilidad",
+        "fuente": true
+       }
+      ],
+      "texto": "Pagar este Oro y convertirlo en un Oro sin habilidad."
      },
      "objetivos_declaracion": [
       {
@@ -764,7 +786,8 @@
        "de": "cualquiera",
        "filtro": "oro_o_coste_2_o_menos",
        "n": 1,
-       "minimo": 1
+       "minimo": 1,
+       "excluir_fuente": true
       }
      ],
      "programa": [

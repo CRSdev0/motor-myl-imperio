@@ -30,6 +30,8 @@ en el programa de esa carta.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Callable
 
@@ -458,6 +460,28 @@ def _validar_cantidad(coste: Coste) -> None:
         raise ValueError(f"la cantidad del coste no puede ser negativa: {coste.n}")
 
 
+#: UID del Oro que paga por sí mismo otra parte del coste en curso.
+_ORO_RESERVADO: ContextVar[int | None] = ContextVar(
+    "oro_reservado_por_su_coste", default=None)
+
+
+@contextmanager
+def reservar_oro_fuente(coste: Coste, fuente: CardInst | None):
+    """«Puedes pagarlo…» más un Oro adicional exige dos Oros distintos.
+
+    Mientras dura, la propia fuente no cuenta para el importe numérico si una
+    parte del coste compuesto ya consiste en pagarla.
+    """
+    se_paga = fuente is not None and any(
+        sub.accion == "pagar" and sub.fuente_propia for sub in coste.acciones)
+    token = _ORO_RESERVADO.set(
+        fuente.uid if se_paga else _ORO_RESERVADO.get())
+    try:
+        yield
+    finally:
+        _ORO_RESERVADO.reset(token)
+
+
 def _oros_fisicos_elegibles(game: Game, jugador: int) -> tuple[CardInst, ...]:
     """Devuelve la Reserva física realmente utilizable por el pagador, sin mutar."""
     if type(jugador) is not int or not 0 <= jugador < len(game.state.jugadores):
@@ -480,6 +504,7 @@ def _oros_fisicos_elegibles(game: Game, jugador: int) -> tuple[CardInst, ...]:
                 or ubicaciones[0][1] is not Zone.RESERVA_ORO
                 or carta.zona is not Zone.RESERVA_ORO
                 or carta.controller != jugador
+                or carta.uid == _ORO_RESERVADO.get()
                 or not puede_interactuar(carta)):
             return False
         if carta.def_id == -1:
@@ -1495,6 +1520,9 @@ def _seleccionar_fuente(game: Game, jugador: int, coste: Coste,
     if not puede_interactuar(fuente):
         raise CosteNoPagable("la fuente está siendo jugada y no es interactuable")
     accion = coste.accion
+    # «Esta y otra carta de tu mano» gasta dos del cupo de Mano, no una.
+    de_mano = 1 + (coste.otra.n if coste.otra is not None
+                   and coste.otra.zona is Zone.MANO else 0)
     if accion == "destruir":
         if zona not in ZONAS_COSTE_DESTRUIR:
             raise CosteNoPagable("solo se destruye una carta en juego")
@@ -1507,7 +1535,7 @@ def _seleccionar_fuente(game: Game, jugador: int, coste: Coste,
             raise CosteNoPagable("la fuente no puede ser desterrada")
         if zona is Zone.MANO:
             rest = _restante_mano_2076(game, jugador)
-            if rest is not None and rest < 1:
+            if rest is not None and rest < de_mano:
                 raise CosteNoPagable(
                     "Duelo Mágico: no puedes Desterrar más de una carta de tu "
                     "Mano por turno"
@@ -1521,7 +1549,7 @@ def _seleccionar_fuente(game: Game, jugador: int, coste: Coste,
         if zona is not Zone.MANO:
             raise CosteNoPagable("solo se descarta una carta de la Mano")
         rest = _restante_mano_2076(game, jugador)
-        if rest is not None and rest < 1:
+        if rest is not None and rest < de_mano:
             raise CosteNoPagable(
                 "Duelo Mágico: no puedes Descartar más de una carta de tu "
                 "Mano por turno"
@@ -3378,7 +3406,7 @@ def validar_pago_accion(game: Game, jugador: int, coste: Coste, *,
         )
     candidatas = candidatas_de_coste(game, jugador, coste, fuente)
     if acc in ("descartar", "mostrar"):
-        return _seleccionar_descartar(coste, candidatas) or []
+        return _seleccionar_descartar(coste, candidatas, game=game) or []
     if acc == "barajar":
         return _seleccionar_barajar(coste, candidatas) or []
     if acc == "pagar":
@@ -3418,13 +3446,14 @@ def puede_pagar_accion(
         # dinamica de la accion viaja al indice declarado por `seleccion_en`.
         oro_total = _oro_total_compuesto(coste)
         if oro_total:
-            ok, motivo = puede_pagar_accion(
-                game, jugador, Coste(oro=oro_total),
-                filtro_oro=filtro_oro, coste_impreso=coste_impreso,
-                razas_carta=razas_carta, fuente=fuente,
-                accion_oro=accion_oro,
-                carta_jugada=carta_jugada,
-            )
+            with reservar_oro_fuente(coste, fuente):
+                ok, motivo = puede_pagar_accion(
+                    game, jugador, Coste(oro=oro_total),
+                    filtro_oro=filtro_oro, coste_impreso=coste_impreso,
+                    razas_carta=razas_carta, fuente=fuente,
+                    accion_oro=accion_oro,
+                    carta_jugada=carta_jugada,
+                )
             if not ok:
                 return False, motivo
         try:
@@ -3759,14 +3788,15 @@ def pagar_accion(game: Game, jugador: int, coste: Coste, *,
         validar_pago_accion(game, jugador, coste, fuente=fuente)
         pagado = CostePagado(descripcion=coste.texto or "coste compuesto")
         if coste.oro:
-            parte_oro = pagar_accion(
-                game, jugador, Coste(oro=coste.oro),
-                fuente=fuente, filtro_oro=filtro_oro,
-                coste_impreso=coste_impreso, razas_carta=razas_carta,
-                accion_oro=accion_oro,
-                seleccion_oro_virtual=seleccion_oro_virtual,
-                carta_jugada=carta_jugada,
-            )
+            with reservar_oro_fuente(coste, fuente):
+                parte_oro = pagar_accion(
+                    game, jugador, Coste(oro=coste.oro),
+                    fuente=fuente, filtro_oro=filtro_oro,
+                    coste_impreso=coste_impreso, razas_carta=razas_carta,
+                    accion_oro=accion_oro,
+                    seleccion_oro_virtual=seleccion_oro_virtual,
+                    carta_jugada=carta_jugada,
+                )
             pagado.cartas.extend(parte_oro.cartas)
             pagado.oro += parte_oro.oro
         for indice, sub in enumerate(coste.acciones):

@@ -54,13 +54,13 @@ def golpear(g, valefor):
 
 class Valefor075(PlantillaCartas):
     def test_c075_entrada_del_catalogo(self):
-        e = self.assert_entrada(VALEFOR, completo_carta=False)
-        # Incompleta: falta la rama «o mira tres cartas del tope de tu
-        # Castillo, pon una carta en tu mano y otra en tu Cementerio».
-        self.assertTrue(e.get("pendiente"))
+        e = self.assert_entrada(VALEFOR, completo_carta=True)
         disparo = e["programa"][0]
         self.assertEqual(disparo["evento"], "dano_combate")
-        params = disparo["pasos"][0]["params"]
+        azi, mirar = disparo["modos_declaracion"]
+        self.assertEqual(mirar["pasos"][0]["params"]["destinos"],
+                         ["mano", "cementerio"])
+        params = azi["pasos"][0]["params"]
         self.assertEqual((params["a"], params["nombre"], params["zona"]),
                          ("oro", "Azi", "oro_pagado"))
         self.assertEqual(params["duracion"], "proximo_turno")

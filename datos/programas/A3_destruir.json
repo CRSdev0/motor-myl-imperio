@@ -45,7 +45,8 @@
         "fuente_propia": true
        }
       }
-     ]
+     ],
+     "limite_por_nombre": true
     }
    ],
    "completo": true,
@@ -144,7 +145,7 @@
        "v": "retardar",
        "params": {
         "evento": "fase_final",
-        "cuando": "este_turno",
+        "cuando": "primera_fase_final_propia",
         "clave": "leviathan_baraja_oro",
         "carta": {
          "ref": "oro_rival"

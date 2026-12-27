@@ -64,7 +64,7 @@
         "ref": "aliado"
        },
        "estado": "debe_atacar",
-       "duracion": "proximo_turno"
+       "duracion": "turno"
       }
      }
     ]

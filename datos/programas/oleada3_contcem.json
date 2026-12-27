@@ -186,7 +186,6 @@
       "filtro": "aliado",
       "jugador": "rival"
      },
-     "veces_por_turno": 3,
      "op": "secuencia",
      "pasos": [
       {
@@ -200,7 +199,9 @@
        }
       }
      ],
-     "frecuencia_entrada": "por_carta"
+     "frecuencia_entrada": "por_carta",
+     "limite_por_nombre": 3,
+     "veces_por_turno": 3
     }
    ],
    "completo": true,

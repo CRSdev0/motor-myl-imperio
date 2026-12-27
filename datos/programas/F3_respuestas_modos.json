@@ -122,7 +122,8 @@
        }
       ]
      }
-    ]
+    ],
+    "destierro_al_declarar": true
    },
    "completo": true,
    "completo_carta": true,

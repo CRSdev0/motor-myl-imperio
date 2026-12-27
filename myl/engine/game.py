@@ -13596,7 +13596,10 @@ class Game:
         marco.programa = tuple(efecto_jeremiel if efecto_jeremiel is not None
                                else declaracion.get("programa") or ())
         try:
-            self._pagar_peaje_desde_zona(jugador, inst.zona, "activar", reservar_uids=reserva_red)
+            self._pagar_peaje_desde_zona(
+                jugador, inst.zona, "activar",
+                reservar_uids=reserva_red or self._mano_del_coste(
+                    jugador, coste_activacion, accion.uids, inst))
         except Exception:
             self._cerrar_marco(marco)
             raise
@@ -13634,6 +13637,26 @@ class Game:
                 st.log.add("accion", jugador, acc=str(accion))
             if self._una_vez_por_turno(declaracion):
                 self.marcar_habilidad_usada(inst, clave)
+
+        def contar_activacion() -> None:
+            """Suma esta activación al cupo del turno, una sola vez por marco."""
+            if marco.id not in self._activaciones_contadas:
+                self._activaciones_contadas.add(marco.id)
+                self.registrar_activacion(
+                    jugador, fuera_del_juego=fuera_de_juego_al_activar)
+                st.registrar_historial(
+                    jugador, "habilidad", inst=inst,
+                    tipo_carta=st.tipo_historial(inst),
+                )
+                if (declaracion is not None
+                        and declaracion.get("limite_por_nombre")
+                        and not self._una_vez_por_turno(declaracion)):
+                    _llave_nom = (
+                        jugador, self.db.get(inst.def_id).nombre, clave,
+                    )
+                    _prev_nom = self._usos_por_nombre.get(_llave_nom)
+                    _nuevo_n = (_prev_nom[1] + 1) if (_prev_nom is not None and _prev_nom[0] == st.turno) else 1
+                    self._usos_por_nombre[_llave_nom] = (st.turno, _nuevo_n)
 
         if coste_activacion is not None:
             from .costes import CosteNoPagable, pagar_accion
@@ -13677,6 +13700,7 @@ class Game:
                         st.log.add("accion", jugador, acc=str(accion))
                     if self._una_vez_por_turno(declaracion):
                         self.marcar_habilidad_usada(inst, clave)
+                    contar_activacion()
                     st.log.add(
                         "habilidad_activada", jugador, carta=inst.uid,
                         clave=clave, nombre=st.nombre_de(inst),
@@ -13780,23 +13804,10 @@ class Game:
         # F4 lote O (#262/#268): la activación ya está comprometida (coste
         # validado y pagado). Se cuenta en el limitador global del jugador; el
         # conjunto de marcos evita contar dos veces una reanudación.
-        if marco.id not in self._activaciones_contadas:
-            self._activaciones_contadas.add(marco.id)
-            self.registrar_activacion(
-                jugador, fuera_del_juego=fuera_de_juego_al_activar)
-            st.registrar_historial(
-                jugador, "habilidad", inst=inst,
-                tipo_carta=st.tipo_historial(inst),
-            )
-            if (declaracion is not None
-                    and declaracion.get("limite_por_nombre")
-                    and not self._una_vez_por_turno(declaracion)):
-                _llave_nom = (
-                    jugador, self.db.get(inst.def_id).nombre, clave,
-                )
-                _prev_nom = self._usos_por_nombre.get(_llave_nom)
-                _nuevo_n = (_prev_nom[1] + 1) if (_prev_nom is not None and _prev_nom[0] == st.turno) else 1
-                self._usos_por_nombre[_llave_nom] = (st.turno, _nuevo_n)
+        # Con el orden de Poner en Castillo por decidir aún no hay compromiso:
+        # contarla antes haría que la activación chocara con su propio cupo.
+        if pago_poner is None or pago_poner.estado != "pendiente_decision":
+            contar_activacion()
         if not coste_poner_en_castillo:
             st.log.add("habilidad_activada", jugador, carta=inst.uid,
                        clave=clave, nombre=st.nombre_de(inst),
@@ -14881,6 +14892,10 @@ class Game:
             # primer despacho de Final rival, incluso si la Guerra fue
             # en ese mismo turno. Ventanas ya despachadas no se repiten.
             return st.turno >= creado and st.turno_de != r["controlador"]
+        if cuando == "primera_fase_final_propia":
+            # «En tu Fase Final»: la de este turno si es tuyo o la siguiente
+            # si el efecto se programó durante el turno del oponente.
+            return st.turno >= creado and st.turno_de == r["controlador"]
         return False
 
     def _preparar_ventana(self, evento: str) -> dict:
@@ -15723,15 +15738,21 @@ class Game:
 
     def _modo_talisman_pagable(
         self, c: CardInst, jugador: int, modo: str, *, tasa_anular: int = 0,
-        tasa_publica: bool = False, plan=None,
+        tasa_publica: bool = False, plan=None, pago_extra: bool = False,
     ) -> bool:
         """¿El Oro ADICIONAL del modo es pagable ahora? PURA.
+
+        ``pago_extra``: el jugador ya eligió pagar el Oro adicional de
+        ``pago_extra_sin_respuesta`` (#1186); el modo debe caber con él.
 
         Se mide el coste efectivo de la carta MÁS el sobrecoste del modo, de
         modo que un modo no se ofrece cuando entre los dos no caben en el Oro
         disponible. Las reducciones ya aplicadas al coste efectivo se respetan.
         """
         extra = self._oro_de_modo_talisman(c, modo) + tasa_anular
+        if pago_extra:
+            extra += self._config_pago_extra_sin_respuesta(
+                self.db.get(c.def_id))
         if tasa_publica and c.zona is Zone.MANO and not self.exime_costes_adicionales(jugador,c):
             rr=self._validar_resolucion_talisman(c,jugador,Zone.MANO,
                 autorizado_por_efecto=False, exigir_candidatas=False, modo=modo)
@@ -16019,7 +16040,12 @@ class Game:
         """
         from .elecciones import EleccionPendiente, TipoEleccion
 
-        if sin_coste or sin_pagar_coste_impreso or self.elecciones:
+        # Una respuesta se declara con su propia ventana aun abierta: esa
+        # eleccion no impide decidir el descarte (#021 Gran Diluvio).
+        otras = [e for e in self.elecciones
+                 if not (reentrada.get("_como_respuesta")
+                         and e.tipo is TipoEleccion.RESPUESTA)]
+        if sin_coste or sin_pagar_coste_impreso or otras:
             return None
         estado = self._estado_reduccion_descarte(
             c, jugador, objetivos=objetivos)
@@ -16063,7 +16089,8 @@ class Game:
             # sola carta (`{"n": 1}`, #200/#068): el descarte es opcional.
             # Si sin descartar no se puede pagar, deja de serlo: se exige el
             # minimo de cartas que hace legal el pago.
-            if entrada.get("reduccion_por_destruir"):
+            if (entrada.get("reduccion_por_destruir")
+                    and self._reduccion_destruir_maxima(c, jugador)[0]):
                 minimo = 0
             else:
                 for cantidad in range(0, maximo + 1):
@@ -16337,6 +16364,19 @@ class Game:
                         (st.turno, jugador), 0)
                     if entradas_j >= int(tope):
                         return False, "limite continuo de entradas no Oro por turno alcanzado"
+            if tipo_eff is CardType.ALIADO:
+                from .continuas import restricciones_sobre_jugador
+                for r in restricciones_sobre_jugador(
+                        self, jugador, "poner_en_juego_aliado"):
+                    tope = (r.max_por_turno
+                            if r.max_por_turno is not None else r.n)
+                    if tope is None:
+                        continue
+                    # El historial ya anota cada entrada con su tipo efectivo.
+                    aliados_j = st.contar_historial(
+                        jugador, "este", "entrada", tipos=("aliado",))
+                    if aliados_j >= int(tope):
+                        return False, "limite continuo de Aliados puestos en juego por turno alcanzado"
             if inst.zona is not Zone.MANO:
                 from .continuas import restricciones_sobre_jugador
                 for r in restricciones_sobre_jugador(
@@ -22501,6 +22541,7 @@ class Game:
                     "opcional": bool(disp.opcional),
                     "sin_cabecera": True, "cabecera_log": cabecera,
                     "parametros_extra": {"carta_resuelta": c.uid,
+                                         "carta_evento": c.uid,
                                          "carta_fuente": inst.uid},
                 })
         if not tareas:
@@ -29432,7 +29473,7 @@ class Game:
         if not isinstance(ranura_efecto, dict):
             return []
         ranura_norm = self._normalizar_carta_redirigida(ranura_efecto)
-        zonas = [Zone(z) for z in ranura_norm["zonas"]]
+        zonas = [z for z in map(Zone, ranura_norm["zonas"]) if z.en_juego]
         candidatas: list[CardInst] = []
         for j in self.state.jugadores:
             for zona in zonas:
@@ -31627,6 +31668,8 @@ class Game:
                     "controlador_entrada": controlador_entrada,
                     "inmunidades_fijadas": inmunidades_fijadas,
                     "seleccion_coste_alternativo": seleccion_coste_alternativo,
+                    "_registrar_accion": _registrar_accion,
+                    "_como_respuesta": _como_respuesta,
                 },
             )
             if pendiente_descarte is not None:
@@ -32336,7 +32379,8 @@ class Game:
                         c, jugador, m, tasa_anular=tasa_anular if m in modos_anulan else 0,
                         tasa_publica=not (_como_respuesta or sin_coste or
                                           sin_pagar_coste_impreso or autorizado_por_efecto),
-                        plan=seleccion_oro_virtual)
+                        plan=seleccion_oro_virtual,
+                        pago_extra=pago_extra_sin_respuesta)
                 ]
             if not aplicables:
                 raise GameError(
@@ -34604,7 +34648,9 @@ class Game:
                 # #251: sin un objetivo alternativo válido del mismo
                 # controlador no hay nada que redirigir.
                 continue
-            coste_respuesta = self.coste_efectivo(c, jugador=jugador)
+            # Igual que la oferta ordinaria: cuenta lo que se puede abaratar
+            # al declararla (Descartar para reducir su coste, #021).
+            coste_respuesta = self._coste_para_ofrecer(c, jugador)
             # La respuesta con objetivos puede afectar a un Aliado del
             # beneficiario y pagar el recargo ?afectar? (#037): la oferta debe
             # incluirlo o la carta se ofrece con 1 Oro y el pago pide 2
@@ -35884,7 +35930,58 @@ class Game:
         disponibles={c.uid for c in mano}
         return tuple(c.uid for c in cands if c.uid in disponibles)
 
+    def _mano_del_coste(
+        self, jugador: int, coste, seleccion, fuente: CardInst,
+    ) -> tuple[int, ...]:
+        """UID de la Mano que consumirá o mostrará ``coste``. PURA.
+
+        El peaje «a menos que Barajen una carta de su mano» se paga con cartas
+        distintas de estas; si no, el coste ya elegido dejaría de ser pagable.
+        """
+        from .costes import CosteNoPagable, validar_pago_accion
+
+        mano = {c.uid for c in self.state.jugadores[jugador].mano}
+        uids = mano.intersection(seleccion or ())
+        if coste is not None and (coste.accion is not None or coste.acciones):
+            try:
+                usadas = validar_pago_accion(
+                    self, jugador, coste, fuente=fuente)
+            except CosteNoPagable:
+                usadas = []
+            uids |= mano.intersection(c.uid for c in usadas)
+        return tuple(sorted(uids))
+
     def _acciones_habilidad_activada(
+        self, jugador: int, fuente: CardInst, indice: int,
+        declaracion: dict, *, varias: bool,
+    ) -> list[Action]:
+        """Activaciones ofrecidas, sin las que no dejan pagar el peaje de zona."""
+        from .cards import puede_interactuar
+        from .costes import CosteNoPagable, coste_activacion_declarado
+
+        acciones = self._activaciones_sin_peaje_de_zona(
+            jugador, fuente, indice, declaracion, varias=varias)
+        peaje = (self._cartas_para_peaje_desde_zona(
+            jugador, fuente.zona, "activar") if acciones else 0)
+        if not peaje:
+            return acciones
+        declarado = declaracion.get("coste")
+        mano = {c.uid for c in self.state.jugadores[jugador].mano
+                if puede_interactuar(c)}
+        pagables = []
+        for a in acciones:
+            try:
+                coste = (coste_activacion_declarado(
+                    declarado, seleccion=a.uids or None)
+                    if declarado is not None else None)
+            except CosteNoPagable:
+                coste = None
+            usadas = self._mano_del_coste(jugador, coste, a.uids, fuente)
+            if len(mano.difference(usadas)) >= peaje:
+                pagables.append(a)
+        return pagables
+
+    def _activaciones_sin_peaje_de_zona(
         self, jugador: int, fuente: CardInst, indice: int,
         declaracion: dict, *, varias: bool,
     ) -> list[Action]:
@@ -35996,6 +36093,7 @@ class Game:
         from .costes import (
             CosteNoPagable, _candidatas_subir_coste, _preparar_plan_oro,
             _seleccionar_subir, coste_activacion_declarado,
+            reservar_oro_fuente,
         )
 
         try:
@@ -36031,11 +36129,12 @@ class Game:
                         filtro_oro=filtro_activacion,
                         accion_oro=accion_activacion) for c in candidatas):
                     return []
-            plan_oro = _preparar_plan_oro(
-                self, jugador, coste_check, permitir_eleccion=True,
-                filtro_oro=filtro_activacion,
-                accion_oro=accion_activacion,
-            )
+            with reservar_oro_fuente(coste, fuente):
+                plan_oro = _preparar_plan_oro(
+                    self, jugador, coste_check, permitir_eleccion=True,
+                    filtro_oro=filtro_activacion,
+                    accion_oro=accion_activacion,
+                )
         except CosteNoPagable:
             # `puede_activar_habilidad` ya registró y rechazó la declaración.
             return []

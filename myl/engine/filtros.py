@@ -1087,6 +1087,9 @@ registrar_filtro("nombre_dracula", _nombre_contiene("Dr\u00e1cula"))
 registrar_filtro("nombre_las_novias", con_nombre("Las Novias de Dr\u00e1cula"))
 registrar_filtro("oro_o_azi", o(tipo("Oro"), de_nombre("azi")))
 registrar_filtro("nombre_titan", de_nombre("titan"))
+# «Aliados Titán»: el nombre solo no basta, hay Armas y Tótems Titán.
+registrar_filtro("aliado_titan", y(tipo("Aliado"), de_nombre("titan")))
+registrar_filtro("aliado_o_sello", o(tipo("Aliado"), de_nombre("sello")))
 registrar_filtro("nombre_tenshi", de_nombre("tenshi"))
 registrar_filtro("nombre_ignis", de_nombre("ignis"))
 # FAQ Imperio Titanes, Ignis Desatado: puede buscar Aniquilar Titanes.

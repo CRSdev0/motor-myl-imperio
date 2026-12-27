@@ -21,8 +21,8 @@ Un test por clausula:
   un Castillo; el oponente Descarta dos; cada jugador elige un Aliado y se
   Baraja el resto.
 
-Interpretacion de IA (EDE), no ruling oficial. La lectura conservadora del
-modo 1 esta registrada en `AMBIGUEDADES_Y_DEFAULTS.md` (AMB-118).
+Interpretacion de IA (EDE), no ruling oficial. La lectura del modo 1 (Anular
+como respuesta) esta registrada en `AMBIGUEDADES_Y_DEFAULTS.md` (AMB-118).
 """
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ REIMPRESION = 40
 TALISMAN = 24          # Talisman sin programa: no es Aliado
 ALIADO = 77            # Aliado sin programa
 
-MODO_ANULAR = "anular_y_desterrar"
+MODOS_ANULAR = ("anular_castillo_rival", "anular_castillo_propio")
 MODO_DESCARTE = "oponente_descarta_dos"
 MODO_CADA_UNO = "cada_jugador_elige_un_aliado"
 
@@ -97,28 +97,26 @@ class GranDiluvio021(PlantillaCartas):
     # Catalogo
     # ------------------------------------------------------------------
     def test_c021_entrada_del_catalogo(self):
-        # Pendiente de decisión del usuario (AMB-118 sin canonizar): el modo
-        # «Anula» se aproxima con Destierro; no se marca completa.
-        e = self.assert_entrada(GRAN_DILUVIO, completo_carta=False)
-        self.assertTrue(e.get("pendiente"))
+        e = self.assert_entrada(GRAN_DILUVIO, completo_carta=True)
         self.assertEqual(e["texto"], def_de(GRAN_DILUVIO).habilidad)
         self.assertEqual(e["reduccion_por_descarte"], {"n": 2, "hasta": True})
         res = e["resolucion_talisman"]
         self.assertEqual(res["elige"], 1)
         modos = res["modos_declaracion"]
         self.assertEqual([m["id"] for m in modos],
-                         [MODO_ANULAR, MODO_DESCARTE, MODO_CADA_UNO])
+                         [*MODOS_ANULAR, MODO_DESCARTE, MODO_CADA_UNO])
         por_id = {m["id"]: m for m in modos}
-        ranura = por_id[MODO_ANULAR]["objetivos_declaracion"][0]
-        self.assertEqual(ranura["zonas"], ["en_juego"])
-        self.assertEqual(ranura["filtro"], "no_aliado")
-        self.assertEqual(ranura["minimo"], 1)
-        programa = por_id[MODO_ANULAR]["programa"]
-        self.assertEqual([p["v"] for p in programa],
-                         ["desterrar", "desterrar"])
-        self.assertEqual(programa[0]["params"]["carta"], {"ref": "carta"})
-        self.assertEqual(programa[1]["params"],
-                         {"n": 3, "zonas": ["tope_castillo"], "a": "rival"})
+        # «un Castillo»: un modo por cada Castillo que se puede elegir.
+        for modo, castillo in zip(MODOS_ANULAR, ("rival", "controlador")):
+            self.assertEqual(por_id[modo]["respuesta"]["categoria"], "anular")
+            ranura = por_id[modo]["objetivos_declaracion"][0]
+            self.assertEqual(ranura["clase"], "jugada_en_curso")
+            self.assertEqual(ranura["filtro"], "no_aliado")
+            anular, desterrar = por_id[modo]["programa"]
+            self.assertEqual(anular["params"]["destino"], "destierro")
+            self.assertEqual(
+                desterrar["params"],
+                {"n": 3, "zonas": ["tope_castillo"], "a": castillo})
         descarte = por_id[MODO_DESCARTE]["programa"][0]
         self.assertEqual(descarte["v"], "descartar")
         self.assertEqual(descarte["params"], {"n": 2, "a": "rival"})
@@ -135,7 +133,7 @@ class GranDiluvio021(PlantillaCartas):
         self.assertEqual(e40["reduccion_por_descarte"],
                          e21["reduccion_por_descarte"])
         self.assertEqual(e40["resolucion_talisman"], e21["resolucion_talisman"])
-        self.assertIs(e40["completo_carta"], False)
+        self.assertIs(e40["completo_carta"], True)
 
     # ------------------------------------------------------------------
     # Descarte de coste (B1): 0, 1 y 2 cartas
@@ -222,38 +220,16 @@ class GranDiluvio021(PlantillaCartas):
     # ------------------------------------------------------------------
     # Los tres efectos del Paso A
     # ------------------------------------------------------------------
-    def test_c021_modo_anular_desterrar(self):
+    def test_c021_anular_no_se_ofrece_fuera_de_una_respuesta(self):
+        # «Anula» actua sobre una carta que se esta jugando: en el turno propio
+        # no hay nada que Anular, aunque haya cartas en juego. El efecto como
+        # respuesta se prueba en `test_vigilantes_revision.py`.
         g = montar(2106)
-        victima = colocar(g, P0, TALISMAN, Zone.LINEA_APOYO)
-        otro = colocar(g, P1, TALISMAN, Zone.LINEA_APOYO)
-        aliado = colocar(g, P0, ALIADO, Zone.LINEA_DEFENSA)
-        castillo_antes = [c.uid for c in g.state.jugadores[P1].castillo]
-        topes = castillo_antes[:3]
-        t, extras = preparar(g, oro=3, mano=2)
-        antes = oro_de(g)
+        colocar(g, P1, TALISMAN, Zone.LINEA_APOYO)
+        t, _ = preparar(g, oro=3, mano=0)
         g.aplicar(Action.jugar(t.uid))
-        g.aplicar(Action.elegir_cartas((extras[0].uid, extras[1].uid)))
-        self.assertEqual(g.elecciones[0].parametro, "_modo_talisman")
-        self.assertIn(MODO_ANULAR, g.elecciones[0].opciones)
-        g.aplicar(Action.elegir_opcion(MODO_ANULAR))
-        # El objetivo se declara en el Paso A, antes de pagar: el descarte ya
-        # esta hecho pero el Oro sigue intacto.
-        self.assertEqual(g.elecciones[0].parametro, "objetivo")
-        self.assertEqual(sorted(g.elecciones[0].candidatos),
-                         sorted((victima.uid, otro.uid)))
-        self.assertNotIn(aliado.uid, g.elecciones[0].candidatos)
-        self.assertEqual(oro_de(g), antes)
-        g.aplicar(Action.elegir_cartas((victima.uid,)))
-        responder(g, opcion=MODO_ANULAR)
-        self.assertIs(victima.zona, Zone.DESTIERRO)
-        self.assertIs(otro.zona, Zone.LINEA_APOYO)
-        self.assertTrue(aliado.zona.en_juego)
-        self.assertEqual(oro_de(g), antes - 1)      # 3 - 2 descartes = 1
-        castillo1 = list(g.state.jugadores[P1].castillo)
-        self.assertEqual([c.uid for c in castillo1[:3]], castillo_antes[3:6])
-        self.assertEqual([c.uid for c in g.state.jugadores[P1].destierro][-3:],
-                         topes)
-        self.assertEqual(len(castillo1), 11)
+        for modo in MODOS_ANULAR:
+            self.assertNotIn(modo, g.elecciones[0].opciones)
 
     def test_c021_modo_oponente_descarta_dos(self):
         g = montar(2107)
@@ -295,16 +271,6 @@ class GranDiluvio021(PlantillaCartas):
         # El resto va al Castillo de su duenno.
         self.assertEqual(len(g.state.jugadores[P0].castillo), castillo0 + 2)
         self.assertEqual(len(g.state.jugadores[P1].castillo), 14 + 2)
-
-    def test_c021_modo_anular_solo_ofrece_cartas_que_no_son_aliados(self):
-        # Sin ninguna carta que no sea Aliado en juego, el modo no se ofrece.
-        g = montar(2109)
-        colocar(g, P0, ALIADO, Zone.LINEA_DEFENSA)
-        colocar(g, P1, ALIADO, Zone.LINEA_DEFENSA)
-        t, _ = preparar(g, oro=3, mano=0)
-        g.aplicar(Action.jugar(t.uid))
-        self.assertNotIn(MODO_ANULAR, g.elecciones[0].opciones)
-        self.assertIn(MODO_DESCARTE, g.elecciones[0].opciones)
 
 
 if __name__ == "__main__":

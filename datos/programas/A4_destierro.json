@@ -74,7 +74,8 @@
        }
       ]
      }
-    ]
+    ],
+    "destierro_al_declarar": true
    },
    "activadas": [
     {
@@ -177,7 +178,8 @@
        }
       ]
      }
-    ]
+    ],
+    "destierro_al_declarar": true
    },
    "activadas": [
     {

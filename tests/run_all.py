@@ -273,6 +273,8 @@ SUITES = [
     ("marcados_belial", "test_marcados_belial.py", 120),
     ("huitzilin_anfibios", "test_huitzilin_anfibios.py", 120),
     ("quinto_colmillo", "test_quinto_colmillo.py", 120),
+    ("vigilantes_revision", "test_vigilantes_revision.py", 120),
+    ("interacciones_vigilantes_mixtas", "test_interacciones_vigilantes_mixtas.py", 300),
     ("valefor", "test_valefor.py", 120),
     ("arturo", "test_arturo.py", 120),
     ("danel", "test_danel.py", 120),

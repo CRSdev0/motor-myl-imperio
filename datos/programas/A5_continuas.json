@@ -394,18 +394,23 @@
      },
      "condiciones": [
       {
-       "tipo": "carta_en_zona",
-       "de": "aliado",
-       "zona": "castillo",
-       "jugador": "propio",
-       "n": 1
-      },
-      {
-       "tipo": "carta_en_zona",
-       "de": "talisman",
-       "zona": "castillo",
-       "jugador": "propio",
-       "n": 1
+       "tipo": "alguna",
+       "condiciones": [
+        {
+         "tipo": "carta_en_zona",
+         "de": "aliado",
+         "zona": "castillo",
+         "jugador": "propio",
+         "n": 1
+        },
+        {
+         "tipo": "carta_en_zona",
+         "de": "talisman",
+         "zona": "castillo",
+         "jugador": "propio",
+         "n": 1
+        }
+       ]
       }
      ],
      "programa": [
@@ -478,10 +483,11 @@
       {
        "v": "poner_en_oro_pagado",
        "params": {
-        "n": 1,
+        "carta": {
+         "ref": "legion_oro_rival_1138"
+        },
         "desde": "reserva_oro_rival",
-        "destinatario": "rival",
-        "filtro": "oro"
+        "destinatario": "rival"
        }
       }
      ],
@@ -492,6 +498,19 @@
        "zona": "reserva_oro",
        "jugador": "rival",
        "n": 1
+      }
+     ],
+     "objetivos_declaracion": [
+      {
+       "clave": "legion_oro_rival_1138",
+       "clase": "carta",
+       "zonas": [
+        "reserva_oro"
+       ],
+       "de": "rival",
+       "filtro": "oro",
+       "n": 1,
+       "minimo": 1
       }
      ]
     }

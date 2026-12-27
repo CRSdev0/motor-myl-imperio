@@ -9,7 +9,14 @@
      "clave": "etb:onsen_buscar_no_aliado_ni_talisman",
      "op": "secuencia",
      "pasos": [
-      {"v": "buscar", "params": {"n": 1, "destino": "mano", "filtro": "no_aliado_ni_talisman"}}
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "destino": "mano",
+        "filtro": "no_aliado_ni_talisman"
+       }
+      }
      ]
     }
    ],
@@ -18,13 +25,63 @@
      "clave": "activada:onsen_destruirlo_repartir5",
      "texto": "Puedes Destruirlo para Barajar y/o Desterrar hasta cinco cartas de los Cementerios.",
      "una_vez_por_turno": true,
-     "coste": {"tipo": "accion", "accion": "destruir", "fuente": true},
+     "coste": {
+      "tipo": "accion",
+      "accion": "destruir",
+      "fuente": true
+     },
      "programa": [
       {
-       "op": "repartir", "n": 5, "zonas": ["cementerio"],
-       "verbos": [
-        {"v": "barajar", "params": {"n": 1, "objetivo": "cementerio"}},
-        {"v": "desterrar", "params": {"n": 1, "zonas": ["cementerio"]}}
+       "v": "barajar",
+       "params": {
+        "carta": {
+         "ref": "onsen_barajar_1147"
+        }
+       }
+      },
+      {
+       "v": "desterrar",
+       "params": {
+        "carta": {
+         "ref": "onsen_desterrar_1147"
+        }
+       }
+      }
+     ],
+     "objetivos_declaracion": [
+      {
+       "clave": "onsen_barajar_1147",
+       "clase": "carta",
+       "zonas": [
+        "cementerio"
+       ],
+       "de": "cualquiera",
+       "n": 5,
+       "minimo": 0,
+       "movimiento_cementerio": "barajar",
+       "presupuesto": {
+        "grupo": "reparto_onsen_1147",
+        "max": 5
+       },
+       "excluir_fuente": true
+      },
+      {
+       "clave": "onsen_desterrar_1147",
+       "clase": "carta",
+       "zonas": [
+        "cementerio"
+       ],
+       "de": "cualquiera",
+       "n": 5,
+       "minimo": 0,
+       "movimiento_cementerio": "desterrar",
+       "presupuesto": {
+        "grupo": "reparto_onsen_1147",
+        "max": 5
+       },
+       "excluir_fuente": true,
+       "distinta_de": [
+        "onsen_barajar_1147"
        ]
       }
      ]
@@ -39,11 +96,36 @@
    "texto": "Cuando entra en juego, Baraja hasta tres cartas de los Cementerios y Roba dos cartas.\nPuedes Barajarlo para Destruir una carta de coste 2 o menos.\nSi Botas esta carta desde tu Castillo por daño, dejas de Botar cartas y Destierra este Aliado.",
    "programa": [
     {
-     "evento": "etb", "clave": "etb:grau_baraja_tres_roba_dos",
+     "evento": "etb",
+     "clave": "etb:grau_baraja_tres_roba_dos",
      "op": "secuencia",
      "pasos": [
-      {"v": "barajar", "params": {"n": 3, "objetivo": "cementerio", "de": "cualquiera", "hasta": true}},
-      {"v": "robar", "params": {"n": 2}}
+      {
+       "v": "barajar",
+       "params": {
+        "carta": {
+         "ref": "grau_cementerios"
+        }
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 2
+       }
+      }
+     ],
+     "objetivos_declaracion": [
+      {
+       "clave": "grau_cementerios",
+       "clase": "carta",
+       "zonas": [
+        "cementerio"
+       ],
+       "de": "cualquiera",
+       "n": 3,
+       "minimo": 0
+      }
      ]
     }
    ],
@@ -52,14 +134,33 @@
      "clave": "activada:grau_barajarlo_destruir",
      "texto": "Puedes Barajarlo para Destruir una carta de coste 2 o menos.",
      "una_vez_por_turno": true,
-     "coste": {"tipo": "accion", "accion": "barajar", "fuente": true},
+     "coste": {
+      "tipo": "accion",
+      "accion": "barajar",
+      "fuente": true
+     },
      "objetivos_declaracion": [
-      {"clave": "carta_coste_2_o_menos", "clase": "carta",
-       "zonas": ["en_juego"], "de": "cualquiera",
-       "filtro": "coste_2_o_menos", "n": 1, "minimo": 1}
+      {
+       "clave": "carta_coste_2_o_menos",
+       "clase": "carta",
+       "zonas": [
+        "en_juego"
+       ],
+       "de": "cualquiera",
+       "filtro": "coste_2_o_menos",
+       "n": 1,
+       "minimo": 1
+      }
      ],
      "programa": [
-      {"v": "destruir", "params": {"carta": {"ref": "carta_coste_2_o_menos"}}}
+      {
+       "v": "destruir",
+       "params": {
+        "carta": {
+         "ref": "carta_coste_2_o_menos"
+        }
+       }
+      }
      ]
     }
    ],

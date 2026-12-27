@@ -26,7 +26,6 @@
         "n": 1,
         "desde": "cementerio",
         "alcance": "ambos",
-        "filtro": "aliado",
         "conversion": {
          "a": "aliado",
          "fuerza": 3,

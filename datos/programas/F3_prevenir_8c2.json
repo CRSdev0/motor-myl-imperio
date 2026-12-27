@@ -261,7 +261,9 @@
        }
       ]
      }
-    ]
+    ],
+    "destino_final": "destierro",
+    "destierro_al_declarar": true
    },
    "destino_si_anulado": "destierro",
    "completo": true,

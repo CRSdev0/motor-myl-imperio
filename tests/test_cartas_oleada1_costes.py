@@ -60,18 +60,22 @@ class Onsen225(PlantillaCartas):
         rival = relleno(g, 1, Zone.CEMENTERIO, 1)
         self.assertIn(Action.habilidad(onsen.uid), g.acciones_legales(0))
         activar(g, onsen)
+        # Los objetivos se declaran en el Paso A, antes de pagar el coste.
+        self.assertEqual(onsen.zona, Zone.RESERVA_ORO)
+        e = g.elecciones[0]
+        self.assertEqual(set(e.candidatos), set(uids(propia + rival)))
+        self.assertLessEqual(e.maximo, 5)
+        a = propia[0]
+        # Una seleccion parcial se confirma repitiendola.
+        for _ in range(2):
+            g.aplicar(Action.elegir_cartas([a.uid]))        # Barajar
+        self.assertNotIn(a.uid, g.elecciones[0].candidatos)
+        for _ in range(2):
+            g.aplicar(Action.elegir_cartas([rival[0].uid])) # Desterrar
+        self.assertFalse(g.elecciones)
         self.assertEqual(onsen.zona, Zone.CEMENTERIO)       # coste pagado
         self.assertEqual(eventos(g, "coste_accion")[0].datos["cartas"],
                          [onsen.uid])
-        e = g.elecciones[0]
-        self.assertTrue(set(uids(propia + rival)) <= set(e.candidatos))
-        self.assertLessEqual(e.maximo, 5)
-        a = propia[0]
-        g.aplicar(Action.elegir_cartas([a.uid]))
-        g.aplicar(Action.elegir_cartas([a.uid]))
-        g.aplicar(Action.elegir_cartas([rival[0].uid]))
-        g.aplicar(Action.elegir_cartas([rival[0].uid]))
-        self.assertFalse(g.elecciones)
         self.assertEqual(a.zona, Zone.CASTILLO)
         self.assertEqual(rival[0].zona, Zone.DESTIERRO)
 

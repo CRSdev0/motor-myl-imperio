@@ -77,10 +77,10 @@ class CiudadDeLosCesares258(PlantillaCartas):
         for p in e["programa"]:
             barajar, robar = p["pasos"]
             self.assertEqual(barajar["v"], "barajar")
-            self.assertEqual(barajar["params"]["n"], 1)
-            self.assertTrue(barajar["params"]["hasta"])
-            self.assertEqual(barajar["params"]["filtro"], "coste_3_o_menos")
-            self.assertEqual(barajar["params"]["controlador"], "oponente")
+            ranura = p["objetivos_declaracion"][0]
+            self.assertEqual((ranura["minimo"], ranura["n"]), (0, 1))
+            self.assertEqual(ranura["filtro"], "coste_3_o_menos")
+            self.assertEqual(ranura["de"], "rival")
             self.assertEqual(robar["params"]["n"], 2)
         act = e["activadas"][0]
         self.assertTrue(act["una_vez_por_turno"])
@@ -111,7 +111,7 @@ class CiudadDeLosCesares258(PlantillaCartas):
         mano = len(g.state.jugadores[P0].mano)
         g._registrar_y_disparar_etb(t)
         self.assertTrue(g.elecciones)
-        self.assertEqual(g.elecciones[0].clave, "barajar_en_juego:0")
+        self.assertEqual(g.elecciones[0].parametro, "objetivo")
         self.assertIn(barato.uid, g.elecciones[0].candidatos)
         self.assertIn(caro.uid, g.elecciones[0].candidatos)
         g.aplicar(Action.elegir_cartas((barato.uid,)))
@@ -155,6 +155,8 @@ class CiudadDeLosCesares258(PlantillaCartas):
         g.state.turno_de = g.state.activo = P1
         g.state.inactivo = P0
         g.aplicar(Action.jugar(jugada.uid))
+        while g.elecciones and g.elecciones[0].tipo.value == "cartas":
+            g.aplicar(Action.elegir_cartas(()))     # «hasta»: sin objetivo
         return g, t, jugada, mano
 
     def test_c258_barajar_de_la_mano_anula_una_carta_de_coste_1(self):

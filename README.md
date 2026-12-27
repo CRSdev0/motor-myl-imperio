@@ -6,15 +6,15 @@ Simulador *headless* (sin interfaz gráfica) de **Mitos y Leyendas** en **format
 
 | Edición | Base de datos | Programas declarativos | Cobertura |
 |---|---|---|---|
-| **Ángeles y Demonios: Vigilantes** | `myl_vigilantes.sqlite` | `datos/programas/` | 302 cartas con entrada (294 con `completo_carta: true`) |
+| **Ángeles y Demonios: Vigilantes** | `myl_vigilantes.sqlite` | `datos/programas/` | 302 cartas con entrada (299 con `completo_carta: true`) |
 | **Drácula** | `myl_dracula.sqlite` | `datos/programas_dracula/` | 239 / 240 marcadas `completo_carta: true`; Chestnut Hill es parcial |
 | **Libertadores** | `myl_libertadores.sqlite` | `datos/programas_libertadores/` | 256 / 256 marcadas `completo_carta: true` |
-| **Onyria** | `myl_onyria.sqlite` | `datos/programas_onyria/` | 384 / 384 marcadas `completo_carta: true` |
+| **Onyria** | `myl_onyria.sqlite` | `datos/programas_onyria/` | 382 / 384 marcadas `completo_carta: true`; A Través del Espejo es parcial |
 | **Kaiju vs Mecha: Titanes** | `myl_titanes.sqlite` | `datos/programas_titanes/` | 308 fichas locales; ver [alcance de integración](Documentacion/jugabilidad/INTEGRACION_TITANES.md) |
 
 El indicador expresa **cobertura declarada** del programa por impresión, no una
 certificación oficial de todas las interacciones entre cartas. La cobertura de
-Vigilantes es parcial en ocho impresiones; Fisión Nuclear (#0254/#0292) aún
+Vigilantes es parcial en tres impresiones: Angelus (#0286) y Fisión Nuclear (#0254/#0292), que aún
 no cubre todos los puntos de cobro de su protección. Siguen abiertos casos tardíos de Chestnut
 Hill y reactivación de auras sin reingreso, sin veredicto general. Titanes se
 carga junto a las otras cuatro bases para el laboratorio; no se homologa la colección para torneo.

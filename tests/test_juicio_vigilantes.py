@@ -49,7 +49,8 @@ def jugar_juicio(g, *, barajar=None, buscar=None):
     for _ in range(2):
         g.state.oro_de_prueba(P0)
     g.aplicar(Action.jugar(t.uid))
-    if g.elecciones and g.elecciones[0].clave.startswith("barajar"):
+    # El objetivo de «Baraja hasta una carta» se declara al jugarlo (Paso A).
+    if g.elecciones and g.elecciones[0].clave.startswith("talisman_objetivo"):
         g.aplicar(Action.elegir_cartas(
             () if barajar is None else (barajar.uid,)))
     if g.elecciones and g.elecciones[0].clave.startswith("buscar"):
@@ -82,8 +83,9 @@ class JuicioDeVigilantes037(PlantillaCartas):
         self.assertEqual([p["v"] for p in programa],
                          ["barajar", "buscar", "modificar_fuerza",
                           "recargo_afectar"])
-        self.assertEqual(programa[0]["params"]["filtro"], "no_oro")
-        self.assertTrue(programa[0]["params"]["hasta"])
+        ranura = e["resolucion_talisman"]["objetivos_declaracion"][0]
+        self.assertEqual(ranura["filtro"], "no_oro")
+        self.assertEqual((ranura["minimo"], ranura["n"]), (0, 1))   # «hasta»
         self.assertEqual(programa[2]["params"]["n"], 2)
         self.assertEqual(programa[2]["params"]["duracion"], "permanente")
         self.assertEqual(programa[3]["params"]["duracion"], "proximo_turno")

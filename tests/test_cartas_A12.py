@@ -59,12 +59,10 @@ class Ezequiel081(PlantillaCartas):
                          [{"tipo": "carta_en_zona", "de": "aliado",
                            "zona": "castillo", "jugador": "propio", "n": 1}])
         pasos = act["programa"]
-        self.assertEqual(pasos[0]["op"], "registro_pasos")
-        self.assertEqual(pasos[1]["v"], "buscar")
-        self.assertEqual(pasos[1]["params"]["destino"], "jugar")
-        self.assertEqual(pasos[3]["op"], "si")
-        self.assertEqual(pasos[3]["entonces"][0]["v"], "descartar")
-        self.assertEqual(pasos[3]["entonces"][0]["params"]["a"], "rival")
+        # «... y tu oponente Descarta una carta»: no depende de haberlo jugado.
+        self.assertEqual([p["v"] for p in pasos], ["buscar", "descartar"])
+        self.assertEqual(pasos[0]["params"]["destino"], "jugar")
+        self.assertEqual(pasos[1]["params"]["a"], "rival")
 
     def test_c081_busca_aliado_lo_juega_pagando_y_rival_descarta(self):
         g, eze = self._montar(811)
