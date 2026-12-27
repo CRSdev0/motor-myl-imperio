@@ -37,7 +37,8 @@
               "n": 2,
               "minimo": 0
             }
-          ]
+          ],
+          "limite": "en_tu_turno"
         },
         {
           "clave": "mocha_dick_que_hacer",
@@ -285,7 +286,8 @@
             "objetivo": "en_juego",
             "filtro": "no_oro",
             "controlador": "cualquiera",
-            "excluir_fuente": true
+            "excluir_fuente": true,
+            "prever_salida": true
           }
         }
       ],
@@ -440,25 +442,46 @@
             "n": 1,
             "zona": "mano"
           },
-          "respuesta": {
-            "categoria": "prevenir"
-          },
-          "objetivos_declaracion": [
+          "una_vez_por_turno": true,
+          "opciones": [
             {
-              "clave": "objeto",
-              "clase": "accion_prevenible",
-              "de": "cualquiera",
-              "n": 1
-            }
-          ],
-          "programa": [
-            {
-              "v": "prevenir",
-              "params": {
-                "carta": {
-                  "ref": "objeto"
+              "id": "carta",
+              "respuesta": {
+                "categoria": "prevenir"
+              },
+              "objetivos_declaracion": [
+                {
+                  "clave": "objeto",
+                  "clase": "accion_prevenible",
+                  "de": "cualquiera",
+                  "n": 1
                 }
-              }
+              ],
+              "programa": [
+                {
+                  "v": "prevenir",
+                  "params": {
+                    "carta": {
+                      "ref": "objeto"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "jugador",
+              "respuesta": {
+                "categoria": "prevenir",
+                "evento": "afectar_jugador"
+              },
+              "programa": [
+                {
+                  "v": "prevenir",
+                  "params": {
+                    "evento": "afectar_jugador"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -827,13 +850,12 @@
       "pendiente": "Completa: Imbloqueable impresa; tus Aliados no pueden perder su habilidad, ser Anulados ni Barajados por efectos oponentes; cuando un Aliado sea puesto en un Destierro, hasta tres veces por turno Baraja hasta dos cartas de los Cementerios y Roba una; no puedes recibir dano de combate.",
       "programa": [
         {
-          "evento": "salida_aliado",
-          "clave": "salida_aliado:chilpilla_aliado_al_destierro",
+          "evento": "carta_a_destierro",
+          "clave": "carta_a_destierro:chilpilla_aliado_al_destierro",
           "cuando": {
             "tipos": [
               "aliado"
-            ],
-            "causa": "desterrada"
+            ]
           },
           "veces_por_turno": 3,
           "op": "secuencia",
@@ -955,7 +977,6 @@
         {
           "clave": "activada:trauco_busca_aliado_y_oro",
           "texto": "Una vez por turno, busca en tu Castillo o Cementerio un Aliado, ponlo en tu Mano y genera un Oro para jugar Aliados.",
-          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "programa": [
             {
@@ -1008,34 +1029,26 @@
               {
                 "clave": "j_perm",
                 "clase": "jugada_en_curso",
-                "de": "rival",
+                "de": "cualquiera",
                 "filtro": "permanente",
                 "n": 1,
                 "minimo": 1
               }
             ],
             "respuesta": {
-              "categoria": "anular",
+              "categoria": "en_respuesta",
               "evento": "jugar_carta",
               "jugada": "sin_coste_o_no_anulable",
               "filtro": "permanente"
             },
             "programa": [
               {
-                "v": "anular",
+                "v": "modificar_resolucion_caleuche",
                 "params": {
                   "carta": {
                     "ref": "j_perm"
                   },
-                  "ignora_inmunidad": true,
-                  "destino": {
-                    "a": "juego",
-                    "controlador": "dueno",
-                    "conversion": {
-                      "sin_habilidad": true,
-                      "duracion": "fin_de_turno"
-                    }
-                  }
+                  "modo": "entrada_sin_habilidad"
                 }
               }
             ]
@@ -1046,27 +1059,26 @@
               {
                 "clave": "j_talisman",
                 "clase": "jugada_en_curso",
-                "de": "rival",
+                "de": "cualquiera",
                 "filtro": "talisman",
                 "n": 1,
                 "minimo": 1
               }
             ],
             "respuesta": {
-              "categoria": "anular",
+              "categoria": "en_respuesta",
               "evento": "jugar_carta",
               "jugada": "sin_coste_o_no_anulable",
               "filtro": "talisman"
             },
             "programa": [
               {
-                "v": "anular",
+                "v": "modificar_resolucion_caleuche",
                 "params": {
                   "carta": {
                     "ref": "j_talisman"
                   },
-                  "ignora_inmunidad": true,
-                  "sin_efecto": true
+                  "modo": "resuelve_sin_efecto"
                 }
               }
             ]
@@ -1771,7 +1783,8 @@
                 }
               }
             }
-          ]
+          ],
+          "limite": "en_tu_turno"
         }
       ],
       "programa": [
@@ -1906,7 +1919,7 @@
             {
               "clave": "carta",
               "clase": "jugada_en_curso",
-              "de": "rival",
+              "de": "cualquiera",
               "filtro": "talisman_o_totem_coste_2_o_menos",
               "n": 1,
               "minimo": 1
@@ -2769,7 +2782,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "limite": "en_tu_turno"
         }
       ]
     },
@@ -2878,22 +2892,68 @@
             ]
           },
           "veces_por_turno": 3,
-          "op": "secuencia",
-          "pasos": [
+          "modos_declaracion": [
             {
-              "v": "barajar",
-              "params": {
-                "n": 2,
-                "hasta": true,
-                "objetivo": "cementerio",
-                "de": "cualquiera"
-              }
+              "id": "cementerio_propio",
+              "objetivos_declaracion": [
+                {
+                  "clave": "palacio_cem_propio",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "propio",
+                  "n": 2,
+                  "minimo": 0
+                }
+              ],
+              "pasos": [
+                {
+                  "v": "barajar",
+                  "params": {
+                    "carta": {
+                      "ref": "palacio_cem_propio"
+                    }
+                  }
+                },
+                {
+                  "v": "robar",
+                  "params": {
+                    "n": 1
+                  }
+                }
+              ]
             },
             {
-              "v": "robar",
-              "params": {
-                "n": 1
-              }
+              "id": "cementerio_rival",
+              "objetivos_declaracion": [
+                {
+                  "clave": "palacio_cem_rival",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "rival",
+                  "n": 2,
+                  "minimo": 0
+                }
+              ],
+              "pasos": [
+                {
+                  "v": "barajar",
+                  "params": {
+                    "carta": {
+                      "ref": "palacio_cem_rival"
+                    }
+                  }
+                },
+                {
+                  "v": "robar",
+                  "params": {
+                    "n": 1
+                  }
+                }
+              ]
             }
           ]
         }
@@ -2936,7 +2996,6 @@
         {
           "clave": "activada:quicavi_exhumar_y_suprime_dano",
           "texto": "Una vez por turno, puedes hacer que hasta tu proximo turno una carta de tu Cementerio gane Exhumar y no recibes dano de combate.",
-          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "objetivos_declaracion": [
             {
@@ -2999,7 +3058,7 @@
                 "efecto": "elegido",
                 "coste_extra": 1,
                 "coste_extra_ambito": "jugar",
-                "duracion": "proximo_turno_propio"
+                "duracion": "solo_proximo_turno"
               }
             }
           ]
@@ -3194,7 +3253,8 @@
                 "n": 1
               }
             }
-          ]
+          ],
+          "limite": "en_tu_turno"
         }
       ]
     },
@@ -3289,7 +3349,8 @@
             "objetivo": "en_juego",
             "todas": true,
             "filtro": "coste_3_o_menos",
-            "controlador": "oponente"
+            "controlador": "oponente",
+            "prever_salida": true
           }
         }
       ],
@@ -3983,7 +4044,8 @@
                 "duracion": "fin_turno"
               }
             }
-          ]
+          ],
+          "limite_por_nombre": true
         }
       ]
     },
@@ -4504,7 +4566,8 @@
               "n": 3,
               "minimo": 0
             }
-          ]
+          ],
+          "limite": "en_tu_turno"
         }
       ],
       "continuas": [
@@ -5217,7 +5280,7 @@
             {
               "clave": "carta",
               "clase": "jugada_en_curso",
-              "de": "rival",
+              "de": "cualquiera",
               "filtro": "no_aliado_coste_2_o_menos",
               "n": 1,
               "minimo": 1
@@ -5472,7 +5535,6 @@
         {
           "clave": "activada:mandinga_busca_en_cada_castillo",
           "texto": "Una vez por turno, busca en cada Castillo una carta que no sea Talisman y ponla en el Cementerio de su dueno.",
-          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "programa": [
             {
@@ -6968,7 +7030,6 @@
         {
           "clave": "activada:mackenna_nombra_y_baraja_o_prohibe",
           "texto": "Una vez por turno, puedes nombrar una carta que no sea Oro. Mira la Mano de tu oponente y elige entre Barajar una carta de ahi con ese nombre o que cartas con ese nombre no puedan ser jugadas hasta tu proximo turno.",
-          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "programa": [
             {
@@ -7701,7 +7762,8 @@
             "todas": true,
             "objetivo": "en_juego",
             "controlador": "oponente",
-            "filtro": "aliado_fuerza_menor_que_fuente"
+            "filtro": "aliado_fuerza_menor_que_fuente",
+            "prever_salida": true
           }
         }
       ],
@@ -8163,7 +8225,8 @@
                 }
               }
             }
-          ]
+          ],
+          "limite": "en_tu_turno"
         }
       ],
       "programa": [
@@ -8200,6 +8263,50 @@
                 ]
               }
             }
+          ]
+        },
+        {
+          "evento": "movida",
+          "clave": "movida:agueda_desterrada_por_aliado",
+          "opcional": true,
+          "cuando": {
+            "de": [
+              "Mano",
+              "Cementerio",
+              "Castillo"
+            ],
+            "a": "Destierro",
+            "fuente_tipo": "aliado",
+            "propia": true
+          },
+          "op": "repartir",
+          "n": 3,
+          "zonas": [
+            "cementerio"
+          ],
+          "verbos": [
+            {
+              "v": "barajar",
+              "params": {
+                "n": 1,
+                "objetivo": "cementerio"
+              }
+            },
+            {
+              "v": "desterrar",
+              "params": {
+                "n": 1,
+                "zonas": [
+                  "cementerio"
+                ]
+              }
+            }
+          ],
+          "desde_zonas": [
+            "Mano",
+            "Cementerio",
+            "Castillo",
+            "Destierro"
           ]
         }
       ]
@@ -9512,7 +9619,6 @@
         {
           "clave": "activada:fuerte_niebla_oro_y_arma",
           "texto": "Una vez por turno, genera un Oro para Armas y busca un Arma en tu Castillo y ponla en tu mano.",
-          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "programa": [
             {
@@ -9910,7 +10016,7 @@
                     "paso": "cahuelche_buscado"
                   }
                 },
-                "duracion": "permanente"
+                "duracion": "turno"
               }
             }
           ]
@@ -10184,37 +10290,96 @@
           "evento": "etb",
           "clave": "etb:cuchivilu_paga_y_destruye",
           "opcional": true,
-          "op": "secuencia",
-          "pasos": [
+          "modos_declaracion": [
             {
-              "op": "registro_pasos",
-              "accion": "abrir",
-              "clave": "cuchivilu_pagados"
+              "id": "pagar_1",
+              "coste": {
+                "tipo": "oro",
+                "n": 1
+              },
+              "objetivos_declaracion": [
+                {
+                  "clave": "cuchivilu_1",
+                  "clase": "carta",
+                  "de": "rival",
+                  "filtro": "coste_2_o_menos",
+                  "n": 1,
+                  "zonas": [
+                    "en_juego"
+                  ],
+                  "minimo": 1
+                }
+              ],
+              "pasos": [
+                {
+                  "v": "destruir",
+                  "params": {
+                    "carta": {
+                      "ref": "cuchivilu_1"
+                    }
+                  }
+                }
+              ]
             },
             {
-              "v": "pagar_hasta",
-              "params": {
+              "id": "pagar_2",
+              "coste": {
+                "tipo": "oro",
+                "n": 2
+              },
+              "objetivos_declaracion": [
+                {
+                  "clave": "cuchivilu_2",
+                  "clase": "carta",
+                  "de": "rival",
+                  "filtro": "coste_2_o_menos",
+                  "n": 2,
+                  "zonas": [
+                    "en_juego"
+                  ],
+                  "minimo": 2
+                }
+              ],
+              "pasos": [
+                {
+                  "v": "destruir",
+                  "params": {
+                    "carta": {
+                      "ref": "cuchivilu_2"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "pagar_3",
+              "coste": {
+                "tipo": "oro",
                 "n": 3
-              }
-            },
-            {
-              "op": "registro_pasos",
-              "accion": "cerrar",
-              "clave": "cuchivilu_pagados"
-            },
-            {
-              "v": "destruir",
-              "params": {
-                "n": {
-                  "tipo": "resultado_paso",
-                  "clave": "cuchivilu_pagados",
-                  "medida": "cartas",
-                  "de_zona": "reserva_oro",
-                  "a_zona": "oro_pagado"
-                },
-                "a": "rival",
-                "filtro": "coste_2_o_menos"
-              }
+              },
+              "objetivos_declaracion": [
+                {
+                  "clave": "cuchivilu_3",
+                  "clase": "carta",
+                  "de": "rival",
+                  "filtro": "coste_2_o_menos",
+                  "n": 3,
+                  "zonas": [
+                    "en_juego"
+                  ],
+                  "minimo": 3
+                }
+              ],
+              "pasos": [
+                {
+                  "v": "destruir",
+                  "params": {
+                    "carta": {
+                      "ref": "cuchivilu_3"
+                    }
+                  }
+                }
+              ]
             }
           ]
         }
@@ -11076,11 +11241,23 @@
           "opcional": true,
           "v": "destruir",
           "params": {
-            "n": 2,
-            "hasta": true,
-            "a": "todos",
-            "filtro": "coste_2"
-          }
+            "carta": {
+              "ref": "hipolito_destruidas"
+            }
+          },
+          "objetivos_declaracion": [
+            {
+              "clave": "hipolito_destruidas",
+              "clase": "carta",
+              "de": "cualquiera",
+              "filtro": "coste_2",
+              "n": 2,
+              "minimo": 0,
+              "zonas": [
+                "en_juego"
+              ]
+            }
+          ]
         },
         {
           "evento": "ataque_declarado",
@@ -11092,11 +11269,23 @@
           "opcional": true,
           "v": "destruir",
           "params": {
-            "n": 2,
-            "hasta": true,
-            "a": "todos",
-            "filtro": "coste_2"
-          }
+            "carta": {
+              "ref": "hipolito_destruidas"
+            }
+          },
+          "objetivos_declaracion": [
+            {
+              "clave": "hipolito_destruidas",
+              "clase": "carta",
+              "de": "cualquiera",
+              "filtro": "coste_2",
+              "n": 2,
+              "minimo": 0,
+              "zonas": [
+                "en_juego"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -11281,10 +11470,23 @@
           "clave": "etb:luisa_pierde_habilidad",
           "v": "perder_habilidad",
           "params": {
-            "n": 1,
-            "de": "cualquiera",
-            "duracion": "proximo_turno"
-          }
+            "duracion": "proximo_turno",
+            "carta": {
+              "ref": "luisa_silenciada"
+            }
+          },
+          "objetivos_declaracion": [
+            {
+              "clave": "luisa_silenciada",
+              "clase": "carta",
+              "de": "cualquiera",
+              "n": 1,
+              "zonas": [
+                "en_juego"
+              ],
+              "minimo": 1
+            }
+          ]
         }
       ],
       "activadas": [
@@ -12425,7 +12627,8 @@
               "n": 2,
               "minimo": 0
             }
-          ]
+          ],
+          "limite": "en_tu_turno"
         },
         {
           "clave": "mocha_dick_que_hacer",
@@ -12673,7 +12876,8 @@
             "objetivo": "en_juego",
             "filtro": "no_oro",
             "controlador": "cualquiera",
-            "excluir_fuente": true
+            "excluir_fuente": true,
+            "prever_salida": true
           }
         }
       ],
@@ -12828,25 +13032,46 @@
             "n": 1,
             "zona": "mano"
           },
-          "respuesta": {
-            "categoria": "prevenir"
-          },
-          "objetivos_declaracion": [
+          "una_vez_por_turno": true,
+          "opciones": [
             {
-              "clave": "objeto",
-              "clase": "accion_prevenible",
-              "de": "cualquiera",
-              "n": 1
-            }
-          ],
-          "programa": [
-            {
-              "v": "prevenir",
-              "params": {
-                "carta": {
-                  "ref": "objeto"
+              "id": "carta",
+              "respuesta": {
+                "categoria": "prevenir"
+              },
+              "objetivos_declaracion": [
+                {
+                  "clave": "objeto",
+                  "clase": "accion_prevenible",
+                  "de": "cualquiera",
+                  "n": 1
                 }
-              }
+              ],
+              "programa": [
+                {
+                  "v": "prevenir",
+                  "params": {
+                    "carta": {
+                      "ref": "objeto"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "jugador",
+              "respuesta": {
+                "categoria": "prevenir",
+                "evento": "afectar_jugador"
+              },
+              "programa": [
+                {
+                  "v": "prevenir",
+                  "params": {
+                    "evento": "afectar_jugador"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -13215,13 +13440,12 @@
       "pendiente": "Completa: Imbloqueable impresa; tus Aliados no pueden perder su habilidad, ser Anulados ni Barajados por efectos oponentes; cuando un Aliado sea puesto en un Destierro, hasta tres veces por turno Baraja hasta dos cartas de los Cementerios y Roba una; no puedes recibir dano de combate.",
       "programa": [
         {
-          "evento": "salida_aliado",
-          "clave": "salida_aliado:chilpilla_aliado_al_destierro",
+          "evento": "carta_a_destierro",
+          "clave": "carta_a_destierro:chilpilla_aliado_al_destierro",
           "cuando": {
             "tipos": [
               "aliado"
-            ],
-            "causa": "desterrada"
+            ]
           },
           "veces_por_turno": 3,
           "op": "secuencia",
@@ -13343,7 +13567,6 @@
         {
           "clave": "activada:trauco_busca_aliado_y_oro",
           "texto": "Una vez por turno, busca en tu Castillo o Cementerio un Aliado, ponlo en tu Mano y genera un Oro para jugar Aliados.",
-          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "programa": [
             {
@@ -13396,34 +13619,26 @@
               {
                 "clave": "j_perm",
                 "clase": "jugada_en_curso",
-                "de": "rival",
+                "de": "cualquiera",
                 "filtro": "permanente",
                 "n": 1,
                 "minimo": 1
               }
             ],
             "respuesta": {
-              "categoria": "anular",
+              "categoria": "en_respuesta",
               "evento": "jugar_carta",
               "jugada": "sin_coste_o_no_anulable",
               "filtro": "permanente"
             },
             "programa": [
               {
-                "v": "anular",
+                "v": "modificar_resolucion_caleuche",
                 "params": {
                   "carta": {
                     "ref": "j_perm"
                   },
-                  "ignora_inmunidad": true,
-                  "destino": {
-                    "a": "juego",
-                    "controlador": "dueno",
-                    "conversion": {
-                      "sin_habilidad": true,
-                      "duracion": "fin_de_turno"
-                    }
-                  }
+                  "modo": "entrada_sin_habilidad"
                 }
               }
             ]
@@ -13434,27 +13649,26 @@
               {
                 "clave": "j_talisman",
                 "clase": "jugada_en_curso",
-                "de": "rival",
+                "de": "cualquiera",
                 "filtro": "talisman",
                 "n": 1,
                 "minimo": 1
               }
             ],
             "respuesta": {
-              "categoria": "anular",
+              "categoria": "en_respuesta",
               "evento": "jugar_carta",
               "jugada": "sin_coste_o_no_anulable",
               "filtro": "talisman"
             },
             "programa": [
               {
-                "v": "anular",
+                "v": "modificar_resolucion_caleuche",
                 "params": {
                   "carta": {
                     "ref": "j_talisman"
                   },
-                  "ignora_inmunidad": true,
-                  "sin_efecto": true
+                  "modo": "resuelve_sin_efecto"
                 }
               }
             ]
@@ -13943,7 +14157,7 @@
           {
             "clave": "talisman",
             "clase": "jugada_en_curso",
-            "de": "rival",
+            "de": "cualquiera",
             "filtro": "talisman_coste_2_o_menos",
             "n": 1,
             "minimo": 1
@@ -14943,22 +15157,68 @@
           ],
           "frecuencia_entrada": "por_carta",
           "veces_por_turno": 3,
-          "op": "secuencia",
-          "pasos": [
+          "modos_declaracion": [
             {
-              "v": "barajar",
-              "params": {
-                "n": 2,
-                "hasta": true,
-                "objetivo": "cementerio",
-                "de": "cualquiera"
-              }
+              "id": "cementerio_propio",
+              "objetivos_declaracion": [
+                {
+                  "clave": "arturo_cem_propio",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "propio",
+                  "n": 2,
+                  "minimo": 0
+                }
+              ],
+              "pasos": [
+                {
+                  "v": "barajar",
+                  "params": {
+                    "carta": {
+                      "ref": "arturo_cem_propio"
+                    }
+                  }
+                },
+                {
+                  "v": "robar",
+                  "params": {
+                    "n": 1
+                  }
+                }
+              ]
             },
             {
-              "v": "robar",
-              "params": {
-                "n": 1
-              }
+              "id": "cementerio_rival",
+              "objetivos_declaracion": [
+                {
+                  "clave": "arturo_cem_rival",
+                  "clase": "carta",
+                  "zonas": [
+                    "cementerio"
+                  ],
+                  "de": "rival",
+                  "n": 2,
+                  "minimo": 0
+                }
+              ],
+              "pasos": [
+                {
+                  "v": "barajar",
+                  "params": {
+                    "carta": {
+                      "ref": "arturo_cem_rival"
+                    }
+                  }
+                },
+                {
+                  "v": "robar",
+                  "params": {
+                    "n": 1
+                  }
+                }
+              ]
             }
           ]
         }
@@ -16330,11 +16590,23 @@
             {
               "v": "barajar",
               "params": {
-                "n": 1,
-                "objetivo": "en_juego",
-                "controlador": "oponente",
-                "filtro": "coste_2_o_menos"
+                "carta": {
+                  "ref": "chashkel_barajada"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "chashkel_barajada",
+              "clase": "carta",
+              "de": "rival",
+              "filtro": "coste_2_o_menos",
+              "n": 1,
+              "zonas": [
+                "en_juego"
+              ],
+              "minimo": 1
             }
           ]
         }
@@ -16378,7 +16650,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "limite": "en_tu_turno"
         }
       ]
     },
@@ -16705,15 +16978,25 @@
               }
             },
             {
-              "op": "hasta",
-              "n": 1,
               "v": "barajar",
               "params": {
-                "n": 1,
-                "objetivo": "en_juego",
-                "controlador": "oponente",
-                "filtro": "no_oro"
+                "carta": {
+                  "ref": "kotaix_barajada"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "kotaix_barajada",
+              "clase": "carta",
+              "de": "rival",
+              "filtro": "no_oro",
+              "n": 1,
+              "minimo": 0,
+              "zonas": [
+                "en_juego"
+              ]
             }
           ]
         }
@@ -16959,10 +17242,23 @@
           "opcional": true,
           "v": "desterrar",
           "params": {
-            "n": 1,
-            "a": "ambos",
-            "filtro": "coste_2_o_menos"
-          }
+            "carta": {
+              "ref": "flechas_desterrada"
+            }
+          },
+          "objetivos_declaracion": [
+            {
+              "clave": "flechas_desterrada",
+              "clase": "carta",
+              "de": "cualquiera",
+              "filtro": "coste_2_o_menos",
+              "n": 1,
+              "zonas": [
+                "en_juego"
+              ],
+              "minimo": 1
+            }
+          ]
         },
         {
           "evento": "salida",
@@ -16970,10 +17266,23 @@
           "opcional": true,
           "v": "desterrar",
           "params": {
-            "n": 1,
-            "a": "ambos",
-            "filtro": "coste_2_o_menos"
-          }
+            "carta": {
+              "ref": "flechas_desterrada"
+            }
+          },
+          "objetivos_declaracion": [
+            {
+              "clave": "flechas_desterrada",
+              "clase": "carta",
+              "de": "cualquiera",
+              "filtro": "coste_2_o_menos",
+              "n": 1,
+              "zonas": [
+                "en_juego"
+              ],
+              "minimo": 1
+            }
+          ]
         }
       ],
       "activadas": [
@@ -17406,8 +17715,12 @@
             "destino": "jugar",
             "filtro": "coste_2_o_menos",
             "sin_pagar_coste_impreso": true,
-            "autorizar_jugar_desde_origen": true
-          }
+            "autorizar_jugar_desde_origen": true,
+            "revelar": true,
+            "obligatoria": true
+          },
+          "limite_por_nombre": true,
+          "una_vez_por_turno": true
         }
       ]
     },
@@ -17520,7 +17833,8 @@
                 "todas": true,
                 "objetivo": "en_juego",
                 "controlador": "oponente",
-                "filtro": "no_oro"
+                "filtro": "no_oro",
+                "prever_salida": true
               }
             },
             {
@@ -17950,10 +18264,23 @@
             {
               "v": "destruir",
               "params": {
-                "n": 1,
-                "a": "todos",
-                "filtro": "aliado"
+                "carta": {
+                  "ref": "hiva_aliado"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "hiva_aliado",
+              "clase": "carta",
+              "de": "cualquiera",
+              "filtro": "aliado",
+              "n": 1,
+              "zonas": [
+                "en_juego"
+              ],
+              "minimo": 1
             }
           ]
         }
@@ -18308,11 +18635,23 @@
             {
               "v": "desterrar",
               "params": {
-                "n": 2,
-                "hasta": true,
-                "suma_coste_max": 3,
-                "a": "ambos"
+                "carta": {
+                  "ref": "ryujin_desterradas"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "ryujin_desterradas",
+              "clase": "carta",
+              "de": "cualquiera",
+              "n": 2,
+              "minimo": 0,
+              "suma_coste_max": 3,
+              "zonas": [
+                "en_juego"
+              ]
             }
           ]
         }
@@ -18391,7 +18730,7 @@
             {
               "clave": "carta",
               "clase": "jugada_en_curso",
-              "de": "rival",
+              "de": "cualquiera",
               "filtro": "talisman_o_totem_coste_2_o_menos",
               "n": 1,
               "minimo": 1
@@ -18771,7 +19110,7 @@
       "errata": "Fe de Erratas Julio 2026, item 41",
       "completo": true,
       "completo_carta": true,
-      "pendiente": "Completa: al entrar busca un Arma o un Oro en tu Castillo y lo pone en tu Mano; puedes pagar este Oro para que un Oro propio de tu Reserva pierda su habilidad este turno y se mueva al Oro Pagado; puedes poner esta carta y otra de tu Mano en el fondo de tu Castillo y Robar dos cartas, una vez por turno.",
+      "pendiente": "Completa: al entrar busca un Arma o un Oro en tu Castillo y lo pone en tu Mano; puedes pagar este Oro para que un Oro de cualquier jugador pierda su habilidad este turno y se mueva al Oro Pagado; puedes poner esta carta y otra de tu Mano en el fondo de tu Castillo y Robar dos cartas, una vez por turno.",
       "programa": [
         {
           "evento": "etb",
@@ -18796,32 +19135,35 @@
           },
           "programa": [
             {
-              "op": "registro_pasos",
-              "accion": "abrir",
-              "clave": "tyet_oro"
+              "v": "perder_habilidad",
+              "params": {
+                "carta": {
+                  "ref": "tyet_oro"
+                },
+                "duracion": "turno"
+              }
             },
             {
               "v": "poner_en_oro_pagado",
               "params": {
-                "n": 1,
-                "desde": "reserva_oro",
-                "destinatario": "propio",
-                "filtro": "oro"
-              }
-            },
-            {
-              "op": "registro_pasos",
-              "accion": "cerrar",
-              "clave": "tyet_oro"
-            },
-            {
-              "v": "perder_habilidad",
-              "params": {
                 "carta": {
-                  "paso": "tyet_oro"
-                },
-                "duracion": "turno"
+                  "ref": "tyet_oro"
+                }
               }
+            }
+          ],
+          "objetivos_declaracion": [
+            {
+              "clave": "tyet_oro",
+              "clase": "carta",
+              "zonas": [
+                "reserva_oro",
+                "oro_pagado"
+              ],
+              "de": "cualquiera",
+              "filtro": "oro",
+              "n": 1,
+              "minimo": 1
             }
           ]
         },
@@ -18861,7 +19203,8 @@
               "cmp": ">=",
               "n": 1
             }
-          ]
+          ],
+          "limite_por_nombre": true
         }
       ]
     },
@@ -19235,7 +19578,6 @@
         {
           "clave": "activada:chakram_prohibe_carta_oponente",
           "texto": "Una vez por turno, puedes mirar la Mano de tu oponente y elegir una carta que no sea Oro para que no pueda ser jugada hasta tu proximo turno y Robar una carta.",
-          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "programa": [
             {
@@ -19447,7 +19789,6 @@
         {
           "clave": "activada:empanada_descarta_y_roba",
           "texto": "Una vez por turno, puedes Descartar una carta y decir «Viva Chile» para Robar una carta.",
-          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "coste": {
             "tipo": "accion",
@@ -19675,7 +20016,6 @@
         {
           "clave": "activada:pebre_destruye_oro_y_juega",
           "texto": "Una vez por turno, puedes Destruir un Oro que controles para jugar un Anticucho o Terremoto desde tu Mano reduciendo su coste en un Oro, hasta un minimo de 0.",
-          "limite": "en_tu_turno",
           "una_vez_por_turno": true,
           "coste": {
             "tipo": "accion",
@@ -19766,7 +20106,7 @@
               "clase": "accion_prevenible",
               "evento": "salir_del_juego",
               "de": "propio",
-              "origen": "oponente",
+              "origen": "cualquiera",
               "n": 1
             }
           ],
@@ -19948,7 +20288,7 @@
             {
               "clave": "carta",
               "clase": "jugada_en_curso",
-              "de": "rival",
+              "de": "cualquiera",
               "n": 1,
               "minimo": 1
             }
@@ -19979,7 +20319,7 @@
             {
               "clave": "habilidad",
               "clase": "habilidad_en_curso",
-              "de": "rival",
+              "de": "cualquiera",
               "n": 1,
               "minimo": 1,
               "zonas_fuente": "cualquiera"

@@ -1080,3 +1080,9 @@ No hay que borrar cartas de `myl_vigilantes.sqlite` ni de
 `myl_dracula.sqlite`: las 256 cartas de Libertadores (edición 168) nunca
 estuvieron ahí. La tabla `meta` y la vista `cartas_libertadores` dicen
 exactamente qué se retira.
+
+## Correcciones del sondeo (2026-12-27)
+
+Las cartas que no seguían su texto impreso en el sondeo se corrigieron. Los
+criterios están en `jugabilidad/AMBIGUEDADES_Y_DEFAULTS.md`, sección «Sondeo de
+Drácula, Onyria y Libertadores», y las pruebas en `tests/test_sondeo_libertadores.py`.

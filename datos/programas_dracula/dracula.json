@@ -850,7 +850,7 @@
         "n": {
          "tipo": "conteo",
          "zona": "en_juego",
-         "a": "propio",
+         "a": "ambos",
          "filtro": "totem"
         },
         "a": "rival"
@@ -1164,7 +1164,6 @@
           "oro_pagado"
          ],
          "de": "cualquiera",
-         "filtro": "coste_3_o_menos",
          "n": 2,
          "minimo": 0,
          "suma_coste_max": 3
@@ -3259,7 +3258,7 @@
         "n": {
          "tipo": "conteo",
          "zona": "en_juego",
-         "a": "propio",
+         "a": "ambos",
          "filtro": "totem"
         },
         "a": "rival"
@@ -9348,7 +9347,8 @@
         "objetivo": "en_juego",
         "controlador": "oponente",
         "filtro": "no_oro",
-        "todas": true
+        "todas": true,
+        "prever_salida": true
        }
       }
      ]
@@ -10407,7 +10407,6 @@
           "en_juego"
          ],
          "de": "cualquiera",
-         "filtro": "coste_4_o_menos",
          "n": 2,
          "minimo": 0,
          "suma_coste_max": 4
@@ -11600,7 +11599,9 @@
      }
     ],
     "destino_si_anulado": "cementerio"
-   }
+   },
+   "solo_desde_mano": true,
+   "no_jugable_sin_pagar": true
   },
   "1120": {
    "nombre": "EFIGIE",
@@ -12036,6 +12037,62 @@
         "n": 1
        }
       }
+     ]
+    },
+    {
+     "evento": "movida",
+     "clave": "movida:perugia_desterrado_por_aliado",
+     "cuando": {
+      "de": [
+       "Mano",
+       "Cementerio",
+       "Castillo"
+      ],
+      "a": "Destierro",
+      "fuente_tipo": "aliado",
+      "propia": true,
+      "causa": "desterrada"
+     },
+     "opcional": true,
+     "coste": {
+      "tipo": "oro",
+      "n": 1
+     },
+     "op": "secuencia",
+     "pasos": [
+      {
+       "op": "pagar_coste_disparador"
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_propio",
+        "destino": "destierro",
+        "filtro": "aliado"
+       }
+      },
+      {
+       "v": "buscar",
+       "params": {
+        "n": 1,
+        "origen": "castillo_rival",
+        "destino": "destierro",
+        "filtro": "aliado"
+       }
+      },
+      {
+       "v": "robar",
+       "params": {
+        "n": 1
+       }
+      }
+     ],
+     "desde_zonas": [
+      "Mano",
+      "Cementerio",
+      "Castillo",
+      "Destierro"
      ]
     }
    ]
@@ -15212,7 +15269,8 @@
         "fuente_propia": true
        }
       }
-     ]
+     ],
+     "limite_por_nombre": true
     }
    ]
   },
@@ -16771,34 +16829,26 @@
        {
         "clave": "j_perm",
         "clase": "jugada_en_curso",
-        "de": "rival",
+        "de": "cualquiera",
         "filtro": "permanente",
         "n": 1,
         "minimo": 1
        }
       ],
       "respuesta": {
-       "categoria": "anular",
+       "categoria": "en_respuesta",
        "evento": "jugar_carta",
        "jugada": "sin_coste_o_no_anulable",
        "filtro": "permanente"
       },
       "programa": [
        {
-        "v": "anular",
+        "v": "modificar_resolucion_caleuche",
         "params": {
          "carta": {
           "ref": "j_perm"
          },
-         "ignora_inmunidad": true,
-         "destino": {
-          "a": "juego",
-          "controlador": "dueno",
-          "conversion": {
-           "sin_habilidad": true,
-           "duracion": "fin_de_turno"
-          }
-         }
+         "modo": "entrada_sin_habilidad"
         }
        }
       ]
@@ -16809,27 +16859,26 @@
        {
         "clave": "j_talisman",
         "clase": "jugada_en_curso",
-        "de": "rival",
+        "de": "cualquiera",
         "filtro": "talisman",
         "n": 1,
         "minimo": 1
        }
       ],
       "respuesta": {
-       "categoria": "anular",
+       "categoria": "en_respuesta",
        "evento": "jugar_carta",
        "jugada": "sin_coste_o_no_anulable",
        "filtro": "talisman"
       },
       "programa": [
        {
-        "v": "anular",
+        "v": "modificar_resolucion_caleuche",
         "params": {
          "carta": {
           "ref": "j_talisman"
          },
-         "ignora_inmunidad": true,
-         "sin_efecto": true
+         "modo": "resuelve_sin_efecto"
         }
        }
       ]
@@ -16954,7 +17003,8 @@
         "objetivo": "en_juego",
         "controlador": "oponente",
         "filtro": "no_oro",
-        "todas": true
+        "todas": true,
+        "prever_salida": true
        }
       },
       {

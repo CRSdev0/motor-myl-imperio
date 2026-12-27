@@ -195,7 +195,7 @@
    "codigo_coleccion": "DRAC 117 L",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 10,
+   "n_tests": 11,
    "nombre": "DR. VAN HELSING",
    "numero": 1008,
    "pendiente": "Completa: al entrar o bloquear, puede jugar un Totem de su mano o Cementerio con -1 Oro (minimo 0) y no anulable; al salir, el oponente Bota una carta por cada Totem en juego y en tu Destierro; no puede perder su habilidad ni ser Destruido.",
@@ -210,7 +210,8 @@
     "test_lote_dracula_61.py::test_c1008_no_puede_ser_destruido",
     "test_lote_dracula_61.py::test_c1008_salida_bota_por_totems_en_juego_y_destierro",
     "test_lote_dracula_61.py::test_c1008_salida_sin_totems_no_bota",
-    "test_lote_dracula_61.py::test_c1008_sin_totem_no_juega"
+    "test_lote_dracula_61.py::test_c1008_sin_totem_no_juega",
+    "test_sondeo_dracula.py::test_c1008_c1027_bota_por_los_totems_de_ambos"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -251,7 +252,7 @@
    "codigo_coleccion": "DRAC 125 U",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 5,
    "nombre": "ALUCARD",
    "numero": 1010,
    "pendiente": "Completa: Exhumar; una vez por turno destierra cinco cartas del tope del Castillo rival o hasta dos cartas en juego cuyos costes sumen 3 o menos; una vez por turno juega una carta no Talisman del Destierro rival reduciendo su coste en un Oro, minimo 1.",
@@ -260,7 +261,8 @@
     "test_lote_dracula_38.py::test_c1010_destierra_cinco_del_tope_rival",
     "test_lote_dracula_38.py::test_c1010_destierra_dos_cartas_por_coste_total_tres",
     "test_lote_dracula_38.py::test_c1010_juega_del_destierro_rival_con_reduccion",
-    "test_lote_dracula_38.py::test_c1010_limite_una_vez_por_turno"
+    "test_lote_dracula_38.py::test_c1010_limite_una_vez_por_turno",
+    "test_sondeo_dracula.py::test_c1010_ofrece_oros_y_respeta_la_suma"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2288,7 +2290,7 @@
    "codigo_coleccion": "DRAC 076-109 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 8,
+   "n_tests": 9,
    "nombre": "VALERIOUS",
    "numero": 1095,
    "pendiente": "Completa: al entrar, si pagaste su coste, baraja todas las cartas oponentes en juego que no sean Oro; cuando tu oponente juegue una carta, puedes desterrar este Aliado de tu mano o en juego para que un Aliado oponente deba atacar este turno si puede.",
@@ -2301,7 +2303,8 @@
     "test_lote_dracula_48.py::test_c1095_es_opcional",
     "test_lote_dracula_48.py::test_c1095_etb_pagando_baraja_cartas_oponentes_no_oro",
     "test_lote_dracula_48.py::test_c1095_no_dispara_con_jugada_propia",
-    "test_lote_dracula_48.py::test_c1095_sin_aliado_oponente_no_se_ofrece"
+    "test_lote_dracula_48.py::test_c1095_sin_aliado_oponente_no_se_ofrece",
+    "test_sondeo_dracula.py::test_c1095_baraja_masiva_se_puede_prevenir"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2503,7 +2506,7 @@
    "codigo_coleccion": "DRAC 086-109 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 5,
    "nombre": "TEMPLO GÓTICO",
    "numero": 1105,
    "pendiente": "Completa: ETB elige barajar hasta dos cartas en juego cuyos costes sumen 4 o menos o buscar dos cartas del Castillo a la mano; en Vigilia o Fase Final baraja hasta tantas cartas de los Cementerios como Oros controle.",
@@ -2512,7 +2515,8 @@
     "test_lote_dracula_39.py::test_c1105_activa_baraja_hasta_los_oros",
     "test_lote_dracula_39.py::test_c1105_activa_sin_oros_no_baraja",
     "test_lote_dracula_39.py::test_c1105_etb_baraja_dos_mesa_con_suma_cuatro",
-    "test_lote_dracula_39.py::test_c1105_etb_busca_dos_a_la_mano"
+    "test_lote_dracula_39.py::test_c1105_etb_busca_dos_a_la_mano",
+    "test_sondeo_dracula.py::test_c1105_ofrece_oros"
    ],
    "texto_divergente": false,
    "tipo": "Tótem"
@@ -2789,7 +2793,7 @@
    "codigo_coleccion": "DRAC 100-109 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 8,
+   "n_tests": 9,
    "nombre": "NO MÁS MAGIA",
    "numero": 1119,
    "pendiente": "Completa: solo desde tu mano y pagando su coste impreso; al jugarlo se destierra; por el resto del juego, jugar Talismanes o cartas sin pagar su coste cuesta un Oro adicional a ambos jugadores (una sola vez por clausula).",
@@ -2802,7 +2806,8 @@
     "test_lote_dracula_65.py::test_c1119_permanece_en_turnos_posteriores",
     "test_lote_dracula_65.py::test_c1119_se_juega_y_se_destierra",
     "test_lote_dracula_65.py::test_c1119_talisman_gratis_suma_uno_no_dos",
-    "test_lote_dracula_65.py::test_c1119_talisman_pagando_cuesta_uno_mas"
+    "test_lote_dracula_65.py::test_c1119_talisman_pagando_cuesta_uno_mas",
+    "test_sondeo_dracula.py::test_c1119_solo_desde_la_mano_y_pagando"
    ],
    "texto_divergente": false,
    "tipo": "Talismán"
@@ -2933,11 +2938,11 @@
    "tipo": "Tótem"
   },
   {
-   "clausulas": 2,
+   "clausulas": 3,
    "codigo_coleccion": "DRAC 107-109 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 12,
+   "n_tests": 13,
    "nombre": "PERUGIA",
    "numero": 1126,
    "pendiente": "Completa: al entrar, durante los proximos dos turnos los jugadores solo pueden jugar una carta de cada tipo por turno (`limitar_jugadas_por_tipo` n=1); cuando sea Desterrado por un Aliado, puede pagar un Oro para buscar un Aliado en cada Castillo, desterrarlos y robar una carta.",
@@ -2954,7 +2959,8 @@
     "test_lote_dracula_126.py::test_c1126_se_puede_declinar_sin_pagar_ni_mover",
     "test_lote_dracula_126.py::test_c1126_si_no_es_desterrado_por_un_aliado_no_dispara",
     "test_lote_dracula_126.py::test_c1126_si_un_castillo_no_tiene_aliado_el_otro_si_resuelve",
-    "test_lote_dracula_126.py::test_c1126_sin_oro_no_se_ofrece"
+    "test_lote_dracula_126.py::test_c1126_sin_oro_no_se_ofrece",
+    "test_sondeo_dracula.py::test_c1126_dispara_desterrada_desde_mano_por_aliado"
    ],
    "texto_divergente": false,
    "tipo": "Tótem"
@@ -3946,7 +3952,7 @@
    "codigo_coleccion": "DRAC 003 P",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 5,
+   "n_tests": 6,
    "nombre": "RUGIAEVIT",
    "numero": 1180,
    "pendiente": "Completa: al entrar, el oponente convierte una carta que controle que no sea Oro en un Totem sin habilidad y el controlador de Rugiaevit gana su control; desde el Cementerio puede destruir un Totem que controle para subirse a la mano, una vez por turno.",
@@ -3956,7 +3962,8 @@
     "test_lote_dracula_37.py::test_c1180_con_totem_se_ofrece",
     "test_lote_dracula_37.py::test_c1180_etb_convierte_carta_rival_y_gana_control",
     "test_lote_dracula_37.py::test_c1180_etb_sin_carta_rival_no_hace_nada",
-    "test_lote_dracula_37.py::test_c1180_sin_totem_la_activada_no_se_ofrece"
+    "test_lote_dracula_37.py::test_c1180_sin_totem_la_activada_no_se_ofrece",
+    "test_sondeo_dracula.py::test_c1180_un_uso_por_turno_entre_copias"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -4323,7 +4330,7 @@
    "codigo_coleccion": "DRAC 019 P",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 7,
+   "n_tests": 8,
    "nombre": "EL CALEUCHE",
    "numero": 1196,
    "pendiente": "Completa (F5 lote 131): «No puede ser Anulado» impreso (`inmunidades`). Dos respuestas y un modo libre: una jugada «sin pagar su coste o que no pueda ser Anulada» de un permanente entra en juego SIN habilidad por el turno, bajo el control de quien la jugó, sin disparar su ETB ni «Si es Anulado» (`anular` con `ignora_inmunidad` y `destino {a: juego, controlador: dueno, conversion}`; AMB-322); si es Talismán, se resuelve SIN EFECTO (`anular` con `sin_efecto`, AMB-323); o Baraja una carta en juego de coste 2 o menos y Roba dos.",
@@ -4335,7 +4342,8 @@
     "test_lote_dracula_131.py::test_c1196_no_puede_ser_anulado",
     "test_lote_dracula_131.py::test_c1196_permanente_sin_coste_entra_sin_habilidad",
     "test_lote_dracula_131.py::test_c1196_talisman_no_anulable_se_resuelve_sin_efecto",
-    "test_lote_dracula_131.py::test_c1196_una_jugada_pagada_y_anulable_no_es_objetivo"
+    "test_lote_dracula_131.py::test_c1196_una_jugada_pagada_y_anulable_no_es_objetivo",
+    "test_sondeo_dracula.py::test_c1196_dos_respuestas_y_modo_libre"
    ],
    "texto_divergente": false,
    "tipo": "Talismán"
@@ -4364,7 +4372,7 @@
    "codigo_coleccion": "DRAC 021 P",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 5,
    "nombre": "LA CATRINA",
    "numero": 1198,
    "pendiente": "Completa: ?Exhumar? impresa; ETB que baraja todas las cartas oponentes que no sean Oro y destierra del tope del Castillo oponente una carta por cada Oro que controle; las cartas en Cementerio y Destierro oponente pierden su habilidad.",
@@ -4373,7 +4381,8 @@
     "test_lote_dracula_15.py::test_c1198_entrada_del_catalogo",
     "test_lote_dracula_15.py::test_c1198_etb_baraja_no_oro_y_destierra_por_oro",
     "test_lote_dracula_15.py::test_c1198_silencia_cementerio_y_destierro_oponente",
-    "test_lote_dracula_15.py::test_c1198_sin_oros_no_destierra"
+    "test_lote_dracula_15.py::test_c1198_sin_oros_no_destierra",
+    "test_sondeo_dracula.py::test_c1198_baraja_masiva_se_puede_prevenir"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -5358,13 +5367,13 @@
  "resumen": {
   "catalogo_faltante": 0,
   "catalogo_sobrante": 0,
-  "clausulas": 515,
+  "clausulas": 516,
   "completas": 240,
   "completas_sin_tests": 0,
   "parciales": 0,
   "pendientes": 0,
   "sin_habilidad": 0,
-  "tests": 1750,
+  "tests": 1759,
   "textos_divergentes": 0,
   "total": 240
  },

@@ -4009,7 +4009,7 @@ def _modo_libertadores_pagos_e2(g,j,c,act,a,p,v):
                 or coste!={"tipo":"accion","accion":"barajar","n":1}
                 or act.get("programa")!=[{"v":"nombrar","params":{
                     "efecto":"elegido","coste_extra":1,"coste_extra_ambito":"jugar",
-                    "duracion":"proximo_turno_propio"}}]):
+                    "duracion":"solo_proximo_turno"}}]):
             return None
         r=("tesoro_baraja_nombrar","Baraja una carta de tu Mano como coste para nombrar una carta; esa carta cuesta un Oro adicional el próximo turno.")
     if a.uids:
@@ -4449,7 +4449,8 @@ def _modo_ony_nefertiti_jabber(g,c,act):
                 {"v":"buscar","params":{"n":1,"castillo":"propio","destino":"mano","filtro":"aliado"}}]:
             return "Busca un Aliado en tu Castillo y ponlo en tu mano."
     if (imp==("onyria","3349") and act.get("clave")=="activada:nefertiti_baraja_o_destruye_y_baraja_tres"
-            and act.get("momentos")==["vigilia_propia"] and g.state.tp.name=="VIGILIA_LIBRE"
+            and act.get("limite")=="en_tu_turno" and g.state.turno_de==c.jugador_de_juego
+            and g.state.tp.name in ("VIGILIA_LIBRE","GUERRA_TALISMANES")
             and modo in ("barajar","destruir")):
         clave="nefertiti_mesa_"+modo
         cem="nefertiti_cem_barajar_3349"
@@ -5433,7 +5434,7 @@ def _ficha_ony_panresp(g,j,d,a,p,c,act):
             "importe_final":"se valida al pagar; puede incluir tasas"}
 
 
-_XONY_DRAC_PREV_ROOTS={'amor': {'clave': 'activada:amor_dulcinea_previene_ganar_control', 'texto': 'Puedes Desterrar esta carta de tu mano para prevenir que tu oponente gane el control de una carta de la que seas dueño.', 'zona': 'mano', 'respuesta': {'categoria': 'prevenir', 'evento': 'afectar_carta'}, 'coste': {'tipo': 'accion', 'accion': 'desterrar', 'fuente': True}, 'objetivos_declaracion': [{'clave': 'objeto', 'clase': 'accion_prevenible', 'evento': 'afectar_carta', 'de': 'dueno', 'origen': 'oponente', 'verbos': ['ganar_control', 'intercambiar_control'], 'n': 1, 'minimo': 1}], 'programa': [{'v': 'prevenir', 'params': {'carta': {'ref': 'objeto'}}}]}, 'jer': {'clave': 'activada:jeremiel_destruye_totem_gana_control', 'texto': 'Una vez por turno, puedes Destruir un Totem que controles para ganar el control de una carta oponente del mismo o menor coste.', 'una_vez_por_turno': True, 'objetivos_declaracion': [{'clave': 'totem', 'clase': 'carta', 'zonas': ['linea_apoyo'], 'de': 'propio', 'filtro': 'totem', 'n': 1, 'minimo': 1}, {'clave': 'rival', 'clase': 'carta', 'zonas': ['en_juego'], 'de': 'rival', 'n': 1, 'minimo': 1, 'coste_no_mayor_que': 'totem', 'control_ganable': True}], 'programa': [{'v': 'destruir', 'params': {'carta': {'ref': 'totem'}}}, {'op': 'si', 'condicion': {'tipo': 'hecho_previo', 'verbo': 'destruir', 'n': 1}, 'entonces': [{'v': 'ganar_control', 'params': {'carta': {'ref': 'rival'}}}]}]}, 'alu': {'clave': 'activada:alucard_destierra_tope_o_dos', 'texto': 'Una vez por turno, Destierra cinco cartas del tope del Castillo oponente o hasta dos cartas en juego cuyos costes sumen hasta 3.', 'una_vez_por_turno': True, 'opciones': [{'id': 'tope_rival', 'programa': [{'v': 'desterrar', 'params': {'n': 5, 'zonas': ['tope_castillo'], 'a': 'rival', 'afecta_jugador': True}}]}, {'id': 'dos_en_juego', 'objetivos_declaracion': [{'clave': 'cartas', 'clase': 'carta', 'zonas': ['linea_defensa', 'linea_ataque', 'linea_apoyo', 'reserva_oro', 'oro_pagado'], 'de': 'cualquiera', 'filtro': 'coste_3_o_menos', 'n': 2, 'minimo': 0, 'suma_coste_max': 3}], 'programa': [{'v': 'desterrar', 'params': {'carta': {'ref': 'cartas'}}}]}]}}
+_XONY_DRAC_PREV_ROOTS={'amor': {'clave': 'activada:amor_dulcinea_previene_ganar_control', 'texto': 'Puedes Desterrar esta carta de tu mano para prevenir que tu oponente gane el control de una carta de la que seas dueño.', 'zona': 'mano', 'respuesta': {'categoria': 'prevenir', 'evento': 'afectar_carta'}, 'coste': {'tipo': 'accion', 'accion': 'desterrar', 'fuente': True}, 'objetivos_declaracion': [{'clave': 'objeto', 'clase': 'accion_prevenible', 'evento': 'afectar_carta', 'de': 'dueno', 'origen': 'oponente', 'verbos': ['ganar_control', 'intercambiar_control'], 'n': 1, 'minimo': 1}], 'programa': [{'v': 'prevenir', 'params': {'carta': {'ref': 'objeto'}}}]}, 'jer': {'clave': 'activada:jeremiel_destruye_totem_gana_control', 'texto': 'Una vez por turno, puedes Destruir un Totem que controles para ganar el control de una carta oponente del mismo o menor coste.', 'una_vez_por_turno': True, 'objetivos_declaracion': [{'clave': 'totem', 'clase': 'carta', 'zonas': ['linea_apoyo'], 'de': 'propio', 'filtro': 'totem', 'n': 1, 'minimo': 1}, {'clave': 'rival', 'clase': 'carta', 'zonas': ['en_juego'], 'de': 'rival', 'n': 1, 'minimo': 1, 'coste_no_mayor_que': 'totem', 'control_ganable': True}], 'programa': [{'v': 'destruir', 'params': {'carta': {'ref': 'totem'}}}, {'op': 'si', 'condicion': {'tipo': 'hecho_previo', 'verbo': 'destruir', 'n': 1}, 'entonces': [{'v': 'ganar_control', 'params': {'carta': {'ref': 'rival'}}}]}]}, 'alu': {'clave': 'activada:alucard_destierra_tope_o_dos', 'texto': 'Una vez por turno, Destierra cinco cartas del tope del Castillo oponente o hasta dos cartas en juego cuyos costes sumen hasta 3.', 'una_vez_por_turno': True, 'opciones': [{'id': 'tope_rival', 'programa': [{'v': 'desterrar', 'params': {'n': 5, 'zonas': ['tope_castillo'], 'a': 'rival', 'afecta_jugador': True}}]}, {'id': 'dos_en_juego', 'objetivos_declaracion': [{'clave': 'cartas', 'clase': 'carta', 'zonas': ['linea_defensa', 'linea_ataque', 'linea_apoyo', 'reserva_oro', 'oro_pagado'], 'de': 'cualquiera', 'n': 2, 'minimo': 0, 'suma_coste_max': 3}], 'programa': [{'v': 'desterrar', 'params': {'carta': {'ref': 'cartas'}}}]}]}}
 
 
 def _ficha_xony_drac_prevencion(g,j,d,a,p,c,act):
@@ -5863,10 +5864,10 @@ def _ficha_activada(g,j,d,a,p):
     if (impresion(g,c)==("libertadores","2034")
             and act.get("clave")=="activada:quicavi_exhumar_y_suprime_dano"
             and c.zona.en_juego and c.jugador_de_juego==j
-            and g.quien_decide()==j and g.state.turno_de==j
+            and g.quien_decide()==j
             and (p is None or p.tipo.value!="respuesta")
             and not a.uids and not a.sin_coste and act.get("coste") is None
-            and act.get("limite")=="en_tu_turno"
+            and act.get("limite") is None
             and act.get("una_vez_por_turno") is True
             and act.get("objetivos_declaracion")==[
                 {"clave":"carta","clase":"carta","zonas":["cementerio"],

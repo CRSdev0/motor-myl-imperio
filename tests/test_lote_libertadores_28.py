@@ -110,6 +110,7 @@ class LoteLibertadores28(unittest.TestCase):
         for _ in range(3):
             colocar_libertadores(g, P0, 2001, Zone.CASTILLO)
         g.desterrar_varias([aliado], razon="desterrada")
+        g.despachar_destierro_pendientes()
         responder_libertadores(g, elegir=[uno.uid, otro.uid])
         self.assertIs(uno.zona, Zone.CASTILLO)
         self.assertIs(otro.zona, Zone.CASTILLO)
@@ -149,6 +150,7 @@ class LoteLibertadores28(unittest.TestCase):
         for _ in range(3):
             colocar_libertadores(g, P0, 2001, Zone.CASTILLO)
         g.desterrar_varias([aliado], razon="desterrada")
+        g.despachar_destierro_pendientes()
         responder_libertadores(g, elegir=[uno.uid, otro.uid])
         self.assertIs(uno.zona, Zone.CASTILLO)
         self.assertIs(otro.zona, Zone.CASTILLO)

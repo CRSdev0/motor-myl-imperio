@@ -133,12 +133,13 @@
    "codigo_coleccion": "ONY 008-160 U",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 5,
    "nombre": "Dr. Frankenstein",
    "numero": 3008,
    "pendiente": "Completa (F3-D): Imbloqueable; al entrar o salir del juego Roba dos cartas; una vez por turno puedes Barajar y/o Desterrar hasta tres cartas de los Cementerios y Desterrar hasta un Aliado en juego; desde tu Destierro puedes Barajarlo.",
    "rareza": "Ultra Real",
    "tests": [
+    "test_sondeo_onyria.py::test_c3008_c3168_aliado_antes_de_responder",
     "test_sublote_onyria_f3d.py::test_c3008_activada_destierro_baraja",
     "test_sublote_onyria_f3d.py::test_c3008_activada_repartir_y_desterrar_aliado",
     "test_sublote_onyria_f3d.py::test_c3008_imbloqueable_y_etb_roba_dos",
@@ -152,12 +153,13 @@
    "codigo_coleccion": "ONY 009-160 U",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Cthulhu",
    "numero": 3009,
    "pendiente": "Completa (F4-D, AMB-460): Exhumar impresa; al entrar en juego convierte hasta 2 cartas en juego cuyos costes sumen 3 o menos en Aliados sin habilidad y gana su control; una vez en tu turno, por cada Aliado que controles (N), Destierra N cartas del tope de un Castillo elegido y Baraja hasta 2N cartas de un Cementerio elegido.",
    "rareza": "Ultra Real",
    "tests": [
+    "test_sondeo_onyria.py::test_c3009_c3169_objetivos_antes_de_responder",
     "test_sublote_onyria_f4d.py::test_c3009_activada_escala_destierro_n_y_baraja_2n",
     "test_sublote_onyria_f4d.py::test_c3009_exhumar_y_etb_convierte_suma_3_gana_control"
    ],
@@ -591,14 +593,15 @@
    "codigo_coleccion": "ONY 033-160 M",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Londres",
    "numero": 3033,
    "pendiente": "Completa: Indesterrable impresa; al entrar busca un Aliado o Tótem en tu Castillo y lo juega reduciendo su coste en un Oro (mínimo 0); una vez por turno, los Aliados oponentes pierden 1 de Fuerza permanentemente y una carta pierde su habilidad por el turno.",
    "rareza": "Mega Real",
    "tests": [
     "test_lote_onyria_17.py::test_c3033_activada_debilita_y_silencia",
-    "test_lote_onyria_17.py::test_c3033_indestructible_y_etb_juega_con_descuento"
+    "test_lote_onyria_17.py::test_c3033_indestructible_y_etb_juega_con_descuento",
+    "test_sondeo_onyria.py::test_c3033_una_vez_por_turno"
    ],
    "texto_divergente": false,
    "tipo": "Tótem"
@@ -1887,12 +1890,13 @@
    "codigo_coleccion": "ONY 107-160 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 1,
+   "n_tests": 2,
    "nombre": "Lenore",
    "numero": 3107,
    "pendiente": "Completa (F3-D): Exhumar; cuando entra en juego, Destierra hasta una carta oponente de coste 2 o menos por cada Aliado que controles y, por cada carta Desterrada de esta manera, Baraja hasta dos cartas de tu Cementerio.",
    "rareza": "Cortesano",
    "tests": [
+    "test_sondeo_onyria.py::test_c3107_c3206_una_carta_por_aliado_propio",
     "test_sublote_onyria_f3d.py::test_c3107_exhumar_y_etb_destierra_y_baraja"
    ],
    "texto_divergente": false,
@@ -1903,14 +1907,15 @@
    "codigo_coleccion": "ONY 108-160 C",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Viaje Temporal",
    "numero": 3108,
    "pendiente": "Completa: Única impresa; solo desde la Mano, en tu turno y pagando su coste (`momentos` de tu turno); al jugarlo se Destierra, programa un turno extra (`turno_extra`) que se gana al finalizar este turno y, durante ese turno extra, el oponente no puede recibir daño (supresión `todo` desde el inicio del turno extra).",
    "rareza": "Cortesano",
    "tests": [
     "test_lote_onyria_10.py::test_c3108_gana_turno_extra_y_suprime_dano_oponente",
-    "test_lote_onyria_10.py::test_c3108_solo_se_juega_en_tu_turno"
+    "test_lote_onyria_10.py::test_c3108_solo_se_juega_en_tu_turno",
+    "test_sondeo_onyria.py::test_c3108_no_se_ofrece_sin_pagar_ni_desde_cementerio"
    ],
    "texto_divergente": false,
    "tipo": "Talismán"
@@ -2267,13 +2272,14 @@
    "codigo_coleccion": "ONY 129-160 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 1,
+   "n_tests": 2,
    "nombre": "Gente Reptil",
    "numero": 3129,
    "pendiente": "Completa: Exhumar y Furia impresas; al entrar en juego Destruye hasta dos cartas en juego que no sean Oro (elige su controlador).",
    "rareza": "Vasallo",
    "tests": [
-    "test_lote_onyria_10.py::test_c3129_gente_reptil_hasta_dos_no_oro"
+    "test_lote_onyria_10.py::test_c3129_gente_reptil_hasta_dos_no_oro",
+    "test_sondeo_onyria.py::test_c3129_c3228_objetivos_antes_de_responder"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -2402,12 +2408,13 @@
    "codigo_coleccion": "ONY 137-160 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Vathek",
    "numero": 3137,
    "pendiente": "Completa (F3-D): Cuando entra en juego, puedes mostrar un Aliado de tu mano para Barajar hasta dos Aliados oponentes; puedes Desterrarlo de tu Cementerio y pagar un Oro para Barajar dos cartas de un Cementerio y Robar dos cartas.",
    "rareza": "Vasallo",
    "tests": [
+    "test_sondeo_onyria.py::test_c3137_c3236_objetivos_antes_de_responder",
     "test_sublote_onyria_f3d.py::test_c3137_cementerio_baraja_dos_y_roba_dos",
     "test_sublote_onyria_f3d.py::test_c3137_etb_muestra_aliado_baraja_rivales",
     "test_sublote_onyria_f3d.py::test_c3137_regresion_un_cementerio_asimetrico_sin_deadlock"
@@ -2577,7 +2584,7 @@
    "codigo_coleccion": "ONY 147-160 V",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "El Horla",
    "numero": 3147,
    "pendiente": "Completa: disparador desde Mano por destierro de habilidad de Aliado; ETB busca en un Castillo. Lado público se declara A; carta privada se elige E; no sustituir Castillo si veto público posterior. Cupo Terminal A y relación Buscar/Mirar pendientes de verificación independiente.",
@@ -2585,7 +2592,8 @@
    "tests": [
     "test_lote_onyria_15.py::test_c3147_etb_busca_en_castillo_y_destierra",
     "test_lote_onyria_15.py::test_c3147_no_dispara_si_la_fuente_no_es_aliado",
-    "test_lote_onyria_15.py::test_c3147_observa_destierro_por_aliado_y_juega_gratis"
+    "test_lote_onyria_15.py::test_c3147_observa_destierro_por_aliado_y_juega_gratis",
+    "test_sondeo_onyria.py::test_c3147_c3246_un_uso_entre_copias"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -4654,12 +4662,13 @@
    "codigo_coleccion": "INM-058",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Inti",
    "numero": 3267,
    "pendiente": "Completa (F4-D, AMB-461): Única e Indesterrable impresas; si controlas 3 o más Tótem no puede ser Anulado; al entrar en juego Baraja los Tótem oponentes y los demás Aliados en juego; una vez por turno concede permiso temporal para activar una habilidad activada de un Tótem en juego (propio o rival) o en tu Cementerio.",
    "rareza": "Inmortal",
    "tests": [
+    "test_sondeo_onyria.py::test_c3267_baraja_masiva_se_puede_prevenir",
     "test_sublote_onyria_f4d.py::test_c3267_activada_totem_en_juego_rival_y_cementerio_propio",
     "test_sublote_onyria_f4d.py::test_c3267_unica_indestructible_inmune_anular_y_etb_baraja"
    ],
@@ -5394,14 +5403,15 @@
    "codigo_coleccion": "ONY 176",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 2,
+   "n_tests": 3,
    "nombre": "Caperucita Roja",
    "numero": 3311,
    "pendiente": "Completa: al entrar busca un Aliado de coste 1 en tu Castillo y lo juega sin pagar su coste; una vez por turno, puedes Desterrar una carta de tu Mano para Barajar una carta de coste 2 o menos y Barajar hasta cuatro cartas de los Cementerios.",
    "rareza": "Promocional",
    "tests": [
     "test_lote_onyria_21.py::test_c3311_activada_destierra_mano_y_baraja",
-    "test_lote_onyria_21.py::test_c3311_etb_busca_y_juega_aliado_de_coste_uno"
+    "test_lote_onyria_21.py::test_c3311_etb_busca_y_juega_aliado_de_coste_uno",
+    "test_sondeo_onyria.py::test_c3311_objetivo_antes_de_responder"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -5411,7 +5421,7 @@
    "codigo_coleccion": "ONY 177",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 5,
    "nombre": "Lobo Malvado",
    "numero": 3312,
    "pendiente": "Completa: Furia impresa; al entrar en juego roba dos cartas y descarta una; hasta dos veces por turno, cuando un Aliado que controlas gane Fuerza, destierra hasta dos cartas de un Cementerio (`gana_fuerza` + `cuando: {jugador: propio, tipos: [aliado]}`).",
@@ -5420,7 +5430,8 @@
     "test_lote_onyria_22.py::test_c3312_etb_roba_dos_y_descarta_una",
     "test_lote_onyria_22.py::test_c3312_gana_fuerza_destierra_hasta_dos_del_cementerio",
     "test_lote_onyria_22.py::test_c3312_limite_dos_por_turno",
-    "test_lote_onyria_22.py::test_c3312_solo_dispara_por_aliados_propios_que_ganan"
+    "test_lote_onyria_22.py::test_c3312_solo_dispara_por_aliados_propios_que_ganan",
+    "test_sondeo_onyria.py::test_c3312_no_mezcla_cementerios"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -5482,7 +5493,7 @@
    "codigo_coleccion": "ONY 181",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 4,
+   "n_tests": 5,
    "nombre": "Blanca Nieves",
    "numero": 3316,
    "pendiente": "Completa: Indestructible impresa; al entrar baraja hasta un Aliado; una vez por turno, cuando este u otro de tus Aliados salga del juego o haga daño, puedes jugar un Aliado de tu Mano o Cementerio reduciendo su coste en un Oro hasta un mínimo de 0 (dos disparadores `salida_aliado`/`dano_aliado` con la MISMA clave para compartir el límite por turno).",
@@ -5491,7 +5502,8 @@
     "test_lote_onyria_22.py::test_c3316_dano_juega_aliado_de_la_mano",
     "test_lote_onyria_22.py::test_c3316_etb_baraja_hasta_un_aliado",
     "test_lote_onyria_22.py::test_c3316_limite_compartido_entre_salida_y_dano",
-    "test_lote_onyria_22.py::test_c3316_salida_juega_aliado_con_descuento"
+    "test_lote_onyria_22.py::test_c3316_salida_juega_aliado_con_descuento",
+    "test_sondeo_onyria.py::test_c3316_objetivo_antes_de_responder"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -5501,7 +5513,7 @@
    "codigo_coleccion": "ONY 182",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 4,
    "nombre": "Reina Bruja",
    "numero": 3317,
    "pendiente": "Completa: Exhumar impresa; al entrar destierra hasta una carta de coste 3 o menos y roba dos; puedes destruir un Aliado que controles como coste para prevenir que otra carta que controles sea afectada por un efecto oponente (respuesta `prevenir` sobre `afectar_carta`).",
@@ -5509,7 +5521,8 @@
    "tests": [
     "test_lote_onyria_22.py::test_c3317_etb_destierra_hasta_cost_3_y_roba_dos",
     "test_lote_onyria_22.py::test_c3317_previene_efecto_oponente_destruyendo_un_aliado",
-    "test_lote_onyria_22.py::test_c3317_sin_prevencion_el_objetivo_se_destruye"
+    "test_lote_onyria_22.py::test_c3317_sin_prevencion_el_objetivo_se_destruye",
+    "test_sondeo_onyria.py::test_c3317_objetivo_antes_de_responder"
    ],
    "texto_divergente": false,
    "tipo": "Aliado"
@@ -6348,12 +6361,14 @@
    "codigo_coleccion": "MDQ 15",
    "estado": "completa",
    "falta_test": false,
-   "n_tests": 3,
+   "n_tests": 5,
    "nombre": "Caballero Espejado",
    "numero": 3365,
    "pendiente": "Completa en Sublote F3-B.",
    "rareza": "Promocional",
    "tests": [
+    "test_sondeo_onyria.py::test_c3365_objetivo_antes_de_responder",
+    "test_sondeo_onyria.py::test_c3365_sin_objetivo_juega_igual",
     "test_sublote_onyria_f3b.py::test_c3365_ataque_destruye_y_juega_desde_cementerio",
     "test_sublote_onyria_f3b.py::test_c3365_dano_combate_al_destierro_y_imbloqueable",
     "test_sublote_onyria_f3b.py::test_c3365_etb_destruye_coste_2_y_juega_aliado_coste_1"
@@ -6726,7 +6741,7 @@
   "parciales": 0,
   "pendientes": 0,
   "sin_habilidad": 0,
-  "tests": 952,
+  "tests": 967,
   "textos_divergentes": 0,
   "total": 384
  },

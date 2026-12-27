@@ -53,9 +53,11 @@ class LoteLibertadores102(unittest.TestCase):
         for _ in range(3):
             colocar_libertadores(g, P0, 2001, Zone.CASTILLO)
         g.disparar_evento_lote("entrada", (arturo,))
-        responder_libertadores(g, elegir=[c1.uid, c2.uid])
-        self.assertIs(c1.zona, Zone.CASTILLO)
-        self.assertIs(c2.zona, Zone.CASTILLO)
+        responder_libertadores(g, opcion="cementerio_propio",
+                               elegir=[c1.uid, c2.uid])
+        # El robo posterior puede tomar una de las recién Barajadas.
+        self.assertIsNot(c1.zona, Zone.CEMENTERIO)
+        self.assertIsNot(c2.zona, Zone.CEMENTERIO)
         self.assertTrue(g.state.jugadores[P0].mano)
 
     def test_c2197_configuracion(self):

@@ -50,8 +50,11 @@ class LoteLibertadores78(unittest.TestCase):
         self.assertTrue(e["completo_carta"])
         activada = e["activadas"][0]
         self.assertEqual(activada["coste"]["accion"], "barajar")
-        self.assertEqual(activada["respuesta"]["categoria"], "prevenir")
-        self.assertEqual(activada["programa"][0]["v"], "prevenir")
+        self.assertEqual([o["id"] for o in activada["opciones"]],
+                         ["carta", "jugador"])
+        for opcion in activada["opciones"]:
+            self.assertEqual(opcion["respuesta"]["categoria"], "prevenir")
+            self.assertEqual(opcion["programa"][0]["v"], "prevenir")
 
     def test_c2170_replica_y_previene(self):
         e = entrada_de_libertadores(2170)
@@ -81,7 +84,8 @@ class LoteLibertadores78(unittest.TestCase):
         e = entrada_de_libertadores(2170)
         activada = e["activadas"][0]
         self.assertEqual(activada["coste"]["accion"], "barajar")
-        self.assertEqual(activada["respuesta"]["categoria"], "prevenir")
+        for opcion in activada["opciones"]:
+            self.assertEqual(opcion["respuesta"]["categoria"], "prevenir")
 
     # ------------------------------------------------------------ 2094
     def test_c2094_desde_la_mano_se_convierte_en_oro_pagado(self):

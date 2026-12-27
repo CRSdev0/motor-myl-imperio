@@ -6086,6 +6086,8 @@ def duplicar_fuerza(
             "duplicar_fuerza")
     if inst is None or not inst.zona.en_juego:
         return []
+    if not game.puede_ser_afectado(inst, fuente)[0]:
+        return []
     actual = game.fuerza_efectiva(inst)
     modificar_fuerza(
         game, jugador, carta=inst.uid, n=max(0, actual),
@@ -6113,6 +6115,8 @@ def duplicar_o_triplicar_carrera(
             game, jugador, carta, {"fuente": fuente, **kwargs},
             "duplicar_o_triplicar_carrera")
     if inst is None or not inst.zona.en_juego:
+        return []
+    if not game.puede_ser_afectado(inst, fuente)[0]:
         return []
     actual = game.fuerza_efectiva(inst)
     definicion = game.state.definicion_efectiva(inst)
@@ -6635,6 +6639,7 @@ def buscar_castillo(
     controlador_entrada: Any = None,
     distinto_tipo: bool = False,
     reparto_castillo: dict | None = None,
+    obligatoria: bool = False,
     _token_coste_buscar=None,
     _reanudar_origen_buscar=None,
     _calfucura_2062=None,
@@ -6692,6 +6697,11 @@ def buscar_castillo(
     orden físico («muestra las cinco primeras cartas de tu Castillo»). Con
     ``revelar=True`` esas cartas se hacen públicas antes de elegir. El resto
     del Castillo se baraja al terminar, como en cualquier Buscar desde Castillo.
+
+    ``obligatoria`` (exige ``tope`` y ``revelar``): «muestra seis cartas del
+    tope y juega una de ahí». Al mostrarse, el conjunto es público y no cabe
+    el fallo voluntario de una zona privada: se elige el máximo legal. Con
+    ``destino='jugar'`` solo son candidatas las cartas que se pueden jugar.
     """
     cal_plan=None
     cal_fijas=()
@@ -7194,6 +7204,11 @@ def buscar_castillo(
             f"tope de Buscar debe ser un entero estricto >= 1: {tope!r}")
     if revelar and tope is None:
         raise ErrorDeEfecto("revelar de Buscar exige declarar `tope`")
+    if type(obligatoria) is not bool:
+        raise ErrorDeEfecto("obligatoria de Buscar debe ser booleano estricto")
+    if obligatoria and (tope is None or hasta):
+        raise ErrorDeEfecto(
+            "obligatoria de Buscar exige `tope` y no admite `hasta`")
     if reduccion_coste is not None:
         if not destino_jugar or sin_pagar_coste_impreso:
             raise ErrorDeEfecto(
@@ -7411,6 +7426,7 @@ def buscar_castillo(
         "tope": tope,
         # Ya se revelaron en esta resolucion: la reentrada por coste no repite.
         "revelar": False,
+        "obligatoria": obligatoria,
         "fuente": fuente_causal_original,
     }
     if _calfucura_2062 is not None:
@@ -7495,7 +7511,8 @@ def buscar_castillo(
                 if type(st.definicion_efectiva(c).coste_oro) is int
                 and st.definicion_efectiva(c).coste_oro <= _lim
             ]
-    if pan_exige_jugable and fuente["privada"] and fuente["castillo"]:
+    if ((pan_exige_jugable and fuente["privada"] and fuente["castillo"])
+            or (obligatoria and destino_jugar)):
         candidatas = [
             c for c in candidatas
             if game.puede_jugar_por_efecto(
@@ -7666,7 +7683,8 @@ def buscar_castillo(
         g.elecciones.append(pendiente_de_reparto)
         return {"estado":"pendiente_de_reparto","movidas":[],"pendientes":[pendiente_de_reparto]}
     minimo_exigible = (
-        maximo_legal if not fuente["privada"] and not hasta else 0
+        maximo_legal
+        if obligatoria or (not fuente["privada"] and not hasta) else 0
     )
     # ONY Montañas de la Locura: mandatory ALL Allies of the shown top4,
     # not a voluntary private Buscar failure. Exact printed source and
@@ -7880,7 +7898,7 @@ def buscar_castillo(
         tipo=TipoEleccion.CARTAS,
         prompt=(f"elige {maximo_legal} nombres distintos o falla la búsqueda"
                 if pulso_maximo_o_fallo else (f"elige hasta {maximo_legal} cartas de {fuente['clave']}"
-                if fuente["privada"] or hasta else
+                if (fuente["privada"] and not obligatoria) or hasta else
                 f"elige {minimo_exigible} objetivo(s) de {fuente['clave']}")),
         candidatos=candidatos, minimo=minimo_exigible,
         maximo=maximo_legal, n=maximo_legal, parametro="seleccion",
@@ -14317,7 +14335,7 @@ def _mocha_dick_cem_autorizada(game, fuente, paso, actor):
     # to the two identical LIB catalog declarations checked by the patch.
     if fuente.jugador_de_juego!=actor or not fuente.zona.en_juego:
         return False
-    canon={'clave': 'activada:mocha_dick_dos_del_cementerio', 'texto': 'Una vez en tu turno, pon hasta dos Aliados de tu Cementerio en juego, sin habilidad.', 'una_vez_por_turno': True, 'programa': [{'v': 'poner_en_juego', 'params': {'carta': {'ref': 'mocha_dick_cem'}}}], 'objetivos_declaracion': [{'clave': 'mocha_dick_cem', 'clase': 'carta', 'zonas': ['cementerio'], 'de': 'propio', 'filtro': 'aliado', 'n': 2, 'minimo': 0}]}
+    canon={'clave': 'activada:mocha_dick_dos_del_cementerio', 'texto': 'Una vez en tu turno, pon hasta dos Aliados de tu Cementerio en juego, sin habilidad.', 'limite': 'en_tu_turno', 'una_vez_por_turno': True, 'programa': [{'v': 'poner_en_juego', 'params': {'carta': {'ref': 'mocha_dick_cem'}}}], 'objetivos_declaracion': [{'clave': 'mocha_dick_cem', 'clase': 'carta', 'zonas': ['cementerio'], 'de': 'propio', 'filtro': 'aliado', 'n': 2, 'minimo': 0}]}
     return any(a==canon for a in game.entrada_concedida(fuente).get("activadas",()))
 
 
@@ -14412,6 +14430,14 @@ def _inmunidad_ante_verbo_base(
                     and j in (0,1) and inst.owner==game.state.rival(j)
                     and game.state.tipo_efectivo(inst) is CardType.ORO
                     and game.puede_entrar_en_juego(inst,j,via="poner",tipo_destino=CardType.ORO)[0])
+        if set(q) == {"carta"} and inst.zona.en_juego:
+            # «muévelo al Oro Pagado»: un Oro declarado que ya está en la
+            # Reserva de cualquiera de los dos jugadores; no entra en juego.
+            return (inst.zona is Zone.RESERVA_ORO
+                    and game.state.tipo_efectivo(inst) is CardType.ORO
+                    and puede_interactuar(inst)
+                    and game.puede_ser_afectado(
+                        inst, fuente, registrar=False)[0])
         if (not isinstance(ref, dict) or ref.get("ref") != "rugido_oro"
                 or fuente is None or fuente.def_id != 60090 or inst.uid == fuente.uid
                 or inst.zona is not Zone.CEMENTERIO or inst.owner != fuente.jugador_de_juego
@@ -15798,6 +15824,18 @@ def _aplicar_paso_con_objetivo(
                     if resultado.get("puesta"):
                         movidas.append(inst.uid)
                     abortar_paso = bool(resultado.get("abortar"))
+        elif (v == "poner_en_oro_pagado" and not set(params_verbo) - {"carta"}
+              and all(c.zona is Zone.RESERVA_ORO for c in validos)):
+            for inst in validos:
+                propio = inst.controller == jugador
+                resultado = poner_en_oro_pagado(
+                    game, jugador, carta=inst.uid,
+                    desde="reserva_oro" if propio else "reserva_oro_rival",
+                    destinatario="propio" if propio else "rival",
+                    fuente=fuente)
+                if resultado.get("puesta"):
+                    movidas.append(inst.uid)
+                abortar_paso = bool(resultado.get("abortar"))
         elif v == "poner_en_oro_pagado" and ref.get("ref")=="daga_oro_rival":
             for inst in validos:
                 resultado=poner_en_oro_pagado(game,jugador,carta=inst.uid,
@@ -16222,6 +16260,11 @@ def _parte_ligada_a_anulacion_fallida(
     return {"hecho": {v: []}, "sin_implementar": [], "errores": {}}
 
 
+#: Impresiones de El Caleuche que modifican la resolución de la carta en curso:
+#: Drácula #1196, Libertadores #2010/#2176 y Titanes #4278/#4292.
+IMPRESIONES_CALEUCHE = frozenset({30196, 40010, 40176, 60278, 60292})
+
+
 def _aplicar_caleuche_con_objetivo(game: Game, paso: dict, jugador: int) -> dict:
     """Reemplaza la resolución de una jugada; no es anular ni cancelar."""
     verbo = "modificar_resolucion_caleuche"
@@ -16231,7 +16274,7 @@ def _aplicar_caleuche_con_objetivo(game: Game, paso: dict, jugador: int) -> dict
     ranura = ref.get("_ranura")
     fuente = game._buscar_instancia(ref.get("_talisman"))
     modo = params.get("modo")
-    if (fuente is None or fuente.def_id not in {60278, 60292}
+    if (fuente is None or fuente.def_id not in IMPRESIONES_CALEUCHE
             or not isinstance(capturas, list) or len(capturas) != 1
             or not isinstance(ranura, dict) or ranura.get("clase") != "jugada_en_curso"
             or modo not in {"entrada_sin_habilidad", "resuelve_sin_efecto"}):
@@ -24473,6 +24516,9 @@ def _aplicar_no_agrupable(game: Game, jugador: int, uids, ventana: str,
                   if x.uid == uid and x.zona.en_juego), None)
         if c is None or not _es_oro_efectivo(game, c):
             continue
+        fuente = game._buscar_instancia(fuente_uid) if fuente_uid else None
+        if not game.puede_ser_afectado(c, fuente)[0]:
+            continue
         if ventana == "proximo_turno":
             st.agregar_efecto_temporal(
                 c, EFECTO_NO_AGRUPABLE, fuente=fuente_uid,
@@ -26412,7 +26458,8 @@ def limitar_robos_efectos(
     else:
         raise ErrorDeEfecto(
             f"a de limitar_robos_efectos no valido: {a!r}")
-    return [game.conceder_limite_robos_efectos(obj, n, duracion)
+    return [game.conceder_limite_robos_efectos(
+                obj, n, duracion, controlador_duracion=jugador)
             for obj in objetivos]
 
 
@@ -26439,7 +26486,7 @@ def limitar_atacantes(
         raise ErrorDeEfecto(f"a de limitar_atacantes no valido: {a!r}")
     return [game.conceder_limite_atacantes(
                 obj, n, duracion, controlador_duracion=jugador)
-            if duracion=="proximo_turno_propio" else
+            if duracion in ("proximo_turno_propio", "fin_proximo_turno_propio") else
             game.conceder_limite_atacantes(obj, n, duracion)
             for obj in objetivos]
 
@@ -29018,7 +29065,8 @@ def nombrar(
     jugarse» (lo consulta ``Game.jugada_prohibida_por_nombre``) y ``duracion``
     fija cuándo caduca: ``permanente`` (defecto, mientras la fuente esté en
     juego), ``turno`` (hasta el final del turno) o ``proximo_turno_propio``
-    (hasta el comienzo de tu próximo turno). ``de_mano`` limita las opciones a
+    (hasta el comienzo de tu próximo turno) o ``solo_proximo_turno`` (el
+    ``coste_extra`` rige únicamente durante el turno siguiente). ``de_mano`` limita las opciones a
     los nombres de la Mano de ``propio`` o ``rival`` (#007/#048).
     """
     from .cards import (
@@ -29029,8 +29077,13 @@ def nombrar(
     if efecto not in ("silencio", "elegido", "solo_resolucion"):
         raise ErrorDeEfecto(f"efecto de nombrar no válido: {efecto!r}")
     if duracion not in ("permanente", "turno", "proximo_turno_propio", "solo_siguiente_turno",
-                        "flechero_proximo_turno_rival"):
+                        "solo_proximo_turno", "flechero_proximo_turno_rival"):
         raise ErrorDeEfecto(f"duracion de nombrar no válida: {duracion!r}")
+    if duracion == "solo_proximo_turno" and (
+            efecto != "elegido" or not coste_extra or prohibe_jugar
+            or prohibe_activar):
+        raise ErrorDeEfecto(
+            "solo_proximo_turno de nombrar solo acota un `coste_extra`")
     if type(prohibe_activar) is not bool:
         raise ErrorDeEfecto("prohibe_activar de nombrar debe ser booleano")
     if type(prohibe_jugar_ambos) is not bool:
@@ -29233,6 +29286,9 @@ def nombrar(
     elif duracion == "proximo_turno_propio":
         datos_extra["hasta_turno"] = st.turno + (
             2 if st.turno_de == jugador else 1)
+    elif duracion == "solo_proximo_turno":
+        datos_extra["desde_turno_nombre"] = st.turno + 1
+        datos_extra["hasta_turno"] = st.turno + 2
     st.agregar_efecto_temporal(
         fuente, clave, fuente=fuente.uid, expiracion=EXP_PERMANENTE,
         nombre=nombre, **datos_extra)

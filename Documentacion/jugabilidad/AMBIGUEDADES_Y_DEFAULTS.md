@@ -694,3 +694,48 @@ Pendiente de confirmar por el usuario:
 - **#262 y #4096 Terminal P-12** imprimen igual la frase «En cada turno…», pero
   #262 aplica los dos límites solo en la Reserva y #4096 también en el Oro
   Pagado. No hay dictamen; se conserva la diferencia heredada.
+
+## Sondeo de Drácula, Onyria y Libertadores (27-12-2026)
+
+Corrección de las cartas que no seguían su texto impreso en el sondeo de las
+tres ediciones, con sus reimpresiones. Son criterios de IA, no dictámenes
+oficiales. Pruebas: `tests/test_sondeo_dracula.py`,
+`tests/test_sondeo_onyria.py` y `tests/test_sondeo_libertadores.py`.
+
+Criterios que sustituyen a uno anterior:
+
+- **Objetivos al declarar (DAR, Paso A):** #2133, #2145, #2149, #2213, #2217,
+  #2220, #2234, #2238, #3009, #3107, #3129, #3137, #3168, #3311, #3316, #3317 y
+  #3365 elegían al resolver, y el oponente no podía prevenir. Ahora eligen antes
+  de las respuestas. #2133 también paga sus Oros al declarar.
+- **Efectos en masa:** Barajar, Desterrar o Convertir todas las cartas que
+  cumplen algo se conoce antes de responder y se puede prevenir por carta.
+- **Afectar:** duplicar o triplicar la Fuerza, impedir agrupar un Oro y
+  convertir en Arma portada afectan a la carta (#2107, #2188, #2208, #2212).
+- **#3107 Lenore:** «una carta por cada Aliado» se cuenta al declarar, con ella
+  incluida.
+- **#3334 Sabiduría de la Oruga:** «hasta el final de tu próximo turno» incluye
+  ese turno completo; antes vencía al empezarlo.
+- **#2010/#1196 El Caleuche, #2019, #2066, #2183, #2239, #2255 y #2257:** si el
+  texto no dice «oponente», también valen para cartas o efectos propios.
+
+Criterios nuevos:
+
+- **«Una vez por turno»** vale también en el turno oponente; **«una vez en tu
+  turno»**, en cualquier momento propio y nunca en el ajeno.
+- **«Esta habilidad de <Nombre> una vez por turno»** es un único uso entre todas
+  las copias (#1180, #2048, #2226, #2244, #3147).
+- **«Un Cementerio»:** se elige uno y todas las cartas salen de él (#2033, #2197,
+  #3312).
+- **Sumas de costes:** un Oro suma 0 y se puede elegir (#1010, #1105). Una carta
+  que supera por sí sola la suma no se ofrece.
+- **#2226 Tangata Manu:** «juega una carta» es obligatorio si hay una jugable.
+- **#2244 Tyet:** «un Oro» es de cualquiera de los dos jugadores.
+- **#2035 Tesoro de los Césares:** el recargo rige solo en el turno siguiente.
+- **#2128 Cahuelche:** la Fuerza sin duración impresa dura el turno (DAR 7.5).
+- **#1126 Perugia, #2108 Agueda y #2008 Chilpilla:** se disparan también si el
+  Destierro ocurre desde Mano, Cementerio o Castillo.
+- **#2004 Ngenechén:** previene un efecto sobre una carta o sobre su jugador.
+
+Pendiente de confirmar por el usuario: #1069, #1175, #1129/#3290, #2256, #3328 y
+los disparos múltiples de #3349 admiten otra lectura y no se cambiaron.

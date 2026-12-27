@@ -181,3 +181,9 @@ después de implementar programas**, o se sobrescribirá `dracula.json`.
 Implementar las cartas por lotes de 8–10, con una prueba por cláusula, en
 `datos/programas_dracula/dracula.json` y `tests/test_lote_dracula_XX.py`.
 El goal operativo está en `Documentacion/goals/GOAL_EDICION_DRACULA.md`.
+
+## Correcciones del sondeo (2026-12-27)
+
+Las cartas que no seguían su texto impreso en el sondeo se corrigieron. Los
+criterios están en `jugabilidad/AMBIGUEDADES_Y_DEFAULTS.md`, sección «Sondeo de
+Drácula, Onyria y Libertadores», y las pruebas en `tests/test_sondeo_dracula.py`.

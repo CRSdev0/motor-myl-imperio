@@ -81,8 +81,7 @@ class LoteLibertadores05(unittest.TestCase):
         oriflama = colocar_libertadores(g, P0, 2073, Zone.MANO)
         aliado = colocar_libertadores(g, P0, 2066, Zone.LINEA_DEFENSA)
         w1 = colocar_libertadores(g, P0, 2012, Zone.LINEA_APOYO)
-        w2 = colocar_libertadores(g, P0, 2159, Zone.LINEA_APOYO)
-        aliado.armas = [w1.uid, w2.uid]
+        aliado.armas = [w1.uid]
         g.state.oro_de_prueba(P0)
         jugar_libertadores(g, oriflama)
         responder_libertadores(g, elegir=[aliado.uid])
