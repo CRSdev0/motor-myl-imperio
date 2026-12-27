@@ -4,23 +4,19 @@ Fuentes: [DAR Imperio, edición abril de 2026](https://blog.myl.cl/como-jugar-im
 
 | Interacción | Evidencia y criterio de salida |
 |---|---|
-| Fisión Nuclear #0254 y #0292, próximo final oponente | El selector deja escoger **Barajar una carta que cumpla** o Robar dos; ya no acepta cero cartas si se eligió Barajar y hay candidatas. Probado con selección desde ambos lados, coste límite y control de robo. Sigue parcial porque no todos los verbos de efecto llegan al mecanismo agrupado que solicita el pago a quien afectaría las cartas. No se extiende el peaje a verbos nuevos solo por su nombre. |
-| Chestnut Hill #1233, salida anunciada | El FAQ de 26-10 establece Paso C y varias copias; con Flecha Ácida #1160 ya está probado par/impar en ambos órdenes y continuidad del Paso D. El informe de cobertura ya no da por cerradas todas las salidas. |
-| Chestnut Hill #1233, Fisión diferida | Verificada con Fisión #0254/#0292: el modo y objetivo del Barajar se declaran antes de C y ofrecen ambas copias de Chestnut; el resultado par protege, el impar se resuelve. Probado también el rechazo, objetivos propios y Robo. Esto no certifica salidas tardías de otros programas ni otras operaciones parciales de Fisión. |
+| Fisión Nuclear #0254 y #0292, próximo final oponente | El selector deja escoger **Barajar una carta que cumpla** o Robar dos; ya no acepta cero cartas si se eligió Barajar y hay candidatas. Probado con selección desde ambos lados, coste límite y control de robo. Desde el 27-12-2026 el peaje llega a todos los verbos que afectan cartas y la carta figura como completa. |
+| Chestnut Hill #1233, salida anunciada | El FAQ de 26-10 establece Paso C y varias copias; con Flecha Ácida #1160 ya está probado par/impar en ambos órdenes y continuidad del Paso D. Las salidas que se eligen al resolver también ofrecen el dado. |
+| Chestnut Hill #1233, Fisión diferida | Verificada con Fisión #0254/#0292: el modo y objetivo del Barajar se declaran antes de C y ofrecen ambas copias de Chestnut; el resultado par protege, el impar se resuelve. Probado también el rechazo, objetivos propios y Robo.  |
 | Chestnut Hill #1233 y Matusalén #0088 | Verificados el barrido inmediato y el objetivo capturado al comienzo del siguiente turno: abren Paso C antes de Barajar, dos dados se resuelven, declinar no tira dados y un Aliado sin salida posible no genera la oferta. Los Aliados que llegan después no se incorporan al lote diferido. |
 | Marca de los Justos y auras | Se verifican Espada del Juicio, Lanza de Exorcista y Patria Vieja entrando/anexándose en ambos órdenes, y la caducidad de Marca. No se extiende ese resultado a toda reactivación de una continua sin reingreso. Antes de ajustar el orden global, aislar una supresión y restauración por cartas reales y verificar si el dictamen aplicable considera la restauración una nueva ganancia para esa interacción. |
 
-Titanes está cargada en el [mismo motor de cinco ediciones](INTEGRACION_TITANES.md). Su reimpresión Fisión #4269 mantiene estado parcial, además de #0254/#0292; no se certifica cobertura completa ni torneo. Una impresión con programa parcial puede jugarse en laboratorio con advertencia, pero no inicia un duelo en modo torneo.
+Titanes está cargada en el [mismo motor de cinco ediciones](INTEGRACION_TITANES.md). El catálogo no declara ninguna carta parcial, lo que no es una certificación de torneo. Una impresión con programa parcial puede jugarse en laboratorio con advertencia, pero no inicia un duelo en modo torneo.
 
-## A Través del Espejo (Onyria #3149/#3248): parcial
+## A Través del Espejo (Onyria #3149/#3248)
 
-La concesión aditiva y las capturas de receptor/donante se conservan en
-laboratorio. Las pruebas de ramas concretas (activadas, respuestas y
-disparadores explícitos) no certifican todas las habilidades de todos los
-Aliados de coste 2 o menos. El inventario estático no cuenta sus exclusiones
-como fallos independientes ni como reglas oficiales. Ambas impresiones
-quedan parciales; el piloto acotado y modo torneo aplican la exclusión
-existente por programa parcial, no una nueva prohibición de la banlist.
+El Aliado gana la caja de texto entera del donante. Se probó con los Aliados de
+coste 2 o menos de las cinco ediciones (partidas al azar tras copiar cada uno).
+Criterios en `AMBIGUEDADES_Y_DEFAULTS.md`, «Revisión de Titanes».
 
 ## Decidir al cierre de Vigilia (DAR 5.C)
 

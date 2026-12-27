@@ -408,6 +408,12 @@ class RevisionTitanes(unittest.TestCase):
         self.assertEqual((a.zona, b.zona, embrion.zona),
                          (Zone.RESERVA_ORO, MANO, Zone.RESERVA_ORO))
 
+    def test_catalogo_titanes_sin_parciales(self):
+        for numero in (4096, 4269, 4308):
+            d = def_de_titanes(numero)
+            g = mesa()
+            self.assertIs(g.habilidades[d.id]["completo_carta"], True)
+
 
 if __name__ == "__main__":
     unittest.main()

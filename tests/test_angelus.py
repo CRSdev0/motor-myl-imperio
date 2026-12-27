@@ -151,9 +151,8 @@ class Angelus286(PlantillaCartas):
     # Entrada del catálogo
     # ------------------------------------------------------------------
     def test_c286_entrada_del_catalogo(self):
-        # Pendiente de decisi?n del usuario: el modo se elige tras mostrar
-        # (AMB-116) y el recargo usa AMB-117, ninguna canonizada.
-        e = self.assert_entrada(ANGELUS, completo_carta=False)
+        # El modo se elige tras mostrar (AMB-116) y el recargo usa AMB-117.
+        e = self.assert_entrada(ANGELUS, completo_carta=True)
         self.assertTrue(e.get("pendiente"))
         etb = e["programa"][0]
         self.assertEqual(etb["evento"], "etb")

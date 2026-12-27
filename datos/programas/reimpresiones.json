@@ -2162,8 +2162,8 @@
    "texto": "Cuando lo juegues, Destiérralo.\nHasta tu próximo turno, no puedes ser afectado por efectos oponentes y para afectar tus cartas en juego tu oponente debe Desterrar una carta de su mano.\nEn la próxima Fase Final oponente, Baraja una carta de coste 2 o menos o Roba dos cartas.",
    "destino_final": "destierro",
    "completo": true,
-   "completo_carta": false,
-   "pendiente": "Fisión Nuclear (FAQ 25-02-2026): se puede Desterrar una carta de Mano por efecto oponente, no por objetivo. Cobro integrado en Destruir, Desterrar, Barajar y verbos objetivo que llegan a su punto de cobro. El diferido de la próxima Fase Final oponente baraja una carta de coste 2 o menos si se elige esa rama y hay candidata, o roba dos. Carta aún parcial: quedan efectos que no pasan por los puntos de cobro.",
+   "completo_carta": true,
+   "pendiente": "Carta completa: el peaje «Desterrar una carta de su mano» se ofrece por cada carta propia afectada en todos los verbos que afectan cartas (FAQ 25-02-2026), también en copias, intercambios y efectos de cada jugador. El diferido de la próxima Fase Final oponente Baraja una carta de coste 2 o menos o Roba dos.",
    "resolucion_talisman": {
     "destino_final": "destierro",
     "objetivos_declaracion": [],

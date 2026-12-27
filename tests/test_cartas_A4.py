@@ -135,14 +135,14 @@ class A4(PlantillaCartas):
 
     def test_c254_declara_destierro(self):
         # Fision Nuclear
-        self._declara(254, 104, completo_carta=False)
+        self._declara(254, 104, completo_carta=True)
 
     def test_c254_destierra_al_jugarlo(self):
         self._destierra(254, 204)
 
     def test_c292_declara_destierro(self):
         # Fision Nuclear (reimpresion de #254)
-        self._declara(292, 105, completo_carta=False)
+        self._declara(292, 105, completo_carta=True)
 
     def test_c292_destierra_al_jugarlo(self):
         self._destierra(292, 205)

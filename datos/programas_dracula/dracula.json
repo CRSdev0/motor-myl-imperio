@@ -20050,8 +20050,8 @@
    "codigo_coleccion": "DRAC 056 P",
    "numero_archivo": 233,
    "completo": true,
-   "completo_carta": false,
-   "pendiente": "Parcial: Paso C verificado con objetivos declarados y barridos deterministas, incluyendo varias copias, su cupo individual, Fisión Nuclear diferida y Matusalén inmediato/diferido (FAQ Imperio 26-10-2026). Aún no se cubren automáticamente las salidas de otros programas cuya carta se descubre en el Paso E.",
+   "completo_carta": true,
+   "pendiente": "Carta completa: el dado se ofrece en el Paso C para las salidas previstas y, si la carta se elige al resolver, antes de moverla (AMB-212). FAQ Imperio 26-10-2026: varias copias, cupo individual, Fisión Nuclear diferida y Matusalén.",
    "activadas": [
     {
      "clave": "activada:chestnut_hill_dado_prevenir",

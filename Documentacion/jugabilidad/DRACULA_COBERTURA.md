@@ -3,7 +3,7 @@
 Generado por `tools/manifiesto_cobertura_dracula.py`. No editar a mano.
 
 - Cartas en la base: **240** (numeros 1001..1240).
-- Completas: **239** | parciales: **1** | pendientes: **0** | sin habilidad: **0**.
+- Completas: **240** | parciales: **0** | pendientes: **0** | sin habilidad: **0**.
 - Clausulas declaradas: **515** | tests `test_cNNNN_*` localizados: **1750**.
 - Completas sin un test por clausula: **0**.
 - Textos divergentes en completas: **0**.
@@ -244,7 +244,7 @@ Generado por `tools/manifiesto_cobertura_dracula.py`. No editar a mano.
 | 1230 | OFRENDA A LOS ABUELOS | Talismán | Promo | 2 | 13 | completa |
 | 1231 | GUADANA DE SANTA MUERTE | Arma | Promo | 3 | 8 | completa |
 | 1232 | MALDICION VUDU | Talismán | Promo | 2 | 14 | completa |
-| 1233 | CHESTNUT HILL | Tótem | Promo | 1 | 14 | parcial |
+| 1233 | CHESTNUT HILL | Tótem | Promo | 1 | 14 | completa |
 | 1234 | NIEBLA DE MUERTE | Talismán | Promo | 2 | 11 | completa |
 | 1235 | CRANEOS VIVOS | Oro | Promo | 2 | 7 | completa |
 | 1236 | FREDERICK RANSOM | Aliado | Promo | 1 | 4 | completa |

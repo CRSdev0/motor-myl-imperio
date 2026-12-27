@@ -4256,7 +4256,8 @@ def _protegidas(game: "Game", en_juego: list, estado=None,
                 continue
             if estado.nombres and game.state.nombre_de(inst) in estado.nombres:
                 continue
-        for decl in declaraciones.get(inst.def_id, ()):
+        for decl in (*declaraciones.get(inst.def_id, ()),
+                     *declaraciones_concedidas(inst, "continuas")):
             if (getattr(decl, "protege_habilidad", False)
                     and getattr(decl, "ambito", "") != "portador"
                     and _cumple(
@@ -4580,10 +4581,13 @@ def _estado_silencio_calc(game: "Game") -> _EstadoSilencio:
                 if nombre:
                     base_nombres.add(nombre)
         decls = declaraciones.get(c.def_id)
-        if decls:
+        # Las continuas ganadas por copia («gana la habilidad de…») silencian
+        # igual que las impresas.
+        extra = declaraciones_concedidas(c, "continuas")
+        if decls or extra:
             relevantes_l.append(c.uid)
-            if c.def_id in defs_sil:
-                for d in decls:
+            if c.def_id in defs_sil or extra:
+                for d in (*(decls or ()), *extra):
                     if not getattr(d, "silencia", False):
                         continue
                     zona_decl = str(getattr(d, "zona", "") or "").casefold()

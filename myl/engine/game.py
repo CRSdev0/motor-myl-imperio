@@ -33885,10 +33885,19 @@ class Game:
                     sin_pagar_coste_impreso=bool(texto.get("sin_coste", True)),
                     origen_autorizado=inst.zona,
                     autorizado_por_efecto=True,
+                    # «Juega esa carta bajo tu control»: quien la juega elige
+                    # el portador del Arma o los objetivos nuevos, aunque la
+                    # carta ya se hubiera Desterrado al declararse.
+                    permitir_elegir_portador=d.tipo is CardType.ARMA,
+                    permitir_objetivos_efecto=d.tipo is CardType.TALISMAN,
                     controlador_entrada=anulador_j,
                 )
                 return {"carta": inst.uid, "anulada": True, "destino": "jugar", "abortar": False}
-            except GameError:
+            except GameError as exc:
+                # Sin objetivos o sin ventana de respuesta legal no hay jugada
+                # nueva: la carta queda Anulada y va a su destino.
+                self.state.log.add("jugada_no_realizada", anulador_j,
+                                   carta=inst.uid, motivo=str(exc))
                 a_jugar = False
                 texto = (("destierro" if exhumado_talisman else None)
                          or marco.destino_si_anulado or destino_por_origen)

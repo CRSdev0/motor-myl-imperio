@@ -5,7 +5,7 @@ Cartas cubiertas (8 diseños únicos, 9 fichas):
 - #4059 Cienpiés-SP
 - #4262 Cambiar de Tamaño
 - #4268 Frankenstein o el Moderno Prometeo
-- #4269 Fisión Nuclear (programa parcial, peaje y diferido por la API)
+- #4269 Fisión Nuclear (peaje y diferido por la API)
 - #4026 / #4293 Golpe Solar (representante y variante promocional)
 - #4050 Activar Tenshi Z
 - #4051 Aniquilar Titanes
@@ -201,7 +201,7 @@ class LoteTitanes01(PlantillaTitanes):
     # ---- #4269 Fisión Nuclear --------------------------------------------
     def test_c4269_tasa_desterrar_mano_bloquea_sin_cartas_en_mano(self):
         datos, _ = catalogo.cargar_para_partida(DB_TITANES)
-        self.assertIs(datos["cartas"]["4269"]["completo_carta"], False)
+        self.assertIs(datos["cartas"]["4269"]["completo_carta"], True)
         for modo in ("declina", "sin_mano"):
             with self.subTest(modo=modo):
                 funciona, evidencia = paga_aniquilar(modo)

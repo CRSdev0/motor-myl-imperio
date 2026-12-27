@@ -25874,6 +25874,12 @@ def recargo_afectar_pareja(
         raise ErrorDeEfecto(
             f"n de recargo_afectar_pareja no valido: {n!r}")
     uids = [u for u in (cartas or ()) if type(u) is int]
+    if len(uids) < 2:
+        # Una de las dos salió del juego antes de resolver: la condición
+        # «mientras la otra esté en juego» ya no se cumple (DAR, Anexo 2).
+        game.state.log.add("recargo_afectar_pareja_sin_pareja", jugador,
+                           cartas=list(uids))
+        return []
     if len(uids) != 2 or len(set(uids)) != 2:
         raise ErrorDeEfecto(
             "recargo_afectar_pareja exige exactamente dos UID distintas")
@@ -27079,6 +27085,28 @@ def _gobogeg_espejo_convertir(game, actor, receptor, fuente, donor):
     return hechas
 
 
+#: ``True`` mientras «gana la habilidad de otra carta» copia una caja de texto
+#: impresa entera. Admite lo que una concesion redactada a mano no declara:
+#: respuestas, ETB (no se dispara al ganarla, pero una carta que USE la entrada
+#: puede usarla) y continuas que silencian o protegen la habilidad.
+_COPIA_LITERAL = _GobEspejoContextVar("copia_literal", default=False)
+
+
+def _con_copia_literal(funcion):
+    """Decorador: ejecuta ``funcion`` (sincrona) con ``_COPIA_LITERAL``."""
+    from functools import wraps
+
+    @wraps(funcion)
+    def envuelta(*args, **kwargs):
+        token = _COPIA_LITERAL.set(True)
+        try:
+            return funcion(*args, **kwargs)
+        finally:
+            _COPIA_LITERAL.reset(token)
+
+    return envuelta
+
+
 def _validar_habilidad_concedida(
     game: "Game | None", h: Any, *, etiqueta: str = "habilidad concedida",
 ) -> dict[str, Any]:
@@ -27114,9 +27142,9 @@ def _validar_habilidad_concedida(
                 or not decl["clave"] or decl["clave"] in claves):
             raise ErrorDeEfecto(f"{etiqueta}: activada sin clave unica")
         claves.add(decl["clave"])
-        if "respuesta" in decl or any(
+        if not _COPIA_LITERAL.get() and ("respuesta" in decl or any(
                 isinstance(o, dict) and "respuesta" in o
-                for o in decl.get("opciones") or ()):
+                for o in decl.get("opciones") or ())):
             permiso=_GOB_ESPEJO_AUTORIDAD.get()
             if not (permiso is not None and permiso[0] is game and permiso[1]==h
                     and decl==_GOB_ESPEJO_RAIZ):
@@ -27136,7 +27164,7 @@ def _validar_habilidad_concedida(
         # these audited roots, with synchronous, exact paid Espejo authority.
         gob=_GOB_ESPEJO_AUTORIDAD.get()
         mori=_MORI_ESPEJO_AUTORIDAD.get()
-        etb_permitida=(paso==_GOB_ESPEJO_ETB and gob is not None and gob[0] is game and gob[1]==h
+        etb_permitida=(_COPIA_LITERAL.get() or paso==_GOB_ESPEJO_ETB and gob is not None and gob[0] is game and gob[1]==h
                        or paso==_MORI_ESPEJO_ETB and mori is not None and mori[0] is game and mori[1]==h)
         if paso.get("evento") not in EVENTOS_CONOCIDOS or (paso["evento"] == "etb" and not etb_permitida):
             raise ErrorDeEfecto(
@@ -27176,8 +27204,9 @@ def _validar_habilidad_concedida(
         if len(decls) != len(lista):
             raise ErrorDeEfecto(f"{etiqueta}: {nombre} sin clave")
         for d in decls:
-            if getattr(d, "silencia", False) or getattr(
-                    d, "protege_habilidad", False):
+            if not _COPIA_LITERAL.get() and (
+                    getattr(d, "silencia", False)
+                    or getattr(d, "protege_habilidad", False)):
                 raise ErrorDeEfecto(
                     f"{etiqueta}: no se conceden continuas que silencian o "
                     "protegen la habilidad")
@@ -27199,6 +27228,14 @@ def _resolver_habilidad_concedida(
     suyo) o una declaracion directa (fixtures)."""
     if valor is None:
         return None
+    if isinstance(valor, dict) and "concedida_de" in valor:
+        # Habilidad copiada (``copiar_habilidad``): el texto concedido esta en
+        # la carta impresa de la que se copio, no en la que ahora convierte.
+        propias = (game.habilidades.get(valor["concedida_de"]) or {}).get(
+            "concedidas") or {}
+        return _validar_habilidad_concedida(
+            game, propias[valor["nombre"]],
+            etiqueta=f"habilidad concedida {valor['nombre']!r}")
     if isinstance(valor, str):
         if game is None or fuente is None:
             raise ErrorDeEfecto(
@@ -28218,6 +28255,8 @@ def _activada_no_concedible(decl: dict) -> bool:
     habilidad concedida: no hay ventana de respuesta declarada por la carta que
     copia. Se omite la clausula, no la concesion entera.
     """
+    if _COPIA_LITERAL.get():
+        return False
     if "respuesta" in decl:
         return True
     return any(isinstance(o, dict) and "respuesta" in o
@@ -28226,7 +28265,8 @@ def _activada_no_concedible(decl: dict) -> bool:
 
 def _continua_no_concedible(decl: dict) -> bool:
     """Continua que una habilidad concedida no puede portar (misma validacion)."""
-    return bool(decl.get("silencia") or decl.get("protege_habilidad")
+    return bool((not _COPIA_LITERAL.get()
+                 and (decl.get("silencia") or decl.get("protege_habilidad")))
                 or decl.get("costes_adicionales"))
 
 
@@ -28275,17 +28315,43 @@ def _declaracion_habilidad_copiada(
             # Una disparada de ENTRADA no puede copiarse: la carta objetivo ya
             # esta en juego y «convertir» no es entrar (CP-071).
             return [copy.deepcopy(d) for d in entrada.get(clave) or ()
-                    if isinstance(d, dict) and d.get("evento") != "etb"]
+                    if isinstance(d, dict)
+                    and (d.get("evento") != "etb" or _COPIA_LITERAL.get())]
         if clave == "continuas":
             return [copy.deepcopy(d) for d in entrada.get(clave) or ()
                     if isinstance(d, dict) and not _continua_no_concedible(d)]
         return [copy.deepcopy(d) for d in entrada.get(clave) or ()
                 if isinstance(d, dict)]
 
+    # «No se puede cancelar su habilidad» acompaña a la habilidad copiada: en
+    # el catalogo es un dato de la carta y aqui pasa a cada pieza ganada.
+    concedidas = entrada.get("concedidas") or {}
+
+    def incrustar(nodo):
+        """Una habilidad que concede otra «por nombre» recuerda de que carta
+        es: el receptor no tiene su seccion ``concedidas``."""
+        if isinstance(nodo, dict):
+            nombre = nodo.get("habilidad")
+            if isinstance(nombre, str) and nombre in concedidas:
+                nodo["habilidad"] = {
+                    "concedida_de": inst.def_id, "nombre": nombre}
+            for hijo in nodo.values():
+                incrustar(hijo)
+        elif isinstance(nodo, list):
+            for hijo in nodo:
+                incrustar(hijo)
+
+    no_cancelable = (_COPIA_LITERAL.get()
+                     and "cancelar" in (entrada.get("inmunidades") or ()))
     for clave in ("activadas", "programa", "continuas", "restricciones",
                   "modificadores_coste"):
         aceptadas: list[dict] = []
         for pieza in candidatas(clave):
+            if concedidas:
+                incrustar(pieza)
+            if no_cancelable and clave in ("activadas", "programa"):
+                pieza["inmunidades"] = sorted(
+                    {*(pieza.get("inmunidades") or ()), "cancelar"})
             prueba = {k: list(v) for k, v in declaracion.items()}
             prueba[clave] = [*aceptadas, pieza]
             try:
@@ -28309,6 +28375,7 @@ def _declaracion_habilidad_copiada(
     return validada
 
 
+@_con_copia_literal
 def _fuentes_para_copiar(
     game: "Game", jugador: int, objetivo: "CardInst", de: Any,
     filtro_pred: Any, *, zonas_origen: Any = None,
@@ -28426,6 +28493,7 @@ def _fuentes_para_copiar(
     return salida
 
 
+@_con_copia_literal
 def _copiar_habilidad_a(
     game: "Game", jugador: int, objetivo: "CardInst | None",
     origen: "CardInst | None", duracion: str,

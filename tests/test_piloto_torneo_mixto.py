@@ -5,10 +5,13 @@ from collections import Counter
 import json
 import os
 from pathlib import Path
+import contextlib
+import io
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -83,6 +86,23 @@ class PilotoTorneoMixto(unittest.TestCase):
         self.assertEqual(p.returncode, esperado, (p.stdout[:1000], p.stderr))
         return json.loads(p.stdout), p.stdout
 
+    def correr_con_parciales(self, ids, *args, esperado=0):
+        """Como ``correr``, con ``ids`` declaradas parciales: el catálogo ya no
+        tiene ninguna carta parcial y el rechazo debe seguir probado."""
+        real = cli._parciales
+        salida = io.StringIO()
+        with mock.patch.object(
+                cli, "_parciales",
+                lambda partes, pedidos: real(partes, pedidos) | (set(ids) & set(pedidos))), \
+                contextlib.redirect_stdout(salida):
+            codigo = cli.main([str(self.a), str(self.b), "--semilla", "610203", *args])
+        self.assertEqual(codigo, esperado, salida.getvalue()[:1000])
+        return json.loads(salida.getvalue()), salida.getvalue()
+
+    def test_catalogo_sin_programas_parciales(self):
+        db, partes, _ = cli._cargar_bases()
+        self.assertEqual(cli._parciales(partes, {d.id for d in db.all()}), set())
+
     def test_mismos_mazos_y_semilla_producen_json_identico_en_dos_procesos(self):
         doc, raw = self.correr("--impresiones", str(self.ver), hashseed="1")
         _, raw2 = self.correr("--impresiones", str(self.ver), hashseed="773")
@@ -118,7 +138,7 @@ class PilotoTorneoMixto(unittest.TestCase):
         self.a.write_text(json.dumps(mazo), encoding="utf-8")
         ids = self.mazos[0][1] | self.mazos[1][1] | {chestnut.id}
         self.ver.write_text(json.dumps(self.evidenciar(ids)), encoding="utf-8")
-        d, _ = self.correr("--impresiones", str(self.ver), esperado=4)
+        d, _ = self.correr_con_parciales({chestnut.id}, "--impresiones", str(self.ver), esperado=4)
         self.assertEqual(d["duelo"]["estado"], "no_evaluado")
         self.assertEqual(d["mazos"][0]["estado_torneo_segun_datos_aportados"], "valido")
         self.assertEqual(d["mazos"][0]["programas_parciales_declarados"],
@@ -199,18 +219,17 @@ class PilotoTorneoMixto(unittest.TestCase):
                 nuevas += self.pila([did])
                 mazo[pila] = nuevas
                 self.a.write_text(json.dumps(mazo), encoding="utf-8")
-                d, _ = self.correr("--modo", "laboratorio", "--piloto-acotado", esperado=4)
+                d, _ = self.correr_con_parciales({did}, "--modo", "laboratorio", "--piloto-acotado", esperado=4)
                 self.assertEqual(d["piloto_acotado"], {
                     "admitido": False, "motivos": ["programas_parciales"]})
                 self.assertEqual(d["duelo"]["estado"], "no_evaluado")
                 self.assertEqual(d["mazos"][0]["programas_parciales_declarados"],
                                  [cli._ref_print(self.db, did)])
-                lab, _ = self.correr("--modo", "laboratorio", "--max-pasos", "1", esperado=5)
+                lab, _ = self.correr_con_parciales({did}, "--modo", "laboratorio", "--max-pasos", "1", esperado=5)
                 self.assertNotIn("piloto_acotado", lab)
                 self.assertEqual(lab["duelo"]["estado"], "limite")
 
     def test_piloto_acotado_excluye_espejo_ambas_impresiones(self):
-        # The catalogue, not a new blacklist, drives this existing rejection.
         for numero in (3149, 3248):
             for pila in ("principal", "banquillo"):
                 with self.subTest(numero=numero, pila=pila):
@@ -223,7 +242,7 @@ class PilotoTorneoMixto(unittest.TestCase):
                     nuevas += self.pila([did])
                     mazo[pila] = nuevas
                     self.a.write_text(json.dumps(mazo), encoding="utf-8")
-                    d, _ = self.correr("--modo", "laboratorio", "--piloto-acotado", esperado=4)
+                    d, _ = self.correr_con_parciales({did}, "--modo", "laboratorio", "--piloto-acotado", esperado=4)
                     self.assertEqual(d["piloto_acotado"], {
                         "admitido": False, "motivos": ["programas_parciales"]})
                     self.assertEqual(d["duelo"]["estado"], "no_evaluado")
@@ -231,7 +250,7 @@ class PilotoTorneoMixto(unittest.TestCase):
                                      [cli._ref_print(self.db, did)])
                     # Complete ordinary lab admission; one step proves no
                     # scope ban. It does NOT imply a completed duel.
-                    lab, _ = self.correr("--modo", "laboratorio", "--max-pasos", "1", esperado=5)
+                    lab, _ = self.correr_con_parciales({did}, "--modo", "laboratorio", "--max-pasos", "1", esperado=5)
                     self.assertNotIn("piloto_acotado", lab)
                     self.assertEqual(lab["duelo"]["estado"], "limite")
                     self.assertEqual(lab["mazos"][0]["errores_laboratorio"], [])
@@ -240,7 +259,7 @@ class PilotoTorneoMixto(unittest.TestCase):
                     # External evidence does not turn partial into complete.
                     ids = self.mazos[0][1] | self.mazos[1][1] | {did}
                     self.ver.write_text(json.dumps(self.evidenciar(ids)), encoding="utf-8")
-                    torneo, _ = self.correr("--impresiones", str(self.ver), esperado=4)
+                    torneo, _ = self.correr_con_parciales({did}, "--impresiones", str(self.ver), esperado=4)
                     self.assertEqual(torneo["mazos"][0]["estado_torneo_segun_datos_aportados"], "valido")
                     self.assertEqual(torneo["duelo"]["estado"], "no_evaluado")
 
