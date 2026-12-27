@@ -100,8 +100,22 @@ def jugar_una(seed: int, acumulador_trazabilidad=None) -> tuple[str, str]:
         # y hacia que 2/3 de las partidas no fueran reproducibles (auditoria
         # 2026-11-02). Semilla propia para no alterar la secuencia del mulligan.
         rng_bot = random.Random(seed * 31 + 7)
+        repeticiones: dict[tuple[int, str], int] = {}
 
         def bot(_st, acciones):
+            # Un jugador puede repetir un ciclo legal y voluntario sin ganar
+            # nada (semilla 557: Azi del Abismo, Caos y Voces de Hielo; cada
+            # cambio de zona es otra copia, DAR 8 «Copia»). El bot lo deja
+            # tras diez vueltas; el motor no lo corta, porque es legal.
+            libres = [a for a in acciones
+                      if repeticiones.get((_st.turno, str(a)), 0) < 10]
+            elegida = elegir(libres or acciones)
+            if elegida.tipo.name == "ACTIVAR_HABILIDAD":
+                llave = (_st.turno, str(elegida))
+                repeticiones[llave] = repeticiones.get(llave, 0) + 1
+            return elegida
+
+        def elegir(acciones):
             # Preferir un ataque con atacantes evita que el bot se quede
             # omitiendo batallas para siempre (semilla 2120: turno 3000+ con
             # un unico Aliado en la Linea de Ataque y Castillos estables).
