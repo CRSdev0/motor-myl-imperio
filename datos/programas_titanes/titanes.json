@@ -1229,7 +1229,6 @@
           "clave": "dest:exarca_azrael_reparte_y_baraja_desterrar",
           "opcional": true,
           "veces_por_turno": 2,
-          "solo_en_tu_turno": true,
           "cuando": {
             "dueno": "propio",
             "tipos": [
@@ -1290,6 +1289,11 @@
                   }
                 }
               ]
+            }
+          ],
+          "condiciones": [
+            {
+              "tipo": "turno_propio"
             }
           ]
         }
@@ -2175,7 +2179,6 @@
           "clave": "dest:exarca_azrael_reparte_y_baraja_desterrar",
           "opcional": true,
           "veces_por_turno": 2,
-          "solo_en_tu_turno": true,
           "cuando": {
             "dueno": "propio",
             "tipos": [
@@ -2236,6 +2239,11 @@
                   }
                 }
               ]
+            }
+          ],
+          "condiciones": [
+            {
+              "tipo": "turno_propio"
             }
           ]
         }
@@ -10778,7 +10786,7 @@
                   ]
                 }
               ],
-              "sino": [
+              "si_no": [
                 {
                   "v": "destruir",
                   "params": {
@@ -15220,7 +15228,7 @@
                   ]
                 }
               ],
-              "sino": [
+              "si_no": [
                 {
                   "v": "destruir",
                   "params": {

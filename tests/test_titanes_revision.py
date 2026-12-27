@@ -362,6 +362,52 @@ class RevisionTitanes(unittest.TestCase):
                 responder_titanes(g)
                 self.assertIs(al.zona, espera)
 
+    def test_c4133_sin_armas_destruye_un_aliado(self):
+        for numero in (4133, 4193):
+            with self.subTest(numero):
+                g = mesa()
+                barato = _aliado_inerte(g, 1, DEF, coste=2)
+                _aliado_inerte(g, 1, DEF, coste=3)
+                jugar(g, colocar_titanes(g, 0, numero, MANO))
+                elegir(g, barato)
+                self.assertIs(barato.zona, CEM)
+
+    def test_c4014_solo_reacciona_en_tu_turno(self):
+        for numero in (4014, 4024):
+            for turno in (0, 1):
+                with self.subTest(numero, turno=turno):
+                    g = mesa(castillos=4)
+                    colocar_titanes(g, 0, numero, DEF)
+                    al = _aliado_inerte(g, 0, CEM)
+                    _oro_inerte(g, 1, CEM)
+                    g.state.turno_de = g.state.activo = turno
+                    g.state.inactivo = 1 - turno
+                    g.desterrar_varias([al], razon="desterrada", controlador=0)
+                    g.despachar_destierro_pendientes()
+                    self.assertIs(al.zona, DES)
+                    self.assertEqual(bool(g.elecciones), turno == 0)
+
+    def test_claves_de_programa_con_nombre_equivocado(self):
+        """El motor ignora en silencio una clave que no conoce."""
+        raiz = Path(__file__).resolve().parents[1] / "datos"
+        for archivo in sorted(raiz.glob("programas*/*.json")):
+            texto = archivo.read_text(encoding="utf-8")
+            for clave in ('"sino"', '"solo_en_tu_turno"'):
+                self.assertNotIn(clave, texto, archivo.name)
+
+    def test_c4223_elige_que_oro_sube(self):
+        g = mesa(castillos=5)
+        g.state.tp = TP.PONER_ORO
+        g.state.jugadores[0].reserva_oro.clear()
+        embrion = colocar_titanes(g, 0, 4223, MANO)
+        self.assertNotIn(Action.oro(embrion.uid), g.acciones_legales(0))
+        a, b = (_oro_inerte(g, 0, Zone.RESERVA_ORO) for _ in range(2))
+        self.assertIn(Action.oro(embrion.uid), g.acciones_legales(0))
+        g.aplicar(Action.oro(embrion.uid))
+        elegir(g, b)
+        self.assertEqual((a.zona, b.zona, embrion.zona),
+                         (Zone.RESERVA_ORO, MANO, Zone.RESERVA_ORO))
+
 
 if __name__ == "__main__":
     unittest.main()

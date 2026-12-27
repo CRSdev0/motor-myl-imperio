@@ -4632,7 +4632,20 @@ class Game:
                 or self.state.permiso_liberar_esclavos(
                     jugador, self.state.poner_oro_desde_cementerio_hasta_turno))
 
-    def _poner_oro(self, jugador: int, uid: int | None) -> None:
+    def _oros_a_subir_para_poner(
+        self, c: CardInst, jugador: int,
+    ) -> "tuple[int, list[CardInst]]":
+        """``(n, candidatas)`` del coste «Para ponerlo en juego sube un Oro de
+        tu Reserva a tu mano» (#4223). ``(0, [])`` si no lo declara. PURA."""
+        cfg = (self.habilidades.get(c.def_id) or {}).get("coste_poner_en_juego")
+        if not isinstance(cfg, dict) or cfg.get("accion") != "subir":
+            return 0, []
+        return int(cfg.get("n", 1)), [
+            x for x in self.state.jugadores[jugador].reserva_oro
+            if x.uid != c.uid and x.puede_interactuar()]
+
+    def _poner_oro(self, jugador: int, uid: int | None, *,
+                   subir_uids: "Sequence[int] | None" = None) -> None:
         """Poner 1 Oro de la mano a la Reserva: la PRIMERA accion de juego de
         la Vigilia (DAR 5.B.3).
 
@@ -4679,6 +4692,34 @@ class Game:
             raise GameError(f"no se puede poner ese Oro: {veto_oro[1]}")
         from . import continuas as C
 
+        n_subir, oros_reserva = self._oros_a_subir_para_poner(c, jugador)
+        if len(oros_reserva) < n_subir:
+            raise GameError(
+                f"Para poner {st.nombre_de(c)} en juego debes subir "
+                f"{n_subir} Oro(s) de tu Reserva a tu mano")
+        if len(oros_reserva) > n_subir and subir_uids is None and n_subir:
+            from .elecciones import EleccionPendiente, TipoEleccion
+
+            pend = EleccionPendiente(
+                clave=f"poner_oro_subir:{c.uid}", jugador=jugador,
+                tipo=TipoEleccion.CARTAS,
+                prompt=(f"elige qué Oro de tu Reserva subes a tu mano para "
+                        f"poner {st.nombre_de(c)} en juego"),
+                candidatos=tuple(x.uid for x in oros_reserva),
+                minimo=n_subir, maximo=n_subir, n=n_subir,
+                parametro="seleccion", jugador_programa=jugador,
+            )
+
+            def _poner(g: "Game", p_=pend) -> list:
+                g._poner_oro(jugador, uid, subir_uids=tuple(p_.eleccion_uids))
+                return []
+
+            pend.al_resolver = _poner
+            self.elecciones.append(pend)
+            return
+        if subir_uids is not None:
+            oros_reserva = [x for x in oros_reserva if x.uid in subir_uids]
+
         tasa_oro = C.tasas_poner_oro(self, jugador)
         if tasa_oro:
             pagable_oro, motivo_oro = self.estado_pago_oro(jugador, tasa_oro)
@@ -4695,14 +4736,8 @@ class Game:
         # juego, que es un camino de entrada distinto al de jugar un Aliado.
         # El movimiento va antes del disparo para que la habilidad vea el Oro
         # ya en la Reserva, igual que un Aliado lo ve en la Linea de Defensa.
-        _cpj = (self.habilidades.get(c.def_id) or {}).get("coste_poner_en_juego")
-        if isinstance(_cpj, dict) and _cpj.get("accion") == "subir":
-            _n_sub = int(_cpj.get("n", 1))
-            _oros_res = [x for x in p.reserva_oro if x.uid != c.uid]
-            if len(_oros_res) < _n_sub:
-                raise GameError(f"Para poner {st.nombre_de(c)} en juego debes subir {_n_sub} Oro(s) de tu Reserva a tu mano")
-            for _os in _oros_res[:_n_sub]:
-                st.mover(_os, Zone.MANO, razon="coste_poner_en_juego")
+        for oro in oros_reserva[:n_subir]:
+            st.mover(oro, Zone.MANO, razon="coste_poner_en_juego")
         st.mover(c, Zone.RESERVA_ORO, razon="oro_turno",
                  controlador=jugador)
         p.oro_puesto_este_turno = True
@@ -27772,7 +27807,11 @@ class Game:
                     ==("dracula","1056")):
                 from .efectos import _params_conversion, _puede_convertirse
                 p=_params_conversion({"a":"oro","sin_habilidad":True},self,fuente)
-                candidatas=[c for c in candidatas if _puede_convertirse(self,c,fuente,p)]
+                token = peaje_fision.consulta_pagable.set(True)
+                try:
+                    candidatas=[c for c in candidatas if _puede_convertirse(self,c,fuente,p)]
+                finally:
+                    peaje_fision.consulta_pagable.reset(token)
         if (fuente is not None and fuente.def_id>=0
                 and ranura.get("clase")=="carta" and ranura.get("de")=="rival"
                 and ranura.get("filtro")=="aliado"
@@ -35594,6 +35633,8 @@ class Game:
                     for c in candidatas_oro
                     if self.state.tipo_efectivo(c) is CardType.ORO
                     and self.puede_entrar_en_juego(c, p.indice)[0]
+                    and (lambda n, oros: len(oros) >= n)(
+                        *self._oros_a_subir_para_poner(c, p.indice))
                 ]
             acc.append(Action(ActionType.CERRAR_VENTANA_ORO))
             return acc

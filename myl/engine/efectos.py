@@ -14200,7 +14200,75 @@ _FISION_REF = frozenset({
     "copiar_habilidad", "conceder_keyword", "quitar_keyword",
     "conceder_estado", "ganar_control", "prohibir_atacar", "no_agrupable",
     "duplicar_fuerza", "duplicar_o_triplicar_carrera", "peaje_atacar",
+    "intercambiar_control", "kwanyip_convertir_y_portar",
 })
+
+
+#: Verbos que alcanzan cartas en juego sin objetivo declarado (masivos o que
+#: eligen al resolver) y que no pasan por los lotes de Destruir, Desterrar o
+#: Barajar, donde el peaje ya se cobra. Aquí se ofrece antes de ejecutarlos.
+_FISION_SIN_REF = frozenset({
+    "perder_habilidad", "modificar_fuerza", "subir", "convertir",
+    "convertir_en_armas_y_portar", "ganar_control", "no_agrupable",
+    "conceder_keyword", "conceder_estado", "cancelar_ataque",
+    "poner_en_castillo", "agrupar", "linaje_maldito_beneficio",
+})
+
+
+def _peaje_fision_sin_ref(game: Game, verbo: str, p: dict[str, Any],
+                          contexto: dict[str, Any], jugador: int,
+                          reanudar: Any) -> Any:
+    """Abre el peaje de Fisión Nuclear si el verbo alcanza cartas protegidas.
+
+    Devuelve la elección pendiente o ``None``. Se cobra una vez por efecto,
+    como en el resto de rutas; si se declina, el verbo se ejecuta igual y
+    omite las cartas protegidas.
+    """
+    from . import continuas as C
+
+    fuente = _fuente_de_contexto(game, {**contexto, **p})
+    if fuente is None:
+        return None
+    if str(p.get("de", p.get("a", ""))).casefold() in ("propio", "controlador"):
+        return None
+    carta = p.get("carta")
+    if carta is not None:
+        inst = (fuente if carta == "fuente"
+                else carta if isinstance(carta, CardInst)
+                else _buscar_uid(game, carta) if type(carta) is int else None)
+        candidatas = [inst] if inst is not None else []
+    else:
+        zonas = p.get("origen", p.get("zona"))
+        if zonas is not None:
+            nombres = {str(getattr(z, "value", z)).casefold().replace(" ", "_")
+                       for z in ([zonas] if isinstance(zonas, (str, Zone))
+                                 else zonas)}
+            if not nombres & {"en_juego", "oro_pagado", "reserva_oro",
+                              "reserva_de_oro"}:
+                return None
+        elif verbo in ("subir", "poner_en_castillo"):
+            return None
+        if verbo == "agrupar" and p.get("tipo", "oro") != "oro":
+            return None     # solo alcanza la Línea de Ataque propia
+        filtro = p.get("filtro")
+        candidatas = [
+            c for c in game.state.jugadores[game.state.rival(jugador)].todas()
+            if c.zona.en_juego and puede_interactuar(c)
+            and (not filtro or (c.def_id >= 0 and C.cumple_filtro(
+                game, c, {"tipo": filtro} if isinstance(filtro, str)
+                else filtro)))
+        ]
+        if verbo in ("modificar_fuerza", "cancelar_ataque",
+                     "linaje_maldito_beneficio"):
+            candidatas = [c for c in candidatas
+                          if game.state.tipo_efectivo(c) is CardType.ALIADO]
+        elif verbo == "agrupar":
+            candidatas = [c for c in candidatas if c.zona is Zone.ORO_PAGADO]
+    if not candidatas:
+        return None
+    return peaje_fision.pausada(
+        game, candidatas, fuente, reanudar, actor=jugador,
+        afecta_cartas=False)
 
 
 def _inmunidad_ante_verbo(
@@ -14967,8 +15035,24 @@ def _aplicar_paso_con_objetivo(
             if registro is not None and registro.get("abierto"):
                 registro["_ony_estaca_objetivo"]={c["uid"] for c in capturas_efectivas}
     if v in _FISION_REF:
+        alcanzadas = list(validos)
+        if v == "intercambiar_control":
+            # La otra mitad del intercambio también queda afectada.
+            otra = params_verbo.get("otra")
+            uids_otra = ([o["uid"] for o in otra.get("_objetivos") or ()]
+                         if isinstance(otra, dict) else [otra])
+            alcanzadas += [
+                c for uid in uids_otra if type(uid) is int
+                and (c := _buscar_uid(game, uid)) is not None]
+        if v == "perder_habilidad" and params_verbo.get("copias"):
+            # #212 Tetramorfo: «y todas sus copias» también afecta a esas.
+            from . import continuas as C
+
+            nombres = {st.nombre_de(c) for c in validos}
+            alcanzadas += [c for c in C.cartas_en_juego_de_ambos(game)
+                           if c not in validos and st.nombre_de(c) in nombres]
         pend = peaje_fision.pausada(
-            game, validos, fuente,
+            game, alcanzadas, fuente,
             lambda g: _aplicar_paso_con_objetivo(g, paso, jugador),
             actor=jugador, afecta_cartas=False,
         )
@@ -16555,6 +16639,15 @@ def _resolver_cada_jugador(
     """Baraja el resto del grupo que el jugador NO eligió y sigue con el plan."""
     st = game.state
     elegido = pend.eleccion_uids[0] if pend.eleccion_uids else None
+    actor = fuente.jugador_de_juego if fuente is not None else jugador
+    peaje = peaje_fision.pausada(
+        game, [c for c in grupo if c.uid != elegido], fuente,
+        lambda g: _resolver_cada_jugador(
+            g, pend, jugador, grupo, por_coste, fuente, plan),
+        actor=actor, afecta_cartas=False)
+    if peaje is not None:
+        return {"hecho": {}, "sin_implementar": [], "errores": {},
+                "pendientes": [peaje]}
     barajadas = 0
     for c in grupo:
         if c.uid == elegido:
@@ -16563,8 +16656,7 @@ def _resolver_cada_jugador(
             continue
         if _barajar_una(game, c, "barajada_por_eleccion_cada_jugador",
                         fuente=fuente,
-                        jugador=(fuente.jugador_de_juego if fuente is not None
-                                 else jugador)) >= 0:
+                        jugador=actor) >= 0:
             barajadas += 1
     plan.setdefault("barajadas", {})
     plan["barajadas"][jugador] = plan["barajadas"].get(jugador, 0) + barajadas
@@ -16913,6 +17005,13 @@ def _aplicar_paso_impl(game: Game, paso: dict, jugador: int, **params: Any) -> d
                 if (str(imp_craneo.numero) == "1127"
                         and game.state.db.ediciones[imp_craneo.edicion_id]["slug"] == "dracula"):
                     p.pop("_reanudado")
+
+        if v in _FISION_SIN_REF and game.state.protecciones_fision:
+            pend = _peaje_fision_sin_ref(game, v, p, contexto_ref, jugador, lambda g: (
+                _aplicar_paso(g, paso, jugador, **params)))
+            if pend is not None:
+                return {"hecho": {}, "sin_implementar": [], "errores": {},
+                        "pendientes": [pend]}
 
         resultado_verbo = aplicar(game, [v], jugador, **p)
         info = game._resolucion_objetivos.get(params.get("carta_fuente"))
@@ -32261,6 +32360,11 @@ def pagar_coste_destruir_y_jugar(
             return {"estado": "no_vigente", "movida": False}
         if not puede_pagar_accion(game, jugador, Coste(oro=co), fuente=fuente)[0]:
             return {"estado": "no_pagable", "movida": False}
+        peaje = peaje_fision.pausada(
+            game, [inst], fuente, lambda g: _aplicar_sobre(inst),
+            actor=jugador, afecta_cartas=False)
+        if peaje is not None:
+            return {"estado": "pendiente", "pendientes": [peaje]}
         pagar_accion(game, jugador, Coste(oro=co), fuente=fuente)
         perder_habilidad(game, jugador, carta=inst.uid, duracion="fin_de_turno", fuente=fuente)
         dest = game.destruir_varias([inst], razon="destruida", fuente=fuente)
